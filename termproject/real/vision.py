@@ -63,10 +63,25 @@ def detect_cube(bgr: np.ndarray, cfg: dict, calib: dict) -> tuple[Optional[CubeD
         m2[roi[1]:roi[3], roi[0]:roi[2]] = mask[roi[1]:roi[3], roi[0]:roi[2]]
         mask = m2
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    contours = [c for c in contours if cfg["min_area_px"] <= cv2.contourArea(c) <= cfg["max_area_px"]]
-    if not contours:
+    max_aspect = cfg.get("max_aspect_ratio")
+    min_fill = cfg.get("min_fill_ratio")
+    valid = []
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+        if not (cfg["min_area_px"] <= area <= cfg["max_area_px"]):
+            continue
+        if max_aspect is not None or min_fill is not None:
+            w, h = cv2.minAreaRect(cnt)[1]
+            if min(w, h) <= 1e-6:
+                continue
+            if max_aspect is not None and max(w, h) / min(w, h) > float(max_aspect):
+                continue
+            if min_fill is not None and (area / (w * h)) < float(min_fill):
+                continue
+        valid.append(cnt)
+    if not valid:
         return None, mask
-    c = max(contours, key=cv2.contourArea)
+    c = max(valid, key=cv2.contourArea)
     rect = cv2.minAreaRect(c)
     corners_px = cv2.boxPoints(rect)
     corners = pixels_to_base(calib["H"], corners_px)

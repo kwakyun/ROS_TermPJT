@@ -49,6 +49,12 @@ def main() -> None:
             out = Float64MultiArray()
             self.n += 1
             valid = det is not None
+            ws = self.det_cfg.get("workspace_xy")
+            if valid and ws is not None:
+                x_lo, x_hi = ws["x"]
+                y_lo, y_hi = ws["y"]
+                if not (x_lo <= det.xy[0] <= x_hi and y_lo <= det.xy[1] <= y_hi):
+                    valid = False                      # 작업판 영역 밖 오검출 무시 (prev 유지)
             if valid and self.prev is not None and np.linalg.norm(det.xy - self.prev[:2]) > self.det_cfg["max_jump_m"]:
                 valid = False                          # 갑자기 튀는 값 = 오검출로 보고 버림
                 self.prev = None                       # 다음 프레임에서 다시 잡음
