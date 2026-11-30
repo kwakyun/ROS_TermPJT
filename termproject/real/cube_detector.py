@@ -34,6 +34,7 @@ def main() -> None:
             super().__init__("cube_detector")
             self.det_cfg = cfg["detector"]
             self.calib = load_homography(self.det_cfg["homography"])
+            self.xy_off = np.asarray(self.det_cfg.get("xy_offset_m", [0.0, 0.0]), dtype=float)
             self.bridge = CvBridge()
             self.pub = self.create_publisher(Float64MultiArray, cfg["ros"]["cube_topic"], 10)
             self.dbg = self.create_publisher(Image, cfg["ros"]["debug_image_topic"], 2)
@@ -45,6 +46,8 @@ def main() -> None:
         def on_image(self, msg: Image) -> None:
             img = self.bridge.imgmsg_to_cv2(msg, "bgr8")
             det, _ = detect_cube(img, self.det_cfg, self.calib)
+            if det is not None:
+                det.xy = det.xy + self.xy_off
             stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
             out = Float64MultiArray()
             self.n += 1

@@ -70,6 +70,25 @@ def draw_grid(img, H_inv):
     return out
 
 
+def resolve_camera_params(args) -> tuple[float, list[float], str, bool]:
+    """카메라 높이·직하점 결정: CLI 인자 → 기존 out YAML 유지 → 시뮬 기본값."""
+    cli_measured = args.camera_height is not None and args.camera_nadir is not None
+    if not args.set_camera and (args.camera_height is None or args.camera_nadir is None):
+        out_path = Path(args.out)
+        if out_path.exists():
+            prev = yaml.safe_load(out_path.read_text(encoding="utf-8")) or {}
+            if "camera_height_m" in prev and "camera_nadir_xy" in prev:
+                h = float(args.camera_height) if args.camera_height is not None else float(prev["camera_height_m"])
+                nadir = list(map(float, args.camera_nadir)) if args.camera_nadir is not None else list(map(float, prev["camera_nadir_xy"]))
+                src = "measured" if cli_measured else str(prev.get("camera_source", "preserved"))
+                print(f"[안내] 기존 {out_path} 의 카메라 값 유지: height={h}, nadir={nadir} ({src})")
+                return h, nadir, src, True
+    h = float(args.camera_height) if args.camera_height is not None else SIM_CAMERA_HEIGHT
+    nadir = list(map(float, args.camera_nadir)) if args.camera_nadir is not None else list(SIM_CAMERA_NADIR)
+    src = "measured" if cli_measured else "sim_default"
+    return h, nadir, src, cli_measured
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--grab", default=None)
@@ -77,18 +96,13 @@ def main() -> None:
     ap.add_argument("--out", default="real/config/homography.yaml")
     ap.add_argument("--check", default=None)
     ap.add_argument("--camera-height", type=float, default=None,
-                    help="작업판에서 카메라 렌즈까지 높이[m] (줄자로 측정, 생략 시 시뮬 값)")
+                    help="작업판에서 카메라 렌즈까지 높이[m] (생략 시 기존 YAML 또는 시뮬 값 유지)")
     ap.add_argument("--camera-nadir", type=float, nargs=2, default=None,
-                    help="카메라 바로 아래 작업판 점의 base_link XY [m] (생략 시 시뮬 값)")
+                    help="카메라 바로 아래 작업판 점의 base_link XY [m] (생략 시 기존 YAML 또는 시뮬 값 유지)")
     ap.add_argument("--set-camera", default=None, metavar="YAML",
                     help="기존 homography.yaml 의 카메라 높이·직하점만 갱신 (클릭 재보정 불필요)")
     args = ap.parse_args()
     measured = args.camera_height is not None and args.camera_nadir is not None
-    if args.camera_height is None:
-        args.camera_height = SIM_CAMERA_HEIGHT
-    if args.camera_nadir is None:
-        args.camera_nadir = SIM_CAMERA_NADIR
-    camera_source = "measured" if measured else "sim_default"
     if args.set_camera:
         if not measured:
             ap.error("--set-camera 는 --camera-height 와 --camera-nadir 를 모두 지정해야 합니다")
@@ -97,10 +111,10 @@ def main() -> None:
         old = (d.get("camera_height_m"), d.get("camera_nadir_xy"), d.get("camera_source", "unknown"))
         d["camera_height_m"] = float(args.camera_height)
         d["camera_nadir_xy"] = list(map(float, args.camera_nadir))
-        d["camera_source"] = camera_source
+        d["camera_source"] = "measured"
         path.write_text(yaml.safe_dump(d, sort_keys=False), encoding="utf-8")
         print(f"이전: height={old[0]}, nadir={old[1]} ({old[2]})")
-        print(f"갱신: height={d['camera_height_m']}, nadir={d['camera_nadir_xy']} ({camera_source}) → {path}")
+        print(f"갱신: height={d['camera_height_m']}, nadir={d['camera_nadir_xy']} (measured) → {path}")
         return
     if args.grab:
         grab_frame(args.grab)
@@ -114,9 +128,10 @@ def main() -> None:
         cv2.waitKey(0)
         return
 
-    if not measured:
-        print(f"[주의] 카메라 높이·직하점 미실측 → 시뮬 값 사용 (height={args.camera_height:.4f}, "
-              f"nadir={tuple(args.camera_nadir)}). 실측 후 --set-camera 로 갱신하세요.")
+    args.camera_height, args.camera_nadir, camera_source, has_cam = resolve_camera_params(args)
+    if not has_cam:
+        print(f"[주의] 기존/실측 카메라 값 없음 → 시뮬 값 사용 (height={args.camera_height:.4f}, "
+              f"nadir={tuple(args.camera_nadir)}).")
     print("창에서 표시된 순서대로 꼭짓점 11개 클릭 → s(저장). u=되돌리기, q=저장 없이 종료. "
           "키는 터미널이 아니라 이미지 창을 클릭한 상태에서 영문 입력으로 누르세요.")
     clicks: list[tuple[float, float]] = []
