@@ -117,6 +117,8 @@ def main() -> None:
     if not measured:
         print(f"[주의] 카메라 높이·직하점 미실측 → 시뮬 값 사용 (height={args.camera_height:.4f}, "
               f"nadir={tuple(args.camera_nadir)}). 실측 후 --set-camera 로 갱신하세요.")
+    print("창에서 표시된 순서대로 꼭짓점 11개 클릭 → s(저장). u=되돌리기, q=저장 없이 종료. "
+          "키는 터미널이 아니라 이미지 창을 클릭한 상태에서 영문 입력으로 누르세요.")
     clicks: list[tuple[float, float]] = []
     win = "click checker corners in order"
 
@@ -139,8 +141,15 @@ def main() -> None:
         if key == ord("u") and clicks:
             clicks.pop()
         elif key == ord("q"):
+            print(f"[종료] q 입력 → 저장하지 않고 끝냈습니다 (클릭 {len(clicks)}/{len(DEFAULT_POINTS)}). "
+                  "11개 점을 모두 찍은 뒤 s 를 눌러야 homography.yaml 이 생성됩니다.")
             return
-        elif key == ord("s") and len(clicks) >= 4:
+        elif key == ord("s"):
+            if len(clicks) < 4:
+                print(f"[저장 불가] 최소 4점 필요 (현재 {len(clicks)}점). 11점 모두 클릭을 권장합니다.")
+                continue
+            if len(clicks) < len(DEFAULT_POINTS):
+                print(f"[주의] {len(clicks)}/{len(DEFAULT_POINTS)}점만으로 계산합니다. 정확도를 위해 11점 모두 권장.")
             break
     px = np.array(clicks, dtype=np.float64)
     world = np.array(DEFAULT_POINTS[: len(clicks)], dtype=np.float64)

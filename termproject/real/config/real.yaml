@@ -10,14 +10,14 @@ ros:
 
 detector:
   homography: real/config/homography.yaml
-  # 배정 색에 맞게 tune_hsv.py 로 찾은 값으로 바꾼다. (아래는 초록 큐브 예시)
+  # 배정 색에 맞게 tune_hsv.py 로 찾은 값으로 바꾼다. (실습실 1일차 주황 큐브 튜닝값)
   hsv_ranges:
-    - {low: [40, 80, 60], high: [85, 255, 255]}
+    - {low: [7, 120, 120], high: [15, 255, 255]}   # 1일차: V hi 211 은 흰 칸 위 큐브 절반을 잘라 목표 줄 편향 유발 → 255
   # 빨강 예시: - {low: [0, 120, 70], high: [8, 255, 255]}
   #            - {low: [170, 120, 70], high: [180, 255, 255]}
-  min_area_px: 60
+  min_area_px: 150                   # 큐브 전체 ≈ 370~480 px, 로봇 빨간 부품 조각 제거
   max_area_px: 3000
-  roi_px: null                       # [x0, y0, x1, y1] 작업판 영역만 보고 싶을 때
+  roi_px: [150, 60, 460, 420]        # [x0, y0, x1, y1] 화면 위쪽 로봇 부품 제외 (체커 보정점 px 205~361, 118~370 포함)
   cube_top_height_m: 0.025           # 시차 보정에 쓰는 '보이는 면' 높이
   smoothing_alpha: 0.6               # 지수 평활 (1이면 평활 없음)
   max_jump_m: 0.03                   # 한 프레임에 이보다 크게 튀면 무시(오검출)
@@ -29,5 +29,8 @@ runner:
   cube_timeout_s: 0.25               # 이보다 오래된 검출은 '검출 실패'로 처리
   joint_timeout_s: 0.3               # 관절 상태가 끊기면 정지
   max_target_jump_rad: 0.35          # 측정값 대비 한 번에 보낼 수 있는 최대 차이(안전)
+  # 실물 그리퍼 0점 보정 (1일차 실측: 빈 닫힘 -0.0215, 큐브 파지 +0.244, 0.55 rad 열림 ≈ 40 mm
+  #   ↔ 시뮬 빈 닫힘 -0.08~-0.10). 정책 좌표 = 실물 - offset → 빈 닫힘 ≈ -0.09, 파지 ≈ +0.17
+  gripper_offset_rad: 0.07
   time_limit_s: 30.0
   log_dir: logs/real

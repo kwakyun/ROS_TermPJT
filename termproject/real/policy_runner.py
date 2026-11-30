@@ -52,6 +52,9 @@ def main() -> None:
                         orientation_weight=c["ik_orientation_weight"])
     core = PolicyCore(cfg, kin, model)
     q_ready = ready_pose(cfg, kin)
+    # 실물 그리퍼 0점 보정: 정책/시뮬 좌표 = 실물 측정 - offset, 실물 명령 = 정책 목표 + offset
+    grip_off = float(rn.get("gripper_offset_rad", 0.0))
+    G = JOINT_NAMES.index("gripper")
     sim_hz = 1.0 / core.dt
     if abs(sim_hz - rn["rate_hz"]) > 1e-6:
         raise ValueError(f"rate_hz({rn['rate_hz']}) must equal simulation control rate ({sim_hz})")
@@ -81,13 +84,16 @@ def main() -> None:
             self.log = None
             self.trial = 0
             self.create_timer(1.0 / rn["rate_hz"], self.tick)
-            self.get_logger().info(f"policy {run}/policy_{rn['which']}.zip loaded, obs={cfg['observation']['variant']}")
+            self.get_logger().info(f"policy {run}/policy_{rn['which']}.zip loaded, obs={cfg['observation']['variant']}, "
+                                   f"gripper_offset={grip_off:+.3f} rad (CSV q_gripper 는 보정 후 정책 좌표)")
 
         # ---------------- 입력
         def on_joint(self, msg: JointState) -> None:
             pos = dict(zip(msg.name, msg.position))
             if all(n in pos for n in JOINT_NAMES):
-                self.q = np.array([pos[n] for n in JOINT_NAMES])
+                q = np.array([pos[n] for n in JOINT_NAMES])
+                q[G] -= grip_off                      # 실물 → 정책(시뮬) 그리퍼 좌표
+                self.q = q
                 self.q_time = time.monotonic()
 
         def on_cube(self, msg: Float64MultiArray) -> None:
@@ -103,6 +109,8 @@ def main() -> None:
             if self.q is not None:                    # 안전: 측정값에서 너무 먼 목표는 잘라서 보냄
                 j = rn["max_target_jump_rad"]
                 q = np.clip(q, self.q - j, self.q + j)
+            q = q.copy()
+            q[G] += grip_off                          # 정책(시뮬) → 실물 그리퍼 명령
             m = JointState()
             m.header.stamp = self.get_clock().now().to_msg()
             m.name = list(JOINT_NAMES)
