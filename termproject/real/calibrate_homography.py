@@ -10,6 +10,10 @@
     창에 표시되는 순서대로 꼭짓점을 클릭한다 (u: 되돌리기, s: 계산·저장, q: 종료).
  3) 확인:  python3 real/calibrate_homography.py --image /tmp/topcam.png --check real/config/homography.yaml
     체커 격자를 다시 그려 겹치는지 보고, 클릭한 점의 재투영 오차(mm)를 출력한다.
+ 4) (선택) 카메라 높이·직하점을 나중에 실측했으면 클릭 없이 값만 갱신:
+      python3 real/calibrate_homography.py --set-camera real/config/homography.yaml \
+              --camera-height 0.51 --camera-nadir 0.291 0.038
+    두 값은 큐브 윗면 시차 보정에만 쓰이며 H·RMS 와 무관하다. 생략하면 시뮬 값이 들어간다.
 """
 from __future__ import annotations
 
@@ -72,11 +76,32 @@ def main() -> None:
     ap.add_argument("--image", default=None)
     ap.add_argument("--out", default="real/config/homography.yaml")
     ap.add_argument("--check", default=None)
-    ap.add_argument("--camera-height", type=float, default=SIM_CAMERA_HEIGHT,
-                    help="작업판에서 카메라 렌즈까지 높이[m] (줄자로 측정)")
-    ap.add_argument("--camera-nadir", type=float, nargs=2, default=SIM_CAMERA_NADIR,
-                    help="카메라 바로 아래 작업판 점의 base_link XY [m]")
+    ap.add_argument("--camera-height", type=float, default=None,
+                    help="작업판에서 카메라 렌즈까지 높이[m] (줄자로 측정, 생략 시 시뮬 값)")
+    ap.add_argument("--camera-nadir", type=float, nargs=2, default=None,
+                    help="카메라 바로 아래 작업판 점의 base_link XY [m] (생략 시 시뮬 값)")
+    ap.add_argument("--set-camera", default=None, metavar="YAML",
+                    help="기존 homography.yaml 의 카메라 높이·직하점만 갱신 (클릭 재보정 불필요)")
     args = ap.parse_args()
+    measured = args.camera_height is not None and args.camera_nadir is not None
+    if args.camera_height is None:
+        args.camera_height = SIM_CAMERA_HEIGHT
+    if args.camera_nadir is None:
+        args.camera_nadir = SIM_CAMERA_NADIR
+    camera_source = "measured" if measured else "sim_default"
+    if args.set_camera:
+        if not measured:
+            ap.error("--set-camera 는 --camera-height 와 --camera-nadir 를 모두 지정해야 합니다")
+        path = Path(args.set_camera)
+        d = yaml.safe_load(path.read_text(encoding="utf-8"))
+        old = (d.get("camera_height_m"), d.get("camera_nadir_xy"), d.get("camera_source", "unknown"))
+        d["camera_height_m"] = float(args.camera_height)
+        d["camera_nadir_xy"] = list(map(float, args.camera_nadir))
+        d["camera_source"] = camera_source
+        path.write_text(yaml.safe_dump(d, sort_keys=False), encoding="utf-8")
+        print(f"이전: height={old[0]}, nadir={old[1]} ({old[2]})")
+        print(f"갱신: height={d['camera_height_m']}, nadir={d['camera_nadir_xy']} ({camera_source}) → {path}")
+        return
     if args.grab:
         grab_frame(args.grab)
         return
@@ -89,6 +114,9 @@ def main() -> None:
         cv2.waitKey(0)
         return
 
+    if not measured:
+        print(f"[주의] 카메라 높이·직하점 미실측 → 시뮬 값 사용 (height={args.camera_height:.4f}, "
+              f"nadir={tuple(args.camera_nadir)}). 실측 후 --set-camera 로 갱신하세요.")
     clicks: list[tuple[float, float]] = []
     win = "click checker corners in order"
 
@@ -125,6 +153,7 @@ def main() -> None:
         "points_px": px.tolist(), "points_base": world.tolist(),
         "rms_error_mm": float(np.sqrt(np.mean(err ** 2))), "max_error_mm": float(err.max()),
         "camera_height_m": float(args.camera_height), "camera_nadir_xy": list(map(float, args.camera_nadir)),
+        "camera_source": camera_source,
     }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
