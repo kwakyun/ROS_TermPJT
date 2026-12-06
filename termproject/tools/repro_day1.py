@@ -277,9 +277,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="빠른 검증 모드 (V1 3시드, 프리셋 2시드)")
     ap.add_argument("--run", default="A_sym_v8")
+    ap.add_argument("--out", default=str(OUT_DIR), help="출력 디렉터리 (기본 reports/repro_day1)")
     args = ap.parse_args()
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(args.out)
+    if not out_dir.is_absolute():
+        out_dir = ROOT / out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
     n_v1 = 3 if args.quick else 10
     n_preset = 2 if args.quick else 5
 
@@ -297,8 +301,8 @@ def main() -> None:
 
     preset_rows: dict[str, list[dict[str, Any]]] = {}
     preset_summaries: dict[str, dict[str, Any]] = {}
-    day1_csv = OUT_DIR / "day1_trace_seed0.csv"
-    planA_csv = OUT_DIR / "day1_planA_trace_seed0.csv"
+    day1_csv = out_dir / "day1_trace_seed0.csv"
+    planA_csv = out_dir / "day1_planA_trace_seed0.csv"
 
     for name in ("ideal", "day1", "day1_planA"):
         print(f"[repro_day1] Running preset '{name}' ({n_preset} seeds)...")
@@ -323,12 +327,12 @@ def main() -> None:
         sweep_rows = run_v3_sweep()
 
     occ_params = load_occlusion_params("recommended")
-    plot_timeline(day1_csv, planA_csv, OUT_DIR / "timeline_day1_vs_real.png")
+    plot_timeline(day1_csv, planA_csv, out_dir / "timeline_day1_vs_real.png")
     write_markdown_table(
-        OUT_DIR / "table.md", v1_summary, parity,
+        out_dir / "table.md", v1_summary, parity,
         preset_summaries, preset_rows, v3_eval, sweep_rows, occ_params,
     )
-    (OUT_DIR / "results.json").write_text(
+    (out_dir / "results.json").write_text(
         json.dumps({
             "v1_summary": v1_summary,
             "v1_rows": v1_rows,
@@ -341,7 +345,7 @@ def main() -> None:
         }, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
-    print(f"[repro_day1] Done. Outputs written to {OUT_DIR}")
+    print(f"[repro_day1] Done. Outputs written to {out_dir}")
 
 
 if __name__ == "__main__":

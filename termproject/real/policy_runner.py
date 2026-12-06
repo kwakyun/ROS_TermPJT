@@ -35,6 +35,20 @@ from pickplace.env import DEFAULT_MODEL  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # noqa: E402
 
+try:
+    from real.recovery import RecoveryWrapper  # noqa: E402
+except ImportError:
+    from .recovery import RecoveryWrapper  # noqa: E402
+
+
+CSV_HEADER = [
+    "t", *[f"q_{n}" for n in JOINT_NAMES], "cube_visible", "cube_x", "cube_y",
+    "cube_yaw", "est_x", "est_y", "est_z", "grasped_est",
+    "a_dx", "a_dy", "a_dz", "a_dyaw", "a_grip", *[f"tgt_{n}" for n in JOINT_NAMES],
+    "ik_error", "vision_frozen", "hold_close", "trim_lift", "trim_elbow",
+    "trim_pan", "trim_wflex", "trim_wroll", "recovery_state", "recovery_count",
+]
+
 
 class RealRunnerAdapter:
     """실물 제어 보정 어댑터(ROS 비의존): 적분 트림·가림 고정·닫힘 대기·그리퍼 오프셋."""
@@ -50,12 +64,14 @@ class RealRunnerAdapter:
         self.trim_ki = float(rn_cfg.get("trim_ki", 0.0))
         self.trim_max = float(rn_cfg.get("trim_max_rad", 0.12))
         self.trim_dz = float(rn_cfg.get("trim_deadzone_rad", 0.005))
+        self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
         self.freeze_dist = float(rn_cfg.get("freeze_vision_dist_m", 0.0))
         self.freeze_max_z = float(rn_cfg.get("freeze_vision_max_z_m", 0.065))
         raw_hold = rn_cfg.get("close_hold_q_rad", None)
         self.close_hold_q = None if raw_hold is None else float(raw_hold)
         self.close_hold_max_s = float(rn_cfg.get("close_hold_max_s", 1.3))
         self.close_stall_s = float(rn_cfg.get("close_hold_stall_s", 0.25))
+        self.close_hold_open_thresh = float(rn_cfg.get("close_hold_open_thresh", 0.0))
         self.ready_step_rad = float(rn_cfg.get("ready_step_rad", 0.15))
         self.max_jump = float(rn_cfg["max_target_jump_rad"])
         self.step_lim_arm = np.asarray(core.cfg["robot"]["max_joint_vel_rad_s"][:5], dtype=float) * core.dt
@@ -65,6 +81,9 @@ class RealRunnerAdapter:
         self.core.reset()
         self.q_trim = np.zeros(len(JOINT_NAMES), dtype=float)
         self.q_exp_prev = None
+        self._q_prev_meas = None
+        self._last_a_dz = 0.0
+        self._saw_fresh_det = False
         self.close_hold_t0 = None
         self.close_hold_arm_q = None
         self.close_last_g = None
@@ -91,27 +110,33 @@ class RealRunnerAdapter:
 
     def step(self, t: float, q_meas_pol: np.ndarray, cxy, cyaw):
         q_meas = np.asarray(q_meas_pol, dtype=float)
-        if self.trim_ki > 0.0 and self.trim_max > 0.0 and self.q_exp_prev is not None:
-            shortfall = self.q_exp_prev - q_meas[:5]
-            for idx in range(5):
-                if abs(shortfall[idx]) > self.trim_dz:
-                    rate = self.trim_ki * (2.0 if shortfall[idx] * self.q_trim[idx] < 0.0 else 1.0)
-                    self.q_trim[idx] = float(np.clip(self.q_trim[idx] + rate * shortfall[idx] * self.core.dt,
-                                                     -self.trim_max, self.trim_max))
+        gp = self.kin.fk(q_meas)["grasp_point"]
 
         cxy_eff, cyaw_eff = cxy, cyaw
         vision_frozen = False
-        if self.freeze_dist > 0.0 and cxy is not None and not self.core.grip_closed_cmd and self.core.estimator.xy is not None:
-            gp = self.kin.fk(q_meas)["grasp_point"]
+        if (
+            self.freeze_dist > 0.0
+            and cxy is not None
+            and self._saw_fresh_det
+            and not self.core.grip_closed_cmd
+            and self.core.estimator.xy is not None
+        ):
             if np.linalg.norm(gp[:2] - self.core.estimator.xy) < self.freeze_dist and gp[2] < self.freeze_max_z:
                 cxy_eff, cyaw_eff = None, None
                 vision_frozen = True
+        if cxy is not None:
+            self._saw_fresh_det = True
 
         q_target, action, info = self.core.step(q_meas, cxy_eff, cyaw_eff)
 
         hold_close = False
         if self.close_hold_q is not None:
-            if action[4] <= 0.0:
+            should_reset = (
+                action[4] <= self.close_hold_open_thresh
+                if self.close_hold_t0 is not None
+                else action[4] <= 0.0
+            )
+            if should_reset:
                 self.close_hold_t0 = None
                 self.close_hold_arm_q = None
                 self.close_last_g = None
@@ -121,15 +146,16 @@ class RealRunnerAdapter:
                 g_now = float(q_meas[self.grip_idx])
                 if self.close_hold_t0 is None:
                     self.close_hold_t0 = float(t)
-                    self.close_hold_arm_q = q_target[:5].copy()
+                    self.close_hold_arm_q = q_meas[:5].copy()
                     self.close_last_g = g_now
                     self.close_stall_acc = 0.0
                     self.close_hold_done = False
-                if abs(g_now - self.close_last_g) < 0.008:
-                    self.close_stall_acc += self.core.dt
                 else:
-                    self.close_stall_acc = 0.0
-                    self.close_last_g = g_now
+                    if abs(g_now - self.close_last_g) < 0.008:
+                        self.close_stall_acc += self.core.dt
+                    else:
+                        self.close_stall_acc = 0.0
+                        self.close_last_g = g_now
                 elapsed = float(t) - self.close_hold_t0
                 if (g_now <= self.close_hold_q or elapsed >= self.close_hold_max_s
                         or (elapsed >= 0.30 and self.close_stall_acc >= self.close_stall_s)):
@@ -139,7 +165,31 @@ class RealRunnerAdapter:
                     q_target[:5] = self.close_hold_arm_q
                     hold_close = True
 
-        self.q_exp_prev = q_meas[:5] + np.clip(q_target[:5] - q_meas[:5], -self.step_lim_arm, self.step_lim_arm)
+        if not hold_close and self.trim_ki > 0.0 and self.trim_max > 0.0 and self.q_exp_prev is not None:
+            floor_block = (
+                self.floor_anti_windup_z_m > 0.0
+                and gp[2] <= self.floor_anti_windup_z_m
+                and self._q_prev_meas is not None
+                and float(np.max(np.abs(q_meas[:5] - self._q_prev_meas))) < 1e-3
+                and self._last_a_dz < -0.1
+            )
+            shortfall = self.q_exp_prev - q_meas[:5]
+            for idx in range(5):
+                if abs(shortfall[idx]) > self.trim_dz:
+                    is_rewind = shortfall[idx] * self.q_trim[idx] < 0.0
+                    if floor_block and not is_rewind:
+                        continue
+                    rate = self.trim_ki * (2.0 if is_rewind else 1.0)
+                    self.q_trim[idx] = float(np.clip(self.q_trim[idx] + rate * shortfall[idx] * self.core.dt,
+                                                     -self.trim_max, self.trim_max))
+
+        if hold_close:
+            self.q_exp_prev = q_meas[:5].copy()
+        else:
+            self.q_exp_prev = q_meas[:5] + np.clip(q_target[:5] - q_meas[:5], -self.step_lim_arm, self.step_lim_arm)
+
+        self._q_prev_meas = q_meas[:5].copy()
+        self._last_a_dz = float(action[2])
 
         q_cmd = q_target.copy()
         q_cmd[:5] += self.q_trim[:5]
@@ -164,6 +214,7 @@ def main() -> None:
     core = PolicyCore(cfg, kin, model)
     q_ready = ready_pose(cfg, kin)
     adapter = RealRunnerAdapter(core, kin, q_ready, rn)
+    runner = RecoveryWrapper(adapter, rn)
     sim_hz = 1.0 / core.dt
     if abs(sim_hz - rn["rate_hz"]) > 1e-6:
         raise ValueError(f"rate_hz({rn['rate_hz']}) must equal simulation control rate ({sim_hz})")
@@ -194,18 +245,20 @@ def main() -> None:
             self.t0 = 0.0
             self.log = None
             self.trial = 0
+            self.last_recovery_state = "POLICY"
             self.create_timer(1.0 / rn["rate_hz"], self.tick)
             self.get_logger().info(
                 f"policy {run}/policy_{rn['which']}.zip loaded, obs={cfg['observation']['variant']}, "
                 f"gripper_offset={adapter.grip_off:+.3f}, trim_ki={adapter.trim_ki:.2f}, "
-                f"freeze_dist={adapter.freeze_dist:.3f}, close_hold_q={adapter.close_hold_q}"
+                f"freeze_dist={adapter.freeze_dist:.3f}, close_hold_q={adapter.close_hold_q}, "
+                f"recovery={runner.recovery_enabled}"
             )
 
         # ---------------- 입력
         def on_joint(self, msg: JointState) -> None:
             pos = dict(zip(msg.name, msg.position))
             if all(n in pos for n in JOINT_NAMES):
-                self.q = adapter.raw_to_policy_q([pos[n] for n in JOINT_NAMES])
+                self.q = runner.raw_to_policy_q([pos[n] for n in JOINT_NAMES])
                 self.q_time = time.monotonic()
 
         def on_cube(self, msg: Float64MultiArray) -> None:
@@ -216,7 +269,7 @@ def main() -> None:
 
         # ---------------- 출력
         def send(self, q: np.ndarray, step_limit: float | None = None) -> None:
-            q_raw = adapter.policy_to_raw_q(q, q_meas_pol=self.q, step_limit=step_limit)
+            q_raw = runner.policy_to_raw_q(q, q_meas_pol=self.q, step_limit=step_limit)
             m = JointState()
             m.header.stamp = self.get_clock().now().to_msg()
             m.name = list(JOINT_NAMES)
@@ -226,7 +279,8 @@ def main() -> None:
         # ---------------- 서비스
         def srv_ready(self, req, res):
             self.finish("ready requested")
-            adapter.reset()
+            runner.reset()
+            self.last_recovery_state = "POLICY"
             if self.q is None or time.monotonic() - self.q_time > rn["joint_timeout_s"]:
                 self.moving_ready = False
                 self.send(q_ready)
@@ -234,7 +288,7 @@ def main() -> None:
                 return res
             self.ready_t0 = time.monotonic()
             self.moving_ready = True
-            self.send(q_ready, step_limit=adapter.ready_step_rad)
+            self.send(q_ready, step_limit=runner.ready_step_rad)
             res.success, res.message = True, "ramping to ready pose (gripper open)"
             return res
 
@@ -246,17 +300,19 @@ def main() -> None:
             if np.max(np.abs(self.q[:5] - q_ready[:5])) > 0.08:
                 res.success, res.message = False, "robot is not at ready pose: call /pickplace/ready first"
                 return res
-            adapter.reset()
+            if rn.get("require_cube_on_start", False):
+                if self.cube is None or time.monotonic() - self.cube_time > rn["cube_timeout_s"]:
+                    res.success, res.message = False, "no fresh /cube_obs: verify cube visibility before start"
+                    return res
+            runner.reset()
+            self.last_recovery_state = "POLICY"
             self.trial += 1
             log_dir = ROOT / rn["log_dir"]
             log_dir.mkdir(parents=True, exist_ok=True)
             path = log_dir / f"{datetime.now():%Y%m%d_%H%M%S}_trial{self.trial}.csv"
             self.log_file = path.open("w", newline="")
             self.log = csv.writer(self.log_file)
-            self.log.writerow(["t", *[f"q_{n}" for n in JOINT_NAMES], "cube_visible", "cube_x", "cube_y",
-                               "cube_yaw", "est_x", "est_y", "est_z", "grasped_est",
-                               "a_dx", "a_dy", "a_dz", "a_dyaw", "a_grip", *[f"tgt_{n}" for n in JOINT_NAMES],
-                               "ik_error", "vision_frozen", "hold_close", "trim_lift", "trim_elbow"])
+            self.log.writerow(CSV_HEADER)
             self.t0 = time.monotonic()
             self.running = True
             res.success, res.message = True, f"trial {self.trial} started, log {path.name}"
@@ -287,9 +343,9 @@ def main() -> None:
                     self.moving_ready = False
                     self.get_logger().warn("ready ramp aborted: joint state timeout")
                     return
-                self.send(q_ready, step_limit=adapter.ready_step_rad)
+                self.send(q_ready, step_limit=runner.ready_step_rad)
                 if ((np.max(np.abs(self.q[:5] - q_ready[:5])) <= 0.05
-                        and abs(self.q[adapter.grip_idx] - q_ready[adapter.grip_idx]) <= 0.12)
+                        and abs(self.q[runner.grip_idx] - q_ready[runner.grip_idx]) <= 0.12)
                         or (now - self.ready_t0 >= 8.0)):
                     self.moving_ready = False
                     self.get_logger().info("ready pose reached")
@@ -305,7 +361,14 @@ def main() -> None:
                 return
             fresh = self.cube is not None and now - self.cube_time <= rn["cube_timeout_s"]
             cxy, cyaw = (self.cube if fresh else (None, None))
-            q_cmd, q_target, action, info, meta = adapter.step(t, self.q, cxy, cyaw)
+            q_cmd, q_target, action, info, meta = runner.step(t, self.q, cxy, cyaw)
+            rec_state = meta.get("recovery_state", "POLICY")
+            if rec_state != self.last_recovery_state:
+                self.get_logger().info(
+                    f"recovery state: {self.last_recovery_state} -> {rec_state} "
+                    f"(count={int(meta.get('recovery_count', 0))}, trigger={meta.get('recovery_trigger')})"
+                )
+                self.last_recovery_state = rec_state
             self.send(q_cmd)
             if self.log:
                 e = info["cube_est"]
@@ -315,7 +378,9 @@ def main() -> None:
                                    *np.round(e, 4), int(info["grasped_est"]), *np.round(action, 3),
                                    *np.round(q_target, 4), round(info["ik_error"] * 1000, 2),
                                    int(meta["vision_frozen"]), int(meta["hold_close"]),
-                                   round(float(qt[1]), 4), round(float(qt[2]), 4)])
+                                   round(float(qt[1]), 4), round(float(qt[2]), 4),
+                                   round(float(qt[0]), 4), round(float(qt[3]), 4), round(float(qt[4]), 4),
+                                   meta.get("recovery_state", "POLICY"), int(meta.get("recovery_count", 0))])
 
     rclpy.init(args=ros_args)
     node = PolicyRunner()

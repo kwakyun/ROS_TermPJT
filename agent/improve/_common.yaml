@@ -1,0 +1,128 @@
+# =====================================================================
+# 모든 개선 에이전트 공통 컨텍스트 (각 모듈 프롬프트 앞에 그대로 붙인다)
+# =====================================================================
+
+background: |
+  ROS 2 + MuJoCo + RL(PPO) 기반 SO-101 계열 로봇팔 단일 큐브 Pick-and-place 텀 프로젝트.
+  블랙박스/화이트박스 테스트(agent/test/, docs/18_블랙박스_화이트박스_테스트_결과.md)를 통해
+  실물 1일차 실패 원인(H1~H4 전원 SUPPORTED)과 Plan A(commit cc8fe18)의 결함 및
+  복구 상태 머신 필수 판정(RECOVERY_REQUIRED: YES)이 확정되었다.
+  이번 개선 사이클의 목적은 2일차 실습실 투입 전에 PC만으로 구현·검증 가능한
+  P0/P1 코드·설정 개선과 B_dr_v8 사전 비교를 병렬 에이전트로 완료하고,
+  수정 전(Before) 대비 수정 후(After) 시뮬레이션 성능을 정량 검증하는 것이다.
+
+baseline_before_fix:   # agent/test/results/A1~A9 및 docs/18 기준 비교값
+  dominant_fault: "servo deadband (0.02/0.04 rad -> off 0.0%, -92.6%p)"
+  real_occlusion_A4:
+    bias_start_m: 0.0339
+    loss_dist_m: 0.0216
+    bias_max_m: 0.0101        # 실측 max 0.0118 m
+    loss_gp_z_m: 0.0301
+  estimator_drift_mm: 17.4895 # 비가시 닫힘 중 표류 후 고정 (A1)
+  close_90pct_time_s: 1.1641  # 1일차 빈 닫힘 90% 시간 (A6)
+  recovery_required: YES      # P3 day1_planA retry_count=0.000, P1(b)+PlanA=0/20 (A7)
+  a8_matrix_before:
+    ideal_off: 0.9259         # 75/81
+    ideal_on: 0.8889          # 72/81
+    day1_off: 0.0000          # 0/81
+    day1_on: 0.3086           # 25/81 (dropped 39.5%, trim +30.9%p, freeze 0.0%p, hold -4.9%p)
+    day1_no_servo_on: 0.6420  # 52/81
+    worst_day1_on: {x_0p330: 0.111, y_p0p060: 0.185, yaw_0deg: 0.074}
+  a7_probe_before:
+    p1_b_planA_off: 0.000     # 0/20 -> recovery ON 9/20 (0.450)
+    p3_day1_planA_db04: 0.450 # 9/20 (bias_max_m=0.0 버그 상태)
+    p3_db015: 0.850           # 17/20 -> recovery ON 18/20 (0.900)
+  known_code_bugs:
+    - "real/policy_runner.py:104-108 — 재시도 열기 시 freeze_vision 이 과거 추정값에 재고정 (High)"
+    - "real/policy_runner.py:124,138-145 — close_hold 중 q_target 포획 및 q_trim 오적분 (Medium)"
+    - "real/policy_runner.py:94-100,142-145 — 바닥/장애물 접촉 시 q_trim anti-windup 부재 (Medium)"
+    - "real/policy_runner.py:125,128-129 — close_hold 첫 스텝 close_stall_acc dt 선누적 (Low)"
+    - "real/cube_detector.py:61-63,75 — max_jump 1프레임 즉시 리셋 및 거부 프레임 초록 박스 표시"
+    - "pickplace/observation.py:51-55 — CubeEstimator.reset() 의 _grasp_yaw_offset 미초기화 (Low)"
+    - "tools/sim_faults.py:431,588-590 — PRESETS['ideal']['bias_max_m']=0.0 병합 덮어쓰기 (Medium)"
+    - "tools/inspect_real_trial.py:146-153 — 구형 권고 문구(freeze 0.07, trim_ki 5.5) 잔존"
+
+interface_contracts:   # 병렬 모듈 간 반드시 일치시켜야 할 공유 인터페이스 계약
+  real_yaml_keys:
+    detector:
+      max_jump_m: 0.03
+      max_jump_reset_frames: 4          # 연속 N프레임 점프/미검출 시에만 prev 리셋
+    runner:
+      run: A_sym_v8
+      which: best
+      trim_ki: 3.0                      # P0 보정 (기존 4.5 -> 3.0; R0-2 실측 후 현장 상향 가능)
+      trim_max_rad: 0.14
+      trim_deadzone_rad: 0.002
+      floor_anti_windup_z_m: 0.012      # 이 고도 이하에서 a_dz < -0.1 & 정지 시 하방 trim 누적 정지
+      freeze_vision_dist_m: 0.045       # P0 보정 (기존 0.06 -> 0.045)
+      freeze_vision_max_z_m: 0.055      # P0 보정 (기존 0.065 -> 0.055)
+      close_hold_q_rad: 0.16            # P0 보정 (기존 0.20 -> 0.16)
+      close_hold_max_s: 1.3
+      close_hold_stall_s: 0.25
+      close_hold_open_thresh: 0.0       # action[4] <= close_hold_open_thresh 시 해제 (기본 0.0 하위호환)
+      require_cube_on_start: true       # /pickplace/start 시 신선한 /cube_obs 확인
+      recovery_enabled: true
+      empty_close_detect_s: 0.3
+      stall_detect_s: 2.5
+      retreat_lift_z_m: 0.08
+      wait_visible_frames: 5
+      max_retries: 3
+  recovery_wrapper:
+    module: "real/recovery.py"
+    class: "RecoveryWrapper(adapter, rn_cfg: dict)"
+    methods:
+      reset: "reset() -> None  # adapter.reset() 포함 복구 상태 초기화"
+      step: "step(t: float, q_meas_pol: np.ndarray, cxy, cyaw) -> tuple[q_cmd, q_target, action, info, meta]"
+    states: ["POLICY", "OPEN", "LIFT_Z08", "MOVE_READY", "WAIT_DETECT"]
+    meta_keys: ["vision_frozen", "hold_close", "q_trim", "recovery_state", "recovery_count", "recovery_trigger"]
+    notes:
+      - "ROS 비의존 순수 파이썬 클래스 (rclpy import 금지)."
+      - "recovery_enabled=False 이면 adapter.step() 을 그대로 통과시키고 recovery_state='POLICY', recovery_count=0, recovery_trigger=None 을 meta 에 덧붙인다."
+      - "WAIT_DETECT 완료 후 adapter.reset() 호출 시 core.steps 는 실제 경과 스텝을 유지해 time_fraction 정합성을 보존한다."
+  csv_columns:
+    # 기존 30개 열 순서/이름을 그대로 유지하고, 끝에 5개 열을 추가해 하위 호환성 100% 보장
+    existing_30:
+      - "t"
+      - "q_shoulder_pan, q_shoulder_lift, q_elbow_flex, q_wrist_flex, q_wrist_roll, q_gripper"
+      - "cube_visible, cube_x, cube_y, cube_yaw, est_x, est_y, est_z, grasped_est"
+      - "a_dx, a_dy, a_dz, a_dyaw, a_grip"
+      - "tgt_shoulder_pan, tgt_shoulder_lift, tgt_elbow_flex, tgt_wrist_flex, tgt_wrist_roll, tgt_gripper"
+      - "ik_error, vision_frozen, hold_close, trim_lift, trim_elbow"
+    appended_5:
+      - "trim_pan, trim_wflex, trim_wroll, recovery_state, recovery_count"
+
+environment:
+  run_from: "WSL Ubuntu (Windows 쪽 Python 에는 mujoco 없음)"
+  command_prefix: >-
+    wsl -e bash -lc 'cd /mnt/c/WorkSpace/ROS_TermPJT/termproject && export PYTHONPATH=$PWD
+    && MUJOCO_GL=glfw ~/termproject/.venv/bin/python -m <module> <args>'
+  powershell_quoting_warning: "Windows PowerShell 5.1 에서 wsl -e bash -lc '...' 호출 시 작은따옴표 안에 큰따옴표(\")를 절대 넣지 말 것. Here-string 도 파이프하지 말 것."
+  rendering: "MUJOCO_GL=glfw 사용"
+  cpu_cores: 14
+  parallel_workers_hint: "동일 wave 에서 다른 에이전트와 병렬 실행 중인 멀티프로세싱 스크립트는 --workers 8 을 기본으로 사용한다."
+  no_pytest: "venv 에 pytest 없음. 새 패키지 설치 금지. 테스트는 `python -m tests.<name>` 의 __main__ 러너 스타일"
+  ros: "ROS 2 는 실습실 PC/Jetson 에서만 사용 가능. 오프라인 모듈/테스트 코드는 최상위에서 rclpy 를 import 하지 말 것(rclpy 는 main() 안에서만)"
+
+rules:
+  - "file_ownership(00_orchestrator.yaml)에서 자기에게 배정된 파일만 생성/수정한다. 동일 wave 내 충돌을 절대 일으키지 마라."
+  - "agent/test/ 아래 파일, pickplace/controller.py, pickplace/env.py, pickplace/kinematics.py, models/, runs/ 는 읽기 전용이다."
+  - "모든 수치는 실제로 수정·실행해서 얻은 값만 보고한다. 실행 못 한 항목은 NOT_RUN 과 사유를 적는다."
+  - "실행 시간이 긴 시뮬레이션 검증은 --quick 으로 먼저 확인한 뒤 전체 실행한다."
+  - "git commit/push 는 하지 않는다."
+  - "사용자/팀원 개인정보(이름, 이메일, 홈 디렉터리 절대경로)를 산출물에 쓰지 않는다. 경로는 ~/ 또는 저장소 상대경로로 쓴다."
+
+report_format: |
+  agent/improve/results/<id>.md 를 아래 형식으로 작성한다 (다른 에이전트가 기계적으로 읽을 수 있게 제목 고정).
+  # <id> <모듈 이름>
+  ## status
+  PASS | PARTIAL | FAIL | BLOCKED  (한 줄 사유)
+  ## changes
+  수정한 파일, 함수/줄, 변경 요약
+  ## verification
+  실행한 테스트/검증 명령과 PASS/FAIL 결과
+  ## key_numbers
+  다음 wave 가 그대로 쓸 수 있는 수치/계약 확인을 YAML 코드 블록으로
+  ## artifacts
+  생성/수정한 파일 목록과 실행 명령
+  ## residual_risks
+  남아 있는 위험, 한계, 다음 wave 또는 실습 당일 확인 필요 항목

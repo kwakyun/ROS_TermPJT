@@ -52,6 +52,7 @@ class CubeEstimator:
         self.xy = None
         self.yaw = 0.0
         self._grasp_offset = None
+        self._grasp_yaw_offset = 0.0
         self.visible = False
 
     def update(self, meas_xy, meas_yaw, grasped: bool, grasp_point: np.ndarray,

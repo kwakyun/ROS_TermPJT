@@ -1,0 +1,59 @@
+id: I3
+name: "cube_detector.py 및 vision.py 오검출/디버그 시각화 개선"
+wave: 1
+type: implementation
+depends_on: []
+priority: P1
+
+objective: |
+  termproject/real/cube_detector.py 와 termproject/real/vision.py 의 현장 디버깅·안정성 문제를 개선한다:
+  1) max_jump_m 1프레임 초과만으로 self.prev 를 즉시 리셋하던 문제 → 연속 N프레임(max_jump_reset_frames) 확인 후 리셋.
+  2) workspace_xy / max_jump_m 로 거부된 오검출도 /cube_debug 에 초록 박스로 그려지던 문제 → 빨간 거부 오버레이 표시.
+  3) ROS 비의존 CubeTrackFilter 클래스로 필터 로직 분리 및 `tests/test_detector.py` 단위 시험 작성.
+
+read_first:
+  - termproject/real/cube_detector.py
+  - termproject/real/vision.py
+  - termproject/real/config/real.yaml
+  - agent/improve/_common.yaml
+
+deliverables:
+  - termproject/real/cube_detector.py
+  - termproject/real/vision.py
+  - termproject/tests/test_detector.py
+  - agent/improve/results/I3.md
+
+changes_required:
+  1_vision_draw_detection:
+    file: termproject/real/vision.py
+    spec: |
+      - `draw_detection(bgr: np.ndarray, det: Optional[CubeDetection], reject_reason: Optional[str] = None) -> np.ndarray` 로 시그니처를 하위 호환 확장한다.
+      - `det is None` 이면 기존처럼 `"no cube"` (또는 `reject_reason` 이 있으면 함께) 빨간 텍스트 출력.
+      - `det is not None` 이고 `reject_reason` 이 None 이 아니면:
+        윤곽(`det.corners_px`)을 빨간색 `(0, 0, 255)` 으로 그리고 `REJECTED({reject_reason}): x=... y=...` 텍스트를 출력한다.
+      - `reject_reason is None` 이면 기존 초록 박스 동작과 100% 동일해야 한다.
+  2_cube_detector_filter:
+    file: termproject/real/cube_detector.py
+    spec: |
+      - ROS 비의존 클래스 `CubeTrackFilter(det_cfg: dict)` 를 `cube_detector.py` 상단(rclpy import 밖)에 구현한다:
+        - `max_jump_reset_frames = int(det_cfg.get("max_jump_reset_frames", 4))`
+        - `update(det: Optional[CubeDetection]) -> tuple[Optional[tuple[float, float, float]], Optional[str]]` (또는 `(valid, xy, yaw, reject_reason)`):
+          * `det is None`: `self.miss_streak += 1` (`miss_streak >= max_jump_reset_frames` 이면 `self.prev = None`), 반환 `(False, None, "no_det")`
+          * `workspace_xy` 밖: `valid=False`, `reject_reason="workspace"`, `self.prev` 유지 (일시 작업판 밖 오검출로 트랙 깨지지 않게)
+          * `max_jump_m` 초과: `self.jump_streak += 1`. `jump_streak < max_jump_reset_frames` 이면 `valid=False`, `reject_reason="jump"`, `self.prev` 유지.
+            연속 `jump_streak >= max_jump_reset_frames` 프레임 이상 같은 새 영역으로 이동이 지속되면 실제 큐브 이동(또는 초기화 필요)으로 보고 `self.prev = None`, `jump_streak = 0` 후 다음(또는 현재) 프레임에서 새 트랙 시작 가능하게 설계(설계 선택 및 테스트 명시).
+          * 유효 통과 시: `jump_streak = 0`, `miss_streak = 0`, `smoothing_alpha` 평활 적용 및 `self.prev` 갱신.
+      - `CubeDetector.on_image()` 는 `CubeTrackFilter` 를 호출하고 `draw_detection(img, det_raw, reject_reason=reason)` 으로 `/cube_debug` 를 발행한다.
+      - 기존 `rclpy` import 는 `main()` 내부에만 둔다.
+
+test_cases:
+  - "D1: workspace_xy 밖 검출 차단 및 prev 유지, reject_reason='workspace'"
+  - "D2: 단일 스파이크(max_jump_m 초과 1~2프레임) 차단 시 prev 유지 → 다음 정상 프레임 즉시 복귀"
+  - "D3: 연속 max_jump_reset_frames(4) 이상 새 위치 검출 시 트랙 리셋 후 새 위치 추종"
+  - "D4: smoothing_alpha(0.6) 지수 평활 검증"
+  - "D5: vision.draw_detection() 정상(초록) vs 거부(빨강 + REJECTED 텍스트) 이미지 출력 검증"
+  - "D6: ROS 없이 `from real.cube_detector import CubeTrackFilter` import 확인"
+
+acceptance_criteria:
+  - "`python -m tests.test_detector` 전 항목 PASS"
+  - "기존 `tools.check_vision_sim --n 1` 도 회귀 없이 정상 통과"

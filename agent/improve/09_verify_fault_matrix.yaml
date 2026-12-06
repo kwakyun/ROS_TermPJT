@@ -1,0 +1,64 @@
+id: I9
+name: "수정 후 블랙박스 결함 매트릭스 재검증 (A8 Before/After 및 B_dr_v8 결합)"
+wave: 3
+type: verification
+depends_on: [I7, I5, I6]
+priority: P0 + P1
+
+objective: |
+  수정된 코드(`RealRunnerAdapter` P0 수정 + `real/recovery.py` + `real/config/real.yaml` + `sim_faults.py`) 가
+  A8 블랙박스 결함 매트릭스 전체 및 취약 경계 구간(`x=0.330`, `y=+0.060`, `yaw=0°`) 의
+  성공률과 낙하율(`dropped 39.5%`)을 얼마나 개선하는지 Before(A8) vs After 로 정량 검증한다.
+  또한 I6 에서 `B_dr_v8` 이 우세한 결과가 나왔다면 `B_dr_v8 + 수정된 Plan A + Recovery` 도 함께 검증한다.
+
+read_first:
+  - agent/improve/_common.yaml
+  - agent/test/results/A8.md
+  - agent/improve/results/I5.md
+  - agent/improve/results/I6.md
+  - agent/improve/results/I7.md
+  - termproject/tools/sim_fault_matrix.py
+  - termproject/tools/sim_faults.py
+  - termproject/real/config/real.yaml
+
+deliverables:
+  - termproject/tools/verify_matrix_post.py   # 인자: --quick, --resume, --workers (기본 8), --out
+  - termproject/reports/fault_matrix_post/results.jsonl
+  - termproject/reports/fault_matrix_post/table.md
+  - termproject/reports/fault_matrix_post/before_after_heatmap.png
+  - agent/improve/results/I9.md
+
+matrix_spec:
+  faults:
+    - ideal
+    - occ_real
+    - bias_10mm
+    - deadband_0.02
+    - deadband_0.04
+    - day1
+    - day1_no_occ
+    - day1_no_servo
+  configs:
+    - off                     # 보정/복구 모두 끔 (기준)
+    - planA_fixed             # 수정된 RealRunnerAdapter + 수정된 real.yaml (recovery OFF)
+    - planA_fixed_recovery    # 수정된 RealRunnerAdapter + 수정된 real.yaml + real/recovery.py (recovery ON)
+  policies:
+    - A_sym_v8                # 필수 (A8 과 직접 Before/After 비교)
+    - B_dr_v8                 # I6 결과상 유망하면 day1 / occ_real / bias_10mm / ideal × planA_fixed_recovery 추가 비교
+  starts:
+    x: [0.270, 0.300, 0.330]
+    y: [-0.060, 0.000, 0.060]
+    yaw_deg: [0, 30, 45]      # A8 과 동일 27 starts × 2~3 seeds (시간 여유에 따라 3 seeds 우선, 필요 시 2 seeds 또는 yaw {0,45} 조정 및 기록)
+  execution_rules:
+    - "`--quick` 으로 먼저 동작 및 셀당 소요시간을 측정한다."
+    - "Wave 3 에서 I8 과 병렬 실행 중이므로 `--workers 8` 을 사용하고 `--resume` 가능하게 jsonl 로 즉시 저장한다."
+
+analysis_required:
+  - "A8 Before(`day1+on 30.9%`, `dropped 39.5%`) vs After(`planA_fixed`, `planA_fixed_recovery`) 성공률·낙하율·재시도율 변화"
+  - "`ideal` 부작용(`88.9%` vs `92.6%`) 해소 여부 및 `hold`/`freeze` 기여도 재측정"
+  - "취약 경계(`x=0.330` `11.1%`, `y=+0.060` `18.5%`, `yaw=0°` `7.4%`) 회복률"
+  - "`A_sym_v8` vs `B_dr_v8` (수정된 Plan A + Recovery 결합 시) 최종 비교"
+
+acceptance_criteria:
+  - "`--quick` 확인 후 전체 실행 완료 및 Before/After 비교표·히트맵 생성"
+  - "day1 + planA_fixed 와 day1 + planA_fixed_recovery 성공률/낙하율이 key_numbers 에 명시됨"

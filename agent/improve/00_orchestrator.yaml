@@ -1,0 +1,86 @@
+# =====================================================================
+# 실습 전 개선(P0/P1 + B_dr_v8 비교 + 사후 검증) — 멀티 에이전트 오케스트레이션
+# =====================================================================
+# 사용법 (오케스트레이터 = 사람 또는 메인 에이전트)
+#   1) 모든 에이전트에게 agent/improve/_common.yaml 전체 + 자기 모듈 yaml 전체를 프롬프트로 준다.
+#   2) wave 순서대로 실행한다. 같은 wave 안의 에이전트는 병렬 실행 가능
+#      (file_ownership 이 wave 내에서 겹치지 않도록 설계됨).
+#   3) 각 에이전트는 agent/improve/results/<id>.md 에 보고서를 남긴다.
+#      다음 wave 는 앞 wave 보고서를 입력으로 읽는다.
+#   4) wave 게이트(gate)를 통과하지 못하면 다음 wave 를 시작하지 않고 수정/재실행한다.
+# =====================================================================
+
+version: 1
+project: "7조 Advanced Pick-and-place — 실습 전 P0/P1 코드·설정 개선 및 폐루프 재검증"
+common_prompt: agent/improve/_common.yaml
+results_dir: agent/improve/results
+
+waves:
+  - wave: 1
+    description: "서로 파일 소유권이 겹치지 않는 핵심 버그 수정, 복구 모듈 구현, 설정/도구 갱신, B_dr_v8 사전 비교"
+    parallel: true
+    agents:
+      - {id: I1, file: agent/improve/01_adapter_core_fix.yaml}
+      - {id: I2, file: agent/improve/02_recovery_module.yaml}
+      - {id: I3, file: agent/improve/03_detector_vision_fix.yaml}
+      - {id: I4, file: agent/improve/04_config_inspector_estimator.yaml}
+      - {id: I5, file: agent/improve/05_sim_harness_fix.yaml}
+      - {id: I6, file: agent/improve/06_policy_compare_b_dr.yaml}
+    gate: |
+      - I1: RealRunnerAdapter 의 close_hold(q_meas 포획 + q_trim 동결 + 첫 틱 stall 분리), freeze_vision(리셋 후 새 검출 가드), 바닥 anti-windup, PolicyRunner 시작 가시성 경고/확장 로그 구현 및 문법/import 확인.
+      - I2: real/recovery.py 구현 및 `python -m tests.test_recovery` 전 항목 PASS.
+      - I3: real/cube_detector.py + real/vision.py 보강 및 `python -m tests.test_detector` 전 항목 PASS.
+      - I4: real/config/real.yaml P0 파라미터 반영, tools/inspect_real_trial.py 갱신 및 1일차 CSV 정상 파싱 확인, pickplace/observation.py 수정 후 `python -m tests.test_estimator` PASS.
+      - I5: tools/sim_faults.py bias_max_m=None 수정 + use_recovery 훅 구현, V1(>=8/10) 및 V2(parity<=1e-5) 통과.
+      - I6: A_sym_v8 vs B_dr_v8 결함 비교표 및 정책 추천안이 reports/policy_compare/ 에 생성됨.
+
+  - wave: 2
+    description: "PolicyRunner 와 RecoveryWrapper 통합 + 단위 시험 갱신 + 전체 오프라인 회귀 게이트"
+    parallel: false
+    agents:
+      - {id: I7, file: agent/improve/07_integration_and_units.yaml, depends_on: [I1, I2, I3, I4, I5]}
+    gate: |
+      - I7: PolicyRunner <-> RecoveryWrapper 통합 완료, `tests.test_adapter` 갱신 포함 오프라인 전체 테스트
+            (test_estimator, test_adapter, test_recovery, test_detector, test_success_rules, R0 도구 3종 --selftest)
+            전부 PASS 및 sim_faults use_recovery=True 스모크 테스트 통과.
+
+  - wave: 3
+    description: "수정된 코드·설정 기준 폐루프 재검증 (A7 재현 Probe vs A8 핵심 Matrix)"
+    parallel: true
+    agents:
+      - {id: I8, file: agent/improve/08_verify_policy_probe.yaml, depends_on: [I7, I5]}
+      - {id: I9, file: agent/improve/09_verify_fault_matrix.yaml, depends_on: [I7, I5, I6]}
+    gate: |
+      - I8: 수정 후 P1(b)+PlanA 및 P3(db=0.04, db=0.015, joint_db) 에서 recovery OFF vs ON 정량 비교표 생성.
+      - I9: 수정 후 핵심 결함 × 구성(off / planA_fixed / planA_fixed+recovery) 및 경계 취약구간 Before/After 비교표·히트맵 생성.
+
+  - wave: 4
+    description: "Before/After 결과 종합, 최종 정책/파라미터 확정, 실습 당일 절차서(docs/17) 동기화"
+    parallel: false
+    agents:
+      - {id: I10, file: agent/improve/10_final_readiness.yaml, depends_on: [I1, I2, I3, I4, I5, I6, I7, I8, I9]}
+
+# 파일 소유권 표 (동일 wave 내 병렬 충돌 원천 차단; Wave 2 I7 만 Wave 1 완료 후 policy_runner.py 후속 통합)
+file_ownership:
+  I1:  [termproject/real/policy_runner.py, agent/improve/results/I1.md]
+  I2:  [termproject/real/recovery.py, termproject/tests/test_recovery.py, agent/improve/results/I2.md]
+  I3:  [termproject/real/cube_detector.py, termproject/real/vision.py, termproject/tests/test_detector.py, agent/improve/results/I3.md]
+  I4:  [termproject/real/config/real.yaml, termproject/tools/inspect_real_trial.py, termproject/pickplace/observation.py, agent/improve/results/I4.md]
+  I5:  [termproject/tools/sim_faults.py, termproject/tools/repro_day1.py, termproject/reports/repro_day1_fixed/, agent/improve/results/I5.md]
+  I6:  [termproject/tools/compare_policies_faults.py, termproject/reports/policy_compare/, agent/improve/results/I6.md]
+  I7:  [termproject/real/policy_runner.py, termproject/tests/test_adapter.py, agent/improve/results/I7.md]
+  I8:  [termproject/tools/verify_recovery_post.py, termproject/reports/policy_probe_post/, agent/improve/results/I8.md]
+  I9:  [termproject/tools/verify_matrix_post.py, termproject/reports/fault_matrix_post/, agent/improve/results/I9.md]
+  I10: [docs/19_실습전_개선_및_검증_결과.md, docs/17_실습당일_센서구동기_시험절차.md, agent/improve/results/I10.md]
+
+launch_prompt_template: |
+  너는 멀티 에이전트 개선 팀의 에이전트 {id} 이다.
+  아래 [공통 컨텍스트]와 [모듈 지시]를 끝까지 읽고 그대로 수행하라.
+  file_ownership 에서 너에게 배정된 파일만 만들거나 수정할 수 있다.
+  끝나면 agent/improve/results/{id}.md 를 _common.yaml 의 report_format 대로 작성하라.
+
+  [공통 컨텍스트]
+  {contents of agent/improve/_common.yaml}
+
+  [모듈 지시]
+  {contents of agent/improve/{file}}

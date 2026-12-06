@@ -1,0 +1,55 @@
+id: I5
+name: "sim_faults.py bias_max_m 병합 버그 수정 + use_recovery 훅 + 기준선 재측정"
+wave: 1
+type: infrastructure
+depends_on: []
+priority: P0
+
+objective: |
+  A8 에서 발견된 `tools/sim_faults.py` 의 `PRESETS["ideal"]["bias_max_m"]=0.0` 병합 덮어쓰기 버그를 수정해
+  `PRESETS["day1"]` / `PRESETS["day1_planA"]` 가 `occlusion_model.yaml` 의 `real.bias_max_m (0.0101)` 을
+  정확히 사용하도록 고친다. 또한 Wave 3 재검증이 `RecoveryWrapper` 를 바로 연결할 수 있도록 `use_recovery` 훅을 추가하고,
+  수정된 하네스 기준으로 `repro_day1.py` 를 재실행해 `reports/repro_day1_fixed/` 에 기록한다.
+
+read_first:
+  - agent/improve/_common.yaml
+  - termproject/tools/sim_faults.py
+  - termproject/tools/repro_day1.py
+  - termproject/reports/occlusion/occlusion_model.yaml
+  - agent/test/results/A5.md
+  - agent/test/results/A8.md
+
+deliverables:
+  - termproject/tools/sim_faults.py
+  - termproject/tools/repro_day1.py
+  - termproject/reports/repro_day1_fixed/
+  - agent/improve/results/I5.md
+
+changes_required:
+  1_fix_bias_max_merge:
+    file: termproject/tools/sim_faults.py
+    spec: |
+      - `PRESETS["ideal"]["bias_max_m"] = None` (기존 `0.0` 에서 변경; `occlusion="none"` 이므로 ideal 동작은 동일)
+      - `PRESETS["day1"]["bias_max_m"] = None` 및 `PRESETS["day1_planA"]["bias_max_m"] = None` 명시
+      - 검증: `build_fault_components(PRESETS["day1"])` 가 생성하는 `CameraModel.bias_max_m` 가
+        `occlusion_model.yaml` 의 `real.bias_max_m (0.0101)` 과 정확히 일치해야 한다.
+  2_add_use_recovery_hook:
+    file: termproject/tools/sim_faults.py
+    spec: |
+      - `run_episode(..., use_recovery: bool = False)` 파라미터를 추가한다(기존 기본값 `False` 로 하위 호환 100% 유지).
+      - `use_recovery=True` 일 때:
+        * 함수 내부에서 지연 import (`from real.recovery import RecoveryWrapper`) 하여 Wave 1 중 I2 와 독립적으로 작성 가능하게 한다.
+        * `runner_obj = RecoveryWrapper(adapter, acfg)` 로 감싸 `runner_obj.step(...)` 호출 및 `runner_obj.reset()` 수행.
+        * 반환 dict 에 `recovery_count` (`int(meta.get("recovery_count", 0))` 최대값) 및 `recovery_triggers` (`list[str]`) 추가.
+        * `use_recovery=False` 일 때는 `recovery_count: 0`, `recovery_triggers: []` 로 키 일관성 유지.
+      - CSV trace 기록 옵션(`trace_path`)에서도 `meta.get("recovery_state", "POLICY")` / `meta.get("recovery_count", 0)` 를 기록할 수 있게 지원(선택/하위호환).
+  3_repro_day1_fixed:
+    file: termproject/tools/repro_day1.py
+    spec: |
+      - 출력 디렉터리 옵션(`--out`, 기본 `reports/repro_day1` 유지하되 이번 실행은 `--out reports/repro_day1_fixed` 로 실행해 `agent/test` 당시 산출물 `reports/repro_day1/` 를 덮어쓰지 않는다!).
+      - V1(ideal 10시드), V2(parity), V3(`bias_max_m=0.0101` 이 실제로 적용된 `day1` / `day1_planA` 5시드) 재실행 및 `reports/repro_day1_fixed/` 저장.
+
+verification:
+  - "`PRESETS['day1']` 로 만든 `CameraModel.bias_max_m == 0.0101` 단언 확인"
+  - "V1 ideal `>= 8/10` (기대 `10/10`) 및 V2 parity `<= 1e-5` (기대 `0.0`)"
+  - "`python -m tools.repro_day1 --out reports/repro_day1_fixed` 실행 완료"

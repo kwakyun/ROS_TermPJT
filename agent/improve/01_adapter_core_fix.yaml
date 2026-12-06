@@ -1,0 +1,65 @@
+id: I1
+name: "RealRunnerAdapter P0/P1 버그 수정 및 PolicyRunner 시작·로깅 보강"
+wave: 1
+type: implementation
+depends_on: []
+priority: P0 + P1
+
+objective: |
+  termproject/real/policy_runner.py 의 RealRunnerAdapter 에서 확인된 P0/P1 버그 5건을 수정하고,
+  PolicyRunner 의 시작 전 큐브 가시성 확인 및 확장 CSV 로깅을 구현한다.
+  (참고: RecoveryWrapper 연결은 real/recovery.py 가 완성된 뒤 Wave 2(I7) 에서 수행한다.)
+
+read_first:
+  - termproject/real/policy_runner.py
+  - termproject/real/config/real.yaml
+  - agent/test/results/A2.md
+  - agent/test/results/A7.md
+  - agent/improve/_common.yaml   # interface_contracts 반드시 준수
+
+deliverables:
+  - termproject/real/policy_runner.py
+  - agent/improve/results/I1.md
+
+changes_required:
+  1_close_hold_trim_bug:
+    ref: "real/policy_runner.py:120-145 (A2 #2, #4)"
+    spec: |
+      - close_hold 진입(close_hold_t0 is None) 시 `self.close_hold_arm_q = q_meas[:5].copy()` 로 현재 측정값을 포획한다(기존 q_target[:5] 교체).
+      - 첫 틱(close_hold_t0 is None)에서는 `close_stall_acc` 를 증가시키지 않도록 `else:` 분기로 분리한다(dt 선누적 제거).
+      - hold_close == True 인 스텝에서는 q_trim 적분 갱신을 동결(건너뛰거나, q_exp_prev 를 hold 중 q_meas[:5] 기준으로 갱신해 shortfall=0 유지).
+      - `action[4]` 히스테리시스: `close_hold_open_thresh = float(rn_cfg.get("close_hold_open_thresh", 0.0))` 지원.
+        이미 close_hold 진입 상태(close_hold_t0 is not None)일 때는 `action[4] <= self.close_hold_open_thresh` 일 때만 해제/초기화한다(기본값 0.0 으로 기존 호환).
+  2_freeze_vision_reset_guard:
+    ref: "real/policy_runner.py:102-109 (A7 #1)"
+    spec: |
+      - `self._saw_fresh_det = False` 상태를 추가하고 `reset()` 시 False 로 초기화한다.
+      - `step()` 에서 `cxy is not None` 이면 `self._saw_fresh_det = True` 로 갱신한다.
+      - freeze_vision 조건(L104)에 `and self._saw_fresh_det` 를 추가하여 reset() 직후 새 유효 검출을 최소 1회 받기 전까지는 과거/초기 추정값으로 비전을 동결하지 못하게 한다.
+      - 또한 `meta["vision_frozen"]` 외 필요 시 디버깅 가능하도록 기존 meta 키(`vision_frozen`, `hold_close`, `q_trim`)를 유지한다.
+  3_floor_anti_windup:
+    ref: "real/policy_runner.py:94-101 (A2 #1)"
+    spec: |
+      - `floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))` 및 `self._q_prev_meas = None` 상태 추가.
+      - `step()` 에서 `gp = self.kin.fk(q_meas)["grasp_point"]` 가 `gp[2] <= floor_anti_windup_z_m` 이고, 직전 스텝(`self._q_prev_meas is not None`) 대비 `np.max(np.abs(q_meas[:5] - self._q_prev_meas[:5])) < 1e-3` 이며 직전/현재 하강 정지 상황이면, 하방으로 더 누르는 방향(예: `shortfall * q_trim` 가산 시 또는 `self._last_a_dz < -0.1` 일 때)의 신규 q_trim 누적을 멈춘다(단, 반대 부호 되감기 rewind 는 허용).
+      - `reset()` 에서 `self._q_prev_meas = None`, `self._last_a_dz = 0.0` 초기화. `step()` 마지막에 `self._q_prev_meas = q_meas[:5].copy()`, `self._last_a_dz = float(action[2])`.
+      - 주의: `floor_anti_windup_z_m <= 0` 이면 비활성화 가능하게 한다.
+  4_policy_runner_start_and_logging:
+    ref: "real/policy_runner.py:241-265, 256-259, 310-319"
+    spec: |
+      - `srv_start()`: `rn.get("require_cube_on_start", False)` 가 참이고 `self.cube is None or time.monotonic() - self.cube_time > rn["cube_timeout_s"]` 이면,
+        안전하게 시작을 막고 `res.success = False, res.message = "no fresh /cube_obs: verify cube visibility before start"` 를 반환한다.
+      - CSV 헤더(L256-259)와 `tick()` 로깅(L313-318): `_common.yaml` 의 `interface_contracts.csv_columns` 대로 기존 30열 뒤에 `trim_pan, trim_wflex, trim_wroll, recovery_state, recovery_count` 5열을 추가한다.
+      - Wave 1 단계에서는 `meta.get("recovery_state", "POLICY")`, `meta.get("recovery_count", 0)` 을 기록해 Wave 2(I7) 통합 전후 모두 동작하게 한다.
+  5_backward_compatibility:
+    spec: |
+      - 기존 real.yaml(새 키가 아직 없을 수 있음 — I4 와 병렬 작업 중)에서도 `.get(...)` 기본값만으로 오류 없이 동작해야 한다.
+      - `rclpy` 는 반드시 `main()` 내부에서만 import 해야 한다.
+
+verification:
+  - "WSL Python 에서 `from real.policy_runner import RealRunnerAdapter` import 및 기본 동작(close_hold q_meas 포획, hold 중 q_trim 동결, freeze reset 가드, floor anti-windup) 스모크 검증 스크립트(-c 인자 없이 `python -m` 또는 임시 inline 검증 주의: 큰따옴표 피하기)"
+  - "기존 `python -m tests.test_adapter` 를 참고 실행해 어떤 테스트가 새 동작 때문에 실패(갱신 대상)인지 기록"
+
+acceptance_criteria:
+  - "RealRunnerAdapter 가 ROS 없이 정상 import 되고 모든 새 파라미터에 안전 기본값이 있음"
+  - "5개 변경 항목의 정확한 줄 번호와 동작 검증 결과가 I1.md 에 기록됨"

@@ -1,0 +1,53 @@
+id: I8
+name: "수정 후 정책 반응 및 복구 로직 폐루프 재검증 (A7 Before/After 비교)"
+wave: 3
+type: verification
+depends_on: [I7, I5]
+priority: P0
+
+objective: |
+  수정된 코드(`RealRunnerAdapter` P0 수정 + `real/recovery.py` `RecoveryWrapper` + `real/config/real.yaml` P0 파라미터 +
+  `tools/sim_faults.py` `bias_max_m` 수정) 를 사용해 A7 의 핵심 폐루프·주입 실험을 재실행하고,
+  수정 전(A7) 대비 수정 후(After) 성공률·재시도율·낙하율·정지시간 변화를 정량 검증한다.
+
+read_first:
+  - agent/improve/_common.yaml
+  - agent/test/results/A7.md
+  - agent/improve/results/I5.md
+  - agent/improve/results/I7.md
+  - termproject/tools/policy_probe.py
+  - termproject/tools/sim_faults.py
+  - termproject/real/recovery.py
+  - termproject/real/config/real.yaml
+
+deliverables:
+  - termproject/tools/verify_recovery_post.py   # 인자: --quick, --out (기본 reports/policy_probe_post)
+  - termproject/reports/policy_probe_post/summary_tables.md
+  - termproject/reports/policy_probe_post/results.json
+  - termproject/reports/policy_probe_post/before_after_comparison.png
+  - agent/improve/results/I8.md
+
+experiments:
+  note: "`--quick` 으로 먼저 2시드 동작 확인 후 전체(20시드) 실행한다."
+  E1_p1b_post_empty_close_injection:
+    desc: |
+      A7 P1(b)+PlanA (`gp_z=0.015`, `est=0.3257`, `push={10, 20} mm × 10 seeds = 20`) 를
+      수정된 `real.yaml` + `RealRunnerAdapter` + `real/recovery.py` 로 재실행:
+      (1) recovery OFF (2) recovery ON.
+      A7 기준: OFF `0/20 (0.0%)` -> A7 프로토타입 ON `9/20 (45.0%)` 대비 개선 확인.
+  E2_closed_loop_day1_planA:
+    desc: |
+      시작 (0.303, 0.0, 0.05), `bias_max_m=0.0101` 이 정상 반영된 상태에서 20시드 × 3가지 불감대:
+      - `deadband=0.04` (A5/A7 기본)
+      - `deadband=0.015` (A5 보정 불감대)
+      - `joint_db=[0.005, 0.005, 0.04, 0.015, 0.04, 0.005]` (A5 관절별 불감대)
+      각각에 대해 (a) `planA_fixed (recovery OFF)` vs (b) `planA_fixed + recovery ON` 비교.
+      성공률, `first_grasp`, `retry_count`, `recovery_count`, `dropped`, `max_stall_s`, `push_mm` 집계.
+  E3_ablation_recovery_triggers:
+    desc: |
+      `recovery ON` 에서 `empty_close` vs `arm_stall` 발동 횟수 및 `release_hold_guard` 오탐 여부(A7 의 `stage=4` 오탐이 0 또는 극소인지) 확인.
+
+acceptance_criteria:
+  - "Before(A7) vs After(I8) 비교표가 summary_tables.md 와 I8.md 에 있음"
+  - "`recovery OFF` 대비 `recovery ON`, 그리고 수정 전 `Plan A` 대비 수정 후 `Plan A` 의 상승폭이 모두 수치로 기록됨"
+  - "잔여 실패 사유(있다면)가 분석되어 있음"

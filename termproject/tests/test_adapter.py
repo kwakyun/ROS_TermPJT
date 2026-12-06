@@ -15,7 +15,8 @@ import yaml
 from pickplace.controller import PolicyCore, ready_pose
 from pickplace.env import DEFAULT_MODEL
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics
-from real.policy_runner import RealRunnerAdapter
+from real.policy_runner import CSV_HEADER, RealRunnerAdapter
+from real.recovery import RecoveryWrapper
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_CFG_PATH = ROOT / "runs" / "A_sym_v8" / "run_config.yaml"
@@ -232,17 +233,18 @@ def test_F1_freeze_triggers_within_dist_and_height():
     dt = core.dt
     policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
 
-    # Place q_meas so grasp_point is at z < 0.065 (e.g. [0.30, 0.0, 0.04])
+    # Place q_meas so grasp_point is at z < 0.055 (e.g. [0.30, 0.0, 0.04])
     q_low, err = kin.solve(q_ready, [0.30, 0.0, 0.04])
     assert err < 1e-3
     true_xy = np.array([0.30, 0.0])
-    # Step 0 initializes estimator.xy = true_xy (not frozen since estimator.xy was None)
-    # Wait: distance on step 0 is 0 < 0.06, z=0.04 < 0.065, but estimator.xy is None -> not frozen
+    # Step 0 initializes estimator.xy = true_xy (not frozen since _saw_fresh_det is False & estimator.xy is None)
+    assert ad._saw_fresh_det is False
     _, _, _, _, meta0 = ad.step(0.0, q_ready, true_xy, 0.0)
     assert not meta0["vision_frozen"]
+    assert ad._saw_fresh_det is True
     assert np.allclose(core.estimator.xy, true_xy)
 
-    # Now arm is near cube (dist < 0.06, z = 0.04 < 0.065) and camera reports biased xy
+    # Now arm is near cube (dist < 0.045, z = 0.04 < 0.055) and camera reports biased xy
     biased_xy = np.array([0.312, 0.005])
     _, _, _, _, meta1 = ad.step(dt, q_low, biased_xy, 0.3)
     assert meta1["vision_frozen"] is True
@@ -299,8 +301,10 @@ def test_F4_freeze_not_active_when_estimator_xy_is_none():
     policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
     q_low, _ = kin.solve(q_ready, [0.30, 0.0, 0.04])
     assert core.estimator.xy is None
+    assert ad._saw_fresh_det is False
     _, _, _, _, meta0 = ad.step(0.0, q_low, np.array([0.30, 0.0]), 0.0)
     assert meta0["vision_frozen"] is False
+    assert ad._saw_fresh_det is True
     assert core.estimator.xy is not None
 
 
@@ -396,6 +400,7 @@ def test_C2_close_hold_releases_at_gripper_threshold():
     dt = core.dt
     cxy = np.array([0.30, 0.0])
     policy.set_action([1.0, 0.0, 0.0, 0.0, 1.0])
+    assert math.isclose(ad.close_hold_q, 0.16, abs_tol=1e-12)
 
     # g=0.35 -> still holding
     q = q_ready.copy()
@@ -403,14 +408,14 @@ def test_C2_close_hold_releases_at_gripper_threshold():
     _, _, _, _, meta1 = ad.step(0.0, q, cxy, 0.0)
     assert meta1["hold_close"] is True
 
-    # g=0.201 -> still holding
-    q[GRIPPER_INDEX] = 0.201
+    # g=0.161 (> close_hold_q_rad 0.16) -> still holding
+    q[GRIPPER_INDEX] = 0.161
     _, _, _, _, meta2 = ad.step(dt, q, cxy, 0.0)
     assert meta2["hold_close"] is True
 
-    # g=0.20 (<= close_hold_q_rad 0.20) -> released! Use a different action so new target differs from held pose
+    # g=0.16 (<= close_hold_q_rad 0.16) -> released! Use a different action so new target differs from held pose
     policy.set_action([-1.0, 0.0, 1.0, 1.0, 1.0])
-    q[GRIPPER_INDEX] = 0.20
+    q[GRIPPER_INDEX] = 0.16
     _, q_tgt3, _, _, meta3 = ad.step(2 * dt, q, cxy, 0.0)
     assert meta3["hold_close"] is False
     assert ad.close_hold_done is True
@@ -449,11 +454,15 @@ def test_C4_close_hold_releases_on_stall_after_0p30s():
     # Gripper stalls at 0.32 rad (e.g. gripping a cube), changes < 0.008 rad
     q = q_ready.copy()
     q[GRIPPER_INDEX] = 0.32
-    # t=0.00, 0.05, 0.10, 0.15, 0.20, 0.25: elapsed < 0.30 -> must still hold!
+    # t=0.00: first tick initializes close_stall_acc == 0.0 (no dt pre-accumulation)
+    # t=0.05..0.25: elapsed < 0.30 -> must still hold!
     for i in range(6):
         t = i * dt
         _, _, _, _, meta = ad.step(t, q, cxy, 0.0)
+        if i == 0:
+            assert ad.close_stall_acc == 0.0, f"first tick stall_acc must be 0.0, got {ad.close_stall_acc}"
         assert meta["hold_close"] is True, f"must not release before 0.30s (t={t:.2f})"
+    assert math.isclose(ad.close_stall_acc, 0.25, abs_tol=1e-9)
 
     # At t=0.30: elapsed >= 0.30 and stall_acc >= 0.25 -> releases!
     _, _, _, _, meta_rel = ad.step(0.30, q, cxy, 0.0)
@@ -466,10 +475,10 @@ def test_C5_close_hold_resets_on_open_and_retriggers():
     dt = core.dt
     cxy = np.array([0.30, 0.0])
 
-    # Trigger and complete close_hold
+    # Trigger and complete close_hold (g <= close_hold_q_rad 0.16)
     policy.set_action([1.0, 0.0, 0.0, 0.0, 1.0])
     q_low_g = q_ready.copy()
-    q_low_g[GRIPPER_INDEX] = 0.18
+    q_low_g[GRIPPER_INDEX] = 0.15
     ad.step(0.0, q_low_g, cxy, 0.0)
     assert ad.close_hold_done is True
 
@@ -483,13 +492,14 @@ def test_C5_close_hold_resets_on_open_and_retriggers():
     assert ad.close_stall_acc == 0.0
     assert ad.close_hold_done is False
 
-    # Close again from a shifted pose -> starts fresh with new close_hold_arm_q & t0
+    # Close again from a shifted pose -> starts fresh with new close_hold_arm_q == q_shifted[:5] & t0
     q_shifted = q_ready.copy()
     q_shifted[0] += 0.15
     policy.set_action([0.0, 1.0, 0.0, 0.0, 0.5])
     _, q_tgt_new, _, _, meta_re = ad.step(5.0, q_shifted, cxy, 0.0)
     assert meta_re["hold_close"] is True
     assert ad.close_hold_t0 == 5.0
+    assert np.allclose(ad.close_hold_arm_q, q_shifted[:5])
     assert np.allclose(ad.close_hold_arm_q, q_tgt_new[:5])
 
 
@@ -588,16 +598,19 @@ def test_I1_close_hold_does_not_misaccumulate_trim_when_tracking():
     assert np.allclose(q_curr[:5], held, atol=1e-12)
     assert np.allclose(ad.q_exp_prev, held, atol=1e-12)
 
-    # Also measure edge case: if robot is completely stationary (stiction/deadband) at q_ready
-    # when close_hold captures q_tgt0 != q_ready, shortfall persists and trim accumulates!
+    # Stationary robot during close_hold must capture q_meas[:5] (gap == 0) and freeze q_trim at 0
     ad.reset()
     policy.set_action([1.0, 0.0, -1.0, 1.0, 1.0])
-    _, q_tgt_cap, _, _, _ = ad.step(0.0, q_ready, cxy, 0.0)
+    _, q_tgt_cap, _, _, meta_cap = ad.step(0.0, q_ready, cxy, 0.0)
+    assert meta_cap["hold_close"] is True
     gap = np.abs(q_tgt_cap[:5] - q_ready[:5])
+    assert float(np.max(gap)) == 0.0, f"close_hold must capture q_meas[:5], got gap={gap}"
     for i in range(1, 5):
         q_s = q_ready.copy()
         q_s[GRIPPER_INDEX] = 0.55 - 0.025 * i
-        ad.step(i * dt, q_s, cxy, 0.0)
+        _, _, _, _, meta_s = ad.step(i * dt, q_s, cxy, 0.0)
+        assert meta_s["hold_close"] is True
+        assert np.allclose(meta_s["q_trim"], 0.0, atol=1e-12)
     print(
         f"  [I1] tracking_trim_max=0.0, "
         f"stationary_capture_gap_max={float(np.max(gap)):.5f}, "
@@ -610,21 +623,30 @@ def test_I2_reset_clears_all_state():
     dt = core.dt
     cxy = np.array([0.30, 0.0])
 
-    # Dirty all state: trim, close_hold, core.steps, core.grip_closed_cmd, estimator
-    policy.set_action([1.0, 0.0, -1.0, 1.0, 1.0])
+    # Step 0..1: open gripper with non-zero upward/yaw command so q_trim accumulates
+    policy.set_action([1.0, 0.0, 1.0, 1.0, -1.0])
     ad.step(0.0, q_ready, cxy, 0.0)
     ad.step(dt, q_ready, cxy, 0.0)
     assert np.any(ad.q_trim != 0.0)
+    assert ad._saw_fresh_det is True
+    assert ad._q_prev_meas is not None
+
+    # Step 2: close command activates close_hold and core.grip_closed_cmd
+    policy.set_action([1.0, 0.0, -1.0, 1.0, 1.0])
+    ad.step(2 * dt, q_ready, cxy, 0.0)
     assert ad.q_exp_prev is not None
     assert ad.close_hold_t0 is not None
     assert ad.close_hold_arm_q is not None
-    assert core.steps == 2
+    assert core.steps == 3
     assert core.grip_closed_cmd is True
     assert core.estimator.xy is not None
 
     ad.reset()
     assert np.all(ad.q_trim == 0.0)
     assert ad.q_exp_prev is None
+    assert ad._q_prev_meas is None
+    assert ad._last_a_dz == 0.0
+    assert ad._saw_fresh_det is False
     assert ad.close_hold_t0 is None
     assert ad.close_hold_arm_q is None
     assert ad.close_last_g is None
@@ -634,6 +656,144 @@ def test_I2_reset_clears_all_state():
     assert core.grip_closed_cmd is False
     assert core.estimator.xy is None
     assert core.estimator.visible is False
+
+
+# ---------------------------------------------------------------------- P0 / P1 Regressions
+def test_P0_close_hold_captures_q_meas_and_freezes_trim():
+    _, _, _, policy, core, q_ready, ad = make_env_objects(rn_overrides={"close_hold_open_thresh": -0.2})
+    dt = core.dt
+    cxy = np.array([0.30, 0.0])
+
+    # Build pre-existing non-zero q_trim while gripper is open
+    policy.set_action([0.0, 0.0, 1.0, 1.0, -1.0])
+    ad.step(0.0, q_ready, cxy, 0.0)
+    _, _, _, _, meta_pre = ad.step(dt, q_ready, cxy, 0.0)
+    trim_before_hold = meta_pre["q_trim"].copy()
+    assert np.any(trim_before_hold != 0.0)
+
+    # Enter close_hold on stationary robot: must capture q_ready[:5] and freeze q_trim
+    policy.set_action([1.0, -1.0, -1.0, 1.0, 0.8])
+    for i in range(2, 7):
+        q_s = q_ready.copy()
+        q_s[GRIPPER_INDEX] = 0.55 - 0.02 * (i - 2)
+        _, q_tgt, _, _, meta = ad.step(i * dt, q_s, cxy, 0.0)
+        assert meta["hold_close"] is True
+        assert np.allclose(q_tgt[:5], q_ready[:5], atol=1e-12)
+        assert np.allclose(meta["q_trim"], trim_before_hold, atol=1e-12)
+
+    # Hysteresis: action[4] = -0.1 (> -0.2) stays in hold; action[4] = -0.2 (<= -0.2) releases
+    policy.set_action([1.0, 0.0, 0.0, 0.0, -0.1])
+    _, _, _, _, meta_hyst = ad.step(7 * dt, q_ready, cxy, 0.0)
+    assert meta_hyst["hold_close"] is True
+    assert np.allclose(meta_hyst["q_trim"], trim_before_hold, atol=1e-12)
+
+    policy.set_action([1.0, 0.0, 0.0, 0.0, -0.2])
+    _, _, _, _, meta_rel = ad.step(8 * dt, q_ready, cxy, 0.0)
+    assert meta_rel["hold_close"] is False
+
+
+def test_P0_freeze_blocked_until_fresh_det_after_reset():
+    _, _, kin, policy, core, q_ready, ad = make_env_objects()
+    dt = core.dt
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    q_low, err = kin.solve(q_ready, [0.30, 0.0, 0.04])
+    assert err < 1e-3
+
+    # Warm up and freeze once, then reset
+    ad.step(0.0, q_ready, np.array([0.30, 0.0]), 0.0)
+    _, _, _, _, meta_pre = ad.step(dt, q_low, np.array([0.31, 0.0]), 0.0)
+    assert meta_pre["vision_frozen"] is True
+
+    ad.reset()
+    assert ad._saw_fresh_det is False
+
+    # Even if estimator.xy were populated before any fresh detection, cxy=None must NOT freeze
+    core.estimator.xy = np.array([0.30, 0.0])
+    _, _, _, _, meta_none = ad.step(0.0, q_low, None, None)
+    assert meta_none["vision_frozen"] is False
+    assert ad._saw_fresh_det is False
+
+    # First fresh detection after reset must NOT be frozen (updates estimator instead)
+    fresh_xy = np.array([0.305, 0.002])
+    _, _, _, _, meta_first = ad.step(dt, q_low, fresh_xy, 0.0)
+    assert meta_first["vision_frozen"] is False
+    assert ad._saw_fresh_det is True
+    assert np.allclose(core.estimator.xy, fresh_xy)
+
+    # Second fresh detection while still inside freeze zone CAN freeze
+    _, _, _, _, meta_second = ad.step(2 * dt, q_low, np.array([0.320, 0.010]), 0.0)
+    assert meta_second["vision_frozen"] is True
+    assert np.allclose(core.estimator.xy, fresh_xy)
+
+
+def test_P1_floor_anti_windup_stops_downward_trim():
+    _, _, kin, policy, core, q_ready, ad = make_env_objects()
+    dt = core.dt
+    cxy = np.array([0.30, 0.0])
+    q_floor, err = kin.solve(q_ready, [0.30, 0.0, 0.010])
+    assert err < 1e-3
+    assert kin.fk(q_floor)["grasp_point"][2] <= 0.012
+
+    # Stationary at gp_z <= 0.012 while policy commands downward (a_dz = -1.0): trim must stay 0
+    policy.set_action([0.0, 0.0, -1.0, 0.0, -1.0])
+    for i in range(10):
+        _, _, _, _, meta = ad.step(i * dt, q_floor, cxy, 0.0)
+        assert np.allclose(meta["q_trim"], 0.0, atol=1e-12), (
+            f"floor anti-windup failed at step {i}: q_trim={meta['q_trim']}"
+        )
+
+    # Switching to upward command (a_dz = +1.0) resumes normal trim accumulation
+    policy.set_action([0.0, 0.0, 1.0, 0.0, -1.0])
+    ad.step(10 * dt, q_floor, cxy, 0.0)  # updates _last_a_dz = +1.0
+    _, _, _, _, meta_up = ad.step(11 * dt, q_floor, cxy, 0.0)
+    assert np.any(meta_up["q_trim"] != 0.0)
+
+
+def test_P0_real_yaml_integration_smoke():
+    rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
+    rn_cfg = rcfg["runner"]
+    assert rn_cfg["trim_ki"] == 3.0
+    assert rn_cfg["freeze_vision_dist_m"] == 0.045
+    assert rn_cfg["freeze_vision_max_z_m"] == 0.055
+    assert rn_cfg["close_hold_q_rad"] == 0.16
+    assert rn_cfg["floor_anti_windup_z_m"] == 0.012
+    assert rn_cfg["require_cube_on_start"] is True
+    assert rn_cfg["recovery_enabled"] is True
+    assert len(CSV_HEADER) == 36
+
+    cfg = yaml.safe_load(RUN_CFG_PATH.read_text(encoding="utf-8"))
+    c = cfg["control"]
+    kin = ArmKinematics(
+        DEFAULT_MODEL,
+        iterations=c["ik_iterations"],
+        damping=c["ik_damping"],
+        orientation_weight=c["ik_orientation_weight"],
+    )
+    policy = FakePolicy(action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    core = PolicyCore(cfg, kin, policy)
+    q_ready = ready_pose(cfg, kin)
+    adapter = RealRunnerAdapter(core, kin, q_ready, rn_cfg)
+    wrapper = RecoveryWrapper(adapter, rn_cfg)
+    wrapper.reset()
+
+    dt = core.dt
+    cxy = np.array([0.30, 0.0])
+    # Trigger empty_close (q_gripper=-0.09 < grasp_detect for >= 0.3s)
+    q_empty = q_ready.copy()
+    q_empty[GRIPPER_INDEX] = -0.09
+    saw_open = False
+    for i in range(10):
+        _, _, _, info, meta = wrapper.step(i * dt, q_empty, cxy, 0.0)
+        for k in ("vision_frozen", "hold_close", "q_trim", "recovery_state", "recovery_count", "recovery_trigger"):
+            assert k in meta
+        for k in ("cube_est", "grasped_est", "ik_error", "grasp_point"):
+            assert k in info
+        if meta["recovery_state"] == "OPEN":
+            saw_open = True
+            assert meta["recovery_count"] == 1
+            assert meta["recovery_trigger"] == "empty_close"
+            break
+    assert saw_open, "RecoveryWrapper did not enter OPEN on empty_close"
 
 
 if __name__ == "__main__":

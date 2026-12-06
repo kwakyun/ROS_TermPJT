@@ -1,0 +1,57 @@
+id: I6
+name: "기존 학습 모델 A_sym_v8 vs B_dr_v8 결함 내성 사전 비교"
+wave: 1
+type: experiment
+depends_on: []
+priority: P1
+
+objective: |
+  이미 학습 완료되어 저장된 `runs/B_dr_v8/policy_best.zip` (가림/지연/노이즈 DR 학습 모델) 과
+  현재 기본 후보 `runs/A_sym_v8/policy_best.zip` 을 동일 결함 조건에서 정량 비교한다.
+  실물 투입 전 코드 수정 외에 "정책 체크포인트 교체만으로 얻는 이득"이 있는지 규명해
+  Wave 3(I9) 및 최종 추천(I10) 의 근거를 제공한다.
+
+read_first:
+  - agent/improve/_common.yaml
+  - termproject/runs/A_sym_v8/run_config.yaml
+  - termproject/runs/B_dr_v8/run_config.yaml
+  - termproject/tools/sim_faults.py       # 주의: I5 와 병렬 실행 중이므로 bias_max_m: None 또는 0.0101 명시
+  - termproject/tools/sim_fault_matrix.py # 병렬 multiprocessing/jsonl 패턴 참고
+  - termproject/real/config/real.yaml
+
+deliverables:
+  - termproject/tools/compare_policies_faults.py   # 인자: --quick, --resume, --workers (기본 8), --out
+  - termproject/reports/policy_compare/results.jsonl
+  - termproject/reports/policy_compare/table.md
+  - termproject/reports/policy_compare/compare_bar.png
+  - agent/improve/results/I6.md
+
+experiment_matrix:
+  policies: [A_sym_v8, B_dr_v8]
+  fault_conditions:   # 가림 편향은 occlusion_model.yaml(real) 과 일치하도록 bias_max_m 명시
+    - ideal           # 결함 없음
+    - occ_real        # real 가림 + 편향(0.0101)
+    - bias_10mm       # +10 mm 편향 단독
+    - deadband_0.02   # 서보 불감대 0.02
+    - day1_no_servo   # occ_real + close 1.2s (불감대 제외)
+    - day1            # occ_real + deadband 0.04 + close 1.2s
+  configs:
+    - off             # trim_ki=0, freeze_vision_dist_m=0, close_hold_q_rad=None
+    - on              # real.yaml 기존 Plan A 기준 (A8 과 공정 비교, 또는 수정 전후 비교 명시)
+  starts:             # A8 과 동일 시작 영역 대표 경계 (9개 또는 27개)
+    x: [0.270, 0.300, 0.330]
+    y: [-0.060, 0.000, 0.060]
+    yaw_deg: [0, 45]  # 9 * 2 = 18 starts × 2 seeds = 36 episodes/cell (총 2*6*2*36 = 864 episodes)
+  quick_mode: "--quick 은 starts=(0.300, 0.000, 0), seed=2 로 전 셀 동작·시간 먼저 확인"
+
+note_on_parallel_execution: |
+  - Wave 1 에서 I1/I4/I5 가 real.yaml 이나 sim_faults.py 를 동시에 수정할 수 있으므로,
+    compare_policies_faults.py 는:
+    1) I5 병합 버그에 영향받지 않도록 fault dict 에 `"bias_max_m": None` (또는 occlusion_model.yaml 에서 읽은 float) 을 명시하고,
+    2) 비교 조건 `off`/`on` 파라미터를 코드 내부에 명시적 dict 로 고정해(또는 스냅샷 기록) 두 정책 간 공정 비교를 보장한다.
+  - CPU 포화 방지를 위해 `--workers 8` 을 사용한다.
+
+acceptance_criteria:
+  - "`--quick` 선행 확인 후 전체 864 에피소드 실행 완료"
+  - "`A_sym_v8` vs `B_dr_v8` 의 결함별 성공률, 낙하율, 밀림(push_mm), 정지(max_stall_s) 비교표가 table.md 와 I6.md 에 있음"
+  - "실습 기본 정책 추천(`A_sym_v8` 유지 vs `B_dr_v8` 전환 vs 조건부)과 근거 수치가 key_numbers 에 있음"

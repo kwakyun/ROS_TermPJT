@@ -188,6 +188,10 @@ class CameraModel:
             self._occ["bias_max_m"] = float(self.bias_max_m)
         if self.bias_dir is not None:
             self._occ["bias_dir"] = str(self.bias_dir)
+        self.bias_start_m = float(self._occ.get("bias_start_m", 0.0))
+        self.loss_dist_m = float(self._occ.get("loss_dist_m", 0.0))
+        self.bias_max_m = float(self._occ.get("bias_max_m", 0.0))
+        self.bias_dir = str(self._occ.get("bias_dir", "+x"))
         self._delay_q: deque[tuple[np.ndarray, float]] = deque(maxlen=max(1, int(self.delay_steps) + 1))
         self._prev_det: Optional[np.ndarray] = None
 
@@ -428,7 +432,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "close_time_s": None,
         "gripper_offset_rad": 0.0,
         "occlusion": "none",
-        "bias_max_m": 0.0,
+        "bias_max_m": None,
         "noise_xy_m": 0.0,
         "noise_yaw_rad": 0.0,
         "delay_steps": 0,
@@ -448,6 +452,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "close_time_s": 1.2,
         "gripper_offset_rad": 0.0,
         "occlusion": "recommended",
+        "bias_max_m": None,
         "noise_xy_m": 0.0003,
         "noise_yaw_rad": 0.0,
         "delay_steps": 0,
@@ -467,6 +472,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "close_time_s": 1.2,
         "gripper_offset_rad": 0.0,
         "occlusion": "recommended",
+        "bias_max_m": None,
         "noise_xy_m": 0.0003,
         "noise_yaw_rad": 0.0,
         "delay_steps": 0,
@@ -571,6 +577,11 @@ TRACE_HEADER = [
     "ik_error", "vision_frozen", "hold_close", "trim_lift", "trim_elbow",
 ]
 
+TRACE_HEADER_EXTENDED = [
+    *TRACE_HEADER,
+    "trim_pan", "trim_wflex", "trim_wroll", "recovery_state", "recovery_count",
+]
+
 
 def run_episode(
     run: str | Path = "A_sym_v8",
@@ -581,6 +592,8 @@ def run_episode(
     trace_path: Optional[str | Path] = None,
     max_steps: Optional[int] = None,
     which: str = "best",
+    use_recovery: bool = False,
+    extended_trace: Optional[bool] = None,
 ) -> dict[str, Any]:
     """결함 주입 시뮬레이션 1회 실행 후 고정 지표 딕셔너리 반환."""
     RealRunnerAdapter = _import_real_adapter()
@@ -603,11 +616,17 @@ def run_episode(
     q_ready = ready_pose(cfg, robot.kin)
     core = PolicyCore(cfg, robot.kin, model)
     adapter = RealRunnerAdapter(core, robot.kin, q_ready, rn_cfg)
-    adapter.reset()
+    if use_recovery:
+        from real.recovery import RecoveryWrapper  # 지연 import (Wave 1 모듈 독립성 유지)
+        runner_obj: Any = RecoveryWrapper(adapter, rn_cfg)
+    else:
+        runner_obj = adapter
+    runner_obj.reset()
 
     rng = np.random.default_rng(int(seed) + 10007)
     n_limit = robot.max_steps if max_steps is None else int(max_steps)
 
+    write_extended = bool(use_recovery) if extended_trace is None else bool(extended_trace)
     trace_file = None
     trace_writer = None
     if trace_path is not None:
@@ -615,7 +634,7 @@ def run_episode(
         tp.parent.mkdir(parents=True, exist_ok=True)
         trace_file = tp.open("w", newline="", encoding="utf-8")
         trace_writer = csv.writer(trace_file)
-        trace_writer.writerow(TRACE_HEADER)
+        trace_writer.writerow(TRACE_HEADER_EXTENDED if write_extended else TRACE_HEADER)
 
     start_xy = robot.cube_pos()[:2].copy()
     cube_push_mm = 0.0
@@ -639,6 +658,9 @@ def run_episode(
     max_stall_s = 0.0
     grasp_detect = float(cfg["robot"]["grasp_detect_rad"])
 
+    recovery_count = 0
+    recovery_triggers: list[str] = []
+
     info: dict[str, Any] = robot._info(False, False, "running")
     try:
         for _ in range(n_limit):
@@ -655,7 +677,16 @@ def run_episode(
             if cxy is not None:
                 visible_count += 1
 
-            q_cmd_pol, q_target_pol, action, step_info, meta = adapter.step(t, q_pol_in, cxy, cyaw)
+            q_cmd_pol, q_target_pol, action, step_info, meta = runner_obj.step(t, q_pol_in, cxy, cyaw)
+            if use_recovery:
+                rc = int(meta.get("recovery_count", 0))
+                trig = meta.get("recovery_trigger")
+                if rc > recovery_count:
+                    recovery_count = rc
+                    if trig is not None:
+                        recovery_triggers.append(str(trig))
+                elif trig is not None and len(recovery_triggers) < recovery_count:
+                    recovery_triggers.append(str(trig))
             q_cmd_raw = adapter.policy_to_raw_q(q_cmd_pol, q_meas_pol=q_pol_in)
 
             closed_cmd = bool(action[4] > 0.0)
@@ -673,7 +704,7 @@ def run_episode(
             if trace_writer is not None:
                 e = step_info["cube_est"]
                 qt = meta["q_trim"]
-                trace_writer.writerow([
+                row = [
                     round(t, 3), *np.round(q_pol_in, 4), int(cxy is not None),
                     *(np.round(cxy, 4) if cxy is not None else ["", ""]),
                     round(float(cyaw), 4) if cyaw is not None else "",
@@ -681,7 +712,17 @@ def run_episode(
                     *np.round(q_target_pol, 4), round(float(step_info["ik_error"]) * 1000.0, 2),
                     int(meta["vision_frozen"]), int(meta["hold_close"]),
                     round(float(qt[1]), 4), round(float(qt[2]), 4),
-                ])
+                ]
+                if write_extended:
+                    t0 = round(float(qt[0]), 4) if len(qt) > 0 else 0.0
+                    t3 = round(float(qt[3]), 4) if len(qt) > 3 else 0.0
+                    t4 = round(float(qt[4]), 4) if len(qt) > 4 else 0.0
+                    row.extend([
+                        t0, t3, t4,
+                        str(meta.get("recovery_state", "POLICY")),
+                        int(meta.get("recovery_count", 0)),
+                    ])
+                trace_writer.writerow(row)
 
             _, _, term, trunc, info = robot.step_q(
                 q_cmd_raw,
@@ -760,6 +801,8 @@ def run_episode(
         "final_margin_mm": round(float(info.get("goal_margin_m", 0.0)) * 1000.0, 2),
         "seed": int(seed),
         "start_xy": [round(float(v), 4) for v in start_xy],
+        "recovery_count": int(recovery_count) if use_recovery else 0,
+        "recovery_triggers": list(recovery_triggers) if use_recovery else [],
     }
 
 

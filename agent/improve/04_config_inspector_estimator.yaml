@@ -1,0 +1,65 @@
+id: I4
+name: "real.yaml P0 보정 + inspect_real_trial.py 갱신 + CubeEstimator.reset() 정리"
+wave: 1
+type: implementation
+depends_on: []
+priority: P0 + P1
+
+objective: |
+  1) `termproject/real/config/real.yaml` 에 Wave 1~3 에서 확정한 P0 파라미터와 복구 설정을 반영한다.
+  2) `termproject/tools/inspect_real_trial.py` 의 구형 권고 문구(freeze 0.07, trim_ki 5.5)를 P0 기준으로 교정하고 신규 CSV 열(trim 5축, recovery_state, recovery_count)을 자동 지원한다.
+  3) `termproject/pickplace/observation.py` 의 `CubeEstimator.reset()` 에서 `_grasp_yaw_offset = 0.0` 누락을 수정한다.
+
+read_first:
+  - agent/improve/_common.yaml            # interface_contracts.real_yaml_keys 및 csv_columns 준수
+  - termproject/real/config/real.yaml
+  - termproject/tools/inspect_real_trial.py
+  - termproject/pickplace/observation.py
+  - termproject/tests/test_estimator.py
+  - agent/test/results/A1.md
+  - agent/test/results/A6.md
+  - docs/18_블랙박스_화이트박스_테스트_결과.md
+
+deliverables:
+  - termproject/real/config/real.yaml
+  - termproject/tools/inspect_real_trial.py
+  - termproject/pickplace/observation.py
+  - agent/improve/results/I4.md
+
+changes_required:
+  1_real_yaml:
+    file: termproject/real/config/real.yaml
+    spec: |
+      `_common.yaml` 의 `interface_contracts.real_yaml_keys` 를 정확히 반영한다:
+      - `detector.max_jump_reset_frames: 4` 추가
+      - `runner.trim_ki`: `4.5` -> `3.0` (주석에 R0-2 deadband >= 0.035 시 현장 3.5~4.5 상향 안내 병기)
+      - `runner.floor_anti_windup_z_m: 0.012` 추가
+      - `runner.freeze_vision_dist_m`: `0.06` -> `0.045`
+      - `runner.freeze_vision_max_z_m`: `0.065` -> `0.055`
+      - `runner.close_hold_q_rad`: `0.20` -> `0.16`
+      - `runner.close_hold_open_thresh: 0.0` 추가
+      - `runner.require_cube_on_start: true` 추가
+      - 복구 상태 머신 설정 추가:
+        `recovery_enabled: true`, `empty_close_detect_s: 0.3`, `stall_detect_s: 2.5`,
+        `retreat_lift_z_m: 0.08`, `wait_visible_frames: 5`, `max_retries: 3`
+      - 기존 주석과 구조는 최대한 보존한다.
+  2_inspect_real_trial:
+    file: termproject/tools/inspect_real_trial.py
+    spec: |
+      - 기존 1일차 CSV(`20261130_214814_trial1.csv`, `20261130_215457_trial2.csv`), Plan A CSV, 및 신규 35열 CSV(`trim_pan`, `trim_wflex`, `trim_wroll`, `recovery_state`, `recovery_count`)를 모두 오류 없이 읽도록 한다.
+      - 복구 요약 출력 추가(신규 열 존재 시): 복구 발동 횟수(`recovery_count` 최대값), 복구 상태별 틱 수(`OPEN/LIFT_Z08/MOVE_READY/WAIT_DETECT`), `trim` 5축 최대 절대값.
+      - 구형 권고 문구(L146-154):
+        * `freeze_vision_dist_m: 0.07` -> 실제 편향 시작(`0.034 m`)에 맞춘 `0.045~0.055` 또는 `min_area_px` 점검으로 교정
+        * `trim_ki: 5.5` -> `trim_ki` 과적분 주의 및 `3.0~4.0` 점진 조정(또는 `stall` 지속 시 `3.5~4.5`) 안내로 교정
+        * `recovery_count` / `recovery_enabled` 상태 점검 안내 추가
+  3_observation_reset:
+    file: termproject/pickplace/observation.py
+    spec: |
+      - `CubeEstimator.reset()` (`L51-55`) 에 `self._grasp_yaw_offset = 0.0` 을 추가한다.
+      - 그 외 `CubeEstimator.update()` 나 `build_observation()` 로직은 기존 동작/parity 유지를 위해 절대 변경하지 않는다.
+
+verification:
+  - "`python -m tests.test_estimator` 실행 및 8/8 PASS 확인 (+ `_grasp_yaw_offset == 0.0` reset 확인)"
+  - "`python -m tests.test_success_rules` 회귀 PASS 확인"
+  - "`python -m tools.inspect_real_trial logs/real/20261130_214814_trial1.csv` 및 `trial2.csv` 실행 확인"
+  - "`real/config/real.yaml` YAML 파싱 및 필수 키 검증"

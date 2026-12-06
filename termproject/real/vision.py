@@ -95,13 +95,25 @@ def detect_cube(bgr: np.ndarray, cfg: dict, calib: dict) -> tuple[Optional[CubeD
     return CubeDetection(center, yaw, np.asarray(rect[0]), float(cv2.contourArea(c)), corners_px), mask
 
 
-def draw_detection(bgr: np.ndarray, det: Optional[CubeDetection]) -> np.ndarray:
+def draw_detection(
+    bgr: np.ndarray,
+    det: Optional[CubeDetection],
+    reject_reason: Optional[str] = None,
+) -> np.ndarray:
     out = bgr.copy()
     if det is None:
-        cv2.putText(out, "no cube", (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+        msg = "no cube" if not reject_reason else f"no cube ({reject_reason})"
+        cv2.putText(out, msg, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
         return out
-    cv2.polylines(out, [det.corners_px.astype(int)], True, (0, 255, 0), 2)
+    if reject_reason is not None:
+        color = (0, 0, 255)
+        text = f"REJECTED({reject_reason}): x={det.xy[0]:.3f} y={det.xy[1]:+.3f}"
+        scale = 0.55
+    else:
+        color = (0, 255, 0)
+        text = f"x={det.xy[0]:.3f} y={det.xy[1]:+.3f} yaw={np.degrees(det.yaw):+.1f}"
+        scale = 0.6
+    cv2.polylines(out, [det.corners_px.astype(int)], True, color, 2)
     cv2.circle(out, tuple(det.pixel.astype(int)), 3, (0, 0, 255), -1)
-    cv2.putText(out, f"x={det.xy[0]:.3f} y={det.xy[1]:+.3f} yaw={np.degrees(det.yaw):+.1f}",
-                (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+    cv2.putText(out, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, scale, color, 2)
     return out

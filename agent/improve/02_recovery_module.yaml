@@ -1,0 +1,77 @@
+id: I2
+name: "실물 복구 상태 머신(RecoveryWrapper) 구현 및 단위 시험"
+wave: 1
+type: implementation
+depends_on: []
+priority: P0
+
+objective: |
+  A7 에서 RECOVERY_REQUIRED: YES 로 확정된 실물 복구 상태 머신을
+  ROS 비의존 모듈 `termproject/real/recovery.py` 로 구현하고,
+  전 상태 전이 및 억제 게이트를 검증하는 `termproject/tests/test_recovery.py` 를 작성한다.
+
+read_first:
+  - agent/improve/_common.yaml            # interface_contracts.recovery_wrapper 필수 확인
+  - agent/test/results/A7.md              # P4 권장 파라미터 및 오탐 억제 조건
+  - termproject/real/policy_runner.py     # RealRunnerAdapter API
+  - termproject/pickplace/controller.py   # PolicyCore, ready_pose
+  - termproject/pickplace/kinematics.py   # ArmKinematics.solve, GRIPPER_INDEX, ROLL_INDEX
+  - termproject/tests/test_success_rules.py
+
+deliverables:
+  - termproject/real/recovery.py
+  - termproject/tests/test_recovery.py
+  - agent/improve/results/I2.md
+
+design_spec:
+  module: termproject/real/recovery.py
+  class: "RecoveryWrapper"
+  constructor: "RecoveryWrapper(adapter, rn_cfg: dict)"
+  config_defaults:
+    recovery_enabled: true
+    empty_close_detect_s: 0.3
+    stall_detect_s: 2.5
+    retreat_lift_z_m: 0.08
+    wait_visible_frames: 5
+    max_retries: 3
+    open_timeout_s: 1.5
+    lift_timeout_s: 1.5
+    ready_timeout_s: 2.5
+    release_hold_guard_s: 2.5
+  behavior:
+    pass_through_when_disabled: |
+      - `recovery_enabled == False` 이면 `adapter.step(...)` 결과를 그대로 반환하되,
+        `meta` dict 에 `recovery_state="POLICY"`, `recovery_count=0`, `recovery_trigger=None` 만 추가한다.
+    detection_in_policy_state: |
+      1) `empty_close`: `action[4] > 0.0` 이고 `q_meas_pol[GRIPPER_INDEX] < core.grasp_detect (-0.05)` 인 상태가
+         `empty_close_detect_s (0.3 s)` 연속 지속되면 트리거 (`trigger="empty_close"`).
+      2) `arm_stall`: 아래 억제 게이트가 모두 False 인 상태에서
+         `np.max(np.abs(q_cmd[:5] - q_meas[:5])) > 0.005` 이고 직전 틱 대비 `np.max(np.abs(q_meas[:5] - q_prev[:5])) < 0.001` 가
+         `stall_detect_s (2.5 s)` 연속 지속되면 트리거 (`trigger="arm_stall"`):
+         - 억제 1: `not meta.get("hold_close", False)`
+         - 억제 2: `not info.get("grasped_est", False)`
+         - 억제 3 (`release_hold_guard`): 최근 `release_hold_guard_s (2.5 s)` 이내에 `grasped_est` 가 True->False 로 전환되었고
+           `q_meas_pol[GRIPPER_INDEX] > 0.35` 이면 목표 위 2 s 놓기 대기(stage 4)로 간주하여 stall 누적 억제.
+      3) `recovery_count >= max_retries` 이면 더 이상 복구로 진입하지 않는다.
+    state_machine_sequence: |
+      - 트리거 시 `recovery_count += 1`, `state = "OPEN"`, `state_t0 = t`, `hold_arm_q = q_meas[:5].copy()`.
+      - `OPEN`: `q_target = [hold_arm_q..., core.mapper.g_open]`, `q_cmd = q_target`.
+        `q_meas[GRIPPER_INDEX] >= 0.44` 또는 `t - state_t0 >= open_timeout_s (1.5)` 시 `LIFT_Z08` 로 전이 (목표 xyz = `(gp[0], gp[1], retreat_lift_z_m)` IK 계산, 실패 시 `q_ready` 폴백).
+      - `LIFT_Z08`: 목표 자세 + `g_open` 송신 (복구 이동 중 불감대 대응을 위해 선택적 경량 trim 또는 직접 목표; 단계 전환 시 내부 trim 누적 리셋).
+        `gp[2] >= retreat_lift_z_m - 0.005` 또는 `t - state_t0 >= lift_timeout_s (1.5)` 시 `MOVE_READY` 로 전이.
+      - `MOVE_READY`: `adapter.q_ready` 송신. `max(|q[:5]-q_ready[:5]|) <= 0.05` & `|q_g - g_open| <= 0.12` 또는 `t - state_t0 >= ready_timeout_s (2.5)` 시 `WAIT_DETECT` 로 전이 (`vis_streak = 0`).
+      - `WAIT_DETECT`: `adapter.q_ready` 유지. `cxy is not None` 연속 `wait_visible_frames (5)` 프레임 시:
+        `saved_steps = core.steps` 저장 → `adapter.reset()` 호출 → `core.steps = saved_steps` 복원(time_fraction 정합) → `state = "POLICY"` 복귀.
+      - 복구 상태 중 반환하는 `action` 은 중립/열림(`[0,0,0,0,-1]`), `info` 는 최소 필수 키(`cube_est`, `grasped_est`, `ik_error`, `grasp_point`)를 반드시 포함해 `PolicyRunner.tick()` 과 `sim_faults.py` 로거가 안전하게 읽을 수 있게 한다.
+
+test_cases:
+  - "R1: recovery_enabled=False 패스스루 및 meta 키 존재"
+  - "R2: empty_close 0.3 s 연속 감지 후 OPEN -> LIFT_Z08 -> MOVE_READY -> WAIT_DETECT(5 frames) -> POLICY 전체 전이"
+  - "R3: WAIT_DETECT 복귀 시 adapter.reset() 호출 및 core.steps 경과 스텝 보존"
+  - "R4: arm_stall 2.5 s 트리거 및 hold_close / grasped_est / release_hold_guard 억제 동작"
+  - "R5: max_retries=3 초과 시 재트리거 차단"
+  - "R6: reset() 호출 시 모든 상태·카운터 초기화"
+
+acceptance_criteria:
+  - "`python -m tests.test_recovery` 전 항목 PASS"
+  - "real/recovery.py 에 rclpy import 가 전혀 없음"

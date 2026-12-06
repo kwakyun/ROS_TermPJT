@@ -38,10 +38,31 @@ def analyze_trial(path: Path) -> dict:
     gps = np.array([kin.fk(q)["grasp_point"] for q in qs])
 
     has_plan_a = "vision_frozen" in rows[0]
-    frozen_cnt = sum(int(r["vision_frozen"]) for r in rows) if has_plan_a else 0
-    hold_cnt = sum(int(r["hold_close"]) for r in rows) if has_plan_a else 0
+    has_trim5 = all(k in rows[0] for k in ("trim_pan", "trim_lift", "trim_elbow", "trim_wflex", "trim_wroll"))
+    has_recovery = "recovery_state" in rows[0] and "recovery_count" in rows[0]
+    frozen_cnt = sum(int(float(r["vision_frozen"])) for r in rows) if has_plan_a else 0
+    hold_cnt = sum(int(float(r["hold_close"])) for r in rows) if has_plan_a else 0
     trim_lift_max = float(max(abs(float(r["trim_lift"])) for r in rows)) if has_plan_a else 0.0
     trim_elbow_max = float(max(abs(float(r["trim_elbow"])) for r in rows)) if has_plan_a else 0.0
+    trim_pan_max = float(max(abs(float(r["trim_pan"])) for r in rows)) if has_trim5 else 0.0
+    trim_wflex_max = float(max(abs(float(r["trim_wflex"])) for r in rows)) if has_trim5 else 0.0
+    trim_wroll_max = float(max(abs(float(r["trim_wroll"])) for r in rows)) if has_trim5 else 0.0
+    trim_5axis_max = {
+        "pan": trim_pan_max,
+        "lift": trim_lift_max,
+        "elbow": trim_elbow_max,
+        "wflex": trim_wflex_max,
+        "wroll": trim_wroll_max,
+    }
+    recovery_states = ("OPEN", "LIFT_Z08", "MOVE_READY", "WAIT_DETECT")
+    recovery_count_max = (
+        max(int(float(r["recovery_count"])) for r in rows) if has_recovery else 0
+    )
+    recovery_state_ticks = (
+        {st: sum(1 for r in rows if r["recovery_state"].strip() == st) for st in recovery_states}
+        if has_recovery
+        else {}
+    )
 
     # 1) 유효 joint_states 갱신 Hz 추정 (초기 움직임 구간에서 실제 값이 변한 비율)
     dq_any = np.any(np.abs(np.diff(qs, axis=0)) > 1e-6, axis=1)
@@ -111,10 +132,18 @@ def analyze_trial(path: Path) -> dict:
         "duration_s": float(ts[-1] - ts[0]) if len(ts) > 1 else 0.0,
         "vis_pct": float(vis.mean() * 100.0),
         "has_plan_a": has_plan_a,
+        "has_trim5": has_trim5,
+        "has_recovery": has_recovery,
         "frozen_cnt": frozen_cnt,
         "hold_cnt": hold_cnt,
+        "trim_pan_max": trim_pan_max,
         "trim_lift_max": trim_lift_max,
         "trim_elbow_max": trim_elbow_max,
+        "trim_wflex_max": trim_wflex_max,
+        "trim_wroll_max": trim_wroll_max,
+        "trim_5axis_max": trim_5axis_max,
+        "recovery_count_max": recovery_count_max,
+        "recovery_state_ticks": recovery_state_ticks,
         "eff_joint_hz": eff_joint_hz,
         "drift_mm": drift_mm,
         "min_gp_z_mm": min_gp_z_mm,
@@ -129,8 +158,17 @@ def print_report(r: dict) -> None:
     print(f"=== 실물 로그 진단: {Path(r['path']).name} ({r['rows']} rows, {r['duration_s']:.1f}s) ===")
     print(f"1. 비전 검출율      : {r['vis_pct']:.1f}% | 가림 직전 추정 이동: {r['drift_mm']:.1f} mm"
           + (f" | freeze={r['frozen_cnt']}틱" if r["has_plan_a"] else " (구버전 로그)"))
-    print(f"2. 관절 갱신/추종   : 실효 {r['eff_joint_hz']:.1f} Hz | 접근 최소 gp_z: {r['min_gp_z_mm']:.1f} mm"
-          + (f" | trim max(lift={r['trim_lift_max']:.3f}, elbow={r['trim_elbow_max']:.3f})" if r["has_plan_a"] else ""))
+    if r.get("has_trim5"):
+        t5 = r["trim_5axis_max"]
+        trim_str = (
+            f" | trim max(pan={t5['pan']:.3f}, lift={t5['lift']:.3f}, elbow={t5['elbow']:.3f}, "
+            f"wflex={t5['wflex']:.3f}, wroll={t5['wroll']:.3f})"
+        )
+    elif r["has_plan_a"]:
+        trim_str = f" | trim max(lift={r['trim_lift_max']:.3f}, elbow={r['trim_elbow_max']:.3f})"
+    else:
+        trim_str = ""
+    print(f"2. 관절 갱신/추종   : 실효 {r['eff_joint_hz']:.1f} Hz | 접근 최소 gp_z: {r['min_gp_z_mm']:.1f} mm{trim_str}")
     print(f"3. 손목/정지 점검   : wrist_roll 최대오차 {r['roll_cmd_max']:.3f} rad (이동 {r['roll_moved_ticks']}틱) | "
           f"장기정지(stall) {r['stall_secs']:.1f}s")
     if r["grasp"] is None:
@@ -141,16 +179,42 @@ def print_report(r: dict) -> None:
         print(f"4. 파지 시도 (t={g['t']:.2f}s): {status} | 닫힘 시작 XY오차 {g['xy_err_mm']:.1f} mm | "
               f"q_g {g['g_start']:+.3f} → {g['g_settle']:+.3f} (min {g['g_min']:+.3f})"
               + (f" | hold_close={r['hold_cnt']}틱" if r["has_plan_a"] else ""))
+    if r.get("has_recovery"):
+        st = r["recovery_state_ticks"]
+        print(
+            f"5. 복구 상태 요약   : 발동 {r['recovery_count_max']}회 | "
+            f"OPEN={st['OPEN']}틱, LIFT_Z08={st['LIFT_Z08']}틱, "
+            f"MOVE_READY={st['MOVE_READY']}틱, WAIT_DETECT={st['WAIT_DETECT']}틱"
+        )
 
     recs = []
     if r["drift_mm"] >= 4.0:
-        recs.append("가림 편향 ≥ 4 mm → real.yaml `min_area_px: 280` 또는 `freeze_vision_dist_m: 0.07` 검토")
+        recs.append(
+            "가림 편향 ≥ 4 mm → real.yaml `min_area_px` 점검 또는 실제 편향 시작(0.034 m)에 맞춘 "
+            "`freeze_vision_dist_m: 0.045~0.055` 조정 검토"
+        )
     if r["stall_secs"] >= 2.5 or (r["has_plan_a"] and r["trim_elbow_max"] >= 0.135):
-        recs.append("서보 정지/트림 포화 → real.yaml `trim_ki: 5.5` 또는 `trim_max_rad: 0.16` 상향")
+        recs.append(
+            "서보 정지/트림 포화 → `trim_ki` 과적분 주의하며 `3.0~4.0` 점진 조정(stall 지속 시 `3.5~4.5`) "
+            "또는 `trim_max_rad: 0.16` 검토"
+        )
     if r["roll_cmd_max"] > 0.04 and r["roll_moved_ticks"] == 0:
         recs.append("wrist_roll 0틱 무반응 → 단독 명령(`position: [0.5]`)으로 서보·arm_io 확인")
     if r["grasp"] is not None and not r["grasp"]["grasped_post"]:
         recs.append("빈 닫힘 실패 → 닫힘 시 밀림이면 `close_hold_q_rad: 0.16`, 위치 오차면 `detector.xy_offset_m` 보정")
+    if r.get("has_recovery"):
+        if r["recovery_count_max"] > 0:
+            recs.append(
+                f"복구 발동({r['recovery_count_max']}회) → `recovery_count` 발생 원인(빈 닫힘/stall) 및 "
+                "`recovery_enabled`/`max_retries` 설정 점검"
+            )
+        elif r["stall_secs"] >= 2.5 or (r["grasp"] is not None and not r["grasp"]["grasped_post"]):
+            recs.append(
+                "복구 미발동(recovery_count=0) → real.yaml `recovery_enabled` 및 "
+                "감지 임계치(`empty_close_detect_s`, `stall_detect_s`) 점검"
+            )
+    elif r["stall_secs"] >= 2.5 or (r["grasp"] is not None and not r["grasp"]["grasped_post"]):
+        recs.append("구버전/복구 미포함 로그 → real.yaml `recovery_enabled: true` 적용 및 `recovery_count` 기록 여부 점검")
     if not recs:
         recs.append("특이 이상 신호 없음 — 목표 안착 위치 편차만 보이면 `detector.xy_offset_m`로 1줄 보정")
     print("→ 권장 조치:")
