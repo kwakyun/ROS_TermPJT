@@ -1,0 +1,67 @@
+id: A2
+name: "W3 — RealRunnerAdapter(Plan A) 화이트박스 분기 시험"
+wave: 1
+type: whitebox
+depends_on: []
+hypotheses: [H1, H2, H3]
+
+objective: |
+  real/policy_runner.py 의 RealRunnerAdapter 가 실물에서 처음 켜지기 전에, 세 보정 기능
+  (trim 적분 / vision freeze / close_hold) 과 그리퍼 오프셋 변환의 모든 분기를 가짜 정책·가짜 로봇으로 검증한다.
+  RealRunnerAdapter 는 ROS 를 import 하지 않으므로 policy_runner 모듈에서 클래스만 import 가능
+  (main() 안에서만 rclpy import). import 가 안 되면 그 사실을 code_bug_candidates 에 적고 importlib 로 우회한다.
+
+read_first:
+  - termproject/real/policy_runner.py      # RealRunnerAdapter 전체
+  - termproject/real/config/real.yaml      # runner 파라미터 기본값
+  - termproject/pickplace/controller.py
+  - termproject/runs/A_sym_v8/run_config.yaml
+
+deliverables:
+  - termproject/tests/test_adapter.py
+  - agent/test/results/A2.md
+
+test_doubles: |
+  - FakePolicy: predict(obs) 가 시나리오별로 정해진 action(5) 을 반환 (예: 계속 dz=+1, grip=+1)
+  - 실제 PolicyCore + 실제 ArmKinematics(DEFAULT_MODEL) 사용 (FK/IK 는 진짜로)
+  - 로봇: 시험 코드가 q_meas 를 직접 만들어 넣는다 (명령을 따라가지 않는 '정지 로봇', 완벽 추종 로봇 등)
+
+test_cases:
+  trim:
+    - "T1 정지 로봇(q_meas 고정) + 정책이 계속 이동 명령 → q_trim 이 shortfall 방향으로 증가, 스텝당 증가량 = trim_ki*shortfall*dt"
+    - "T2 trim_max_rad(0.14) 에서 포화"
+    - "T3 |shortfall| <= trim_deadzone_rad(0.002) 이면 누적 안 됨"
+    - "T4 shortfall 부호가 trim 과 반대면 rate 2배 (빠른 되감기)"
+    - "T5 1일차 정지 상황 재현: q_meas=[0,0.9664,-1.017,1.6368,0.0107,-0.0838], 정책 dz=+1 지속 → 몇 스텝 후 명령-측정 차이가 0.04 rad(가정 불감대)를 넘는지 기록"
+    - "T6 trim 은 팔 관절 0..4 에만, 그리퍼(5)에는 절대 적용 안 됨"
+  freeze:
+    - "F1 grasp_point 가 estimator.xy 수평 0.06 m 이내 AND z < 0.065 → cxy None 으로 core 에 전달, vision_frozen True"
+    - "F2 거리 조건만/높이 조건만 만족 → 고정 안 됨"
+    - "F3 grip_closed_cmd True 이면 고정 안 됨"
+    - "F4 estimator.xy 가 None(첫 스텝) 이면 고정 안 됨"
+    - "F5 다시 z >= 0.065 로 올라가면 자동 해제"
+    - "F6 1일차 접근 궤적(trial1 관절각 0~6 s)을 넣었을 때 freeze 가 처음 켜지는 시각과 그때 estimator.xy 기록 (편향 시작 2.84 s 이전인지)"
+  close_hold:
+    - "C1 action[4] > 0 전환 순간 팔 목표 q[:5] 를 저장하고 이후 그 값으로 유지"
+    - "C2 해제 조건 ① q_gripper <= close_hold_q_rad(0.20)"
+    - "C3 해제 조건 ② 경과 >= close_hold_max_s(1.3)"
+    - "C4 해제 조건 ③ 경과 >= 0.30 s 이고 그리퍼가 0.008 rad 미만 변화로 close_hold_stall_s(0.25) 지속 (큐브에 물림)"
+    - "C5 action[4] <= 0 이 되면 상태 전부 초기화, 다시 닫으면 새로 시작"
+    - "C6 close_hold_q_rad: null 이면 기능 비활성"
+  gripper_offset:
+    - "G1 raw_to_policy_q ↔ policy_to_raw_q 왕복 (그리퍼만 offset 0.07 차이, 나머지 관절 동일)"
+    - "G2 policy_to_raw_q 의 max_target_jump_rad(0.35) 클립, step_limit 인자 우선"
+    - "G3 gripper_open_boost 는 목표 q_gripper > 0.3 일 때만, 상한 g_hi 클립"
+  interaction:
+    - "I1 close_hold 로 팔 목표를 고정하는 동안 trim 이 shortfall 을 잘못 누적하지 않는지 (q_exp_prev 계산 확인)"
+    - "I2 reset() 이 q_trim, close_hold 상태, core 상태를 모두 초기화"
+
+acceptance_criteria:
+  - "`python -m tests.test_adapter` 실행, 각 시험 PASS/FAIL 출력"
+  - "T5, F6 의 수치가 보고서 key_numbers 에 있음 (A8 결함 매트릭스가 사용)"
+  - "의심 동작(예: 바닥 접촉 중 trim 누적으로 바닥을 더 누름)은 code_bug_candidates 에 위험도와 함께 기록"
+
+report_key_numbers_example: |
+  trim_steps_to_exceed_0p04rad: 6
+  freeze_first_on_t_s: 0.62
+  freeze_frozen_xy: [0.3025, 0.0001]

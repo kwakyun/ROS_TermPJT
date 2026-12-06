@@ -1,0 +1,80 @@
+# =====================================================================
+# 모든 테스트 에이전트 공통 컨텍스트 (각 모듈 프롬프트 앞에 그대로 붙인다)
+# =====================================================================
+
+background: |
+  ROS 2 + MuJoCo + RL(PPO) 기반 SO-101 계열 로봇팔 단일 큐브 Pick-and-place 텀 프로젝트.
+  시뮬레이션에서 정책 A_sym_v8 은 10/10 성공(추가 100회 88%)하지만, 실습실 1일차 실물 시운전
+  2회(logs/real/20261130_214814_trial1.csv, 20261130_215457_trial2.csv)는 모두 실패했다.
+  시뮬레이션에서는 파지 실패 시 재시도하지만 실물에서는 한 번 시도 후 멈춘 채 30 s가 끝났다.
+  이번 테스트의 목적은 아래 가설을 '측정값'으로 확정/기각하고, 실습 전에 무엇을 고칠지 정하는 것이다.
+
+day1_facts:   # 1일차 로그 분석으로 이미 확인된 수치 (재검증 대상이자 비교 기준)
+  start_cube_xy: [0.303, 0.000]
+  visible_fraction: "trial1 77/600, trial2 100/600 프레임 (13~17%)"
+  detection_bias: "그리퍼 grasp_point 가 큐브와 수평 약 34 mm 이내로 오면 검출 중심이 +x 로 5~12 mm 밀림"
+  detection_loss: "수평 약 20~24 mm (grasp_point z ≈ 0.03 m) 에서 큐브 검출 완전 소실, 이후 거의 복귀 안 함"
+  close_push: "닫힘 명령 후 그리퍼가 닫히는 약 1.2 s 동안 grasp_point 가 +x 로 약 18 mm 전진 → 큐브를 밀어냄"
+  empty_close_q_gripper_policy: -0.0838   # 정책 좌표(실물 - gripper_offset 0.07)
+  stall: |
+    빈 닫힘 후 정책은 a_dz=+1(상승), a_grip≈+0.3~0.8(닫힘 유지)을 계속 출력하지만
+    관절이 움직이지 않음. 명령-측정 차이: elbow 약 0.037 rad, lift 약 0.003~0.004 rad.
+    grasp_point ≈ (0.320, 0.000, 0.015). 관측이 변하지 않아 결정적 정책 출력도 고정 → 7~24 s 정지.
+  retry_evidence: |
+    trial2 24.2 s 작업판 밖 오검출 한 번으로 관측이 바뀌자 팔이 움직였고, 25.8 s 큐브(0.323, 0.007)가
+    다시 보이자 정책이 그리퍼를 열고 재접근·재파지를 시도함 → 정책 자체는 큐브가 보이면 재시도 가능.
+  training_gap: "A_sym_v8 run_config.yaml: observation.occlusion_radius_m = 0.0 (학습 중 가림 없음)"
+  note: "1일차 로그는 Plan A(commit cc8fe18) 이전 코드로 기록됨 → vision_frozen/hold_close/trim 열 없음"
+
+hypotheses:
+  H1: "가림 편향 — 팔이 큐브를 부분/완전 가려 검출이 편향되고 소실된다"
+  H2: "정지 교착 — 서보 불감대 때문에 측정 기준 상대 명령이 누적되지 않아 팔이 멈추고 정책도 고정된다"
+  H3: "닫힘 중 밀기 — 느린 그리퍼 닫힘 동안 팔이 전진해 큐브를 밀어낸다"
+  H4: "재시도 불가 — 빈 닫힘 직후 큐브가 가려져 정책이 재시도할 정보를 얻지 못한다"
+
+code_map:   # 경로는 termproject/ 기준
+  policy_core: "pickplace/controller.py — PolicyCore, ActionMapper, ready_pose (sim·real 공용)"
+  estimator: "pickplace/observation.py — CubeEstimator, build_observation"
+  sim_env: "pickplace/env.py — PickPlaceEnv (step(action) 은 action 입력. q 목표 직접 입력 API 없음)"
+  kinematics: "pickplace/kinematics.py — ArmKinematics.fk(q)['grasp_point'|'gripper_yaw'], solve(), JOINT_NAMES, GRIPPER_INDEX"
+  real_adapter: "real/policy_runner.py — RealRunnerAdapter (trim 적분, vision freeze, close_hold, gripper offset). ROS 비의존 클래스"
+  vision: "real/vision.py — detect_cube(bgr, cfg, calib), color_mask, parallax_correct"
+  detector_node: "real/cube_detector.py — workspace 필터, max_jump, smoothing (ROS 노드 안에 로직이 있음)"
+  real_config: "real/config/real.yaml — detector/runner 파라미터"
+  policy_runs: "runs/A_sym_v8/{policy_best.zip, run_config.yaml}, evaluate.load_policy(path, algo)"
+  existing_tools: "tools/check_runner_parity.py (env를 가짜 로봇으로 쓰는 예시), tools/check_vision_sim.py (top_view 렌더+detect_cube 예시, 카메라 투영 함수 project), tools/inspect_real_trial.py"
+  existing_tests: "tests/test_success_rules.py — pytest 없이 `python -m tests.<name>` 으로 실행하는 스타일"
+
+environment:
+  run_from: "WSL Ubuntu (Windows 쪽 Python 에는 mujoco 없음)"
+  command_prefix: >-
+    wsl -e bash -lc 'cd /mnt/c/WorkSpace/ROS_TermPJT/termproject && export PYTHONPATH=$PWD
+    && MUJOCO_GL=glfw ~/termproject/.venv/bin/python -m <module> <args>'
+  rendering: "MUJOCO_GL=glfw 사용 (이 PC의 WSL 에서는 egl, osmesa 실패 확인됨)"
+  no_pytest: "venv 에 pytest 없음. 새 패키지 설치 금지. 테스트는 tests/test_success_rules.py 와 같은 __main__ 러너 스타일"
+  ros: "ROS 2 는 실습실 PC/Jetson 에서만. PC 오프라인 시험 코드는 rclpy 를 import 하지 말 것"
+
+rules:
+  - "file_ownership(00_orchestrator.yaml)에서 자기에게 배정된 파일만 생성/수정한다."
+  - "pickplace/, real/, config/, runs/, models/ 의 기존 코드와 설정은 읽기 전용이다. 버그를 찾으면 고치지 말고 보고서의 'code_bug_candidates'에 파일:줄, 재현 방법, 제안 수정을 적는다."
+  - "필요한 동작 변경(예: q 목표를 직접 넣는 env)은 tools/ 의 자기 소유 파일에서 서브클래스/래퍼로 구현한다."
+  - "모든 수치는 실제로 실행해서 얻은 값만 보고한다. 실행 못 한 항목은 NOT_RUN 과 사유를 적는다. 추정치는 '추정'이라고 명시한다."
+  - "실행 시간이 긴 시험은 --quick 옵션(작은 시드 수)으로 먼저 돌려 동작을 확인한 뒤 전체 실행한다."
+  - "git commit/push 는 하지 않는다. 오케스트레이터가 모아서 처리한다."
+  - "사용자/팀원 개인정보(이름, 이메일, 홈 디렉터리 절대경로)를 산출물에 쓰지 않는다. 경로는 ~/ 또는 저장소 상대경로로 쓴다."
+
+report_format: |
+  agent/test/results/<id>.md 를 아래 형식으로 작성한다 (다른 에이전트가 기계적으로 읽을 수 있게 제목 고정).
+  # <id> <모듈 이름>
+  ## status
+  PASS | PARTIAL | FAIL | BLOCKED  (한 줄 사유)
+  ## hypotheses
+  | 가설 | 판정(SUPPORTED/REJECTED/INCONCLUSIVE/N/A) | 근거 수치 |
+  ## key_numbers
+  다음 wave 가 그대로 쓸 수 있는 수치를 YAML 코드 블록으로 (예: occlusion_bias_start_m: 0.034)
+  ## artifacts
+  생성한 파일 목록과 실행 명령
+  ## code_bug_candidates
+  (없으면 '없음')
+  ## open_questions
+  사람이 결정해야 할 것, 실습 당일 실측이 필요한 것

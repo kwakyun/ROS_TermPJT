@@ -1,0 +1,55 @@
+id: A6
+name: "R0 준비 — 실습 당일 센서·구동기 특성 측정 도구 + 시험 절차서"
+wave: 1
+type: blackbox (실물, 도구 준비)
+depends_on: []
+hypotheses: [H1, H2, H3]
+
+objective: |
+  실습 첫 30분 안에 정책 없이 실물 결함 파라미터(가림 지도, 서보 불감대, 그리퍼 닫힘 시간)를 측정할
+  ROS 2 도구와 절차서를 만든다. 측정값은 A5 시험장 파라미터로 다시 넣어 시뮬 결과를 보정하는 데 쓴다.
+  PC 에는 실물 로봇이 없으므로 '실행 가능한 코드 + 오프라인 자체 점검(ROS 없이 로직 함수 시험)'까지가 범위다.
+
+read_first:
+  - termproject/real/policy_runner.py      # 토픽/서비스 이름, JointState 발행 방식, gripper offset, send() 의 안전 클립
+  - termproject/real/cube_detector.py
+  - termproject/real/config/real.yaml
+  - termproject/logs/real/20261130_214814_trial1.csv   # 접근 궤적 원본
+  - docs/15_실습실_실물실험_진행서.md       # 현장 기동 절차·환경변수 (같은 형식으로 작성)
+
+deliverables:
+  - path: termproject/tools/lab_occlusion_map.py
+    spec: |
+      큐브를 (0.303, 0.000) 에 고정한 상태에서, 1일차 trial1 의 0~6 s 관절 궤적(닫힘 전까지)을 /joint_targets 로
+      느리게(배속 0.5 기본) 재생하고 동시에 /cube_obs 와 /real/joint_states 를 기록한다.
+      출력 CSV: t, q_*, cube_visible, cube_x, cube_y, grasp_point_xyz, d_horizontal.
+      안전: 시작 전 현재 자세가 ready 근처인지 확인, 스텝당 변화 상한(real.yaml max_target_jump_rad), Ctrl+C 시 현재 자세 유지,
+      그리퍼는 열림 유지, 큐브 쪽으로 grasp_point z < 0.03 이 되는 구간 전에 멈추는 --min-z 옵션(기본 0.03).
+  - path: termproject/tools/servo_step_test.py
+    spec: |
+      지정 관절(기본 elbow_flex, shoulder_lift)에 지정 자세에서 ±0.005, 0.01, 0.02, 0.03, 0.04, 0.06 rad 계단 명령을
+      순서대로 보내고 각 1.5 s 동안 응답 기록 → 관절별 불감대(움직이기 시작하는 최소 계단), 정상상태 오차, 상승 시간 출력.
+      기본 시험 자세: 1일차 정지 자세 근처이되 큐브 없는 공중(grasp_point z ≈ 0.05)로 IK 로 산출.
+      출력: CSV + 요약 YAML (A5 ServoModel 파라미터 키와 같은 이름: deadband_rad, lag_steps).
+  - path: termproject/tools/gripper_timing.py
+    spec: |
+      열림→닫힘 명령 후 q_gripper 응답 기록: (a) 빈 닫힘 (b) 큐브를 손으로 받쳐 사이에 둔 상태(시작 전 준비만, 시험 중 개입 아님).
+      출력: close_time_s(90% 도달), 최종 각도, 정지(stall) 감지까지 시간 → A5 GripperModel 및 close_hold 파라미터 검증용.
+  - path: docs/17_실습당일_센서구동기_시험절차.md
+    spec: |
+      docs/15 와 같은 형식(실행 위치 표, 터미널별 명령, 확인 기준). 순서:
+      R0-1 가림 지도 → R0-2 서보 계단 → R0-3 그리퍼 시간 → 결과 YAML 을 A5 preset 에 넣는 방법 →
+      R1 시도 행렬(위치 (0.30,0,0°) 고정: Plan A off 2회 → Plan A on 3회 → (있다면) 복구 로직 on 3회) →
+      R2 경계 위치 4곳 리허설. 각 시도 후 `python3 -m tools.inspect_real_trial` 로 확인할 항목 체크리스트.
+      예상 소요 시간과 '이 값이 나오면 다음 단계로' 판정 기준 포함.
+  - path: agent/test/results/A6.md
+
+constraints:
+  - "ROS 노드는 policy_runner.py 와 같은 토픽/서비스 이름과 real.yaml 을 사용 (하드코딩 금지)"
+  - "rclpy import 는 main() 안에서만. 계산 로직(궤적 리샘플링, 불감대 추정, 90% 상승시간)은 순수 함수로 분리하고 오프라인 자체 시험을 __main__ --selftest 로 제공"
+  - "policy_runner.py 가 동시에 실행 중이면 /joint_targets 충돌 → 도구 시작 시 경고 문구와 확인 프롬프트"
+
+acceptance_criteria:
+  - "세 도구 모두 `--selftest` 가 PC(WSL, ROS 없이)에서 통과"
+  - "절차서에 각 도구의 정확한 실행 명령과 기대 출력 예시가 있음"
+  - "안전 장치 목록이 보고서에 정리됨"

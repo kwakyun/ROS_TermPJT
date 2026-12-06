@@ -1,0 +1,69 @@
+id: A8
+name: "B — 블랙박스 결함 매트릭스 (결함 조건 × 보정 구성 × 시작 위치)"
+wave: 2
+type: blackbox
+depends_on: [A5, A4, A2]
+hypotheses: [H1, H2, H3, H4]
+
+objective: |
+  정책+어댑터를 블랙박스로 보고, 실물 결함을 하나씩/조합으로 주입했을 때 성공률과 실패 양상이 어떻게 변하는지
+  정량화한다. 어떤 결함이 실패의 주원인인지(결함 단독 영향), Plan A 의 각 기능이 실제로 얼마나 기여하는지
+  (기능 제거 비교)를 표로 낸다.
+
+read_first:
+  - agent/test/results/A5.md   # sim_faults API, V1~V3 결과 (V3 재현 실패 시 보정된 파라미터 사용)
+  - agent/test/results/A4.md   # 가림 파라미터
+  - agent/test/results/A2.md   # Plan A 분기 결함 후보 (있으면 해당 기능 결과에 주석)
+  - termproject/tools/sim_faults.py
+  - termproject/real/config/real.yaml
+
+matrix:
+  faults_single:   # 하나씩만 켜고 나머지는 ideal
+    occlusion: [none, sim_render, real]          # A4 파라미터 세트
+    bias_max_mm: [0, 5, 10]
+    deadband_rad: [0.0, 0.02, 0.04]
+    gripper_close_s: [default, 1.2]
+  faults_combo:
+    - day1           # A5 preset
+    - day1_no_occ    # day1 에서 가림만 끔
+    - day1_no_servo  # day1 에서 deadband 만 끔
+  configs:           # RealRunnerAdapter runner 파라미터 조합
+    off:        {trim_ki: 0.0, freeze_vision_dist_m: 0.0, close_hold_q_rad: null}
+    on:         "real.yaml 값 그대로"
+    on_no_trim: {trim_ki: 0.0}
+    on_no_freeze: {freeze_vision_dist_m: 0.0}
+    on_no_hold: {close_hold_q_rad: null}
+  starts:   # 경계값 분할 (과제 시작 영역 X 0.270~0.330, Y ±0.060, yaw ±π, 큐브 90° 대칭)
+    x: [0.270, 0.300, 0.330]
+    y: [-0.060, 0.000, 0.060]
+    yaw_deg: [0, 30, 45]
+  seeds_per_cell: 3   # --quick 은 starts 를 (0.300,0,0) 1곳, seed 2 로
+
+run_plan: |
+  1) --quick 으로 전체 셀이 돌아가는지 확인 (실행 시간 측정 후 전체 실행 소요를 보고서에 기록)
+  2) 단독 결함 × {off, on} 을 starts 전체로
+  3) 조합 결함 × configs 5종 을 starts 전체로
+  4) 시간이 부족하면 starts 를 x 3 × y 3 × yaw {0,45} 로 줄이고 그 사실을 기록
+  병렬화: multiprocessing 으로 셀 단위 분산 (CPU 코어 수 - 1), 각 셀 결과를 jsonl 로 즉시 저장해 중단 후 재개 가능하게.
+
+deliverables:
+  - termproject/tools/sim_fault_matrix.py     # --quick, --resume, --workers
+  - termproject/reports/fault_matrix/results.jsonl
+  - termproject/reports/fault_matrix/table.md  # 성공률, 첫 파지 성공률, retry, max_stall, push_mm (셀 평균)
+  - termproject/reports/fault_matrix/heatmap_*.png  # 시작 위치별 성공률
+  - agent/test/results/A8.md
+
+analysis_required:
+  - "결함 단독 영향 순위: ideal 대비 성공률 하락폭이 큰 순"
+  - "Plan A 기능 기여도: on 대비 on_no_X 의 하락폭 (day1 조합 기준)"
+  - "시작 위치 경계 중 취약 구간 (예: x=0.330 에서 가림 심함 등)"
+  - "실패 사유(end_reason) 분포: 밀어냄 / 정지 시간초과 / 낙하 / 목표 밖"
+
+acceptance_criteria:
+  - "table.md 와 위 분석 4개가 보고서에 있음"
+  - "day1 + on 의 성공률과 day1 + off 의 성공률을 key_numbers 에 명시"
+
+report_key_numbers_example: |
+  success: {ideal_off: 0.89, day1_off: 0.00, day1_on: 0.35}
+  dominant_fault: deadband
+  planA_contrib_pp: {trim: 22, freeze: 8, hold: 11}

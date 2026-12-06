@@ -1,0 +1,75 @@
+id: A5
+name: "B 인프라 — 결함 주입 시뮬 시험장 + 1일차 실패 재현"
+wave: 1
+type: infrastructure + blackbox
+depends_on: []   # A4 의 occlusion_model.yaml 이 나오기 전에는 day1_facts 기본값으로 구현하고, 파일이 생기면 읽도록 한다
+hypotheses: [H1, H2, H3, H4]
+
+objective: |
+  실물과 같은 코드 경로(PolicyCore + RealRunnerAdapter)를 시뮬레이션 위에서 돌리되, 실물의 결함
+  (카메라 가림/편향, 서보 불감대·지연, 느린 그리퍼)을 주입할 수 있는 시험장 라이브러리를 만든다.
+  그리고 1일차 결함 조합으로 실물 실패 양상이 재현되는지 확인한다. 재현돼야 wave 2 결과를 믿을 수 있다.
+
+read_first:
+  - termproject/pickplace/env.py           # step() 내부: cmd 램프(vmax), data.ctrl, frame_skip, 판정(tracker), 접촉
+  - termproject/pickplace/controller.py
+  - termproject/real/policy_runner.py      # RealRunnerAdapter (실물과 똑같이 사용)
+  - termproject/tools/check_runner_parity.py
+  - termproject/config/task.yaml
+
+design:
+  module: termproject/tools/sim_faults.py
+  components:
+    RealisticSimRobot: |
+      PickPlaceEnv 서브클래스(또는 래퍼). env.py 는 수정 금지.
+      - step_q(q_target_raw_or_policy, grip_closed_cmd) : action 대신 '관절 목표'를 받아 1 제어주기(dt) 진행.
+        env.step 의 판정·접촉·성공 추적 로직을 재사용하도록 구현(필요하면 공통 부분만 복제하고 복제 사실을 주석으로).
+      - joint_measure() : 측정 관절 (지연·양자화 주입 가능)
+    ServoModel: |
+      - deadband_rad (관절별 또는 공통): |목표-현재 명령| < deadband 이면 이전 액추에이터 명령 유지
+        (실물 1일차: elbow 0.037 rad 차이에도 정지)
+      - gravity_sag_rad: 선택. 하중 큰 자세에서 정상상태 오차
+      - lag_steps: 명령 전달 지연
+    GripperModel: |
+      - close_time_s: 열림 0.55 → 닫힘까지 걸리는 시간 (실물 ≈ 1.2 s) — 그리퍼 cmd 속도 제한으로 구현
+      - offset_rad: 실물 0점 차이(0.07)는 adapter 가 처리하므로 기본 0
+    CameraModel: |
+      - 입력: 참값 큐브 xy/yaw, 현재 grasp_point (+ 선택: 팔 링크 위치)
+      - 가림: occlusion_model.yaml (A4 산출) 이 있으면 그 파라미터, 없으면 day1_facts 기본값
+        (bias_start 0.034, loss 0.022, bias_max 0.010, 방향 +x)
+      - 잡음/드롭아웃/지연 옵션, 90° 접기(fold_quarter) 실물과 동일
+      - cube_detector.py 의 workspace 필터·max_jump·smoothing 을 같은 순서로 재현 (ROS 의존 없이)
+    EpisodeRunner: |
+      run_episode(policy_run, faults: dict, adapter_cfg: dict, start: (x,y,yaw), seed) -> dict
+      반환 지표(고정 키): success, end_reason, first_close_t, n_close_attempts, first_grasp_success,
+      cube_push_mm(파지 전 큐브 최대 이동), stall_time_s(정책이 이동 명령인데 관절 이동 < 1 mrad 인 누적 시간),
+      max_stall_s(최장 연속 정지), retry_count(빈 닫힘 후 다시 열고 재접근한 횟수), visible_fraction, time_to_success_s
+      + 행별 trace CSV 저장 옵션 (실물 로그와 같은 열 이름 사용 → inspect_real_trial.py 로도 읽히게)
+  presets:   # sim_faults.py 안의 dict 로 정의 (A7/A8 공용)
+    ideal: "결함 없음 (시뮬 학습 조건)"
+    day1: "가림(real 파라미터) + 편향 + deadband 0.04 + gripper 1.2 s + Plan A off"
+    day1_planA: "day1 + real.yaml runner 파라미터 그대로 (Plan A on)"
+
+deliverables:
+  - termproject/tools/sim_faults.py
+  - termproject/tools/repro_day1.py      # preset ideal / day1 / day1_planA 를 시작 (0.303, 0, 0.05) 에서 각 5 시드
+  - termproject/reports/repro_day1/      # 지표 표(md) + day1 preset trace CSV + 실물 로그와 겹친 타임라인 그림
+  - agent/test/results/A5.md
+
+validation:
+  - "V1 ideal preset + Plan A off 로 시뮬 기존 평가와 같은 성공 수준 (A_sym_v8 시작 (0.303,0,0.05) 10시드 중 ≥ 8 성공). 아니면 step_q 구현 오류로 보고 수정"
+  - "V2 ideal preset 에서 obs 벡터가 env.step 경로와 같은지 parity 확인 (check_runner_parity 와 같은 방식, 허용 1e-5)"
+  - "V3 day1 preset 이 실물 양상을 재현: (a) 검출 소실 후 닫힘 (b) 빈 닫힘 (c) max_stall_s >= 5 s (d) retry_count = 0. 4개 중 몇 개가 재현됐는지 보고"
+  - "V3 이 실패하면 어떤 파라미터(deadband, close_time, bias)를 얼마나 바꿔야 재현되는지 작은 스윕으로 찾아 보고"
+
+acceptance_criteria:
+  - "V1~V3 결과 표가 보고서에 있음"
+  - "sim_faults.py 의 공개 API(클래스/함수 시그니처, presets 키, 지표 키)를 보고서 key_numbers 에 문서화 — A7/A8 이 이것만 보고 사용 가능해야 함"
+
+report_key_numbers_example: |
+  api:
+    run_episode: "run_episode(run='A_sym_v8', faults=PRESETS['day1'], adapter_cfg=None|dict, start=(x,y,yaw), seed=0, trace_path=None) -> dict"
+    presets: [ideal, day1, day1_planA]
+  v1_ideal_success: 9/10
+  v3_reproduced: "4/4 (stall 18.2 s, retry 0)"
+  day1_planA_success: 2/5

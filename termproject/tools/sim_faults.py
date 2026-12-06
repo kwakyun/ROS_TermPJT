@@ -1,0 +1,824 @@
+"""결함 주입 시뮬레이션 시험장 라이브러리 (실물 제어 경로 PolicyCore + RealRunnerAdapter 사용).
+
+기존 pickplace/env.py, real/policy_runner.py 등은 수정하지 않고, 서브클래스/래퍼로
+서보 불감대·지연·그리퍼 속도·카메라 가림/편향/필터 결함을 주입한다.
+"""
+from __future__ import annotations
+
+import copy
+import csv
+import sys
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional, Sequence
+
+import mujoco
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from pickplace.controller import PolicyCore, ready_pose  # noqa: E402
+from pickplace.env import DEFAULT_MODEL, PickPlaceEnv, deep_update  # noqa: E402
+from pickplace.evaluate import load_policy  # noqa: E402
+from pickplace.geometry import (StepFacts, bottom_corners, fold_quarter,  # noqa: E402
+                                region_margin)
+from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # noqa: E402
+from pickplace.reward import staged_reward  # noqa: E402
+
+REAL_CONFIG_PATH = ROOT / "real" / "config" / "real.yaml"
+OCCLUSION_MODEL_PATH = ROOT / "reports" / "occlusion" / "occlusion_model.yaml"
+
+# A4 산출물(occlusion_model.yaml)이 없을 때 사용하는 day1_facts 기반 기본값
+DEFAULT_OCCLUSION_PARAMS: dict[str, dict[str, Any]] = {
+    "real": {
+        "bias_start_m": 0.034,
+        "loss_dist_m": 0.022,
+        "bias_max_m": 0.010,
+        "bias_dir": "+x",
+    },
+    "sim": {
+        "bias_start_m": 0.028,
+        "loss_dist_m": 0.012,
+        "bias_max_m": 0.006,
+        "bias_dir": "+x",
+    },
+}
+
+
+def load_real_config(path: Path | str | None = None) -> dict:
+    """real/config/real.yaml 로드."""
+    p = Path(path) if path is not None else REAL_CONFIG_PATH
+    with open(p, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def load_occlusion_params(profile: str | dict | None = "recommended",
+                          yaml_path: Path | str | None = None) -> dict[str, Any]:
+    """가림 모델 파라미터 로드. occlusion_model.yaml 이 있으면 읽고 없으면 day1_facts 기본값 사용."""
+    if profile is None or profile == "none":
+        return {"bias_start_m": 0.0, "loss_dist_m": 0.0, "bias_max_m": 0.0, "bias_dir": "+x"}
+    if isinstance(profile, dict):
+        out = copy.deepcopy(DEFAULT_OCCLUSION_PARAMS["real"])
+        out.update(profile)
+        return out
+
+    key = str(profile)
+    if key == "sim_render":
+        key = "sim"
+
+    p = Path(yaml_path) if yaml_path is not None else OCCLUSION_MODEL_PATH
+    data = None
+    if p.exists():
+        with open(p, encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+    if key == "recommended":
+        key = (data or {}).get("recommended_for_harness", "real")
+        if key == "sim_render":
+            key = "sim"
+
+    if data and isinstance(data.get(key), dict):
+        params = copy.deepcopy(DEFAULT_OCCLUSION_PARAMS.get(key, DEFAULT_OCCLUSION_PARAMS["real"]))
+        params.update(data[key])
+        return params
+    return copy.deepcopy(DEFAULT_OCCLUSION_PARAMS.get(key, DEFAULT_OCCLUSION_PARAMS["real"]))
+
+
+@dataclass
+class ServoModel:
+    """서보 결함 모델: 불감대(deadband), 명령 지연(lag), 중력 처짐(sag), 관절 측정 지연·양자화."""
+    deadband_rad: float | Sequence[float] = 0.0
+    gravity_sag_rad: float | Sequence[float] = 0.0
+    lag_steps: int = 0
+    joint_delay_steps: int = 0
+    joint_quantization_rad: float = 0.0
+
+    def __post_init__(self) -> None:
+        self._cmd_queue: deque[np.ndarray] = deque()
+        self._last_ctrl: Optional[np.ndarray] = None
+
+    def reset(self, q_init: np.ndarray) -> None:
+        self._cmd_queue.clear()
+        self._last_ctrl = np.asarray(q_init, dtype=float).copy()
+
+    def _as_vec(self, val: float | Sequence[float], n: int = 6) -> np.ndarray:
+        arr = np.asarray(val, dtype=float)
+        if arr.ndim == 0:
+            return np.full(n, float(arr), dtype=float)
+        if arr.shape != (n,):
+            raise ValueError(f"Expected scalar or length-{n} vector, got {arr.shape}")
+        return arr
+
+    def apply(self, cmd: np.ndarray, step_lim: Optional[np.ndarray] = None) -> np.ndarray:
+        """ramped 목표 cmd 에 지연·불감대·중력 처짐을 적용한 실제 액추에이터 ctrl 반환."""
+        cmd = np.asarray(cmd, dtype=float).copy()
+        if self._last_ctrl is None:
+            self._last_ctrl = cmd.copy()
+
+        # 1) 명령 전달 지연
+        if self.lag_steps > 0:
+            self._cmd_queue.append(cmd)
+            if len(self._cmd_queue) <= self.lag_steps:
+                delayed = self._last_ctrl.copy()
+            else:
+                delayed = self._cmd_queue.popleft()
+        else:
+            delayed = cmd
+
+        # 2) 불감대: |목표 - 현재 유지 명령| < deadband 이면 이전 액추에이터 명령 유지
+        #    움직일 때도 서보 최대 속도(step_lim) 이상으로 한 틱에 튀지 않도록 제한
+        db = self._as_vec(self.deadband_rad, len(cmd))
+        out = self._last_ctrl.copy()
+        moved = np.abs(delayed - self._last_ctrl) >= db
+        delta = delayed - self._last_ctrl
+        if step_lim is not None:
+            delta = np.clip(delta, -step_lim, step_lim)
+        out[moved] = self._last_ctrl[moved] + delta[moved]
+        self._last_ctrl = out.copy()
+
+        # 3) 선택적 중력 처짐 (정상상태 오차)
+        sag = self._as_vec(self.gravity_sag_rad, len(cmd))
+        return out - sag
+
+
+@dataclass
+class GripperModel:
+    """그리퍼 결함 모델: 느린 닫힘 속도(close_time_s) 및 잔여 0점 오프셋."""
+    close_time_s: Optional[float] = None
+    offset_rad: float = 0.0
+
+    def max_vel_rad_s(self, g_open: float, g_closed: float, nominal_vel: float) -> float:
+        if self.close_time_s is None or self.close_time_s <= 0.0:
+            return float(nominal_vel)
+        return abs(float(g_open) - float(g_closed)) / float(self.close_time_s)
+
+
+@dataclass
+class CameraModel:
+    """카메라 결함 모델: A4 가림/편향 + 잡음/드롭아웃/지연 + cube_detector.py 필터 체인."""
+    occlusion: str | dict | None = "none"
+    bias_start_m: Optional[float] = None
+    loss_dist_m: Optional[float] = None
+    bias_max_m: Optional[float] = None
+    bias_dir: Optional[str] = None
+    bias_xy_m: tuple[float, float] = (0.0, 0.0)
+    bias_yaw_rad: float = 0.0
+    noise_xy_m: float = 0.0
+    noise_yaw_rad: float = 0.0
+    delay_steps: int = 0
+    dropout_prob: float = 0.0
+    fold_yaw: bool = True
+    xy_offset_m: tuple[float, float] = (0.0, 0.0)
+    workspace_xy: Optional[dict] = None
+    max_jump_m: Optional[float] = None
+    smoothing_alpha: float = 1.0
+    occlusion_max_z_m: Optional[float] = None
+    occlusion_yaml_path: Optional[Path] = None
+
+    def __post_init__(self) -> None:
+        self._occ = load_occlusion_params(self.occlusion, self.occlusion_yaml_path)
+        if self.bias_start_m is not None:
+            self._occ["bias_start_m"] = float(self.bias_start_m)
+        if self.loss_dist_m is not None:
+            self._occ["loss_dist_m"] = float(self.loss_dist_m)
+        if self.bias_max_m is not None:
+            self._occ["bias_max_m"] = float(self.bias_max_m)
+        if self.bias_dir is not None:
+            self._occ["bias_dir"] = str(self.bias_dir)
+        self._delay_q: deque[tuple[np.ndarray, float]] = deque(maxlen=max(1, int(self.delay_steps) + 1))
+        self._prev_det: Optional[np.ndarray] = None
+
+    def reset(self) -> None:
+        self._delay_q.clear()
+        self._prev_det = None
+
+    def _bias_vector(self, gp_xy: np.ndarray, cube_xy: np.ndarray, mag: float) -> np.ndarray:
+        if mag <= 0.0:
+            return np.zeros(2, dtype=float)
+        d = str(self._occ.get("bias_dir", "+x")).strip().lower()
+        if d.startswith("+x") or "plus_x" in d:
+            return np.array([mag, 0.0], dtype=float)
+        if d.startswith("-x"):
+            return np.array([-mag, 0.0], dtype=float)
+        if d.startswith("+y"):
+            return np.array([0.0, mag], dtype=float)
+        if d.startswith("-y"):
+            return np.array([0.0, -mag], dtype=float)
+        if "away" in d:
+            diff = cube_xy - gp_xy
+            n = float(np.linalg.norm(diff))
+            return (diff / n * mag) if n > 1e-6 else np.array([mag, 0.0], dtype=float)
+        return np.array([mag, 0.0], dtype=float)
+
+    def measure(
+        self,
+        cube_xy: Sequence[float],
+        cube_yaw: float,
+        grasp_point: Sequence[float],
+        arm_links: Optional[Sequence[Sequence[float]]] = None,
+        rng: Optional[np.random.Generator] = None,
+    ) -> tuple[Optional[np.ndarray], Optional[float]]:
+        """참값 큐브 pose 와 grasp_point 로부터 실물 cube_detector 와 같은 순서로 (xy, yaw) 반환."""
+        _ = arm_links
+        rng = rng if rng is not None else np.random.default_rng(0)
+        cxy = np.asarray(cube_xy, dtype=float)[:2]
+        gp = np.asarray(grasp_point, dtype=float)
+
+        # 1) 기본 편향 + 잡음 + 지연 큐
+        xy_raw = cxy + np.asarray(self.bias_xy_m, dtype=float)
+        yaw_raw = float(cube_yaw) + float(self.bias_yaw_rad)
+        if self.noise_xy_m > 0.0:
+            xy_raw = xy_raw + rng.normal(0.0, self.noise_xy_m, size=2)
+        if self.noise_yaw_rad > 0.0:
+            yaw_raw = yaw_raw + float(rng.normal(0.0, self.noise_yaw_rad))
+
+        self._delay_q.append((xy_raw, yaw_raw))
+        idx = max(0, len(self._delay_q) - 1 - int(self.delay_steps))
+        det_xy, det_yaw = self._delay_q[idx]
+        det_xy = det_xy.copy()
+
+        # 2) 가림 및 부분 가림 편향 (d_loss < d < d_bias -> 선형 편향, d <= d_loss -> 소실)
+        d = float(np.linalg.norm(gp[:2] - cxy))
+        z_ok = self.occlusion_max_z_m is None or float(gp[2]) < float(self.occlusion_max_z_m)
+        d_bias = float(self._occ.get("bias_start_m", 0.0))
+        d_loss = float(self._occ.get("loss_dist_m", 0.0))
+        b_max = float(self._occ.get("bias_max_m", 0.0))
+
+        occluded = z_ok and d_loss > 0.0 and d <= d_loss
+        if occluded or (self.dropout_prob > 0.0 and rng.random() < self.dropout_prob):
+            return None, None
+
+        if z_ok and d_bias > d_loss and d < d_bias and b_max > 0.0:
+            frac = float(np.clip((d_bias - d) / (d_bias - d_loss), 0.0, 1.0))
+            det_xy = det_xy + self._bias_vector(gp[:2], cxy, b_max * frac)
+
+        if self.fold_yaw:
+            det_yaw = fold_quarter(det_yaw)
+
+        # 3) real/cube_detector.py 와 동일한 필터 체인 (xy_offset -> workspace -> max_jump -> smoothing)
+        det_xy = det_xy + np.asarray(self.xy_offset_m, dtype=float)
+        if self.workspace_xy is not None:
+            x_lo, x_hi = self.workspace_xy["x"]
+            y_lo, y_hi = self.workspace_xy["y"]
+            if not (x_lo <= det_xy[0] <= x_hi and y_lo <= det_xy[1] <= y_hi):
+                return None, None
+        if self.max_jump_m is not None and self._prev_det is not None:
+            if float(np.linalg.norm(det_xy - self._prev_det[:2])) > float(self.max_jump_m):
+                self._prev_det = None
+                return None, None
+
+        a = float(self.smoothing_alpha)
+        if self._prev_det is None or a >= 1.0:
+            xy_out = det_xy
+        else:
+            xy_out = a * det_xy + (1.0 - a) * self._prev_det[:2]
+        self._prev_det = np.array([xy_out[0], xy_out[1], det_yaw], dtype=float)
+        return xy_out.copy(), float(det_yaw)
+
+
+class RealisticSimRobot(PickPlaceEnv):
+    """PickPlaceEnv 서브클래스: 관절 목표를 직접 받는 step_q() 와 결함 주입 지원."""
+
+    def __init__(
+        self,
+        config: Optional[dict] = None,
+        config_paths: tuple = (),
+        servo: Optional[ServoModel] = None,
+        gripper: Optional[GripperModel] = None,
+        camera: Optional[CameraModel] = None,
+        render_mode: Optional[str] = None,
+        render_size: tuple[int, int] = (640, 480),
+    ) -> None:
+        super().__init__(config=config, config_paths=config_paths,
+                         render_mode=render_mode, render_size=render_size)
+        self.servo = servo or ServoModel()
+        self.gripper = gripper or GripperModel()
+        self.camera = camera
+        self._q_hist: deque[np.ndarray] = deque(maxlen=32)
+
+    def reset(self, *, seed: Optional[int] = None, options: Optional[dict] = None):
+        obs, info = super().reset(seed=seed, options=options)
+        q0 = self.joint_q()
+        self.servo.reset(self.cmd)
+        if self.camera is not None:
+            self.camera.reset()
+        self._q_hist.clear()
+        self._q_hist.append(q0.copy())
+        return obs, info
+
+    def joint_measure(self) -> np.ndarray:
+        """측정 관절각 반환 (지연, 양자화, 그리퍼 잔여 오프셋 반영)."""
+        if self.servo.joint_delay_steps > 0 and len(self._q_hist) > 0:
+            idx = max(0, len(self._q_hist) - 1 - int(self.servo.joint_delay_steps))
+            q = self._q_hist[idx].copy()
+        else:
+            q = self.joint_q()
+        if self.servo.joint_quantization_rad > 0.0:
+            step = float(self.servo.joint_quantization_rad)
+            q = np.round(q / step) * step
+        if self.gripper.offset_rad != 0.0:
+            q[GRIPPER_INDEX] += float(self.gripper.offset_rad)
+        return q
+
+    def step_q(
+        self,
+        q_target: Sequence[float],
+        grip_closed_cmd: bool,
+        action_for_log: Optional[np.ndarray] = None,
+        is_raw: bool = False,
+        adapter_grip_offset: float = 0.0,
+    ):
+        """관절 목표를 받아 1 제어주기(dt)를 진행하고 env.step 과 동일한 (obs, reward, term, trunc, info) 반환."""
+        qt = np.asarray(q_target, dtype=np.float64).reshape(len(JOINT_NAMES)).copy()
+        if is_raw:
+            qt[GRIPPER_INDEX] -= float(adapter_grip_offset)
+        if self.gripper.offset_rad != 0.0:
+            qt[GRIPPER_INDEX] -= float(self.gripper.offset_rad)
+
+        self.policy_target = qt
+        self.grip_closed_cmd = bool(grip_closed_cmd)
+
+        vmax = self.vmax.copy()
+        r = self.cfg["robot"]
+        vmax[GRIPPER_INDEX] = self.gripper.max_vel_rad_s(
+            r["gripper_open_rad"], r["gripper_closed_rad"], vmax[GRIPPER_INDEX]
+        )
+        step_lim = vmax * self.dt
+        self.cmd = self.cmd + np.clip(self.policy_target - self.cmd, -step_lim, step_lim)
+        ctrl = self.servo.apply(self.cmd, step_lim=step_lim)
+        self.data.ctrl[self.act] = ctrl
+        mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
+        self.steps += 1
+        self._q_hist.append(self.joint_q())
+
+        act_vec = (np.zeros(5, dtype=np.float64) if action_for_log is None
+                   else np.asarray(action_for_log, dtype=np.float64).reshape(5))
+        return self._after_physics_step(act_vec)
+
+    def _after_physics_step(self, action: np.ndarray, ik_err: float = 0.0):
+        """PickPlaceEnv.step (env.py L315-360) 의 접촉·판정·보상·종료 로직을 그대로 재사용."""
+        con = self._contacts()
+        cpos, crot = self.cube_pos(), self.cube_rot()
+        corners = bottom_corners(cpos, crot, self.half)
+        margin = region_margin(corners, self.goal_xy, self.goal_half)
+        clearance = float(corners[:, 2].min() - self.surface_z)
+        q = self.joint_q()
+        gripper_open = (not self.grip_closed_cmd) and q[GRIPPER_INDEX] > 0.6 * self.cfg["robot"]["gripper_open_rad"]
+        facts = StepFacts(
+            both_fingers_contact=con["fixed"] and con["moving"],
+            cube_on_floor=con["floor"],
+            bottom_clearance_m=clearance,
+            robot_cube_contact=con["robot"],
+            gripper_open=gripper_open,
+            goal_margin_m=margin,
+        )
+        prev_drops = self.tracker.drops
+        stage = self.tracker.update(facts, self.data.time)
+        dropped_now = self.tracker.drops > prev_drops
+        success = self.tracker.success
+        tw = self.cfg["task"]["workspace_cube_xy"]
+        out = (not (tw["x"][0] <= cpos[0] <= tw["x"][1] and tw["y"][0] <= cpos[1] <= tw["y"][1])
+               or cpos[2] < self.surface_z - 0.01 or cpos[2] > 0.25)
+        timeout = self.steps >= self.max_steps
+
+        grasped = facts.both_fingers_contact
+        lifted = grasped and not con["floor"] and clearance > self.tracker.lift_clearance
+        disp = float(np.linalg.norm(cpos[:2] - self._prev_cube_xy))
+        push = disp if (con["robot"] and not grasped) else 0.0
+        self._prev_cube_xy = cpos[:2].copy()
+        reward, terms = staged_reward({
+            "grasp_point": self.kin.fk(q)["grasp_point"], "cube_pos": cpos, "goal_xy": self.goal_xy,
+            "grasped": grasped, "lifted": lifted, "clearance": clearance, "on_floor": con["floor"],
+            "inside_goal": margin >= 0.0, "released": (not con["robot"]) and gripper_open,
+            "ever_lifted": self.tracker.ever_lifted,
+            "hold_fraction": self.tracker.hold_elapsed / self.tracker.hold_time,
+            "grip_closed_cmd": self.grip_closed_cmd,
+            "gripper_open_frac": float(np.clip(q[GRIPPER_INDEX] / (0.6 * self.cfg["robot"]["gripper_open_rad"]), 0.0, 1.0)),
+            "cube_yaw": self.cube_yaw(), "gripper_yaw": self.kin.fk(q)["gripper_yaw"],
+            "push_displacement": push, "action": action, "success": success, "failure": out,
+            "dropped_now": dropped_now, "goal_margin_m": margin,
+        }, self.cfg["reward"], self.rew_variant)
+
+        terminated = bool(success or out)
+        truncated = bool(timeout and not terminated)
+        reason = self.tracker.end_reason(out, timeout or terminated)
+        obs = self._observe()
+        info = self._info(success, out, reason)
+        info.update({
+            "reward_terms": terms, "stage": stage, "ik_error": ik_err, "goal_margin_m": margin,
+            "both_fingers_contact": bool(grasped), "robot_cube_contact": bool(con["robot"]),
+        })
+        self._last_action = action
+        return obs, reward, terminated, truncated, info
+
+
+# ========================================================================= 프리셋
+PRESETS: dict[str, dict[str, Any]] = {
+    "ideal": {
+        "name": "ideal",
+        "plan_a": False,
+        "deadband_rad": 0.0,
+        "gravity_sag_rad": 0.0,
+        "lag_steps": 0,
+        "joint_delay_steps": 0,
+        "joint_quantization_rad": 0.0,
+        "close_time_s": None,
+        "gripper_offset_rad": 0.0,
+        "occlusion": "none",
+        "bias_max_m": 0.0,
+        "noise_xy_m": 0.0,
+        "noise_yaw_rad": 0.0,
+        "delay_steps": 0,
+        "dropout_prob": 0.0,
+        "smoothing_alpha": 1.0,
+        "max_jump_m": None,
+        "workspace_xy": None,
+    },
+    "day1": {
+        "name": "day1",
+        "plan_a": False,
+        "deadband_rad": 0.04,
+        "gravity_sag_rad": 0.0,
+        "lag_steps": 0,
+        "joint_delay_steps": 0,
+        "joint_quantization_rad": 0.0,
+        "close_time_s": 1.2,
+        "gripper_offset_rad": 0.0,
+        "occlusion": "recommended",
+        "noise_xy_m": 0.0003,
+        "noise_yaw_rad": 0.0,
+        "delay_steps": 0,
+        "dropout_prob": 0.0,
+        "smoothing_alpha": 0.6,
+        "max_jump_m": 0.03,
+        "workspace_xy": {"x": [0.18, 0.45], "y": [-0.13, 0.13]},
+    },
+    "day1_planA": {
+        "name": "day1_planA",
+        "plan_a": True,
+        "deadband_rad": 0.04,
+        "gravity_sag_rad": 0.0,
+        "lag_steps": 0,
+        "joint_delay_steps": 0,
+        "joint_quantization_rad": 0.0,
+        "close_time_s": 1.2,
+        "gripper_offset_rad": 0.0,
+        "occlusion": "recommended",
+        "noise_xy_m": 0.0003,
+        "noise_yaw_rad": 0.0,
+        "delay_steps": 0,
+        "dropout_prob": 0.0,
+        "smoothing_alpha": 0.6,
+        "max_jump_m": 0.03,
+        "workspace_xy": {"x": [0.18, 0.45], "y": [-0.13, 0.13]},
+    },
+}
+
+PLAN_A_OFF_OVERRIDES: dict[str, Any] = {
+    "trim_ki": 0.0,
+    "freeze_vision_dist_m": 0.0,
+    "close_hold_q_rad": None,
+    "grip_open_boost_rad": 0.0,
+    "gripper_open_boost_rad": 0.0,
+}
+
+# 정책 캐시 (다중 시드/매트릭스 실행 속도 향상)
+_POLICY_CACHE: dict[tuple[str, str], tuple[dict, Any]] = {}
+
+
+def load_run_bundle(run: str | Path = "A_sym_v8", which: str = "best") -> tuple[dict, Any]:
+    run_path = Path(run)
+    run_dir = run_path if run_path.is_dir() else (ROOT / "runs" / str(run))
+    key = (str(run_dir.resolve()), which)
+    if key not in _POLICY_CACHE:
+        cfg = yaml.safe_load((run_dir / "run_config.yaml").read_text(encoding="utf-8"))
+        model = load_policy(run_dir / f"policy_{which}.zip", cfg["training"]["algorithm"])
+        _POLICY_CACHE[key] = (cfg, model)
+    cfg, model = _POLICY_CACHE[key]
+    return copy.deepcopy(cfg), model
+
+
+def build_fault_components(faults: Optional[dict[str, Any]] = None
+                           ) -> tuple[ServoModel, GripperModel, CameraModel]:
+    f = copy.deepcopy(PRESETS["ideal"])
+    if faults:
+        f.update(faults)
+    servo = ServoModel(
+        deadband_rad=f.get("deadband_rad", 0.0),
+        gravity_sag_rad=f.get("gravity_sag_rad", 0.0),
+        lag_steps=int(f.get("lag_steps", 0)),
+        joint_delay_steps=int(f.get("joint_delay_steps", 0)),
+        joint_quantization_rad=float(f.get("joint_quantization_rad", 0.0)),
+    )
+    gripper = GripperModel(
+        close_time_s=f.get("close_time_s", None),
+        offset_rad=float(f.get("gripper_offset_rad", 0.0)),
+    )
+    bias_max_override = f.get("bias_max_m", None)
+    if bias_max_override is None and "bias_max_mm" in f and f["bias_max_mm"] is not None:
+        bias_max_override = float(f["bias_max_mm"]) / 1000.0
+    camera = CameraModel(
+        occlusion=f.get("occlusion", "none"),
+        bias_start_m=f.get("bias_start_m", None),
+        loss_dist_m=f.get("loss_dist_m", None),
+        bias_max_m=bias_max_override,
+        bias_dir=f.get("bias_dir", None),
+        bias_xy_m=tuple(f.get("bias_xy_m", (0.0, 0.0))),
+        bias_yaw_rad=float(f.get("bias_yaw_rad", 0.0)),
+        noise_xy_m=float(f.get("noise_xy_m", 0.0)),
+        noise_yaw_rad=float(f.get("noise_yaw_rad", 0.0)),
+        delay_steps=int(f.get("delay_steps", 0)),
+        dropout_prob=float(f.get("dropout_prob", 0.0)),
+        fold_yaw=bool(f.get("fold_yaw", True)),
+        xy_offset_m=tuple(f.get("xy_offset_m", (0.0, 0.0))),
+        workspace_xy=f.get("workspace_xy", None),
+        max_jump_m=f.get("max_jump_m", None),
+        smoothing_alpha=float(f.get("smoothing_alpha", 1.0)),
+        occlusion_max_z_m=f.get("occlusion_max_z_m", None),
+        occlusion_yaml_path=f.get("occlusion_yaml_path", None),
+    )
+    return servo, gripper, camera
+
+
+def build_adapter_cfg(faults: Optional[dict[str, Any]] = None,
+                      adapter_cfg: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """real.yaml 의 runner 섹션을 기본으로 하여 plan_a 플래그 및 adapter_cfg 오버라이드 반영."""
+    base = copy.deepcopy(load_real_config()["runner"])
+    plan_a = bool((faults or {}).get("plan_a", False))
+    if adapter_cfg is None:
+        if not plan_a:
+            base.update(PLAN_A_OFF_OVERRIDES)
+        return base
+    out = deep_update(base, adapter_cfg)
+    return out
+
+
+def _import_real_adapter():
+    real_dir = str(ROOT / "real")
+    if real_dir not in sys.path:
+        sys.path.insert(0, real_dir)
+    from policy_runner import RealRunnerAdapter  # noqa: E402
+    return RealRunnerAdapter
+
+
+TRACE_HEADER = [
+    "t", *[f"q_{n}" for n in JOINT_NAMES], "cube_visible", "cube_x", "cube_y",
+    "cube_yaw", "est_x", "est_y", "est_z", "grasped_est",
+    "a_dx", "a_dy", "a_dz", "a_dyaw", "a_grip", *[f"tgt_{n}" for n in JOINT_NAMES],
+    "ik_error", "vision_frozen", "hold_close", "trim_lift", "trim_elbow",
+]
+
+
+def run_episode(
+    run: str | Path = "A_sym_v8",
+    faults: Optional[dict[str, Any]] = None,
+    adapter_cfg: Optional[dict[str, Any]] = None,
+    start: Optional[Sequence[float]] = None,
+    seed: int = 0,
+    trace_path: Optional[str | Path] = None,
+    max_steps: Optional[int] = None,
+    which: str = "best",
+) -> dict[str, Any]:
+    """결함 주입 시뮬레이션 1회 실행 후 고정 지표 딕셔너리 반환."""
+    RealRunnerAdapter = _import_real_adapter()
+    cfg, model = load_run_bundle(run, which=which)
+    f_dict = copy.deepcopy(PRESETS["ideal"])
+    if faults:
+        f_dict.update(faults)
+
+    servo, gripper, camera = build_fault_components(f_dict)
+    rn_cfg = build_adapter_cfg(f_dict, adapter_cfg)
+
+    robot = RealisticSimRobot(config=cfg, servo=servo, gripper=gripper, camera=camera)
+    options = None
+    if start is not None:
+        sx, sy = float(start[0]), float(start[1])
+        syaw = float(start[2]) if len(start) >= 3 else 0.0
+        options = {"cube_xy": [sx, sy], "cube_yaw": syaw}
+    robot.reset(seed=seed, options=options)
+
+    q_ready = ready_pose(cfg, robot.kin)
+    core = PolicyCore(cfg, robot.kin, model)
+    adapter = RealRunnerAdapter(core, robot.kin, q_ready, rn_cfg)
+    adapter.reset()
+
+    rng = np.random.default_rng(int(seed) + 10007)
+    n_limit = robot.max_steps if max_steps is None else int(max_steps)
+
+    trace_file = None
+    trace_writer = None
+    if trace_path is not None:
+        tp = Path(trace_path)
+        tp.parent.mkdir(parents=True, exist_ok=True)
+        trace_file = tp.open("w", newline="", encoding="utf-8")
+        trace_writer = csv.writer(trace_file)
+        trace_writer.writerow(TRACE_HEADER)
+
+    start_xy = robot.cube_pos()[:2].copy()
+    cube_push_mm = 0.0
+    ever_grasped = False
+    visible_count = 0
+    total_steps = 0
+
+    first_close_t: Optional[float] = None
+    first_close_lost_vision: Optional[bool] = None
+    first_close_empty: Optional[bool] = None
+    first_grasp_success = False
+    n_close_attempts = 0
+    prev_closed_cmd = False
+    attempt_active = False
+    attempt_grasped = False
+    pending_empty_retry = False
+    retry_count = 0
+
+    stall_time_s = 0.0
+    cur_stall_s = 0.0
+    max_stall_s = 0.0
+    grasp_detect = float(cfg["robot"]["grasp_detect_rad"])
+
+    info: dict[str, Any] = robot._info(False, False, "running")
+    try:
+        for _ in range(n_limit):
+            t = float(robot.data.time)
+            q_before = robot.joint_measure()
+            q_meas_pol = q_before.copy()
+            # raw_to_policy_q / policy_to_raw_q 경로를 그대로 밟아 실물과 동일한 클램프·점프 제한 적용
+            q_raw_in = q_meas_pol.copy()
+            q_raw_in[GRIPPER_INDEX] += adapter.grip_off
+            q_pol_in = adapter.raw_to_policy_q(q_raw_in)
+
+            gp = robot.kin.fk(q_pol_in)["grasp_point"]
+            cxy, cyaw = camera.measure(robot.cube_pos()[:2], robot.cube_yaw(), gp, rng=rng)
+            if cxy is not None:
+                visible_count += 1
+
+            q_cmd_pol, q_target_pol, action, step_info, meta = adapter.step(t, q_pol_in, cxy, cyaw)
+            q_cmd_raw = adapter.policy_to_raw_q(q_cmd_pol, q_meas_pol=q_pol_in)
+
+            closed_cmd = bool(action[4] > 0.0)
+            if closed_cmd and not prev_closed_cmd:
+                n_close_attempts += 1
+                attempt_active = True
+                attempt_grasped = False
+                if first_close_t is None:
+                    first_close_t = t
+                    first_close_lost_vision = (cxy is None)
+                if pending_empty_retry:
+                    retry_count += 1
+                    pending_empty_retry = False
+
+            if trace_writer is not None:
+                e = step_info["cube_est"]
+                qt = meta["q_trim"]
+                trace_writer.writerow([
+                    round(t, 3), *np.round(q_pol_in, 4), int(cxy is not None),
+                    *(np.round(cxy, 4) if cxy is not None else ["", ""]),
+                    round(float(cyaw), 4) if cyaw is not None else "",
+                    *np.round(e, 4), int(step_info["grasped_est"]), *np.round(action, 3),
+                    *np.round(q_target_pol, 4), round(float(step_info["ik_error"]) * 1000.0, 2),
+                    int(meta["vision_frozen"]), int(meta["hold_close"]),
+                    round(float(qt[1]), 4), round(float(qt[2]), 4),
+                ])
+
+            _, _, term, trunc, info = robot.step_q(
+                q_cmd_raw,
+                grip_closed_cmd=closed_cmd,
+                action_for_log=action,
+                is_raw=True,
+                adapter_grip_offset=adapter.grip_off,
+            )
+            total_steps += 1
+            q_after = robot.joint_measure()
+
+            # 파지 전 큐브 최대 밀림 추적
+            both_contact = bool(info.get("both_fingers_contact", False))
+            if both_contact:
+                ever_grasped = True
+                attempt_grasped = True
+                if n_close_attempts == 1:
+                    first_grasp_success = True
+            if not ever_grasped:
+                disp_mm = float(np.linalg.norm(robot.cube_pos()[:2] - start_xy) * 1000.0)
+                if disp_mm > cube_push_mm:
+                    cube_push_mm = disp_mm
+
+            # 빈 닫힘 후 재시도 판정
+            if attempt_active:
+                if (not closed_cmd) or (q_after[GRIPPER_INDEX] <= grasp_detect and not both_contact):
+                    if not attempt_grasped and q_after[GRIPPER_INDEX] <= grasp_detect:
+                        if n_close_attempts == 1 and first_close_empty is None:
+                            first_close_empty = True
+                        pending_empty_retry = True
+                if not closed_cmd:
+                    attempt_active = False
+            if n_close_attempts == 1 and first_close_empty is None and both_contact:
+                first_close_empty = False
+
+            # 정지(stall) 판정: 정책/어댑터가 팔 이동을 지시했는데 실제 관절 이동 < 1 mrad
+            arm_req = float(np.max(np.abs(q_cmd_pol[:5] - q_pol_in[:5])))
+            arm_moved = float(np.max(np.abs(q_after[:5] - q_before[:5])))
+            if arm_req > 0.005 and arm_moved < 1e-3:
+                stall_time_s += robot.dt
+                cur_stall_s += robot.dt
+                if cur_stall_s > max_stall_s:
+                    max_stall_s = cur_stall_s
+            else:
+                cur_stall_s = 0.0
+
+            prev_closed_cmd = closed_cmd
+            if term or trunc:
+                break
+    finally:
+        if trace_file is not None:
+            trace_file.close()
+        robot.close()
+
+    if n_close_attempts >= 1 and first_close_empty is None:
+        first_close_empty = not first_grasp_success
+
+    success = bool(info["is_success"])
+    return {
+        "success": success,
+        "end_reason": str(info["end_reason"]),
+        "first_close_t": round(first_close_t, 3) if first_close_t is not None else None,
+        "n_close_attempts": int(n_close_attempts),
+        "first_grasp_success": bool(first_grasp_success),
+        "cube_push_mm": round(cube_push_mm, 2),
+        "stall_time_s": round(stall_time_s, 3),
+        "max_stall_s": round(max_stall_s, 3),
+        "retry_count": int(retry_count),
+        "visible_fraction": round(visible_count / max(total_steps, 1), 4),
+        "time_to_success_s": round(float(info["sim_time"]), 3) if success else None,
+        "first_close_lost_vision": first_close_lost_vision,
+        "first_close_empty": first_close_empty,
+        "max_stage": int(info["max_stage"]),
+        "drops": int(info["drops"]),
+        "sim_time_s": round(float(info["sim_time"]), 3),
+        "final_margin_mm": round(float(info.get("goal_margin_m", 0.0)) * 1000.0, 2),
+        "seed": int(seed),
+        "start_xy": [round(float(v), 4) for v in start_xy],
+    }
+
+
+def check_parity(run: str | Path = "A_sym_v8", seed: int = 3, steps: int = 200) -> dict[str, float]:
+    """V2 검증: ideal preset 경로의 obs·관절 목표·step_q 물리가 PickPlaceEnv.step 경로와 일치하는지 확인."""
+    RealRunnerAdapter = _import_real_adapter()
+    cfg, model = load_run_bundle(run)
+    env = PickPlaceEnv(config=cfg)
+    servo, gripper, camera = build_fault_components(PRESETS["ideal"])
+    robot = RealisticSimRobot(config=cfg, servo=servo, gripper=gripper, camera=camera)
+
+    obs_env, _ = env.reset(seed=seed)
+    obs_rob, _ = robot.reset(seed=seed)
+    q_ready = ready_pose(cfg, robot.kin)
+    core = PolicyCore(cfg, robot.kin, model)
+    rn_cfg = build_adapter_cfg(PRESETS["ideal"], None)
+    adapter = RealRunnerAdapter(core, robot.kin, q_ready, rn_cfg)
+    adapter.reset()
+
+    max_obs_adapter = 0.0
+    max_q_adapter = 0.0
+    max_obs_stepq = float(np.max(np.abs(obs_rob - obs_env)))
+    max_joint_stepq = 0.0
+    for _ in range(steps):
+        act_env, _ = model.predict(obs_env, deterministic=True)
+        q_env_tgt, _ = env.action_to_joint_target(act_env, env.joint_q())
+
+        # 1) check_runner_parity 와 같은 방식: env 의 (q, meas_xy, meas_yaw) 입력으로 adapter.step 경로 확인
+        t = float(env.data.time)
+        q_env_now = env.joint_q()
+        c_env = env._obs_cache
+        q_cmd, q_target, _, step_info, _ = adapter.step(t, q_env_now, c_env["meas_xy"], c_env["meas_yaw"])
+        max_obs_adapter = max(max_obs_adapter, float(np.max(np.abs(step_info["obs"] - obs_env))))
+        max_q_adapter = max(max_q_adapter, float(np.max(np.abs(q_target - q_env_tgt))))
+
+        # 2) RealisticSimRobot.step_q 가 env.step 과 동일한 물리 궤적을 밟는지 확인
+        obs_env, _, term_e, trunc_e, _ = env.step(act_env)
+        obs_rob, _, term_r, trunc_r, _ = robot.step_q(
+            q_env_tgt,
+            grip_closed_cmd=bool(act_env[4] > 0.0),
+            action_for_log=act_env,
+        )
+        max_obs_stepq = max(max_obs_stepq, float(np.max(np.abs(obs_rob - obs_env))))
+        max_joint_stepq = max(max_joint_stepq, float(np.max(np.abs(robot.joint_q() - env.joint_q()))))
+        if term_e or trunc_e or term_r or trunc_r:
+            break
+
+    env.close()
+    robot.close()
+    return {
+        "max_obs_diff": max_obs_adapter,
+        "max_q_diff": max_q_adapter,
+        "max_stepq_obs_diff": max_obs_stepq,
+        "max_stepq_joint_diff": max_joint_stepq,
+    }
+
+
+if __name__ == "__main__":
+    p = check_parity()
+    print("V2 parity:", p)
+    res = run_episode(run="A_sym_v8", faults=PRESETS["ideal"], start=(0.303, 0.0, 0.05), seed=0)
+    print("V1 sample (seed=0):", res)

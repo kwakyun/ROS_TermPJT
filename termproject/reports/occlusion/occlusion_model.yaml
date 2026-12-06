@@ -1,0 +1,152 @@
+source: real_log_and_sim_render
+real:
+  bias_start_m: 0.0339
+  loss_dist_m: 0.0216
+  bias_max_m: 0.0101
+  bias_dir: +x (away from robot base / along arm approach axis)
+sim:
+  bias_start_m: 0.0535
+  loss_dist_m: 0.0505
+  bias_max_m: 0.0
+  bias_dir: +x (away from robot base / along arm approach axis)
+recommended_for_harness: real
+diagnostics:
+  filter_scaling:
+    rho_real_px_per_m2: 563489.5
+    rho_sim_px_per_m2: 412115.2
+    area_scale: 0.7314
+    real_min_area_px: 260.0
+    sim_min_area_px: 190.15
+    sim_intact_cube_area_px: 235.0
+    max_aspect_ratio: 1.45
+    min_fill_ratio: 0.65
+  real_fit:
+    bias_start_m: 0.0339
+    loss_dist_m: 0.0216
+    bias_max_m: 0.0101
+    observed_max_dx_m: 0.0118
+    far_baseline_dx_m: 0.0
+    loss_gp_z_m: 0.0301
+    fit_rmse_m: 0.00085
+    n_fit_points: 156
+    per_trial_loss_m:
+    - 0.0234
+    - 0.0199
+  sim_day1_filtered_fit:
+    bias_start_m: 0.0535
+    loss_dist_m: 0.0505
+    bias_max_m: 0.0
+    observed_max_dx_m: -0.0009
+    far_baseline_dx_m: -0.0013
+    loss_gp_z_m: 0.0426
+    fit_rmse_m: 0.00138
+    n_fit_points: 46
+    per_trial_loss_m:
+    - 0.0504
+    - 0.0506
+  sim_day1_unfiltered_fit:
+    bias_start_m: 0.0408
+    loss_dist_m: 0.0252
+    bias_max_m: 0.0093
+    observed_max_dx_m: 0.0092
+    far_baseline_dx_m: -0.0013
+    loss_gp_z_m: 0.0336
+    fit_rmse_m: 0.00103
+    n_fit_points: 137
+    per_trial_loss_m:
+    - 0.0243
+    - 0.026
+  sim_all_starts_filtered_fit:
+    bias_start_m: 0.0489
+    loss_dist_m: 0.0459
+    bias_max_m: 0.0
+    observed_max_dx_m: -0.0006
+    far_baseline_dx_m: -0.0011
+    loss_gp_z_m: 0.0564
+    fit_rmse_m: 0.00115
+    n_fit_points: 128
+    per_trial_loss_m:
+    - 0.0504
+    - 0.0506
+    - 0.0523
+    - 0.0218
+    - 0.0552
+    - 0.0453
+  day1_trials:
+  - csv: 20261130_214814_trial1.csv
+    rows: 600
+    unique_renders: 123
+    true_xy:
+    - 0.3026
+    - 0.0001
+    true_yaw_rad: 0.043
+    first_close_t_s: 6.24
+    real_vis_count: 77
+    sim_vis_count: 20
+    sim_raw_vis_count: 74
+  - csv: 20261130_215457_trial2.csv
+    rows: 600
+    unique_renders: 234
+    true_xy:
+    - 0.3034
+    - 0.0005
+    true_yaw_rad: 0.047
+    first_close_t_s: 5.691
+    real_vis_count: 100
+    sim_vis_count: 32
+    sim_raw_vis_count: 91
+  extra_starts:
+  - tag: start_0.27_+0.00_yaw0
+    start_xy:
+    - 0.27
+    - 0.0
+    yaw_deg: 0.0
+    frames: 45
+    sim_vis_frames: 0
+    sim_loss_first_d_m: 0.0301
+    sim_raw_loss_first_d_m: 0.0143
+  - tag: start_0.27_+0.00_yaw45
+    start_xy:
+    - 0.27
+    - 0.0
+    yaw_deg: 45.0
+    frames: 50
+    sim_vis_frames: 0
+    sim_loss_first_d_m: 0.0301
+    sim_raw_loss_first_d_m: 0.0167
+  - tag: start_0.33_+0.06_yaw0
+    start_xy:
+    - 0.33
+    - 0.06
+    yaw_deg: 0.0
+    frames: 78
+    sim_vis_frames: 23
+    sim_loss_first_d_m: 0.0544
+    sim_raw_loss_first_d_m: 0.0339
+  - tag: start_0.33_+0.06_yaw45
+    start_xy:
+    - 0.33
+    - 0.06
+    yaw_deg: 45.0
+    frames: 83
+    sim_vis_frames: 38
+    sim_loss_first_d_m: 0.0449
+    sim_raw_loss_first_d_m: 0.0315
+  - tag: start_0.30_-0.06_yaw0
+    start_xy:
+    - 0.3
+    - -0.06
+    yaw_deg: 0.0
+    frames: 61
+    sim_vis_frames: 11
+    sim_loss_first_d_m: 0.0507
+    sim_raw_loss_first_d_m: 0.0121
+  - tag: start_0.30_-0.06_yaw45
+    start_xy:
+    - 0.3
+    - -0.06
+    yaw_deg: 45.0
+    frames: 64
+    sim_vis_frames: 26
+    sim_loss_first_d_m: 0.0212
+    sim_raw_loss_first_d_m: 0.0148
