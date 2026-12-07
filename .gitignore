@@ -26,3 +26,6 @@ termproject/videos/*.mp4
 # Temp & swap
 *.swp
 /tmp/
+
+# Local agent prompts and results
+agent/
