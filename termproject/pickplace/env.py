@@ -166,9 +166,11 @@ class PickPlaceEnv(gym.Env):
         m.actuator_gainprm[self.act, 0] = nom["kp"]
         m.actuator_biasprm[self.act, :3] = nom["biasprm"]
         self.vmax = self.vmax_nominal.copy()
+        occ_cfg = self.cfg["observation"].get("occlusion_radius_m", 0.0)
+        occ_val = float(self.np_random.choice(occ_cfg)) if isinstance(occ_cfg, (list, tuple)) else float(occ_cfg)
         self._dr = {"bias_xy": np.zeros(2), "bias_yaw": 0.0, "delay": 0,
                     "noise_xy": 0.0, "noise_yaw": 0.0, "dropout": 0.0,
-                    "occlusion": float(self.cfg["observation"].get("occlusion_radius_m", 0.0))}
+                    "occlusion": occ_val}
         if not dr.get("enabled", False):
             return
         u = lambda ab: self.np_random.uniform(*ab)  # noqa: E731

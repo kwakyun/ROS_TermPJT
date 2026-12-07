@@ -1,0 +1,114 @@
+A_sym_horiz_p90:final:
+  ideal:
+    n: 10
+    successes: 9
+    success_rate: 0.9
+    first_grasp_rate: 1.0
+    grasped_rate: 1.0
+    recoveries_total: 0
+    push_mm_mean: 2.18
+    q_roll_range:
+    - 0.0214
+    - 2.4376
+    q_roll_in_band: 10/10
+    max_dtgt_arm_mean: 0.04
+    dq_sign_rev_mean: 10.2
+    ik_err_max_mm_mean: 1.29
+    end_reasons:
+      timeout_carrying: 1
+      success: 9
+  ideal_boundary:
+    n: 27
+    successes: 26
+    success_rate: 0.963
+    first_grasp_rate: 1.0
+    grasped_rate: 1.0
+    recoveries_total: 2
+    push_mm_mean: 2.55
+    q_roll_range:
+    - -0.1505
+    - 2.3104
+    q_roll_in_band: 27/27
+    max_dtgt_arm_mean: 0.1227
+    dq_sign_rev_mean: 10.4
+    ik_err_max_mm_mean: 1.56
+    end_reasons:
+      success: 26
+      timeout_carrying: 1
+  occ_p90:
+    n: 10
+    successes: 8
+    success_rate: 0.8
+    first_grasp_rate: 1.0
+    grasped_rate: 1.0
+    recoveries_total: 1
+    push_mm_mean: 2.06
+    q_roll_range:
+    - 0.029
+    - 2.4373
+    q_roll_in_band: 10/10
+    max_dtgt_arm_mean: 0.1537
+    dq_sign_rev_mean: 10.4
+    ik_err_max_mm_mean: 1.28
+    end_reasons:
+      success: 8
+      timeout_not_released: 1
+      outside_goal: 1
+  occ_real:
+    n: 10
+    successes: 8
+    success_rate: 0.8
+    first_grasp_rate: 1.0
+    grasped_rate: 1.0
+    recoveries_total: 3
+    push_mm_mean: 1.87
+    q_roll_range:
+    - 0.029
+    - 2.4373
+    q_roll_in_band: 10/10
+    max_dtgt_arm_mean: 0.381
+    dq_sign_rev_mean: 10.7
+    ik_err_max_mm_mean: 2.64
+    end_reasons:
+      success: 8
+      outside_goal: 1
+      timeout_not_released: 1
+  joint_db_p90occ:
+    n: 10
+    successes: 7
+    success_rate: 0.7
+    first_grasp_rate: 0.8
+    grasped_rate: 1.0
+    recoveries_total: 2
+    push_mm_mean: 4.42
+    q_roll_range:
+    - -0.0145
+    - 2.4341
+    q_roll_in_band: 10/10
+    max_dtgt_arm_mean: 0.2675
+    dq_sign_rev_mean: 22.5
+    ik_err_max_mm_mean: 1.89
+    end_reasons:
+      dropped: 1
+      success: 7
+      outside_goal: 2
+  joint_db_day2:
+    n: 10
+    successes: 7
+    success_rate: 0.7
+    first_grasp_rate: 0.8
+    grasped_rate: 1.0
+    recoveries_total: 1
+    push_mm_mean: 4.19
+    q_roll_range:
+    - -0.0145
+    - 2.4341
+    q_roll_in_band: 10/10
+    max_dtgt_arm_mean: 0.1539
+    dq_sign_rev_mean: 23.2
+    ik_err_max_mm_mean: 1.93
+    end_reasons:
+      dropped: 1
+      timeout_carrying: 1
+      success: 7
+      outside_goal: 1

@@ -259,7 +259,7 @@ def test_F1_freeze_triggers_within_dist_and_height():
 
 
 def test_F2_freeze_requires_both_dist_and_height():
-    _, _, kin, policy, core, q_ready, ad = make_env_objects()
+    _, rn, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides={"freeze_vision_max_z_m": 0.065})
     dt = core.dt
     policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
     cube_xy = np.array([0.30, 0.0])
@@ -777,8 +777,10 @@ def test_P0_real_yaml_integration_smoke():
     assert ad_chk.grip_off == float(rn_cfg["gripper_offset_rad"])
     assert ad_chk.grip_open_boost == float(rn_cfg.get("gripper_open_boost_rad", 0.0))
     assert 0.0 <= ad_chk.grip_open_boost <= 0.12
+    assert rn_cfg["run"] == "A_sym_horiz_p90" and rn_cfg["which"] == "final"
     assert rn_cfg["freeze_vision_dist_m"] == 0.045
-    assert rn_cfg["freeze_vision_max_z_m"] == 0.055
+    assert rn_cfg["freeze_vision_max_z_m"] == 0.075
+    assert math.isclose(float(rn_cfg["grasp_jaw_contact_offset_m"]), -0.0055, abs_tol=1e-9)
     assert rn_cfg["close_hold_q_rad"] == 0.16
     assert rn_cfg["floor_anti_windup_z_m"] == 0.012
     assert rn_cfg["require_cube_on_start"] is True
@@ -786,7 +788,8 @@ def test_P0_real_yaml_integration_smoke():
     assert len(CSV_HEADER) == 41 and list(CSV_HEADER[-4:]) == [
         "recovery_reason", "grasp_obs_remap", "grasp_hold_clamp", "grasp_obs_recenter"]
 
-    cfg = yaml.safe_load(RUN_CFG_PATH.read_text(encoding="utf-8"))
+    active_run_cfg_path = ROOT / "runs" / rn_cfg["run"] / "run_config.yaml"
+    cfg = yaml.safe_load(active_run_cfg_path.read_text(encoding="utf-8"))
     c = cfg["control"]
     kin = ArmKinematics(
         DEFAULT_MODEL,
@@ -796,7 +799,8 @@ def test_P0_real_yaml_integration_smoke():
     )
     policy = FakePolicy(action=[0.0, 0.0, 0.0, 0.0, 1.0])
     core = PolicyCore(cfg, kin, policy)
-    q_ready = ready_pose(cfg, kin)
+    q_ready = runner_ready_pose(cfg, kin, rn_cfg)
+    assert abs(float(q_ready[ROLL_INDEX]) - 1.5708) < 1e-3
     adapter = RealRunnerAdapter(core, kin, q_ready, rn_cfg)
     wrapper = RecoveryWrapper(adapter, rn_cfg)
     wrapper.reset()
@@ -1129,9 +1133,9 @@ def _rc_run(rn_overrides, n=12, g=0.172):
 
 
 def test_RC1_recenter_off_by_default_identical():
-    ad, seen_def, out_def = _rc_run(GR_ON)
+    ad, seen_def, out_def = _rc_run({**GR_ON, "grasp_jaw_contact_offset_m": 0.0})
     assert ad.grasp_obs_recenter_enabled is False
-    _, seen_off, out_off = _rc_run({**GR_ON, "grasp_obs_recenter_enabled": False})
+    _, seen_off, out_off = _rc_run({**GR_ON, "grasp_jaw_contact_offset_m": 0.0, "grasp_obs_recenter_enabled": False})
     for a, b in zip(seen_def, seen_off):
         assert np.array_equal(a, b)
     for (c1, t1, _, m1), (c2, t2, _, m2) in zip(out_def, out_off):
@@ -1139,8 +1143,8 @@ def test_RC1_recenter_off_by_default_identical():
 
 
 def test_RC2_recenter_zeroes_cube_rel_xy_only_when_engaged():
-    _, seen_ref, out_ref = _rc_run(GR_ON)                                  # remap only
-    ad, seen_rc, out_rc = _rc_run({**GR_ON, "grasp_obs_recenter_enabled": True})
+    _, seen_ref, out_ref = _rc_run({**GR_ON, "grasp_jaw_contact_offset_m": 0.0})                                  # remap only
+    ad, seen_rc, out_rc = _rc_run({**GR_ON, "grasp_jaw_contact_offset_m": 0.0, "grasp_obs_recenter_enabled": True})
     assert ad.grasp_obs_recenter_enabled is True
     n_on = 0
     for i, ((_, _, info_r, m_r), (_, _, info_c, m_c)) in enumerate(zip(out_ref, out_rc)):
@@ -1711,6 +1715,59 @@ def test_ES1_estimator_resight_guard_suppresses_during_opening():
         t += dt
     assert meta_after["release_latched"] is False
     assert np.linalg.norm(np.asarray(info_after["cube_est"][:2]) - noisy_det) < 1e-6
+
+
+def test_JO1_grasp_jaw_contact_offset_rigid_rotation_and_recenter():
+    rn_jo = {
+        **BASELINE_SMOOTH_OFF,
+        "freeze_vision_dist_m": 0.0,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_ki": 0.0,
+        "grasp_obs_remap_enabled": True,
+        "grasp_obs_band": [0.10, 0.30],
+        "grasp_obs_target": 0.02,
+        "grasp_obs_stall_s": 0.15,
+        "grasp_obs_recenter_enabled": True,
+        "grasp_jaw_contact_offset_m": -0.0055,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(
+        rn_overrides=rn_jo, action=[0.0, 0.0, 0.0, 0.0, 1.0],
+    )
+    seen = []
+    policy.set_fn(lambda o: (seen.append(np.array(o, copy=True)), np.array([0.0, 0.0, 0.0, 0.0, 1.0]))[1])
+    dt = core.dt
+
+    # Pose at +90 deg wrist_roll holding cube with tangent offset +0.003 m
+    q_hold = _solve_pose(kin, q_ready, [0.30, 0.0, 0.035])
+    q_hold[ROLL_INDEX] = math.pi / 2.0
+    q_hold[GRIPPER_INDEX] = 0.172
+    _, rot0 = kin.site_pose(q_hold)
+    z0 = rot0[:2, 2] / np.linalg.norm(rot0[:2, 2])
+    t0 = np.array([-z0[1], z0[0]])
+    gp0 = kin.fk(q_hold)["grasp_point"]
+    c_init = gp0[:2] + 0.003 * t0
+
+    # Visible step establishes core.grip_closed_cmd=True and initial tangent offset
+    ad.step(0.0, q_hold, c_init, 0.0)
+    # Blind carry steps until grasp_obs_remap + recenter activate
+    for i in range(1, 8):
+        _, _, _, info_b, meta_b = ad.step(i * dt, q_hold, None, None)
+    assert meta_b["grasp_obs_remap"] is True and meta_b["grasp_obs_recenter"] is True
+    expected_off0 = -0.0055 * z0 + 0.003 * t0
+    assert np.allclose(core.estimator._grasp_offset, expected_off0, atol=1e-4)
+    assert np.allclose(seen[-1][16:18], -0.0055 * z0, atol=1e-4)
+
+    # Rotate wrist_roll by -30 deg during blind carry -> estimator._grasp_offset rotates rigidly
+    q_rot = q_hold.copy()
+    q_rot[ROLL_INDEX] -= 0.5
+    _, rot1 = kin.site_pose(q_rot)
+    z1 = rot1[:2, 2] / np.linalg.norm(rot1[:2, 2])
+    t1 = np.array([-z1[1], z1[0]])
+    ad.step(8 * dt, q_rot, None, None)
+    expected_off1 = -0.0055 * z1 + 0.003 * t1
+    assert np.allclose(core.estimator._grasp_offset, expected_off1, atol=1e-4)
+    assert np.allclose(seen[-1][16:18], -0.0055 * z1, atol=1e-4)
 
 
 if __name__ == "__main__":

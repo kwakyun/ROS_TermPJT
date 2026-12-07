@@ -61,18 +61,18 @@ def parse_points_arg(raw_points: Sequence[str] | None) -> list[tuple[float, floa
 
 
 def resolve_default_roll(rcfg: dict, run_cfg: dict, q_ready: Sequence[float]) -> float:
-    """real.yaml 의 runner_ready_pose / grasp_roll_offset_rad 또는 ready_pose 기본 roll 을 반환한다."""
+    """run_config.yaml 의 ready 자세 roll 에 real.yaml grasp_roll_offset_rad 오프셋을 더한 기본 roll 을 반환한다."""
     rn = rcfg.get("runner") or {}
-    if rn.get("grasp_roll_offset_rad") is not None:
-        return float(rn["grasp_roll_offset_rad"])
     rrp = rn.get("runner_ready_pose")
     if isinstance(rrp, dict) and rrp.get("wrist_roll") is not None:
-        return float(rrp["wrist_roll"])
-    if isinstance(rrp, Sequence) and not isinstance(rrp, (str, bytes)) and len(rrp) > ROLL_INDEX:
-        return float(rrp[ROLL_INDEX])
-    if len(q_ready) > ROLL_INDEX:
-        return float(q_ready[ROLL_INDEX])
-    return float((run_cfg.get("robot") or {}).get("ready_wrist_roll_rad", 0.0))
+        base_roll = float(rrp["wrist_roll"])
+    elif isinstance(rrp, Sequence) and not isinstance(rrp, (str, bytes)) and len(rrp) > ROLL_INDEX:
+        base_roll = float(rrp[ROLL_INDEX])
+    elif len(q_ready) > ROLL_INDEX:
+        base_roll = float(q_ready[ROLL_INDEX])
+    else:
+        base_roll = float((run_cfg.get("robot") or {}).get("ready_wrist_roll_rad", 0.0))
+    return base_roll + float(rn.get("grasp_roll_offset_rad", 0.0) or 0.0)
 
 
 def plan_calibration_targets(
@@ -295,7 +295,8 @@ def run_selftest() -> int:
     reloaded = yaml.safe_load(dumped)
     assert reloaded["recommended_shoulder_pan_zero_offset_delta_rad"] == pan_est
     assert parse_points_arg(["0.27,0.0", "0.35,-0.02"]) == [(0.27, 0.0), (0.35, -0.02)]
-    assert resolve_default_roll(rcfg, run_cfg, q_ready) == float(q_ready[ROLL_INDEX])
+    expected_roll = float(q_ready[ROLL_INDEX]) + float(rcfg["runner"].get("grasp_roll_offset_rad", 0.0) or 0.0)
+    assert math.isclose(resolve_default_roll(rcfg, run_cfg, q_ready), expected_roll, abs_tol=1e-9)
 
     print(
         f"SELFTEST PASS calibrate_fk_offset: pan_est={pan_est:+.5f}rad "

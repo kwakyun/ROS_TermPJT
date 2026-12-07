@@ -1,0 +1,10 @@
+# 가로 파지(+90°) 전용 정책: A_sym_v8 검증 레시피 기반, ready_wrist_roll_rad = +1.5708
+robot:
+  ready_wrist_roll_rad: 1.5708
+observation:
+  variant: sym
+  occlusion_radius_m: 0.0
+reward:
+  variant: sym
+randomization:
+  enabled: false

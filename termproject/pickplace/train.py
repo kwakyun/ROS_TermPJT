@@ -222,7 +222,9 @@ def collect_demo_transitions(
             ])
             q_hov, ik_err = env.kin.solve(env.joint_q(), hover_xyz)
             if ik_err < 0.005:
-                q_hov[4] = float(rng.uniform(-0.5, 0.5))
+                ready_roll = float(demo_cfg["robot"].get("ready_wrist_roll_rad", 0.0))
+                lo_r, hi_r = env.kin.ranges[4]
+                q_hov[4] = float(np.clip(ready_roll + float(rng.uniform(-0.5, 0.5)), lo_r, hi_r))
                 q_hov[5] = float(demo_cfg["robot"]["gripper_open_rad"])
                 env.data.qpos[env.jq] = q_hov
                 env.data.ctrl[env.act] = q_hov
@@ -574,7 +576,7 @@ def main() -> None:
             print(f"[eval] t={t_val} curriculum={self._scale():.2f} "
                   f"success={r['success_rate']:.2f} stage={r['mean_max_stage']:.2f}", flush=True)
             score = (float(r["success_rate"]), float(r["mean_max_stage"]))
-            if score > self.best_score:
+            if score > self.best_score or (score == self.best_score and t_val > 0):
                 self.best_score = score
                 self._save_policy(run_dir / "policy_best")
 

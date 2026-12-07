@@ -309,8 +309,10 @@ def confirm_no_concurrent_runner(joint_target_topic: str, auto_yes: bool = False
 def run_selftest() -> int:
     """ROS 없이 순수 로직과 파일 파싱·리샘플링·안전 절단·분석기를 오프라인 검증한다."""
     rcfg, run_cfg = load_configs(ROOT / "real/config/real.yaml")
+    # 20261130_214814_trial1.csv 는 0° 수직 파지(A_sym_v8) 궤적이므로 ready 자세 비교에 해당 run 설정을 사용
+    traj_run_cfg = yaml.safe_load((ROOT / "runs/A_sym_v8/run_config.yaml").read_text(encoding="utf-8"))
     kin = build_kinematics(run_cfg)
-    q_ready = ready_pose(run_cfg, kin)
+    q_ready = ready_pose(traj_run_cfg, kin)
     rn = rcfg["runner"]
 
     # 1) trial1 궤적 로드 및 닫힘 전 절단 확인

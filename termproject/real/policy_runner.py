@@ -89,12 +89,14 @@ class _ObsGripRemapModel:
         recenter: bool = False,
         roll_offset: float = 0.0,
         roll_to_yaw_sign: float = 1.0,
+        recenter_xy: tuple[float, float] = (0.0, 0.0),
     ) -> None:
         self.model = model
         self.value = None if value is None else float(value)
         self.recenter = bool(recenter)
         self.roll_offset = float(roll_offset)
         self.roll_to_yaw_sign = float(roll_to_yaw_sign)
+        self.recenter_xy = (float(recenter_xy[0]), float(recenter_xy[1]))
         self.obs_in = None
 
     def predict(self, obs, deterministic: bool = True):
@@ -102,7 +104,7 @@ class _ObsGripRemapModel:
         if self.value is not None:
             o[GRIPPER_INDEX] = self.value
         if self.recenter:
-            o[OBS_CUBE_REL_XY] = 0.0
+            o[OBS_CUBE_REL_XY] = self.recenter_xy
         if abs(self.roll_offset) > 1e-9:
             o[ROLL_INDEX] = float(o[ROLL_INDEX]) - self.roll_offset
             delta = -2.0 * self.roll_to_yaw_sign * self.roll_offset
@@ -178,8 +180,10 @@ class RealRunnerAdapter:
         self.grasp_obs_band = (float(band[0]), float(band[1]))
         self.grasp_obs_target = float(rn_cfg.get("grasp_obs_target", 0.02))
         self.grasp_obs_stall_s = float(rn_cfg.get("grasp_obs_stall_s", 0.15))
-        # 잡힘 재매핑 중 정책 관측의 큐브-제어점 x,y 를 0 으로(실물은 운반 중 큐브가 가려 잡을 때 오프셋이 남음).
+        # 잡힘 재매핑 중 정책 관측의 큐브-제어점 x,y 를 0(또는 고정 조 오프셋)으로
         self.grasp_obs_recenter_enabled = bool(rn_cfg.get("grasp_obs_recenter_enabled", False))
+        # 가림 운반 중 닫힌 조가 큐브를 고정 조 쪽(site +Z 반대)으로 밀착시키는 물리 오프셋 [m] (예: -0.0055)
+        self.grasp_jaw_contact_offset_m = float(rn_cfg.get("grasp_jaw_contact_offset_m", 0.0) or 0.0)
         # 잡힘 재매핑 중 wrist_roll 목표를 잡을 때 측정 roll ± window 로 제한. 0 이면 비활성.
         self.grasp_roll_window = float(rn_cfg.get("grasp_roll_window_rad", 0.0) or 0.0)
         # 잡은 채 운반 중 그리퍼 서보 과부하 방지: 측정값보다 이 이상 더 닫힌 명령은 내지 않는다.
@@ -218,6 +222,7 @@ class RealRunnerAdapter:
         self._approach_guard_released = False
         self._prev_guard_z: float | None = None
         self._q_target_smooth_prev: np.ndarray | None = None
+        self._blind_grasp_t_comp: float | None = None
 
     def _load_raw_limits(self) -> np.ndarray:
         lim = np.array(self.kin.ranges, dtype=float)
@@ -337,7 +342,44 @@ class RealRunnerAdapter:
             self.grasp_roll_ref = None
         elif self.grasp_roll_ref is None:   # 재매핑이 켜지는 틱의 측정 roll 을 기준으로 고정
             self.grasp_roll_ref = float(q_meas[ROLL_INDEX])
+
+        rot_cached = None
+        if abs(self.grasp_jaw_contact_offset_m) > 1e-9:
+            grasped_now = bool(self.core.grip_closed_cmd and float(q_meas[self.grip_idx]) > float(self.core.grasp_detect))
+            if not grasped_now:
+                self._blind_grasp_t_comp = None
+            elif cxy_eff is None:
+                _, rot_cached = self.kin.site_pose(q_meas)
+                z_xy = rot_cached[:2, 2]
+                zn = float(np.linalg.norm(z_xy))
+                if zn > 1e-6:
+                    z_xy = z_xy / zn
+                    t_xy = np.array([-z_xy[1], z_xy[0]], dtype=float)
+                    if self.core.estimator._grasp_offset is None:
+                        ref = self.core.estimator.xy if self.core.estimator.xy is not None else gp[:2]
+                        off0 = np.asarray(ref, dtype=float) - gp[:2]
+                        self._blind_grasp_t_comp = float(np.clip(float(np.dot(off0, t_xy)), -0.015, 0.015))
+                        gyaw = float(self.kin.gripper_yaw_from_rot(rot_cached))
+                        self.core.estimator._grasp_yaw_offset = float(
+                            (self.core.estimator.yaw - gyaw + math.pi) % (2.0 * math.pi) - math.pi
+                        )
+                    if self._blind_grasp_t_comp is not None:
+                        self.core.estimator._grasp_offset = (
+                            self.grasp_jaw_contact_offset_m * z_xy + self._blind_grasp_t_comp * t_xy
+                        ).copy()
+
         recenter = bool(remap and self.grasp_obs_recenter_enabled)
+        recenter_xy = (0.0, 0.0)
+        if recenter and abs(self.grasp_jaw_contact_offset_m) > 1e-9:
+            if rot_cached is None:
+                _, rot_cached = self.kin.site_pose(q_meas)
+            z_xy = rot_cached[:2, 2]
+            zn = float(np.linalg.norm(z_xy))
+            if zn > 1e-6:
+                recenter_xy = (
+                    float(self.grasp_jaw_contact_offset_m * z_xy[0] / zn),
+                    float(self.grasp_jaw_contact_offset_m * z_xy[1] / zn),
+                )
         if remap or abs(self.grasp_roll_offset) > 1e-9:
             proxy = _ObsGripRemapModel(
                 self.core.model,
@@ -345,6 +387,7 @@ class RealRunnerAdapter:
                 recenter=recenter,
                 roll_offset=self.grasp_roll_offset,
                 roll_to_yaw_sign=self._roll_to_yaw_sign,
+                recenter_xy=recenter_xy,
             )
             real_model, self.core.model = self.core.model, proxy
             try:
