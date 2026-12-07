@@ -100,8 +100,11 @@ def test_T2_trim_saturates_at_trim_max_rad():
     policy.set_action([0.0, 0.0, 0.0, 1.0, -1.0])
     for i in range(60):
         _, _, _, _, meta = ad.step(i * dt, q_ready, cxy, 0.0)
-    assert math.isclose(meta["q_trim"][4], 0.14, rel_tol=0, abs_tol=1e-12), (
-        f"expected +0.14 saturation, got {meta['q_trim'][4]}"
+    cap = ad.trim_max
+    cfg_cap = float(yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))["runner"]["trim_max_rad"])
+    assert math.isclose(cap, cfg_cap, abs_tol=1e-12)
+    assert math.isclose(meta["q_trim"][4], cap, rel_tol=0, abs_tol=1e-12), (
+        f"expected +{cap} saturation, got {meta['q_trim'][4]}"
     )
 
     # Negative saturation via negative yaw command
@@ -109,8 +112,8 @@ def test_T2_trim_saturates_at_trim_max_rad():
     policy.set_action([0.0, 0.0, 0.0, -1.0, -1.0])
     for i in range(60):
         _, _, _, _, meta = ad.step(i * dt, q_ready, cxy, 0.0)
-    assert math.isclose(meta["q_trim"][4], -0.14, rel_tol=0, abs_tol=1e-12), (
-        f"expected -0.14 saturation, got {meta['q_trim'][4]}"
+    assert math.isclose(meta["q_trim"][4], -cap, rel_tol=0, abs_tol=1e-12), (
+        f"expected -{cap} saturation, got {meta['q_trim'][4]}"
     )
 
 
@@ -523,9 +526,15 @@ def test_G1_raw_policy_roundtrip():
         q_pol[GRIPPER_INDEX] = g_pol
         q_raw = ad.policy_to_raw_q(q_pol)
         assert np.allclose(q_raw[:5], q_pol[:5], atol=1e-12)
-        assert math.isclose(q_raw[GRIPPER_INDEX] - q_pol[GRIPPER_INDEX], 0.07, abs_tol=1e-12)
+        boost = ad.grip_open_boost if g_pol > 0.3 else 0.0
+        assert math.isclose(q_raw[GRIPPER_INDEX] - q_pol[GRIPPER_INDEX], ad.grip_off + boost, abs_tol=1e-12)
         q_back = ad.raw_to_policy_q(q_raw)
-        assert np.allclose(q_back, q_pol, atol=1e-12)
+        if g_pol > 0.3:
+            # boost is one-way (open only): back-conversion leaves exactly the boost
+            assert math.isclose(q_back[GRIPPER_INDEX] - q_pol[GRIPPER_INDEX], boost, abs_tol=1e-12)
+            assert np.allclose(q_back[:5], q_pol[:5], atol=1e-12)
+        else:
+            assert np.allclose(q_back, q_pol, atol=1e-12)
 
 
 def test_G2_policy_to_raw_jump_clip_and_step_limit_override():
@@ -538,12 +547,17 @@ def test_G2_policy_to_raw_jump_clip_and_step_limit_override():
     # Default max_jump = 0.35
     q_raw_def = ad.policy_to_raw_q(q_pol, q_meas_pol=q_meas)
     assert math.isclose(q_raw_def[0], q_meas[0] + 0.35, abs_tol=1e-12)
-    assert math.isclose(q_raw_def[GRIPPER_INDEX], (q_meas[GRIPPER_INDEX] - 0.35) + 0.07, abs_tol=1e-12)
+    # clipped gripper target (0.20) is <= 0.3 -> offset only, no open boost
+    assert q_meas[GRIPPER_INDEX] - 0.35 <= 0.3
+    assert math.isclose(q_raw_def[GRIPPER_INDEX], (q_meas[GRIPPER_INDEX] - 0.35) + ad.grip_off, abs_tol=1e-12)
 
     # Explicit step_limit = 0.15 overrides max_jump
     q_raw_step = ad.policy_to_raw_q(q_pol, q_meas_pol=q_meas, step_limit=0.15)
     assert math.isclose(q_raw_step[0], q_meas[0] + 0.15, abs_tol=1e-12)
-    assert math.isclose(q_raw_step[GRIPPER_INDEX], (q_meas[GRIPPER_INDEX] - 0.15) + 0.07, abs_tol=1e-12)
+    # 0.55 - 0.15 = 0.40 > 0.3 -> open boost applies on top of offset
+    g_clip = q_meas[GRIPPER_INDEX] - 0.15
+    boost = ad.grip_open_boost if g_clip > 0.3 else 0.0
+    assert math.isclose(q_raw_step[GRIPPER_INDEX], g_clip + ad.grip_off + boost, abs_tol=1e-12)
 
 
 def test_G3_gripper_open_boost_threshold_and_ghi_clip():
@@ -567,6 +581,7 @@ def test_G3_gripper_open_boost_threshold_and_ghi_clip():
     q_over = q_ready.copy()
     q_over[GRIPPER_INDEX] = lim_hi + 0.5
     q_raw_over = ad.policy_to_raw_q(q_over)
+    g_hi = min(g_hi, float(ad.raw_limits[GRIPPER_INDEX, 1]))
     assert math.isclose(q_raw_over[GRIPPER_INDEX], g_hi, abs_tol=1e-12)
 
 
@@ -752,14 +767,21 @@ def test_P1_floor_anti_windup_stops_downward_trim():
 def test_P0_real_yaml_integration_smoke():
     rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
     rn_cfg = rcfg["runner"]
-    assert rn_cfg["trim_ki"] == 3.0
+    _, _, _, _, _, _, ad_chk = make_env_objects()
+    assert ad_chk.trim_ki == float(rn_cfg["trim_ki"]) and ad_chk.trim_ki > 0.0
+    assert ad_chk.trim_max == float(rn_cfg["trim_max_rad"])
+    assert 0.0 < ad_chk.trim_max <= 0.2
+    assert ad_chk.grip_off == float(rn_cfg["gripper_offset_rad"])
+    assert ad_chk.grip_open_boost == float(rn_cfg.get("gripper_open_boost_rad", 0.0))
+    assert 0.0 <= ad_chk.grip_open_boost <= 0.12
     assert rn_cfg["freeze_vision_dist_m"] == 0.045
     assert rn_cfg["freeze_vision_max_z_m"] == 0.055
     assert rn_cfg["close_hold_q_rad"] == 0.16
     assert rn_cfg["floor_anti_windup_z_m"] == 0.012
     assert rn_cfg["require_cube_on_start"] is True
     assert rn_cfg["recovery_enabled"] is True
-    assert len(CSV_HEADER) == 36
+    assert len(CSV_HEADER) == 41 and list(CSV_HEADER[-4:]) == [
+        "recovery_reason", "grasp_obs_remap", "grasp_hold_clamp", "grasp_obs_recenter"]
 
     cfg = yaml.safe_load(RUN_CFG_PATH.read_text(encoding="utf-8"))
     c = cfg["control"]
@@ -794,6 +816,381 @@ def test_P0_real_yaml_integration_smoke():
             assert meta["recovery_trigger"] == "empty_close"
             break
     assert saw_open, "RecoveryWrapper did not enter OPEN on empty_close"
+
+
+# ---------------------------------------------------------------------- Approach Guard (AG1~AG4)
+AG_Z = 0.042
+AG_CUBE = np.array([0.30, 0.0])
+
+
+def _ag_setup(rn_overrides: dict | None, gp_meas, action):
+    _, rn, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn_overrides, action=action)
+    q_meas, err = kin.solve(q_ready, list(gp_meas))
+    assert err < 1e-3, f"setup IK error {err}"
+    return rn, kin, policy, core, q_ready, ad, q_meas
+
+
+def test_AG1_guard_off_by_default_identical_output():
+    action = [1.0, 0.0, -1.0, 0.0, -1.0]
+    rn, kin, policy, core, q_ready, ad, q_meas = _ag_setup(None, [0.285, 0.0, 0.040], action)
+    rn_nokey = {k: v for k, v in rn.items() if not k.startswith("approach_guard")}
+    ad = RealRunnerAdapter(core, kin, q_ready, rn_nokey)
+    assert ad.approach_guard_z == 0.0
+    dt = core.dt
+    for i in range(4):
+        q_raw, _ = core.mapper(np.asarray(action), q_meas)
+        q_cmd, q_tgt, _, _, meta = ad.step(i * dt, q_meas, AG_CUBE, 0.0)
+        assert meta["approach_guard"] is False
+        assert np.array_equal(q_tgt, q_raw), "guard off must leave core target untouched"
+        assert np.allclose(q_cmd[:5], q_tgt[:5] + meta["q_trim"][:5], atol=1e-12)
+
+
+def test_AG2_guard_raises_target_z_keeps_xy_when_offset():
+    action = [1.0, 0.0, -1.0, 0.0, -1.0]
+    _, kin, _, core, _, ad, q_meas = _ag_setup({"approach_guard_z_m": AG_Z}, [0.285, 0.0, 0.040], action)
+    q_raw, _ = core.mapper(np.asarray(action), q_meas)
+    gp_raw = kin.fk(q_raw)["grasp_point"]
+    assert gp_raw[2] < AG_Z - 0.005, f"policy target z must be below guard, got {gp_raw[2]}"
+    _, q_tgt, _, _, meta = ad.step(0.0, q_meas, AG_CUBE, 0.0)
+    gp_g = kin.fk(q_tgt)["grasp_point"]
+    assert meta["approach_guard"] is True and meta["approach_guard_ik_fail"] is False
+    assert abs(gp_g[2] - AG_Z) <= 1e-3, f"guarded z {gp_g[2]} != {AG_Z}"
+    assert np.all(np.abs(gp_g[:2] - gp_raw[:2]) <= 1e-3), f"xy changed {gp_g[:2]} vs {gp_raw[:2]}"
+    assert q_tgt[GRIPPER_INDEX] == q_raw[GRIPPER_INDEX] and q_tgt[4] == q_raw[4]
+    # trim 기대값(q_exp_prev)도 가드된 목표 기준
+    assert np.allclose(ad.q_exp_prev, q_meas[:5] + np.clip(q_tgt[:5] - q_meas[:5], -ad.step_lim_arm, ad.step_lim_arm))
+    print(f"  [AG2] raw_gp={np.round(gp_raw, 4).tolist()} guarded_gp={np.round(gp_g, 4).tolist()} "
+          f"ik_err_mm={meta['approach_guard_ik_err'] * 1000:.2f}")
+
+
+def test_AG3_guard_inactive_when_within_xy_threshold():
+    action = [0.0, 0.0, -1.0, 0.0, -1.0]
+    _, kin, _, core, _, ad, q_meas = _ag_setup({"approach_guard_z_m": AG_Z}, [0.297, 0.0, 0.040], action)
+    q_raw, _ = core.mapper(np.asarray(action), q_meas)
+    assert kin.fk(q_raw)["grasp_point"][2] < AG_Z
+    _, q_tgt, _, _, meta = ad.step(0.0, q_meas, AG_CUBE, 0.0)
+    assert meta["approach_guard"] is False
+    assert np.array_equal(q_tgt, q_raw)
+
+
+def test_AG4_guard_inactive_when_gripper_commanded_closed():
+    action = [1.0, 0.0, -1.0, 0.0, 1.0]
+    _, kin, _, core, _, ad, q_meas = _ag_setup(
+        {"approach_guard_z_m": AG_Z, "close_hold_q_rad": None}, [0.285, 0.0, 0.040], action)
+    q_raw, _ = core.mapper(np.asarray(action), q_meas)
+    assert kin.fk(q_raw)["grasp_point"][2] < AG_Z
+    _, q_tgt, _, _, meta = ad.step(0.0, q_meas, AG_CUBE, 0.0)
+    assert core.grip_closed_cmd is True
+    assert meta["approach_guard"] is False
+    assert np.array_equal(q_tgt, q_raw)
+
+
+# ---------------------------------------------------------------------- Grasp obs remap (GR1~GR5)
+# real.yaml 의 현장 설정값(recenter/roll window ON)과 무관하게 '기본 OFF' 기준선을 고정한다.
+GR_ON = {"grasp_obs_remap_enabled": True, "close_hold_q_rad": None, "trim_ki": 0.0,
+         "grasp_obs_recenter_enabled": False, "grasp_roll_window_rad": 0.0}
+
+
+def _gr_setup(rn_overrides):
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn_overrides, action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    seen = []
+
+    def fn(obs):
+        seen.append(float(obs[GRIPPER_INDEX]))
+        return np.array([0.0, 0.0, 0.0, 0.0, 1.0])
+
+    policy.set_fn(fn)
+    return kin, policy, core, q_ready, ad, seen
+
+
+def _q_with_grip(q_ready, g):
+    q = q_ready.copy()
+    q[GRIPPER_INDEX] = g
+    return q
+
+
+def test_GR1_remap_off_by_default_identical():
+    kin, policy, core, q_ready, ad, seen = _gr_setup({"close_hold_q_rad": None, "grasp_obs_remap_enabled": False})
+    assert ad.grasp_obs_remap_enabled is False
+    for i in range(20):
+        q = _q_with_grip(q_ready, 0.172)
+        q_raw, _ = core.mapper(np.array([0.0, 0.0, 0.0, 0.0, 1.0]), q)
+        _, q_tgt, _, info, meta = ad.step(i * core.dt, q, AG_CUBE, 0.0)
+        assert meta["grasp_obs_remap"] is False and np.array_equal(q_tgt, q_raw)
+        assert float(info["obs"][GRIPPER_INDEX]) == np.float32(0.172)
+    assert all(abs(v - 0.172) < 1e-6 for v in seen)
+
+
+def test_GR2_remap_engages_after_stall_policy_only():
+    kin, policy, core, q_ready, ad, seen = _gr_setup({**GR_ON, "close_hold_q_rad": 0.16, "trim_ki": 0.5})
+    dt = core.dt
+    q = _q_with_grip(q_ready, 0.172)
+    metas = []
+    for i in range(10):
+        _, _, _, info, meta = ad.step(i * dt, q, AG_CUBE, 0.0)
+        metas.append(meta)
+    n_stall = int(np.ceil(ad.grasp_obs_stall_s / dt))
+    # tick0: open->closed cmd; stall timer starts at tick1, engages after n_stall more steady ticks
+    first_on = next(i for i, m in enumerate(metas) if m["grasp_obs_remap"])
+    assert first_on == 1 + n_stall, (first_on, n_stall)
+    assert abs(seen[-1] - 0.02) < 1e-6 and abs(seen[0] - 0.172) < 1e-6
+    assert abs(float(info["obs"][GRIPPER_INDEX]) - 0.02) < 1e-6
+    # grasp detection / estimator / close-hold see the real q
+    assert bool(info["grasped_est"]) is True
+    assert ad.close_last_g == 0.172
+
+
+def test_GR3_empty_close_never_remapped():
+    _, _, core, q_ready, ad, seen = _gr_setup(GR_ON)
+    for i in range(20):
+        _, _, _, _, meta = ad.step(i * core.dt, _q_with_grip(q_ready, -0.08), AG_CUBE, 0.0)
+        assert meta["grasp_obs_remap"] is False
+    assert all(abs(v + 0.08) < 1e-6 for v in seen)
+
+
+def test_GR4_transient_through_band_not_remapped():
+    _, _, core, q_ready, ad, seen = _gr_setup(GR_ON)
+    g = 0.45
+    for i in range(20):
+        _, _, _, _, meta = ad.step(i * core.dt, _q_with_grip(q_ready, g), AG_CUBE, 0.0)
+        assert meta["grasp_obs_remap"] is False, f"step {i} g={g}"
+        g -= 0.03                           # 0.03 rad/tick closing, passes 0.30..0.10 without stalling
+
+
+def test_GR5_open_command_and_slip_disengage():
+    _, policy, core, q_ready, ad, seen = _gr_setup(GR_ON)
+    dt = core.dt
+    q = _q_with_grip(q_ready, 0.172)
+    for i in range(10):
+        _, _, _, _, meta = ad.step(i * dt, q, AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is True
+    # slip: q drops below band toward empty -> immediate off
+    _, _, _, _, meta = ad.step(10 * dt, _q_with_grip(q_ready, 0.05), AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is False and abs(seen[-1] - 0.05) < 1e-6
+    for i in range(11, 20):
+        _, _, _, _, meta = ad.step(i * dt, q, AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is True
+    # open command: next tick disengages
+    policy.set_fn(lambda o: (seen.append(float(o[GRIPPER_INDEX])), np.array([0.0, 0.0, 0.0, 0.0, -1.0]))[1])
+    ad.step(20 * dt, q, AG_CUBE, 0.0)        # this tick's policy decides to open
+    _, _, _, _, meta = ad.step(21 * dt, q, AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is False and abs(seen[-1] - 0.172) < 1e-6
+    # reset clears
+    for i in range(22, 32):
+        ad.step(i * dt, q, AG_CUBE, 0.0)
+    ad.reset()
+    assert ad.grasp_obs_active is False and ad.grasp_obs_stall_acc == 0.0
+
+
+def test_GR6_recovery_empty_close_sees_real_q_with_remap_on():
+    rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
+    rn_cfg = {**rcfg["runner"], "grasp_obs_remap_enabled": True}
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn_cfg, action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    wrapper = RecoveryWrapper(ad, rn_cfg)
+    wrapper.reset()
+    q = _q_with_grip(q_ready, 0.172)
+    for i in range(10):                      # stalled on cube -> remap on, no recovery
+        _, _, _, _, meta = wrapper.step(i * core.dt, q, AG_CUBE, 0.0)
+        assert meta["recovery_state"] == "POLICY"
+    assert meta["grasp_obs_remap"] is True
+    saw_open = False
+    for i in range(10, 30):                  # cube slips out -> real q -0.09 -> empty_close
+        _, _, _, _, meta = wrapper.step(i * core.dt, _q_with_grip(q_ready, -0.09), AG_CUBE, 0.0)
+        if meta["recovery_state"] == "OPEN":
+            saw_open = meta["recovery_trigger"] == "empty_close"
+            break
+    assert saw_open
+
+
+# ---------------------------------------------------------------------- Floor z-aware anti-windup (FZ1)
+def test_FZ1_floor_blocks_z_lowering_trim_even_when_moving():
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(
+        rn_overrides={"close_hold_q_rad": None, "approach_guard_z_m": 0.0}, action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    q_floor, err = kin.solve(q_ready, [0.30, 0.0, 0.008])
+    assert err < 1e-3 and kin.fk(q_floor)["grasp_point"][2] <= ad.floor_anti_windup_z_m
+    eps = 1e-3
+    qd = q_floor.copy()
+    qd[2] += eps
+    dz_elb = (kin.fk(qd)["grasp_point"][2] - kin.fk(q_floor)["grasp_point"][2]) / eps
+    assert dz_elb < 0.0                      # elbow + lowers gp_z at this pose
+    dt = core.dt
+    for sign, expect_grow in ((+1.0, False), (-1.0, True)):
+        ad.reset()
+        for i in range(6):
+            q_m = q_floor.copy()
+            q_m[0] += 0.002 * i              # arm keeps creeping (pan) -> old stationary block inactive
+            ad.step(i * dt, q_m, AG_CUBE, 0.0)
+            ad.q_exp_prev = q_m[:5].copy()
+            ad.q_exp_prev[2] += sign * 0.03  # elbow shortfall in the given direction
+        lowers = sign * dz_elb < 0.0
+        assert lowers == (not expect_grow)
+        if expect_grow:
+            assert ad.q_trim[2] * sign > 0.0, ad.q_trim
+        else:
+            assert ad.q_trim[2] == 0.0, ad.q_trim
+    # rewind toward zero still allowed in the z-lowering direction
+    ad.reset()
+    ad.q_trim[2] = -0.05
+    ad.q_exp_prev = q_floor[:5].copy()
+    ad.q_exp_prev[2] += 0.03
+    ad.step(0.0, q_floor, AG_CUBE, 0.0)
+    assert -0.05 < ad.q_trim[2] < 0.0
+
+
+# ---------------------------------------------------------------------- Joint limit margin / grip hold clamp
+def test_JL1_raw_clipped_inside_arm_io_limits_with_margin():
+    _, _, kin, _, _, q_ready, ad = make_env_objects()
+    d = yaml.safe_load((ROOT / "jetson_ws/src/termproject_hw/config/joints.yaml").read_text(encoding="utf-8"))["limit_rad"]
+    m = ad.joint_limit_margin
+    assert m == 0.002
+    for i, n in enumerate(JOINT_NAMES):
+        for side in (0, 1):
+            q = q_ready.copy()
+            q[i] = kin.ranges[i, side]
+            raw = ad.policy_to_raw_q(q)
+            assert d[n][0] + m - 1e-12 <= raw[i] <= d[n][1] - m + 1e-12, (n, side, raw[i])
+    q = q_ready.copy()
+    q[3] = kin.ranges[3, 1]
+    assert ad.policy_to_raw_q(q)[3] <= 1.65806 - 0.002 + 1e-12
+
+
+def test_JL2_margin_key_configurable():
+    _, _, kin, _, _, q_ready, ad = make_env_objects(rn_overrides={"joint_limit_margin_rad": 0.01})
+    q = q_ready.copy()
+    q[3] = kin.ranges[3, 1]
+    assert math.isclose(ad.policy_to_raw_q(q)[3], 1.65806 - 0.01, abs_tol=1e-9)
+
+
+def test_HC1_hold_clamp_when_engaged_and_not_otherwise():
+    kin, policy, core, q_ready, ad, seen = _gr_setup(GR_ON)
+    sq = ad.grasp_hold_squeeze              # real.yaml owns the value (0.08 -> 0.04 on 12/07)
+    assert ad.grip_off == 0.07 and 0.0 < sq <= 0.08
+    q_meas = _q_with_grip(q_ready, 0.172)
+    q_cmd_pol = q_ready.copy()
+    q_cmd_pol[GRIPPER_INDEX] = -0.10
+    # not engaged: old behavior (policy cmd + offset)
+    raw = ad.policy_to_raw_q(q_cmd_pol, q_meas_pol=q_meas, step_limit=1.0)
+    assert math.isclose(raw[GRIPPER_INDEX], -0.10 + 0.07, abs_tol=1e-9)
+    # engaged
+    ad.grasp_obs_active = True
+    raw = ad.policy_to_raw_q(q_cmd_pol, q_meas_pol=q_meas, step_limit=1.0)
+    assert math.isclose(raw[GRIPPER_INDEX], (0.172 + 0.07) - sq, abs_tol=1e-9)
+    assert raw[GRIPPER_INDEX] < 0.172 + 0.07
+    # open command (with boost) unchanged while flag still set
+    q_open = q_ready.copy()
+    q_open[GRIPPER_INDEX] = 0.5
+    raw = ad.policy_to_raw_q(q_open, q_meas_pol=q_meas, step_limit=1.0)
+    assert math.isclose(raw[GRIPPER_INDEX], 0.5 + 0.07 + ad.grip_open_boost, abs_tol=1e-9)
+
+
+def test_HC2_meta_flag_through_step():
+    kin, policy, core, q_ready, ad, seen = _gr_setup({**GR_ON, "close_hold_q_rad": None})
+    q = _q_with_grip(q_ready, 0.172)
+    for i in range(10):
+        _, _, _, _, meta = ad.step(i * core.dt, q, AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is True
+    assert "grasp_hold_clamp" in meta and isinstance(meta["grasp_hold_clamp"], bool)
+
+
+# ---------------------------------------------------------------------- Grasp offset recentre (RC1~RC2)
+def _rc_run(rn_overrides, n=12, g=0.172):
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn_overrides,
+                                                            action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    seen = []
+    policy.set_fn(lambda o: (seen.append(np.array(o, copy=True)), np.array([0.0, 0.0, 0.0, 0.0, 1.0]))[1])
+    q = _q_with_grip(q_ready, g)
+    out = []
+    for i in range(n):
+        q_cmd, q_tgt, action, info, meta = ad.step(i * core.dt, q, AG_CUBE, 0.0)
+        out.append((q_cmd, q_tgt, info, meta))
+    return ad, seen, out
+
+
+def test_RC1_recenter_off_by_default_identical():
+    ad, seen_def, out_def = _rc_run(GR_ON)
+    assert ad.grasp_obs_recenter_enabled is False
+    _, seen_off, out_off = _rc_run({**GR_ON, "grasp_obs_recenter_enabled": False})
+    for a, b in zip(seen_def, seen_off):
+        assert np.array_equal(a, b)
+    for (c1, t1, _, m1), (c2, t2, _, m2) in zip(out_def, out_off):
+        assert np.array_equal(c1, c2) and np.array_equal(t1, t2) and m1["grasp_obs_recenter"] is False
+
+
+def test_RC2_recenter_zeroes_cube_rel_xy_only_when_engaged():
+    _, seen_ref, out_ref = _rc_run(GR_ON)                                  # remap only
+    ad, seen_rc, out_rc = _rc_run({**GR_ON, "grasp_obs_recenter_enabled": True})
+    assert ad.grasp_obs_recenter_enabled is True
+    n_on = 0
+    for i, ((_, _, info_r, m_r), (_, _, info_c, m_c)) in enumerate(zip(out_ref, out_rc)):
+        assert m_r["grasp_obs_remap"] == m_c["grasp_obs_remap"]
+        o_ref, o_rc = seen_ref[i], seen_rc[i]
+        if m_c["grasp_obs_remap"]:
+            n_on += 1
+            assert m_c["grasp_obs_recenter"] is True
+            assert np.all(o_rc[16:18] == 0.0) and abs(float(o_rc[GRIPPER_INDEX]) - 0.02) < 1e-6
+            assert np.any(o_ref[16:18] != 0.0)                                # offset existed before patch
+            mask = np.ones(o_rc.shape[0], dtype=bool)
+            mask[16:18] = False
+            assert np.array_equal(o_rc[mask], o_ref[mask])                    # z, abs cube, goal, margin unchanged
+            assert np.array_equal(info_c["obs"], o_rc)
+            # estimator / logs untouched
+            assert np.array_equal(info_c["cube_est"], info_r["cube_est"])
+        else:
+            assert m_c["grasp_obs_recenter"] is False and np.array_equal(o_rc, o_ref)
+    assert n_on > 0
+    assert len(out_rc[0][3]) and "grasp_obs_recenter" in out_rc[0][3]
+
+
+# ---------------------------------------------------------------------- Wrist-roll window while grasped (RW1~RW2)
+RW = math.pi / 4
+
+
+def test_RW1_roll_clamped_to_window_and_no_trim_windup():
+    rn = {**GR_ON, "grasp_roll_window_rad": RW, "trim_ki": 2.0, "trim_max_rad": 0.12, "trim_deadzone_rad": 0.0}
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    q = _q_with_grip(q_ready, 0.172)
+    r = float(q[4])
+    for i in range(10):
+        _, _, _, _, meta = ad.step(i * core.dt, q, AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is True and ad.grasp_roll_ref == r and meta["grasp_roll_clamp"] is True
+    # wrist has turned to r-0.7 and the policy keeps asking for more negative roll (target r-0.7-0.15)
+    policy.set_action([0.0, 0.0, 0.0, -1.0, 1.0])
+    q2 = q.copy()
+    q2[4] = r - 0.7
+    raw_tgt, _ = core.mapper(np.array([0.0, 0.0, 0.0, -1.0, 1.0]), q2)
+    assert raw_tgt[4] < r - RW                                           # would leave the window unclamped
+    for i in range(10, 60):
+        q_cmd, q_tgt, _, _, meta = ad.step(i * core.dt, q2, AG_CUBE, 0.0)
+        assert q_tgt[4] >= r - RW - 1e-9 and q_cmd[4] >= r - RW - 1e-9, (i, q_tgt[4], q_cmd[4])
+        assert ad.q_trim[4] >= -1e-12, ad.q_trim                          # no windup past the edge
+    assert abs(q_tgt[4] - (r - RW)) < 1e-9
+    # positive side too
+    policy.set_action([0.0, 0.0, 0.0, 1.0, 1.0])
+    q3 = q.copy()
+    q3[4] = r + 0.7
+    for i in range(60, 80):
+        q_cmd, q_tgt, _, _, _ = ad.step(i * core.dt, q3, AG_CUBE, 0.0)
+        assert q_cmd[4] <= r + RW + 1e-9 and ad.q_trim[4] <= 1e-12
+    # open command disengages and releases the clamp
+    policy.set_action([0.0, 0.0, 0.0, -1.0, -1.0])
+    ad.step(80 * core.dt, q2, AG_CUBE, 0.0)
+    _, q_tgt, _, _, meta = ad.step(81 * core.dt, q2, AG_CUBE, 0.0)
+    assert meta["grasp_obs_remap"] is False and ad.grasp_roll_ref is None and meta["grasp_roll_clamp"] is False
+    assert q_tgt[4] < r - RW
+    ad.grasp_roll_ref = 0.3
+    ad.reset()
+    assert ad.grasp_roll_ref is None
+
+
+def test_RW2_roll_window_off_by_default():
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=GR_ON, action=[0.0, 0.0, 0.0, -1.0, 1.0])
+    assert ad.grasp_roll_window == 0.0
+    q = _q_with_grip(q_ready, 0.172)
+    q[4] -= 0.5
+    for i in range(10):
+        raw_tgt, _ = core.mapper(np.array([0.0, 0.0, 0.0, -1.0, 1.0]), q)
+        _, q_tgt, _, _, meta = ad.step(i * core.dt, q, AG_CUBE, 0.0)
+        assert meta["grasp_roll_clamp"] is False and math.isclose(q_tgt[4], raw_tgt[4], abs_tol=1e-12)
 
 
 if __name__ == "__main__":

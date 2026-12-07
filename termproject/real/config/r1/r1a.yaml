@@ -1,0 +1,83 @@
+# 자동 생성: python3 -m tools.make_r1_configs (real.yaml + {'trim_ki': 0.0, 'freeze_vision_dist_m': 0.0, 'close_hold_q_rad': None, 'recovery_enabled': False})
+ros:
+  domain_id_note: export ROS_DOMAIN_ID=<조 번호> 를 PC·Jetson 모두에서 같게
+  image_topic: /top_cam
+  joint_state_topic: /real/joint_states
+  joint_target_topic: /joint_targets
+  torque_service: /robot/set_torque
+  cube_topic: /cube_obs
+  debug_image_topic: /cube_debug
+detector:
+  homography: real/config/homography.yaml
+  hsv_ranges:
+  - low:
+    - 3
+    - 100
+    - 110
+    high:
+    - 15
+    - 255
+    - 255
+  min_area_px: 260
+  max_area_px: 3000
+  max_aspect_ratio: 1.65
+  min_fill_ratio: 0.65
+  roi_px:
+  - 150
+  - 60
+  - 460
+  - 420
+  workspace_xy:
+    x:
+    - 0.18
+    - 0.45
+    y:
+    - -0.13
+    - 0.13
+  cube_top_height_m: 0.025
+  xy_offset_m:
+  - 0.0
+  - 0.0
+  smoothing_alpha: 0.6
+  max_jump_m: 0.03
+  max_jump_reset_frames: 4
+runner:
+  run: A_sym_v8
+  which: best
+  rate_hz: 20.0
+  cube_timeout_s: 0.25
+  joint_timeout_s: 0.3
+  max_target_jump_rad: 0.35
+  ready_step_rad: 0.15
+  gripper_offset_rad: 0.07
+  gripper_open_boost_rad: 0.06
+  trim_ki: 0.0
+  trim_max_rad: 0.1
+  trim_deadzone_rad: 0.002
+  floor_anti_windup_z_m: 0.012
+  approach_guard_z_m: 0.055
+  approach_guard_xy_m: 0.008
+  freeze_vision_dist_m: 0.0
+  freeze_vision_max_z_m: 0.055
+  close_hold_q_rad: null
+  close_hold_max_s: 1.3
+  close_hold_stall_s: 0.25
+  close_hold_open_thresh: 0.0
+  require_cube_on_start: true
+  grasp_obs_remap_enabled: true
+  grasp_obs_band:
+  - 0.1
+  - 0.3
+  grasp_obs_target: 0.02
+  grasp_obs_stall_s: 0.15
+  grasp_hold_squeeze_rad: 0.08
+  joint_limit_margin_rad: 0.002
+  recovery_enabled: false
+  empty_close_detect_s: 0.3
+  stall_detect_s: 2.5
+  retreat_lift_z_m: 0.08
+  wait_visible_frames: 5
+  wait_detect_timeout_s: 4.0
+  max_retries: 3
+  time_limit_s: 30.0
+  log_dir: logs/real

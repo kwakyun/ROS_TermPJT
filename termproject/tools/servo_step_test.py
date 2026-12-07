@@ -235,6 +235,7 @@ def analyze_step_csv(csv_path: str | Path, move_thresh_rad: float = 0.0025) -> d
         per_joint_steps.setdefault(jname, []).append(res)
 
     deadband_by_joint: dict[str, float] = {}
+    deadband_dir_by_joint: dict[str, float] = {}
     lag_by_joint: dict[str, int] = {}
     joints_summary: dict[str, dict] = {}
 
@@ -268,8 +269,17 @@ def analyze_step_csv(csv_path: str | Path, move_thresh_rad: float = 0.0025) -> d
         deadband_by_joint[jname] = round(float(est_deadband), 5)
         lag_by_joint[jname] = est_lag
 
+        # 방향별 불감대: 해당 방향에서 움직이지 않은 최대 지령 |delta| (모두 움직였으면 0.0)
+        db_pos = max((abs(s["delta_rad"]) for s in step_list if s["delta_rad"] > 0 and not s["moved"]), default=0.0)
+        db_neg = max((abs(s["delta_rad"]) for s in step_list if s["delta_rad"] < 0 and not s["moved"]), default=0.0)
+        db_dir = max(db_pos, db_neg)
+        deadband_dir_by_joint[jname] = round(float(db_dir), 5)
+
         joints_summary[jname] = {
             "deadband_rad": round(float(est_deadband), 5),
+            "deadband_pos_rad": round(float(db_pos), 5),
+            "deadband_neg_rad": round(float(db_neg), 5),
+            "deadband_dir_rad": round(float(db_dir), 5),
             "min_moving_step_rad": min_moving,
             "max_stalled_step_rad": round(float(max_stalled), 5),
             "lag_steps": est_lag,
@@ -289,8 +299,24 @@ def analyze_step_csv(csv_path: str | Path, move_thresh_rad: float = 0.0025) -> d
         "lag_steps": overall_lag,
         "deadband_rad_by_joint": deadband_by_joint,
         "lag_steps_by_joint": lag_by_joint,
+        "deadband_dir_rad": round(float(max(deadband_dir_by_joint.values())), 5) if deadband_dir_by_joint else 0.0,
+        "deadband_dir_rad_by_joint": deadband_dir_by_joint,
         "joints": joints_summary,
     }
+
+
+DIR_DEADBAND_WARN_RAD = 0.03
+
+
+def directional_deadband_warnings(summary: dict, thresh: float = DIR_DEADBAND_WARN_RAD) -> list[str]:
+    """방향별 불감대가 thresh 이상인 관절/방향에 대한 한 줄 경고 목록."""
+    msgs: list[str] = []
+    for jname, js in summary.get("joints", {}).items():
+        for key, label in (("deadband_pos_rad", "양방향"), ("deadband_neg_rad", "음방향")):
+            v = float(js.get(key, 0.0))
+            if v >= thresh - 1e-9:
+                msgs.append(f"[주의] {jname} {label} 불감대 {v:.3f} rad — docs/20 F.4 고불감대 분기 검토")
+    return msgs
 
 
 def confirm_no_concurrent_runner(joint_target_topic: str, auto_yes: bool = False) -> bool:
@@ -398,6 +424,11 @@ def run_selftest() -> int:
         assert sl["lag_steps"] == 1, f"lift lag mismatch: {sl}"
         assert eb["rise_time_mean_s"] is not None and 0.1 < eb["rise_time_mean_s"] < 0.8
         assert "deadband_rad" in summary and "lag_steps" in summary
+        # 대칭 불감대 합성 데이터: 방향별 지표도 0.03(elbow)/0.01(lift 최대 정지 지령) 수준이어야 한다
+        assert abs(eb["deadband_pos_rad"] - 0.03) < 1e-6 and abs(eb["deadband_neg_rad"] - 0.03) < 1e-6, eb
+        assert abs(summary["deadband_dir_rad"] - 0.03) < 1e-6, summary["deadband_dir_rad"]
+        assert "deadband_dir_rad_by_joint" in summary
+        assert any("elbow_flex" in m for m in directional_deadband_warnings(summary))
 
     print(
         f"SELFTEST PASS servo_step_test: pose_err={err_m*1000:.2f}mm, "
@@ -429,6 +460,8 @@ def main() -> None:
     if args.analyze:
         summary = analyze_step_csv(args.analyze, move_thresh_rad=float(args.move_thresh))
         print(yaml.safe_dump(summary, sort_keys=False, allow_unicode=True))
+        for msg in directional_deadband_warnings(summary):
+            print(msg)
         return
 
     rcfg, run_cfg = load_configs(args.config)
@@ -512,7 +545,9 @@ def main() -> None:
         # 1) 안전 램프로 시험 자세 q_base 이동
         node.get_logger().info(f"시험 자세(z={args.base_xyz[2]:.3f}m, IK err={ik_err*1000:.2f}mm)로 이동 중...")
         ramp_t0 = time.monotonic()
-        while rclpy.ok() and time.monotonic() - ramp_t0 < 8.0:
+        # 휴지 자세에서 출발하면 실효 ~0.19 rad/s → 거리 비례 시간 (12/07: 고정 8 s 로는 도달 전에 시험이 시작될 수 있었음)
+        ramp_timeout = max(8.0, float(np.max(np.abs(node.q_pol[:5] - q_base[:5]))) / 0.15 + 3.0)
+        while rclpy.ok() and time.monotonic() - ramp_t0 < ramp_timeout:
             rclpy.spin_once(node, timeout_sec=0.02)
             if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                 raise RuntimeError("시험 자세 이동 중 joint_states 타임아웃")
@@ -520,6 +555,9 @@ def main() -> None:
             if np.max(np.abs(node.q_pol[:5] - q_base[:5])) <= 0.05:
                 break
             time.sleep(dt)
+        base_err = float(np.max(np.abs(node.q_pol[:5] - q_base[:5])))
+        if base_err > 0.08:
+            raise RuntimeError(f"시험 자세 도달 실패 (남은 오차 {base_err:.3f} rad) — 계단 시험을 시작하지 않습니다.")
 
         t_origin = time.monotonic()
         settle_ticks = max(1, int(round(float(args.settle_s) / dt)))

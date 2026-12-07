@@ -513,7 +513,9 @@ def main() -> None:
                 )
             node.get_logger().info(f"ready 자세로 안전 이동 중 (오차 {diff_ready:.3f} rad)...")
             ramp_t0 = time.monotonic()
-            while rclpy.ok() and time.monotonic() - ramp_t0 < 8.0:
+            # 접힌 휴지 자세(오차 ~1.75 rad)에서는 실효 ~0.19 rad/s 라 고정 8 s 로는 부족했다 (12/07 실측).
+            ramp_timeout = max(8.0, diff_ready / 0.15 + 3.0)
+            while rclpy.ok() and time.monotonic() - ramp_t0 < ramp_timeout:
                 rclpy.spin_once(node, timeout_sec=0.02)
                 if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                     raise RuntimeError("ready 이동 중 joint_states 타임아웃")

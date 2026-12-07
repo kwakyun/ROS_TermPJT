@@ -563,6 +563,135 @@ def test_R6_reset_clears_all_state_and_counters():
     assert meta["recovery_state"] == "POLICY"
 
 
+# ---------------------------------------------------------------------- R7
+def _enter_wait_detect(wrapper, kin, policy, q_ready, dt):
+    """empty_close 트리거 후 WAIT_DETECT 진입까지 진행. (t_next, t_enter) 반환."""
+    policy.set_action([0.0, 0.0, -1.0, 0.0, 1.0])
+    q_low = _make_low_pose(kin, q_ready, xyz=(0.31, 0.0, 0.02), grip=-0.09)
+    cxy = np.array([0.31, 0.0])
+    t = 0.0
+    for _ in range(6):
+        wrapper.step(t, q_low, cxy, 0.0)
+        t += dt
+    q_opened = q_low.copy()
+    q_opened[GRIPPER_INDEX] = 0.48
+    wrapper.step(t, q_opened, cxy, 0.0)
+    t += dt
+    q_lifted, _ = kin.solve(q_opened, [0.31, 0.0, 0.082])
+    q_lifted[GRIPPER_INDEX] = 0.55
+    wrapper.step(t, q_lifted, cxy, 0.0)
+    t += dt
+    _, _, _, _, meta = wrapper.step(t, q_ready, cxy, 0.0)
+    assert meta["recovery_state"] == "WAIT_DETECT"
+    t_enter = t
+    return t + dt, t_enter
+
+
+def test_R7_wait_detect_timeout_holds_ready_and_recovers():
+    _, _, kin, policy, core, q_ready, _, w = make_recovery_env({"wait_detect_timeout_s": 1.0})
+    dt = core.dt
+    t, t_enter = _enter_wait_detect(w, kin, policy, q_ready, dt)
+    cxy = np.array([0.31, 0.0])
+    assert w.recovery_count == 1
+    # 타임아웃 전: reason 없음
+    while t - t_enter < 1.0 - 1e-9:
+        q_cmd, _, _, _, meta = w.step(t, q_ready, None, None)
+        assert meta["recovery_state"] == "WAIT_DETECT"
+        assert meta["recovery_reason"] is None
+        assert meta["recovery_trigger"] == "empty_close"
+        t += dt
+    # 타임아웃 시점: ready 유지 + reason 표기, 상태 유지, 재시도 카운트 불변
+    for _ in range(40):
+        q_cmd, q_tgt, _, _, meta = w.step(t, q_ready, None, None)
+        assert meta["recovery_state"] == "WAIT_DETECT"
+        assert meta["recovery_reason"] == "wait_detect_timeout"
+        assert meta["recovery_trigger"] == "wait_detect_timeout"
+        assert meta["recovery_count"] == 1
+        assert np.allclose(q_cmd, q_ready) and np.allclose(q_tgt, q_ready)
+        t += dt
+    # 검출 재개 -> POLICY 복귀
+    for _ in range(5):
+        _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0)
+        t += dt
+    assert meta["recovery_state"] == "POLICY"
+    assert meta["recovery_trigger"] is None
+    assert meta["recovery_reason"] is None
+    assert meta["recovery_count"] == 1
+
+
+def test_R7_detection_before_timeout_is_unchanged():
+    _, _, kin, policy, core, q_ready, _, w = make_recovery_env({"wait_detect_timeout_s": 1.0})
+    dt = core.dt
+    t, _ = _enter_wait_detect(w, kin, policy, q_ready, dt)
+    cxy = np.array([0.31, 0.0])
+    for _ in range(4):
+        _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0)
+        assert meta["recovery_state"] == "WAIT_DETECT"
+        assert meta["recovery_reason"] is None
+        t += dt
+    _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0)
+    assert meta["recovery_state"] == "POLICY"
+    assert meta["recovery_trigger"] is None
+    assert meta["recovery_reason"] is None
+    assert meta["recovery_count"] == 1
+
+
+def test_R7_timeout_disabled_keeps_old_behavior():
+    for val in (0.0, -1.0):
+        _, _, kin, policy, core, q_ready, _, w = make_recovery_env({"wait_detect_timeout_s": val})
+        dt = core.dt
+        t, _ = _enter_wait_detect(w, kin, policy, q_ready, dt)
+        for _ in range(int(60.0 / dt)):
+            _, _, _, _, meta = w.step(t, q_ready, None, None)
+            assert meta["recovery_state"] == "WAIT_DETECT"
+            assert meta["recovery_reason"] is None
+            assert meta["recovery_trigger"] == "empty_close"
+            t += dt
+
+
+def test_R8_wait_detect_requires_distinct_detections():
+    cxy = np.array([0.31, 0.0])
+    # 같은 검출(seq=1)을 여러 틱 재사용 -> 완료되지 않음
+    _, _, kin, policy, core, q_ready, _, w = make_recovery_env()
+    t, _ = _enter_wait_detect(w, kin, policy, q_ready, core.dt)
+    for _ in range(12):
+        _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0, cube_seq=1)
+        assert meta["recovery_state"] == "WAIT_DETECT"
+        t += core.dt
+    # 서로 다른 검출 5개 -> 완료
+    _, _, kin, policy, core, q_ready, _, w = make_recovery_env()
+    t, _ = _enter_wait_detect(w, kin, policy, q_ready, core.dt)
+    for i in range(5):
+        _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0, cube_seq=10 + i)
+        assert meta["recovery_state"] == ("WAIT_DETECT" if i < 4 else "POLICY")
+        t += core.dt
+    # 신규 검출 사이의 캐시 틱은 증가/리셋 없음 (2틱씩 재사용해도 5개째에 완료)
+    _, _, kin, policy, core, q_ready, _, w = make_recovery_env()
+    t, _ = _enter_wait_detect(w, kin, policy, q_ready, core.dt)
+    for i in range(5):
+        for _ in range(2):
+            _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0, cube_seq=20 + i)
+            t += core.dt
+        assert meta["recovery_state"] == ("WAIT_DETECT" if i < 4 else "POLICY")
+
+
+def test_R8_none_tick_resets_streak_with_seq():
+    cxy = np.array([0.31, 0.0])
+    _, _, kin, policy, core, q_ready, _, w = make_recovery_env()
+    t, _ = _enter_wait_detect(w, kin, policy, q_ready, core.dt)
+    for i in range(4):
+        w.step(t, q_ready, cxy, 0.0, cube_seq=1 + i)
+        t += core.dt
+    w.step(t, q_ready, None, None, cube_seq=None)   # 리셋
+    t += core.dt
+    for i in range(4):
+        _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0, cube_seq=100 + i)
+        assert meta["recovery_state"] == "WAIT_DETECT"
+        t += core.dt
+    _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0, cube_seq=104)
+    assert meta["recovery_state"] == "POLICY"
+
+
 # ---------------------------------------------------------------------- ROS independence check
 def test_no_rclpy_import_in_recovery_module():
     src = RECOVERY_SRC.read_text(encoding="utf-8")

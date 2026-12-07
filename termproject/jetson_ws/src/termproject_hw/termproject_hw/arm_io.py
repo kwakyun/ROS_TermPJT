@@ -3,6 +3,7 @@
 
 9주차 제공 week09_mujoco_ros/arm_io.py 를 텀프로젝트 전용으로 옮긴 것이다.
 토픽·서비스 계약(/real/joint_states, /joint_targets, /robot/set_torque)은 원본과 동일하다.
+한계를 LIMIT_CLAMP_TOL_RAD(0.02 rad) 이내로 넘는 유한한 목표는 한계값으로 잘라 수락하고, 그보다 크면 메시지 전체를 거부한다.
 """
 
 import math
@@ -26,6 +27,19 @@ JOINT_TARGET_TOPIC = "/joint_targets"
 TORQUE_SERVICE = "/robot/set_torque"
 WRITE_SPEED = 3000
 WRITE_ACCELERATION = 30
+LIMIT_CLAMP_TOL_RAD = 0.02
+
+
+def _validate_target(name, position, limits, tol):
+    """Return (status, value); status is 'ok', 'clamped' or 'reject'."""
+    lower, upper = limits[name]
+    if not math.isfinite(position):
+        return "reject", position
+    if lower <= position <= upper:
+        return "ok", position
+    if lower - tol <= position <= upper + tol:
+        return "clamped", min(max(position, lower), upper)
+    return "reject", position
 
 
 class ArmIoNode(Node):
@@ -42,6 +56,7 @@ class ArmIoNode(Node):
         self._torque_enabled = False
         self._moving_to_target = False
         self._last_write_time = 0.0
+        self._last_clamp_warn: Dict[str, float] = {}
 
         # 이전 프로그램이 토크를 켠 채 종료되었을 수도 있으므로 실제 하드웨어에
         # 해제 명령을 보내고 나서 ROS 인터페이스를 시작한다.
@@ -186,12 +201,24 @@ class ArmIoNode(Node):
                 return
             position = float(raw_position)
             lower, upper = self._config.limit_rad[name]
-            if not math.isfinite(position) or not lower <= position <= upper:
+            status, value = _validate_target(
+                name, position, self._config.limit_rad, LIMIT_CLAMP_TOL_RAD
+            )
+            if status == "reject":
                 self.get_logger().error(
                     f"{name}={position:.4f} rad 명령 거부; "
                     f"허용 범위=[{lower:.4f}, {upper:.4f}] rad"
                 )
                 return
+            if status == "clamped":
+                now = time.monotonic()
+                if now - self._last_clamp_warn.get(name, -1e9) >= 1.0:
+                    self._last_clamp_warn[name] = now
+                    self.get_logger().warning(
+                        f"{name}={position:.6f} rad 한계 초과; "
+                        f"{value:.6f} rad 로 제한"
+                    )
+                position = value
             accepted[name] = position
 
         # 일부 관절만 들어오면 나머지 관절은 기존 목표를 유지한다.

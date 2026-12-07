@@ -2,6 +2,7 @@
 
 > **문서 목적**: Jetson 자체에서 천장 카메라(`/top_cam`)의 프레임률(FPS)이 낮거나 지연이 발생할 때, **그리퍼 카메라 전환·RL 재학습으로 우회하기 전에** 현장에서 즉시 적용할 수 있는 **① Jetson 캡처 원인 진단·복구 절차**, **② 2~5 Hz 저주파 환경에서의 안전한 코드·설정 운용 설계**, **③ 그리퍼 카메라 브랜치 전환 의사결정 기준선**을 정리한다.  
 > **대상 코드·설정**: `termproject/real/cube_detector.py`, `termproject/real/policy_runner.py`, `termproject/real/recovery.py`, `termproject/pickplace/observation.py`, `termproject/real/config/real.yaml`, `termproject/real/config/homography.yaml`  
+> **카메라 종류 주의 (2026-12-07 확인)**: 실습실 Jetson 천장 카메라는 USB 웹캠이 아니라 **CSI IMX219**(RG10 전용, `nvarguscamerasrc`)다. §2.2(`v4l2-ctl` 노출)·§2.3(MJPG)은 USB 웹캠일 때만 해당하며, CSI 에서는 §2.4(전력 모드)·이중 점유 확인·`nvargus-daemon` 재시작이 우선이다.  
 > **연관 문서**: `termproject/jetson_ws/src/termproject_hw` (Jetson 노드), `docs/19_실습전_개선_및_검증_결과.md`, `docs/20_2회차_실습_AZ_절차서.md`
 
 ---
@@ -20,6 +21,8 @@
 
 ### 전체 대응 흐름 (에스컬레이션 순서)
 ```text
+[0단계] 12/07 실제 원인 2가지 먼저 확인 (§1.0): DDS IP 단편화 유실 / rclpy Image.data bytes 대입
+   ↓
 [1단계] Jetson 원인 5분 진단 (소스 타이머 / V4L2 포맷·노출 / USB / 전력모드)
    ↓
 [2단계] Jetson 캡처 FPS 복구 (MJPG + exposure_dynamic_framerate=0 + BUFFERSIZE=1 + MAXN)
@@ -35,6 +38,17 @@
 ---
 
 ## 1. 1단계: Jetson `/top_cam` 저속 원인 5분 진단
+
+### 1.0 (2026-12-07 실측) 먼저 확인할 실제 원인 2가지
+USB·노출 항목보다 **이 두 가지가 2회차 실습의 실제 원인**이었다. 둘 다 현재 코드에 반영돼 있으므로 최신 코드·환경인지부터 확인한다.
+
+| 원인 | 증상 | 확인 | 조치 (반영 완료) |
+|---|---|---|---|
+| **① DDS IP 단편화 UDP 유실** | Jetson 로컬은 정상인데 PC 수신만 `/top_cam`(921,600 B/프레임) 0.2~0.5 Hz, 30 KB JPEG 로 줄여도 동일. `/real/joint_states` 같은 소형 토픽은 정상 | 양쪽 `printenv FASTRTPS_DEFAULT_PROFILES_FILE` | `termproject/jetson_ws/fastdds_lan.xml` (`maxMessageSize 1400`, `interfaceWhiteList` 192.168.5.5 / 192.168.5.6 / 127.0.0.1). `pc_env.sh`·`jetson_env.sh` 가 자동 export, T3 `rqt_image_view` 예외 환경도 `FASTRTPS_DEFAULT_PROFILES_FILE=<TP>/jetson_ws/fastdds_lan.xml` 필요. 실습실 IP 가 다르면 XML 주소 수정. 결과 `/top_cam`·`/cube_obs` 20 Hz |
+| **② rclpy `Image.data` bytes 대입** | Jetson 로컬 발행 자체가 ~5.6 fps (캡처는 정상) | `top_camera_publisher.py` 의 `msg.data` 대입 방식 | bytes 대입은 프레임당 172 ms → `array.array('B', ...)` 로 0.3 ms, **29.8 fps** |
+
+- WSL mirrored 모드 ↔ Jetson(`wlan0` 공존) 사이에서 단편화된 대용량 UDP 가 유실된 것이 ①의 원인이다. sysctl 수신 버퍼 상향은 시도했으나 **불필요**했다 (Jetson `mon` 계정은 sudo 없음).
+- 아래 진단표의 "PC만 1~5 Hz" 행도 먼저 ①을 의심한다. §2.5(Jetson 로컬 검출)는 ① 적용 후에도 느릴 때만 고려한다.
 
 Jetson에서 `top_camera_publisher`만 단독 실행한 상태(PC의 `rqt_image_view`, `cube_detector`는 모두 종료)에서 아래 명령으로 원인을 분별한다.
 
@@ -64,7 +78,8 @@ lsusb -t
 | `v4l2-ctl --get-fmt-video` | `Pixel Format: 'YUYV'` (비압축) | USB 2.0 대역폭 포화 + OpenCV 내부 4프레임 버퍼 누적 지연 | **2.3절** `MJPG` 전환 |
 | `lsusb -t` | 카메라와 `ttyACM0`(로봇팔)가 동일 허브/루트 포트 하위 | USB 대역폭 경합 | **2.3절** 포트 분리 |
 | `nvpmodel -q` | 저전력 모드(5W / 7W 등) | CPU 클럭 제한으로 인코딩·ROS 직렬화 지연 | **2.4절** `MAXN` 고정 |
-| Jetson `15~30 Hz`, PC만 `1~5 Hz` | 로컬은 빠르나 PC 수신만 느림 | 비압축 `640×480 bgr8`(~28 MB/s) 네트워크/DDS 병목 | **2.5절** `cube_detector` Jetson 이전 |
+| Jetson `15~30 Hz`, PC만 `0.2~5 Hz` | 로컬은 빠르나 PC 수신만 느림 | DDS IP 단편화 유실(12/07 실제 원인) 또는 비압축 `640×480 bgr8`(~28 MB/s) 대역 병목 | **1.0절 ①** `fastdds_lan.xml` 먼저, 그래도 느리면 **2.5절** |
+| Jetson 로컬도 `~5~6 Hz`, 캡처 정상 | 발행 직렬화 지연 | rclpy `Image.data` bytes 대입 (172 ms/프레임) | **1.0절 ②** `array.array('B', ...)` |
 
 ---
 

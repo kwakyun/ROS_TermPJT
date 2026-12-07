@@ -12,6 +12,7 @@
 개별 덮어쓰기: --ros-args -p device:=/dev/video2 -p publish_hz:=15.0
 """
 
+import array
 from pathlib import Path
 
 import cv2
@@ -23,7 +24,7 @@ from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
 
 DEFAULTS = {
-    "source": "usb",            # usb | csi | <영상 파일/GStreamer 문자열>
+    "source": "csi",            # csi | usb | <영상 파일/GStreamer 문자열>
     "device": "/dev/video0",    # usb 일 때 장치 경로 또는 번호
     "sensor_id": 0,             # csi 일 때 센서 번호
     "capture_width": 1920,
@@ -119,7 +120,9 @@ class TopCameraPublisher(Node):
         msg.encoding = "bgr8"
         msg.is_bigendian = 0
         msg.step = msg.width * 3
-        msg.data = frame.tobytes()
+        # bytes 를 그대로 대입하면 rclpy 가 원소 92만 개를 Python 루프로 검사해 프레임당 ~170 ms (→ 5 Hz 이하).
+        # array('B') 는 검사 없이 복사되는 빠른 경로 (2026-12-07 Jetson 실측).
+        msg.data = array.array("B", frame.tobytes())
         self._pub.publish(msg)
 
     def destroy_node(self):

@@ -12,5 +12,7 @@ else
   echo "[jetson_env] 경고: $WS/install 없음 → cd $WS && colcon build --symlink-install 먼저 실행"
 fi
 export ROS_DOMAIN_ID="${TEAM_ID:-7}" ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+# 대용량 이미지(/top_cam) 유실 방지: UDP 를 MTU 이하로 분할 + 실습 LAN 만 사용 (pc_env.sh 와 같은 파일)
+export FASTRTPS_DEFAULT_PROFILES_FILE="$WS/fastdds_lan.xml"
 cd "$WS"
 echo "[jetson_env] ROS_DOMAIN_ID=$ROS_DOMAIN_ID  ws=$WS"

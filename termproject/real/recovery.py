@@ -36,6 +36,8 @@ class RecoveryWrapper:
         self.lift_timeout_s = float(cfg.get("lift_timeout_s", 1.5))
         self.ready_timeout_s = float(cfg.get("ready_timeout_s", 2.5))
         self.release_hold_guard_s = float(cfg.get("release_hold_guard_s", 2.5))
+        # WAIT_DETECT 타임아웃(<=0 이면 비활성). 만료 시 ready 자세 유지 + trigger/reason 표기
+        self.wait_detect_timeout_s = float(cfg.get("wait_detect_timeout_s", 4.0))
 
         self.reset()
 
@@ -48,6 +50,8 @@ class RecoveryWrapper:
         self.state = "POLICY"
         self.recovery_count = 0
         self.trigger: str | None = None
+        self.reason: str | None = None
+        self.entry_trigger: str | None = None
         self._state_t0 = 0.0
         self._hold_arm_q: np.ndarray | None = None
         self._lift_target_q: np.ndarray | None = None
@@ -56,6 +60,7 @@ class RecoveryWrapper:
         self._empty_acc = 0.0
         self._stall_acc = 0.0
         self._vis_streak = 0
+        self._last_cube_seq: int | None = None
         self._q_prev: np.ndarray | None = None
         self._prev_grasped = False
         self._release_t: float | None = None
@@ -64,6 +69,8 @@ class RecoveryWrapper:
         self.recovery_count += 1
         self.state = "OPEN"
         self.trigger = reason
+        self.entry_trigger = reason
+        self.reason = None
         self._state_t0 = float(t)
         self._hold_arm_q = q_meas[:5].copy()
         self._lift_target_q = None
@@ -100,6 +107,7 @@ class RecoveryWrapper:
         self.state = "WAIT_DETECT"
         self._state_t0 = float(t)
         self._vis_streak = 0
+        self._last_cube_seq = None
         self._rec_trim[:] = 0.0
 
     def _finish_wait_detect(self, q_meas: np.ndarray) -> None:
@@ -109,6 +117,7 @@ class RecoveryWrapper:
         self.core.steps = saved_steps
         self.state = "POLICY"
         self.trigger = None
+        self.reason = None
         self._empty_acc = 0.0
         self._stall_acc = 0.0
         self._vis_streak = 0
@@ -162,6 +171,7 @@ class RecoveryWrapper:
             "recovery_state": self.state,
             "recovery_count": self.recovery_count,
             "recovery_trigger": self.trigger,
+            "recovery_reason": self.reason,
         }
         return q_cmd, q_target, _RECOVERY_ACTION.copy(), info, meta
 
@@ -225,7 +235,9 @@ class RecoveryWrapper:
         q_meas_pol: np.ndarray,
         cxy: np.ndarray | None,
         cyaw: float | None,
+        cube_seq: int | None = None,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict, dict]:
+        # cube_seq: 검출마다 증가하는 일련번호(없으면 틱 단위 카운트로 폴백).
         q_meas = np.asarray(q_meas_pol, dtype=float)
         if not self.recovery_enabled:
             q_cmd, q_target, action, info, meta = self.adapter.step(t, q_meas, cxy, cyaw)
@@ -283,13 +295,25 @@ class RecoveryWrapper:
             return self._recovery_outputs(q_cmd, q_target, gp, 0.0)
 
         else:  # WAIT_DETECT
-            if cxy is not None:
-                self._vis_streak += 1
-            else:
+            if cxy is None:
                 self._vis_streak = 0
+            elif cube_seq is None:
+                self._vis_streak += 1
+            elif self._last_cube_seq is None or int(cube_seq) != self._last_cube_seq:
+                # 새 검출만 카운트. 같은 검출의 캐시 재사용 틱은 증가/리셋 모두 하지 않는다.
+                self._vis_streak += 1
+                self._last_cube_seq = int(cube_seq)
             q_target = self.q_ready.copy()
             if self._vis_streak >= self.wait_visible_frames:
                 self._finish_wait_detect(q_meas)
+            elif (
+                self.reason is None
+                and self.wait_detect_timeout_s > 0.0
+                and (float(t) - self._state_t0) >= self.wait_detect_timeout_s
+            ):
+                # 큐브 미검출: ready 자세 유지, 검출 재개 시 POLICY 복귀. 재복구 루프 없음.
+                self.reason = "wait_detect_timeout"
+                self.trigger = "wait_detect_timeout"
             return self._recovery_outputs(q_target.copy(), q_target, gp, 0.0)
 
         # OPEN -> LIFT_Z08 / LIFT_Z08 -> MOVE_READY 전이 직후 첫 명령 생성

@@ -14,4 +14,6 @@ else
 fi
 export PYTHONPATH="$TP${PYTHONPATH:+:$PYTHONPATH}" PYTHONDONTWRITEBYTECODE=1
 export ROS_DOMAIN_ID="${TEAM_ID:-7}" ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+# 대용량 이미지(/top_cam) 유실 방지: UDP 를 MTU 이하로 분할 + 실습 LAN 만 사용 (jetson_env.sh 와 같은 파일)
+export FASTRTPS_DEFAULT_PROFILES_FILE="$TP/jetson_ws/fastdds_lan.xml"
 echo "[pc_env] ROS_DOMAIN_ID=$ROS_DOMAIN_ID  venv=${VIRTUAL_ENV:-없음}  cwd=$PWD"

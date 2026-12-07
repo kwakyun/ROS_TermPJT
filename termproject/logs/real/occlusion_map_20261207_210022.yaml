@@ -1,0 +1,17 @@
+rows: 172
+visible_fraction: 0.9883720930232558
+ref_xy:
+- 0.303
+- 0.0
+min_d_horizontal_m: 0.02739
+min_gp_z_m: 0.02353
+bias_start_m: 0.04103
+loss_dist_m: 0.04164
+bias_max_m: 0.02162
+bias_dir: +x
+occlusion_bias_start_m: 0.04103
+occlusion_loss_m: 0.04164
+occlusion_loss_gp_z_m: 0.03217
+occlusion_bias_max_m: 0.02162
+occlusion_bias_dx_m: 0.02124
+occlusion_bias_dy_m: 0.00401

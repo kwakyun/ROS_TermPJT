@@ -15,6 +15,18 @@ from pickplace.env import DEFAULT_MODEL, ROOT
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics
 
 
+def configured_trim_max_rad(default: float = 0.14) -> float:
+    """real/config/real.yaml 의 runner.trim_max_rad (읽기 실패 시 default)."""
+    try:
+        import yaml
+
+        cfg = yaml.safe_load((ROOT / "real" / "config" / "real.yaml").read_text(encoding="utf-8"))
+        val = float(cfg["runner"]["trim_max_rad"])
+        return val if val > 0.0 else default
+    except Exception:
+        return default
+
+
 def latest_trial_csv(log_dir: Path) -> Path:
     files = sorted(log_dir.glob("*.csv"), key=lambda p: p.stat().st_mtime)
     if not files:
@@ -193,10 +205,12 @@ def print_report(r: dict) -> None:
             "가림 편향 ≥ 4 mm → real.yaml `min_area_px` 점검 또는 실제 편향 시작(0.034 m)에 맞춘 "
             "`freeze_vision_dist_m: 0.045~0.055` 조정 검토"
         )
-    if r["stall_secs"] >= 2.5 or (r["has_plan_a"] and r["trim_elbow_max"] >= 0.135):
+    trim_cap = configured_trim_max_rad()
+    if r["stall_secs"] >= 2.5 or (r["has_plan_a"] and r["trim_elbow_max"] >= 0.95 * trim_cap):
         recs.append(
-            "서보 정지/트림 포화 → `trim_ki` 과적분 주의하며 `3.0~4.0` 점진 조정(stall 지속 시 `3.5~4.5`) "
-            "또는 `trim_max_rad: 0.16` 검토"
+            "서보 정지/트림 포화 → `trim_ki` 과적분 주의하며 현재 값 기준 점진 조정 "
+            f"또는 `trim_max_rad`(현재 {trim_cap:.3f}) 를 {trim_cap * 1.25:.3f} 부근으로 소폭 상향 검토 "
+            "(과거 0.14 에서는 x 2~6 mm 오버슈트 이력 주의)"
         )
     if r["roll_cmd_max"] > 0.04 and r["roll_moved_ticks"] == 0:
         recs.append("wrist_roll 0틱 무반응 → 단독 명령(`position: [0.5]`)으로 서보·arm_io 확인")

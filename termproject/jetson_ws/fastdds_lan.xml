@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PC(WSL)·Jetson 공통 Fast DDS 프로파일 (pc_env.sh 는 termproject/jetson_ws/fastdds_lan.xml, jetson_env.sh 는 ~/termproject_ws/fastdds_lan.xml 로 지정)
+  - maxMessageSize 1400: UDP 데이터그램을 MTU 이하로 제한 → IP 단편화 없이 Fast DDS 가 직접 분할.
+    (2026-12-07 실측: 단편화되는 메시지(/top_cam 921KB, JPEG 30KB)는 0.2~0.5 Hz 로 유실, 작은 /real/joint_states 만 20 Hz)
+  - interfaceWhiteList: 유선 실습 LAN(192.168.5.x)과 loopback 만 사용 (Jetson wlan0 등 우회 경로 차단).
+    실습실 IP 가 바뀌면 이 주소만 고친다.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>lab_udp</transport_id>
+      <type>UDPv4</type>
+      <maxMessageSize>1400</maxMessageSize>
+      <interfaceWhiteList>
+        <address>192.168.5.5</address>
+        <address>192.168.5.6</address>
+        <address>127.0.0.1</address>
+      </interfaceWhiteList>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="lab_default" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>lab_udp</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+</profiles>

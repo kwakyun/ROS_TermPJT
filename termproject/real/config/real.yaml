@@ -12,12 +12,12 @@ detector:
   homography: real/config/homography.yaml
   # 배정 색에 맞게 tune_hsv.py 로 찾은 값으로 바꾼다. (실습실 1일차 주황 큐브 튜닝값)
   hsv_ranges:
-    - {low: [7, 120, 120], high: [15, 255, 255]}   # 1일차: V hi 211 은 흰 칸 위 큐브 절반을 잘라 목표 줄 편향 유발 → 255
+    - {low: [3, 100, 110], high: [15, 255, 255]}   # 2회차(12/07): 큐브 H p10=4·면적 250px<min 260 → 검출 15% ⇒ H≥3,S≥100,V≥110 로 40/40 (H 0~2 빨강 케이블 회피). 1일차값 [7,120,120]
   # 빨강 예시: - {low: [0, 120, 70], high: [8, 255, 255]}
   #            - {low: [170, 120, 70], high: [180, 255, 255]}
   min_area_px: 260                   # 온전한 큐브 ≈ 370~480 px, 반쯤 가린 큐브·부품 조각 차단
   max_area_px: 3000
-  max_aspect_ratio: 1.45             # 부분 가림으로 길쭉해진 직사각형 조각 차단
+  max_aspect_ratio: 1.65             # 부분 가림 조각 차단. 1920x1080→640x480 늘림으로 정사각형도 ~1.33, (0.300,0) 에서 1.4~1.5 측정 → 1.45 는 40% 탈락 (12/07)
   min_fill_ratio: 0.65               # 외접 사각형 대비 면적 비율 하한
   roi_px: [150, 60, 460, 420]        # [x0, y0, x1, y1] 화면 위쪽 로봇 부품 제외 (체커 보정점 px 205~361, 118~370 포함)
   workspace_xy:                      # 작업판 밖 오검출 차단 (base_link [m])
@@ -40,12 +40,15 @@ runner:
   # 실물 그리퍼 0점 보정 (1일차 실측: 빈 닫힘 -0.0215, 큐브 파지 +0.244, 0.55 rad 열림 ≈ 40 mm
   #   ↔ 시뮬 빈 닫힘 -0.08~-0.10). 정책 좌표 = 실물 - offset → 빈 닫힘 ≈ -0.09, 파지 ≈ +0.17
   gripper_offset_rad: 0.07
-  gripper_open_boost_rad: 0.0        # 필요 시 실물 열림 폭 확보용 추가 각도 (예: 0.06)
+  gripper_open_boost_rad: 0.06       # 2회차(12/07) R1-B#1: 열림 ~40 mm(한쪽 여유 7.5 mm)에서 닫힘 중 x 10.7 mm 어긋나 큐브를 밀어냄 → F.4 규칙으로 0.06 (목표 ≥48 mm)
   # Plan A 실물 추종·가림·파지 보정 + P0 보정 (2일차 현장 튜닝 가능)
-  trim_ki: 3.0                       # 팔 관절(0..4) 기대 이동 부족분(shortfall) 적분 보상 게인 (0이면 비활성; R0-2 deadband >= 0.035 시 현장 3.5~4.5 상향)
-  trim_max_rad: 0.14                 # 적분 보상 안전 상한 [rad]
+  trim_ki: 4.5                       # 팔 관절(0..4) 기대 이동 부족분(shortfall) 적분 보상 게인 (0이면 비활성). 2회차(12/07) R0-2: elbow·lift 음방향 불감대 0.03~0.04 rad → F.4 에 따라 3.0→4.5
+  trim_max_rad: 0.10                 # 적분 보상 안전 상한 [rad]. 12/07: 0.14 → 0.06 은 x 오버슈트를 못 줄이고 하강만 0.7 s 지연 → 접근 가드와 함께 0.10
   trim_deadzone_rad: 0.002           # 기대 이동 부족분 무시 구간 [rad]
   floor_anti_windup_z_m: 0.012       # 이 고도 이하에서 a_dz < -0.1 & 정지 시 하방 trim 누적 정지
+  # 접근 가드 (12/07 R1-B 관찰: 손가락 끝이 큐브 옆에서 큐브 높이까지 먼저 내려가 앞면을 밀어냄)
+  approach_guard_z_m: 0.055          # 그리퍼 열림 + 큐브와 수평거리 > xy 일 때 목표 grasp_point z 하한. 0 이면 비활성. 12/07 R1-C#1: 0.042 는 무효 — 먼 쪽 '움직이는 조'가 gp 앞 +32~44 mm 로 뻗어 gp z 39~47 mm 접근 중 큐브 윗면을 밀어냄(사람 관찰·raw cube_x +16 mm 이동) → 0.055
+  approach_guard_xy_m: 0.008         # 이 거리 이내로 수평 정렬돼야 하강 허용 (R1-B 수렴 오차 5~7 mm, 손가락 여유 ~10 mm/측)
   freeze_vision_dist_m: 0.045        # 그리퍼가 큐브 이 거리 이내 접근 시 부분 가림 전 검출값 고정 (0이면 비활성)
   freeze_vision_max_z_m: 0.055       # 이 고도 미만일 때만 비전 고정 (재상승 시 자동 해제)
   close_hold_q_rad: 0.16             # 닫힘 전환 후 q_gripper가 이 값 이하로 닫힐 때까지 팔 위치 유지 (null이면 비활성)
@@ -53,12 +56,22 @@ runner:
   close_hold_stall_s: 0.25           # 그리퍼가 큐브에 물려 정지 시 조기 해제 시간 [s]
   close_hold_open_thresh: 0.0        # action[4] <= close_hold_open_thresh 시 해제 (기본 0.0 하위호환)
   require_cube_on_start: true        # /pickplace/start 시 신선한 /cube_obs 확인
+  # 파지 상태 그리퍼 관측 보정 (12/07 R1-C#2: 실물 파지 q_grip 0.172 에서 멈춤 ↔ 시뮬은 0.01~0.09 까지 조인 뒤에야 들어올림)
+  grasp_obs_remap_enabled: true      # 정책 관측 obs[5] 만 바꿈 (명령·닫힘대기·trim·복구·로그는 실측값 사용)
+  grasp_obs_band: [0.10, 0.30]       # 닫힘 명령 중 이 범위에서 멈추면 '큐브 파지'로 간주 (빈 닫힘 -0.08 은 범위 밖)
+  grasp_obs_target: 0.02             # 정책에 보여줄 파지 q_grip (오프라인 반사실: ≤0.08 이면 a_dz +1.0)
+  grasp_obs_stall_s: 0.15            # 범위 안에서 |Δq|<0.008/틱 유지 시간
+  grasp_obs_recenter_enabled: true   # 파지 중 obs[16:18](큐브-gp xy) 를 0 으로 (12/07 R1-C#4: 가려진 채 고정된 -10.6 mm 오프셋 때문에 목표에서 안 놓음). 오프라인 재생만 검증, 실물 미검증
+  grasp_roll_window_rad: 0.785       # 파지 중 wrist_roll 을 파지 시점 ±π/4 로 제한 (블라인드 dyaw 누적으로 roll 한계 -2.74 도달 방지). 실물 미검증
+  grasp_hold_squeeze_rad: 0.04      # 파지 유지 중 그리퍼 명령 = 실측 - squeeze. 12/07: 완전 닫힘 → Overload 반복, 0.08 에서도 간헐 Overload(R1-C#4) → 0.04
+  joint_limit_margin_rad: 0.002      # 발행 명령을 arm_io joints.yaml 한계 - margin 으로 자름 (모델 한계 1.6580627 > arm_io 1.65806 → 메시지 전체 거부로 16 s 정지)
   # 복구 상태 머신 설정 (empty_close / arm_stall 감지 시 OPEN -> LIFT -> MOVE_READY -> WAIT_DETECT)
   recovery_enabled: true
   empty_close_detect_s: 0.3          # 닫힘 명령 중 빈 닫힘 지속 감지 시간 [s]
   stall_detect_s: 2.5                # 비파지 상태에서 팔 정지 교착 감지 시간 [s]
   retreat_lift_z_m: 0.08             # 복구 후퇴 상승 목표 Z [m]
   wait_visible_frames: 5             # ready 복귀 후 재시작 전 연속 가시 프레임 수
+  wait_detect_timeout_s: 4.0         # 재검출 대기 시간 제한 (초과 시 ready 유지 + recovery_reason=wait_detect_timeout)
   max_retries: 3                     # 에피소드당 최대 복구 재시도 횟수
   time_limit_s: 30.0
   log_dir: logs/real
