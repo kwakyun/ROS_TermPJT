@@ -29,3 +29,11 @@ termproject/videos/*.mp4
 
 # Local agent prompts and results
 agent/
+
+# 수업 제공 원본 저장소 (더 이상 사용하지 않음, 커밋 금지)
+ROS_PNU-main/
+
+# Jetson colcon 빌드 산출물 (Jetson 에서만 생성)
+termproject/jetson_ws/build/
+termproject/jetson_ws/install/
+termproject/jetson_ws/log/

@@ -1,0 +1,16 @@
+close_time_s: 1.1787
+modes:
+  empty:
+    n_samples: 60
+    duration_s: 2.9608
+    q_start_pol: 0.54052
+    q_start_raw: 0.61052
+    q_final_pol: -0.08381
+    q_final_raw: -0.01381
+    travel_rad: 0.62433
+    close_time_s: 1.1787
+    physical_stop_time_s: 1.4051
+    stall_detect_time_s: 1.6568
+    close_hold_release_s: 0.9032
+    close_hold_release_reason: q_thresh
+    above_grasp_detect: false

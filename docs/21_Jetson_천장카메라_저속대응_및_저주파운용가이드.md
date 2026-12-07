@@ -2,7 +2,7 @@
 
 > **문서 목적**: Jetson 자체에서 천장 카메라(`/top_cam`)의 프레임률(FPS)이 낮거나 지연이 발생할 때, **그리퍼 카메라 전환·RL 재학습으로 우회하기 전에** 현장에서 즉시 적용할 수 있는 **① Jetson 캡처 원인 진단·복구 절차**, **② 2~5 Hz 저주파 환경에서의 안전한 코드·설정 운용 설계**, **③ 그리퍼 카메라 브랜치 전환 의사결정 기준선**을 정리한다.  
 > **대상 코드·설정**: `termproject/real/cube_detector.py`, `termproject/real/policy_runner.py`, `termproject/real/recovery.py`, `termproject/pickplace/observation.py`, `termproject/real/config/real.yaml`, `termproject/real/config/homography.yaml`  
-> **연관 문서**: `docs/16_7주차_Jetson_빌드_및_실행_안내.md`, `docs/19_실습전_개선_및_검증_결과.md`, `docs/20_2회차_실습_AZ_절차서.md`
+> **연관 문서**: `termproject/jetson_ws/src/termproject_hw` (Jetson 노드), `docs/19_실습전_개선_및_검증_결과.md`, `docs/20_2회차_실습_AZ_절차서.md`
 
 ---
 
@@ -43,7 +43,7 @@ Jetson에서 `top_camera_publisher`만 단독 실행한 상태(PC의 `rqt_image_
 ros2 topic hz /top_cam -w 30
 
 # 2) 제공 카메라 노드 소스 내 타이머 주기 / OpenCV 옵션 / GUI 호출 여부 확인
-grep -rn "create_timer\|VideoCapture\|CAP_PROP\|imshow" ~/week7/week07_vision_control/
+grep -rn "create_timer\|VideoCapture\|CAP_PROP\|imshow" ~/termproject_ws/src/termproject_hw/
 
 # 3) 웹캠 지원 포맷·FPS 및 현재 포맷·자동노출 설정 확인
 v4l2-ctl -d /dev/video0 --list-formats-ext
@@ -71,10 +71,10 @@ lsusb -t
 ## 2. 2단계: Jetson 캡처 FPS 복구 절차 (15~30 Hz 회복 목표)
 
 ### 2.1 `top_camera_publisher` 타이머 주기 및 GUI 부하 제거
-- `~/week7/week07_vision_control/` 내 `top_camera_publisher` 소스를 열어 아래 항목을 점검한다.
+- `termproject_hw/top_camera_publisher.py` 는 `config/camera.yaml` 의 `publish_hz`(기본 20 Hz)로 동작하고 GUI 호출이 없다. 아래 항목은 설정을 바꿨거나 다른 노드를 쓸 때만 점검한다.
   - 타이머 주기가 `0.1` 이하(예: `0.2` s = 5 Hz)라면 `1.0 / 20.0`(20 Hz) 또는 `1.0 / 30.0`(30 Hz)으로 변경한다.
   - 디버그용 `cv2.imshow(...)` / `cv2.waitKey(...)` 호출이 있다면 주석 처리한다.
-  - `--symlink-install`로 빌드된 상태라도 파일 추가·구조 변경 시 `colcon build --base-paths week07_vision_control --symlink-install --packages-select week07_vision_control`로 재반영한다.
+  - `--symlink-install`로 빌드된 상태라도 파일 추가·구조 변경 시 `cd ~/termproject_ws && colcon build --symlink-install --packages-select termproject_hw`로 재반영한다.
 
 ### 2.2 웹캠 자동 노출 가변 FPS 해제 (가장 흔한 원인)
 ```bash
@@ -88,7 +88,7 @@ v4l2-ctl -d /dev/video0 -c exposure_dynamic_framerate=0
 > **주의**: 수동 노출로 화면 밝기가 크게 바뀌면 `real.yaml`의 `detector.hsv_ranges`가 달라질 수 있으므로, 변경 후 `/cube_debug`에서 주황 큐브 검출이 정상 유지되는지 반드시 확인한다.
 
 ### 2.3 OpenCV `YUYV` → `MJPG` 전환 + 내부 버퍼 1장 고정 + USB 분리
-Linux OpenCV의 기본 `VideoCapture(idx)`는 비압축 `YUYV`를 열어 대역폭을 포화시키고, 내부 링 버퍼(기본 4장)가 쌓여 0.5~1.0초 지연을 유발한다. `top_camera_publisher`의 카메라 초기화 부분을 아래 6줄로 보강한다.
+Linux OpenCV의 기본 `VideoCapture(idx)`는 비압축 `YUYV`를 열어 대역폭을 포화시키고, 내부 링 버퍼(기본 4장)가 쌓여 0.5~1.0초 지연을 유발한다. **`termproject_hw/top_camera_publisher` 에는 아래 설정이 이미 기본 적용되어 있다** (`config/camera.yaml`: `fourcc: MJPG`, `buffer_size: 1`; 캡처 해상도는 기존 호모그래피와 같은 기하를 위해 `1920x1080 → 640x480` 유지). 다른 카메라 노드를 쓸 때의 참고 코드:
 
 ```python
 cap = cv2.VideoCapture(device_idx, cv2.CAP_V4L2)
@@ -113,7 +113,7 @@ sudo jetson_clocks
 Jetson 로컬 `/top_cam`이 15~30 Hz로 회복되었는데도 PC 수신이 느리다면, 비압축 영상(`~28 MB/s`) 대신 경량 토픽 `/cube_obs`(float 5개, `~1.2 KB/s`)만 PC로 보내도록 `cube_detector.py`를 Jetson에서 실행한다.
 
 - **호환성 근거**:
-  - `cube_detector.py`·`vision.py`는 `numpy`, `cv2`, `yaml`, `rclpy`, `cv_bridge`만 필요하며(PyTorch/MuJoCo 불필요), Jetson의 `~/week7/.venv`에서 바로 실행 가능하다.
+  - `cube_detector.py`·`vision.py`는 `numpy`, `cv2`, `yaml`, `rclpy`, `cv_bridge`만 필요하며(PyTorch/MuJoCo 불필요), Jetson 시스템 Python(`source ~/termproject_ws/jetson_env.sh` 후)에서 바로 실행 가능하다.
   - `policy_runner.py:264-268`은 `on_cube()`에서 PC 로컬 `time.monotonic()`을 쓰므로 Jetson↔PC 시각 차(Clock Skew) 문제가 발생하지 않는다.
 - **반드시 지킬 3가지 주의사항**:
   1. **`/cube_debug` 주의 (`cube_detector.py:146-149`)**: 매 2프레임마다 비압축 이미지를 발행하므로, 본 실험 시 PC에서 `rqt_image_view /cube_debug`를 반드시 닫고 가능하면 코드에 `if self.dbg.get_subscription_count() > 0:` 가드를 추가한다.

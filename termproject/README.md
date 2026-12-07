@@ -36,15 +36,19 @@ termproject/
 │   ├── cube_detector.py   /top_cam → /cube_obs
 │   ├── policy_runner.py   /real/joint_states + /cube_obs → 정책 → /joint_targets
 │   └── config/real.yaml
-├── tools/                 검증 도구 (scripted_check, check_runner_parity, check_vision_sim)
-├── tests/                 성공 판정 규칙 단위 시험
+├── jetson_ws/             Jetson ROS 2 워크스페이스 (~/termproject_ws 로 복사·빌드)
+│   ├── jetson_env.sh      Jetson 터미널 표준 환경
+│   └── src/termproject_hw arm_io(/real/joint_states, /joint_targets, /robot/set_torque), top_camera_publisher(/top_cam)
+├── tools/                 검증·R0 실측·진단 도구
+├── tests/                 단위 시험 (test_adapter, test_recovery, test_detector 등)
+├── pc_env.sh              PC(WSL) 터미널 표준 환경 (source 1줄)
 └── requirements.txt
 ```
 
 ## 빠른 실행
 
 ```bash
-cd ~/termproject && source .venv/bin/activate && export PYTHONPATH=$PWD
+source <termproject 경로>/pc_env.sh                 # ROS → venv → PYTHONPATH → DDS (docs/20 C.4)
 python -m tests.test_success_rules                 # 판정 규칙
 python -m tools.scripted_check                     # 환경이 과제를 수행 가능한지 (10/10 기대)
 python -m pickplace.train --exp config/exp_A_sym.yaml --run A_sym_v8

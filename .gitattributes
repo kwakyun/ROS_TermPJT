@@ -1,0 +1,2 @@
+# 셸 스크립트는 WSL/Jetson 에서 source 하므로 항상 LF
+*.sh text eol=lf
