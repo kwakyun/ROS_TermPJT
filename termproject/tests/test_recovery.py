@@ -11,10 +11,10 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from pickplace.controller import PolicyCore, ready_pose
+from pickplace.controller import PolicyCore
 from pickplace.env import DEFAULT_MODEL
-from pickplace.kinematics import GRIPPER_INDEX, ArmKinematics
-from real.policy_runner import RealRunnerAdapter
+from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics
+from real.policy_runner import RealRunnerAdapter, runner_ready_pose
 from real.recovery import RECOVERY_STATES, RecoveryWrapper
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,7 +94,7 @@ def make_recovery_env(rn_overrides: dict | None = None, action=(0.0, 0.0, 0.0, 0
     )
     policy = FakePolicy(action=action)
     core = PolicyCore(cfg, kin, policy)
-    q_ready = ready_pose(cfg, kin)
+    q_ready = runner_ready_pose(cfg, kin, rn_cfg)
     adapter = CountingAdapter(core, kin, q_ready, rn_cfg)
     wrapper = RecoveryWrapper(adapter, rn_cfg)
     return cfg, rn_cfg, kin, policy, core, q_ready, adapter, wrapper
@@ -690,6 +690,103 @@ def test_R8_none_tick_resets_streak_with_seq():
         t += core.dt
     _, _, _, _, meta = w.step(t, q_ready, cxy, 0.0, cube_seq=104)
     assert meta["recovery_state"] == "POLICY"
+
+
+def test_R9_recovery_preserves_roll_offset():
+    off = 1.5708
+    _, _, kin, policy, core, q_ready, _, wrapper = make_recovery_env(
+        {"grasp_roll_offset_rad": off, "target_smooth_alpha": 1.0, "max_arm_target_delta_rad": 0.0}
+    )
+    assert abs(float(q_ready[ROLL_INDEX]) - off) < 1e-4
+    dt = core.dt
+    cxy = np.array([0.31, 0.0])
+    policy.set_action([0.0, 0.0, -1.0, 0.0, 1.0])
+
+    # Perturb roll away from +1.5708 while in low pose to verify recovery restores roll ~ +1.5708
+    q_low = _make_low_pose(kin, q_ready, xyz=(0.31, 0.0, 0.02), grip=-0.09)
+    q_low[ROLL_INDEX] = off - 0.30
+    t = 0.0
+    for _ in range(6):
+        _, _, _, _, meta = wrapper.step(t, q_low, cxy, 0.0)
+        t += dt
+    assert meta["recovery_state"] == "OPEN"
+
+    # OPEN -> LIFT_Z08: target roll must be restored to q_ready[ROLL_INDEX] ~ +1.5708
+    q_opened = q_low.copy()
+    q_opened[GRIPPER_INDEX] = 0.48
+    _, q_tgt_lift, _, _, meta = wrapper.step(t, q_opened, cxy, 0.0)
+    assert meta["recovery_state"] == "LIFT_Z08"
+    assert abs(float(q_tgt_lift[ROLL_INDEX]) - off) < 1e-3, q_tgt_lift[ROLL_INDEX]
+    t += dt
+
+    # LIFT_Z08 -> MOVE_READY: target roll stays ~ +1.5708
+    q_lifted, err = kin.solve(q_opened, [0.31, 0.0, 0.082])
+    assert err < 0.01
+    q_lifted[GRIPPER_INDEX] = 0.55
+    _, q_tgt_ready, _, _, meta = wrapper.step(t, q_lifted, cxy, 0.0)
+    assert meta["recovery_state"] == "MOVE_READY"
+    assert abs(float(q_tgt_ready[ROLL_INDEX]) - off) < 1e-3, q_tgt_ready[ROLL_INDEX]
+    t += dt
+
+    # MOVE_READY -> WAIT_DETECT: target roll stays ~ +1.5708
+    q_cmd_wait, q_tgt_wait, _, _, meta = wrapper.step(t, q_ready, cxy, 0.0)
+    assert meta["recovery_state"] == "WAIT_DETECT"
+    assert abs(float(q_tgt_wait[ROLL_INDEX]) - off) < 1e-3
+    assert abs(float(q_cmd_wait[ROLL_INDEX]) - off) < 1e-3
+
+
+def test_R10_recovery_trim_respects_trim_max_by_joint():
+    _, _, _, _, _, q_ready, adapter, wrapper = make_recovery_env(
+        {
+            "trim_ki": 4.5,
+            "trim_max_rad": 0.10,
+            "trim_max_by_joint": {"shoulder_lift": 0.14},
+            "trim_deadzone_rad": 0.002,
+        }
+    )
+    lift_idx = JOINT_NAMES.index("shoulder_lift")
+    assert abs(float(adapter.trim_max_vec[lift_idx]) - 0.14) < 1e-12
+
+    q_meas = q_ready.copy()
+    q_tgt_pos = q_ready.copy()
+    q_tgt_pos[:5] += 0.50
+    for _ in range(40):
+        q_cmd = wrapper._apply_recovery_trim(q_tgt_pos, q_meas)
+    for idx in range(5):
+        expected_cap = 0.14 if idx == lift_idx else 0.10
+        assert abs(float(wrapper._rec_trim[idx]) - expected_cap) < 1e-12, (idx, wrapper._rec_trim[idx])
+    assert np.allclose(q_cmd[:5], q_tgt_pos[:5] + wrapper._rec_trim, atol=1e-12)
+
+    wrapper._rec_trim[:] = 0.0
+    q_tgt_neg = q_ready.copy()
+    q_tgt_neg[:5] -= 0.50
+    for _ in range(40):
+        q_cmd = wrapper._apply_recovery_trim(q_tgt_neg, q_meas)
+    for idx in range(5):
+        expected_cap = -0.14 if idx == lift_idx else -0.10
+        assert abs(float(wrapper._rec_trim[idx]) - expected_cap) < 1e-12, (idx, wrapper._rec_trim[idx])
+
+
+def test_R11_hold_open_suppresses_arm_stall():
+    _, _, _, policy, core, q_ready, adapter, _ = make_recovery_env()
+    dt = core.dt
+    cxy = np.array([0.39, 0.0])
+    orig_step = adapter.step
+
+    def step_with_hold_open(ts, qm, cx, cy):
+        qc, qt, act, inf, mt = orig_step(ts, qm, cx, cy)
+        mt = dict(mt)
+        mt["hold_open"] = True
+        return qc, qt, act, inf, mt
+
+    adapter.step = step_with_hold_open
+    wrapper = RecoveryWrapper(adapter, {"recovery_enabled": True, "stall_detect_s": 2.5})
+    policy.set_action([1.0, 0.0, 0.0, 0.0, -1.0])
+    for i in range(70):
+        _, _, _, _, meta = wrapper.step(i * dt, q_ready, cxy, 0.0)
+        assert meta["recovery_state"] == "POLICY"
+        assert meta["recovery_count"] == 0
+        assert meta["hold_open"] is True
 
 
 # ---------------------------------------------------------------------- ROS independence check

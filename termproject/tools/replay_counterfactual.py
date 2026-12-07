@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from pathlib import Path
 
@@ -44,7 +45,8 @@ sys.path.insert(0, str(ROOT))
 from pickplace.controller import PolicyCore  # noqa: E402
 from pickplace.env import DEFAULT_MODEL  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
-from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # noqa: E402
+from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics  # noqa: E402
+from real.policy_runner import _ObsGripRemapModel, runner_ready_pose  # noqa: E402
 
 ACTION_COLS = ["a_dx", "a_dy", "a_dz", "a_dyaw", "a_grip"]
 EST_COLS = ["est_x", "est_y", "est_z"]
@@ -117,7 +119,24 @@ def _i(r: dict, k: str) -> int:
 # ---------------------------------------------------------------------------
 # 재생
 # ---------------------------------------------------------------------------
-def replay(rows: list[dict], core: PolicyCore, remap_target: float, ignore_remap: bool = False) -> list[dict]:
+def _roll_to_yaw_sign(cfg: dict, kin: ArmKinematics, roll_offset: float) -> float:
+    q_ready = runner_ready_pose(cfg, kin, {"grasp_roll_offset_rad": roll_offset})
+    q_p = q_ready.copy()
+    q_m = q_ready.copy()
+    q_p[ROLL_INDEX] += 0.05
+    q_m[ROLL_INDEX] -= 0.05
+    dyaw = (float(kin.fk(q_p)["gripper_yaw"]) - float(kin.fk(q_m)["gripper_yaw"]) + math.pi / 2.0) % math.pi - math.pi / 2.0
+    return 1.0 if dyaw >= 0.0 else -1.0
+
+
+def replay(
+    rows: list[dict],
+    core: PolicyCore,
+    remap_target: float,
+    ignore_remap: bool = False,
+    roll_offset: float = 0.0,
+    roll_to_yaw_sign: float = 1.0,
+) -> list[dict]:
     """각 행을 PolicyCore 에 넣고, 정책이 실제로 본 관측(obs_in)과 행동을 기록한다."""
     out = []
     prev_state = "POLICY"
@@ -142,15 +161,22 @@ def replay(rows: list[dict], core: PolicyCore, remap_target: float, ignore_remap
         cyaw = _f(r, "cube_yaw") if use_vis else None
         core.steps = i
         remap = (_i(r, "grasp_obs_remap") == 1) and not ignore_remap
+        recenter = (_i(r, "grasp_obs_recenter") == 1) and not ignore_remap
         obs = core.observe(q, cxy, cyaw)
-        obs_in = obs.copy()
-        if remap:
-            obs_in[GRIPPER_INDEX] = remap_target
-        if _i(r, "grasp_obs_recenter") == 1 and not ignore_remap:
-            # 41열 로그(12/07 이후): 파지 중 cube-gp 수평 오프셋 obs[16:18] 을 0 으로 보정한 틱
-            obs_in[16:18] = 0.0
-        # PolicyCore.step 과 같은 순서: 관측 → predict → 닫힘 명령 갱신 → steps+1 (IK 는 행동 비교에 불필요)
-        action, _ = core.model.predict(obs_in, deterministic=True)
+        # PolicyCore.step 과 같은 순서: 관측 → (프록시 변환) → predict → 닫힘 명령 갱신 → steps+1
+        if remap or recenter or abs(roll_offset) > 1e-9:
+            proxy = _ObsGripRemapModel(
+                core.model,
+                value=(remap_target if remap else None),
+                recenter=recenter,
+                roll_offset=roll_offset,
+                roll_to_yaw_sign=roll_to_yaw_sign,
+            )
+            action, _ = proxy.predict(obs, deterministic=True)
+            obs_in = proxy.obs_in
+        else:
+            obs_in = obs.copy()
+            action, _ = core.model.predict(obs_in, deterministic=True)
         action = np.asarray(action, dtype=float)
         core.grip_closed_cmd = bool(action[4] > 0)
         core.steps += 1
@@ -202,6 +228,7 @@ def main() -> None:
     ap.add_argument("--sweep", action="append", default=[], help="obs_index:start:stop:n (여러 번 지정 가능)")
     ap.add_argument("--show-obs", action="store_true", help="--at 시각에 정책이 본 관측 벡터를 라벨과 함께 출력")
     ap.add_argument("--ignore-remap", action="store_true", help="반사실: grasp_obs_remap 을 무시하고 실제 q_grip 으로 재생")
+    ap.add_argument("--roll-offset", type=float, default=None, help="수평 파지 가상 roll 오프셋 [rad] (기본 real.yaml runner.grasp_roll_offset_rad)")
     ap.add_argument("--obs-labels", action="store_true", help="관측 차원 라벨 목록 출력")
     args = ap.parse_args()
 
@@ -210,14 +237,17 @@ def main() -> None:
     run = args.run or rn.get("run", "A_sym_v8")
     which = args.which or rn.get("which", "best")
     remap_target = float(rn.get("grasp_obs_target", 0.02))
+    roll_offset = float(rn.get("grasp_roll_offset_rad", 0.0) or 0.0) if args.roll_offset is None else float(args.roll_offset)
     cfg, model, core = build_core(run, which)
+    roll_sign = _roll_to_yaw_sign(cfg, core.kin, roll_offset) if abs(roll_offset) > 1e-9 else 1.0
     ocfg = cfg["observation"]
     labels = observation_labels(ocfg["variant"], bool(ocfg.get("include_goal_margin", False)))
     obs_dim = int(model.observation_space.shape[0])
     if len(labels) != obs_dim:  # 관측 구성이 바뀌면 즉시 드러나게
         labels = labels[:obs_dim] + [f"obs{k}" for k in range(len(labels), obs_dim)]
         print(f"[경고] 라벨 수와 정책 관측 차원({obs_dim})이 다름 → observation.py 확인")
-    print(f"[정책] run={run} which={which} variant={ocfg['variant']} obs_dim={obs_dim} remap_target={remap_target}")
+    print(f"[정책] run={run} which={which} variant={ocfg['variant']} obs_dim={obs_dim} remap_target={remap_target}"
+          + (f" roll_offset={roll_offset:+.4f}" if abs(roll_offset) > 1e-9 else ""))
 
     if args.obs_labels:
         for k, name in enumerate(labels):
@@ -235,7 +265,8 @@ def main() -> None:
     has_remap_col = bool(rows) and "grasp_obs_remap" in rows[0]
     print(f"[로그] {path.name}: {len(rows)} 행, {len(rows[0]) if rows else 0} 열, grasp_obs_remap 열 {'있음' if has_remap_col else '없음'}"
           f"{' (무시: --ignore-remap)' if args.ignore_remap else ''}")
-    res = replay(rows, core, remap_target, ignore_remap=args.ignore_remap)
+    res = replay(rows, core, remap_target, ignore_remap=args.ignore_remap,
+                 roll_offset=roll_offset, roll_to_yaw_sign=roll_sign)
     report_fidelity(res)
     if args.ignore_remap and has_remap_col:
         print("  ※ --ignore-remap: 로그는 remap 상태로 기록됐으므로 remap 행의 오차는 '반사실 차이'를 뜻한다.")

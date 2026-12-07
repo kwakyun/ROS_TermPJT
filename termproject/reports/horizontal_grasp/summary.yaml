@@ -1,0 +1,1661 @@
+run: A_sym_v8
+which: best
+workers: 6
+dq_sign_eps_rad: 0.0005
+acceptance_roll_band_rad:
+- -2.6
+- 2.7
+joint_roll_limits_rad:
+- -2.74385
+- 2.84121
+episodes_summary:
+  suite_a_boundary__ideal_realcfg_boundary__+90deg:
+    suite: suite_a_boundary
+    condition: ideal_realcfg_boundary
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    n_episodes: 27
+    success_count: 8
+    success_rate_pct: 29.63
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 9
+    recovery_episodes: 8
+    within_roll_260_270_count: 25
+    end_reasons:
+      dropped: 12
+      outside_goal: 1
+      success: 8
+      timeout_carrying: 4
+      timeout_not_released: 2
+    pre_close_err_mm:
+      mean: 0.9167
+      median: 0.777
+      p95: 1.8229
+      max: 2.458
+      min: 0.041
+      n: 27
+    cube_push_mm:
+      mean: 1.173
+      median: 1.22
+      p95: 2.226
+      max: 2.29
+      min: 0.21
+      n: 27
+    max_abs_q_roll:
+      mean: 1.9492
+      median: 1.8594
+      p95: 2.7261
+      max: 2.8392
+      min: 1.5708
+      n: 27
+    min_q_roll:
+      mean: 0.9606
+      median: 1.3604
+      p95: 1.5708
+      max: 1.5708
+      min: -0.5773
+      n: 27
+    max_q_roll:
+      mean: 1.9492
+      median: 1.8594
+      p95: 2.7261
+      max: 2.8392
+      min: 1.5708
+      n: 27
+    max_dtgt_arm_rad:
+      mean: 0.4318
+      median: 0.04
+      p95: 1.5206
+      max: 1.6334
+      min: 0.04
+      n: 27
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 27
+    dq_sign_rev:
+      mean: 10.6296
+      median: 10.0
+      p95: 13.7
+      max: 15.0
+      min: 8.0
+      n: 27
+    ik_error_max_mm:
+      mean: 2.5863
+      median: 1.53
+      p95: 6.418
+      max: 6.76
+      min: 1.01
+      n: 27
+    time_to_success_s:
+      mean: 14.5125
+      median: 12.45
+      p95: 23.55
+      max: 26.35
+      min: 9.85
+      n: 8
+  suite_a_boundary__ideal_realcfg_boundary__-90deg:
+    suite: suite_a_boundary
+    condition: ideal_realcfg_boundary
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    n_episodes: 27
+    success_count: 3
+    success_rate_pct: 11.11
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 7
+    recovery_episodes: 7
+    within_roll_260_270_count: 25
+    end_reasons:
+      dropped: 11
+      out_of_area: 1
+      outside_goal: 1
+      success: 3
+      timeout_carrying: 11
+    pre_close_err_mm:
+      mean: 1.6307
+      median: 1.205
+      p95: 4.4464
+      max: 6.582
+      min: 0.27
+      n: 27
+    cube_push_mm:
+      mean: 2.7185
+      median: 2.45
+      p95: 5.463
+      max: 7.45
+      min: 1.11
+      n: 27
+    max_abs_q_roll:
+      mean: 1.8198
+      median: 1.6763
+      p95: 2.6547
+      max: 2.7419
+      min: 1.5708
+      n: 27
+    min_q_roll:
+      mean: -1.8037
+      median: -1.6645
+      p95: -1.5708
+      max: -1.5708
+      min: -2.7419
+      n: 27
+    max_q_roll:
+      mean: -0.6422
+      median: -0.9779
+      p95: 0.4198
+      max: 2.0042
+      min: -1.4532
+      n: 27
+    max_dtgt_arm_rad:
+      mean: 0.4153
+      median: 0.04
+      p95: 1.7472
+      max: 1.788
+      min: 0.04
+      n: 27
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 27
+    dq_sign_rev:
+      mean: 11.4444
+      median: 11.0
+      p95: 16.0
+      max: 19.0
+      min: 6.0
+      n: 27
+    ik_error_max_mm:
+      mean: 2.7063
+      median: 1.52
+      p95: 5.894
+      max: 6.66
+      min: 1.09
+      n: 27
+    time_to_success_s:
+      mean: 12.6833
+      median: 10.0
+      p95: 18.055
+      max: 18.95
+      min: 9.1
+      n: 3
+  suite_a_boundary__ideal_realcfg_boundary__0deg:
+    suite: suite_a_boundary
+    condition: ideal_realcfg_boundary
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    n_episodes: 27
+    success_count: 26
+    success_rate_pct: 96.3
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 0
+    recovery_episodes: 0
+    within_roll_260_270_count: 27
+    end_reasons:
+      success: 26
+      timeout_carrying: 1
+    pre_close_err_mm:
+      mean: 0.8112
+      median: 0.769
+      p95: 1.5352
+      max: 1.61
+      min: 0.123
+      n: 27
+    cube_push_mm:
+      mean: 1.9567
+      median: 2.19
+      p95: 3.17
+      max: 3.7
+      min: 0.7
+      n: 27
+    max_abs_q_roll:
+      mean: 0.5972
+      median: 0.4673
+      p95: 1.7317
+      max: 1.7427
+      min: 0.0577
+      n: 27
+    min_q_roll:
+      mean: -0.4118
+      median: -0.1172
+      p95: 0.0
+      max: 0.0
+      min: -1.7427
+      n: 27
+    max_q_roll:
+      mean: 0.2318
+      median: 0.1614
+      p95: 0.6933
+      max: 0.7231
+      min: 0.0
+      n: 27
+    max_dtgt_arm_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 27
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 27
+    dq_sign_rev:
+      mean: 13.037
+      median: 13.0
+      p95: 18.0
+      max: 21.0
+      min: 7.0
+      n: 27
+    ik_error_max_mm:
+      mean: 1.1707
+      median: 1.02
+      p95: 1.538
+      max: 1.55
+      min: 1.01
+      n: 27
+    time_to_success_s:
+      mean: 11.3423
+      median: 10.55
+      p95: 18.125
+      max: 19.1
+      min: 9.4
+      n: 26
+  suite_a_official__ideal_raw_nosmooth__0deg:
+    suite: suite_a_official
+    condition: ideal_raw_nosmooth
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    n_episodes: 10
+    success_count: 8
+    success_rate_pct: 80.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 0
+    recovery_episodes: 0
+    within_roll_260_270_count: 10
+    end_reasons:
+      dropped: 2
+      success: 8
+    pre_close_err_mm:
+      mean: 1.1466
+      median: 1.284
+      p95: 2.0832
+      max: 2.261
+      min: 0.158
+      n: 10
+    cube_push_mm:
+      mean: 11.58
+      median: 11.5
+      p95: 14.9565
+      max: 15.33
+      min: 7.09
+      n: 10
+    max_abs_q_roll:
+      mean: 0.5983
+      median: 0.5343
+      p95: 1.2731
+      max: 1.5658
+      min: 0.0835
+      n: 10
+    min_q_roll:
+      mean: -0.3146
+      median: -0.1048
+      p95: 0.0
+      max: 0.0
+      min: -1.5658
+      n: 10
+    max_q_roll:
+      mean: 0.3496
+      median: 0.2071
+      p95: 0.8986
+      max: 0.9153
+      min: 0.0
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.1041
+      median: 0.0959
+      p95: 0.1491
+      max: 0.15
+      min: 0.0618
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.0582
+      median: 0.0578
+      p95: 0.0627
+      max: 0.0635
+      min: 0.0547
+      n: 10
+    dq_sign_rev:
+      mean: 18.2
+      median: 18.5
+      p95: 23.75
+      max: 26.0
+      min: 11.0
+      n: 10
+    ik_error_max_mm:
+      mean: 1.061
+      median: 1.01
+      p95: 1.4195
+      max: 1.73
+      min: 0.83
+      n: 10
+    time_to_success_s:
+      mean: 8.9875
+      median: 8.825
+      p95: 10.04
+      max: 10.6
+      min: 8.55
+      n: 8
+  suite_a_official__ideal_realcfg__+90deg:
+    suite: suite_a_official
+    condition: ideal_realcfg
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    n_episodes: 10
+    success_count: 3
+    success_rate_pct: 30.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 1
+    recovery_episodes: 1
+    within_roll_260_270_count: 9
+    end_reasons:
+      dropped: 6
+      success: 3
+      timeout_carrying: 1
+    pre_close_err_mm:
+      mean: 1.0605
+      median: 0.9605
+      p95: 1.9347
+      max: 2.085
+      min: 0.085
+      n: 10
+    cube_push_mm:
+      mean: 1.315
+      median: 1.185
+      p95: 2.71
+      max: 3.43
+      min: 0.24
+      n: 10
+    max_abs_q_roll:
+      mean: 2.0637
+      median: 1.8889
+      p95: 2.7627
+      max: 2.8392
+      min: 1.6669
+      n: 10
+    min_q_roll:
+      mean: 1.2921
+      median: 1.4139
+      p95: 1.5614
+      max: 1.5708
+      min: 0.7651
+      n: 10
+    max_q_roll:
+      mean: 2.0637
+      median: 1.8889
+      p95: 2.7627
+      max: 2.8392
+      min: 1.6669
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.1628
+      median: 0.04
+      p95: 0.7156
+      max: 1.2684
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 11.8
+      median: 11.5
+      p95: 17.1
+      max: 18.0
+      min: 7.0
+      n: 10
+    ik_error_max_mm:
+      mean: 1.832
+      median: 1.305
+      p95: 4.355
+      max: 6.56
+      min: 1.06
+      n: 10
+    time_to_success_s:
+      mean: 10.8333
+      median: 10.55
+      p95: 11.81
+      max: 11.95
+      min: 10.0
+      n: 3
+  suite_a_official__ideal_realcfg__-90deg:
+    suite: suite_a_official
+    condition: ideal_realcfg
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    n_episodes: 10
+    success_count: 3
+    success_rate_pct: 30.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 0
+    recovery_episodes: 0
+    within_roll_260_270_count: 10
+    end_reasons:
+      dropped: 6
+      success: 3
+      timeout_carrying: 1
+    pre_close_err_mm:
+      mean: 1.178
+      median: 1.07
+      p95: 2.1027
+      max: 2.186
+      min: 0.183
+      n: 10
+    cube_push_mm:
+      mean: 1.931
+      median: 1.945
+      p95: 2.993
+      max: 3.11
+      min: 0.6
+      n: 10
+    max_abs_q_roll:
+      mean: 1.827
+      median: 1.7708
+      p95: 2.2539
+      max: 2.4511
+      min: 1.5708
+      n: 10
+    min_q_roll:
+      mean: -1.827
+      median: -1.7708
+      p95: -1.5891
+      max: -1.5708
+      min: -2.4511
+      n: 10
+    max_q_roll:
+      mean: -0.8602
+      median: -1.1254
+      p95: 0.061
+      max: 0.2075
+      min: -1.4985
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 11.3
+      median: 12.0
+      p95: 15.1
+      max: 16.0
+      min: 5.0
+      n: 10
+    ik_error_max_mm:
+      mean: 1.287
+      median: 1.245
+      p95: 1.631
+      max: 1.64
+      min: 1.03
+      n: 10
+    time_to_success_s:
+      mean: 11.8333
+      median: 10.35
+      p95: 14.58
+      max: 15.05
+      min: 10.1
+      n: 3
+  suite_a_official__ideal_realcfg__0deg:
+    suite: suite_a_official
+    condition: ideal_realcfg
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    n_episodes: 10
+    success_count: 9
+    success_rate_pct: 90.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 0
+    recovery_episodes: 0
+    within_roll_260_270_count: 10
+    end_reasons:
+      dropped: 1
+      success: 9
+    pre_close_err_mm:
+      mean: 1.1017
+      median: 0.9165
+      p95: 2.0689
+      max: 2.307
+      min: 0.117
+      n: 10
+    cube_push_mm:
+      mean: 2.872
+      median: 2.955
+      p95: 3.861
+      max: 3.87
+      min: 1.47
+      n: 10
+    max_abs_q_roll:
+      mean: 0.5667
+      median: 0.4772
+      p95: 1.3958
+      max: 1.8342
+      min: 0.0784
+      n: 10
+    min_q_roll:
+      mean: -0.3192
+      median: -0.0871
+      p95: 0.0
+      max: 0.0
+      min: -1.8342
+      n: 10
+    max_q_roll:
+      mean: 0.2959
+      median: 0.2007
+      p95: 0.7075
+      max: 0.8195
+      min: 0.0
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 11.9
+      median: 13.0
+      p95: 15.1
+      max: 16.0
+      min: 7.0
+      n: 10
+    ik_error_max_mm:
+      mean: 1.111
+      median: 1.02
+      p95: 1.372
+      max: 1.39
+      min: 1.01
+      n: 10
+    time_to_success_s:
+      mean: 10.1111
+      median: 10.1
+      p95: 10.43
+      max: 10.45
+      min: 9.6
+      n: 9
+  suite_b_faults__day1_planA__+90deg:
+    suite: suite_b_faults
+    condition: day1_planA
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    n_episodes: 10
+    success_count: 8
+    success_rate_pct: 80.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 1
+    recovery_episodes: 1
+    within_roll_260_270_count: 10
+    end_reasons:
+      success: 8
+      timeout_carrying: 1
+      timeout_not_released: 1
+    pre_close_err_mm:
+      mean: 6.93
+      median: 7.663
+      p95: 10.7037
+      max: 10.962
+      min: 1.815
+      n: 10
+    cube_push_mm:
+      mean: 4.304
+      median: 3.4
+      p95: 10.2055
+      max: 11.02
+      min: 0.69
+      n: 10
+    max_abs_q_roll:
+      mean: 1.8851
+      median: 1.8087
+      p95: 2.2968
+      max: 2.3958
+      min: 1.5708
+      n: 10
+    min_q_roll:
+      mean: 1.2463
+      median: 1.5021
+      p95: 1.5708
+      max: 1.5708
+      min: -0.0244
+      n: 10
+    max_q_roll:
+      mean: 1.8851
+      median: 1.8087
+      p95: 2.2968
+      max: 2.3958
+      min: 1.5708
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.1038
+      median: 0.04
+      p95: 0.3912
+      max: 0.6785
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 18.3
+      median: 18.5
+      p95: 24.65
+      max: 26.0
+      min: 9.0
+      n: 10
+    ik_error_max_mm:
+      mean: 1.654
+      median: 1.505
+      p95: 2.842
+      max: 3.49
+      min: 0.95
+      n: 10
+    time_to_success_s:
+      mean: 12.6937
+      median: 12.6
+      p95: 14.7425
+      max: 15.25
+      min: 10.9
+      n: 8
+  suite_b_faults__day1_planA__-90deg:
+    suite: suite_b_faults
+    condition: day1_planA
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    n_episodes: 10
+    success_count: 3
+    success_rate_pct: 30.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 4
+    recovery_episodes: 2
+    within_roll_260_270_count: 9
+    end_reasons:
+      dropped: 2
+      grasp_fail: 1
+      outside_goal: 3
+      success: 3
+      timeout_not_released: 1
+    pre_close_err_mm:
+      mean: 6.4602
+      median: 6.395
+      p95: 10.798
+      max: 11.869
+      min: 2.065
+      n: 10
+    cube_push_mm:
+      mean: 4.399
+      median: 4.355
+      p95: 8.7335
+      max: 10.25
+      min: 0.23
+      n: 10
+    max_abs_q_roll:
+      mean: 1.9208
+      median: 1.6946
+      p95: 2.6396
+      max: 2.7266
+      min: 1.5708
+      n: 10
+    min_q_roll:
+      mean: -1.9208
+      median: -1.6946
+      p95: -1.5708
+      max: -1.5708
+      min: -2.7266
+      n: 10
+    max_q_roll:
+      mean: -1.1
+      median: -1.1445
+      p95: -0.4791
+      max: -0.3058
+      min: -1.5708
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.1534
+      median: 0.04
+      p95: 0.5855
+      max: 0.682
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 19.0
+      median: 17.0
+      p95: 32.35
+      max: 40.0
+      min: 9.0
+      n: 10
+    ik_error_max_mm:
+      mean: 2.092
+      median: 1.59
+      p95: 4.142
+      max: 4.7
+      min: 1.07
+      n: 10
+    time_to_success_s:
+      mean: 12.65
+      median: 13.3
+      p95: 13.3
+      max: 13.3
+      min: 11.35
+      n: 3
+  suite_b_faults__day1_planA__0deg:
+    suite: suite_b_faults
+    condition: day1_planA
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    n_episodes: 10
+    success_count: 3
+    success_rate_pct: 30.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 6
+    recovery_episodes: 4
+    within_roll_260_270_count: 8
+    end_reasons:
+      dropped: 5
+      outside_goal: 1
+      success: 3
+      timeout_carrying: 1
+    pre_close_err_mm:
+      mean: 6.2137
+      median: 5.794
+      p95: 10.2374
+      max: 10.709
+      min: 2.239
+      n: 10
+    cube_push_mm:
+      mean: 7.922
+      median: 6.5
+      p95: 17.7165
+      max: 20.88
+      min: 0.42
+      n: 10
+    max_abs_q_roll:
+      mean: 1.3542
+      median: 0.935
+      p95: 2.7283
+      max: 2.7283
+      min: 0.4676
+      n: 10
+    min_q_roll:
+      mean: -1.1232
+      median: -0.935
+      p95: 0.0
+      max: 0.0
+      min: -2.7283
+      n: 10
+    max_q_roll:
+      mean: 0.3094
+      median: 0.2094
+      p95: 0.7136
+      max: 0.825
+      min: 0.055
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.5056
+      median: 0.0427
+      p95: 1.4222
+      max: 1.54
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.0408
+      median: 0.04
+      p95: 0.0439
+      max: 0.045
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 21.8
+      median: 21.0
+      p95: 30.2
+      max: 32.0
+      min: 11.0
+      n: 10
+    ik_error_max_mm:
+      mean: 2.297
+      median: 1.33
+      p95: 5.5615
+      max: 7.51
+      min: 1.2
+      n: 10
+    time_to_success_s:
+      mean: 15.55
+      median: 15.65
+      p95: 16.145
+      max: 16.2
+      min: 14.8
+      n: 3
+  suite_b_faults__joint_db_day2__+90deg:
+    suite: suite_b_faults
+    condition: joint_db_day2
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    n_episodes: 10
+    success_count: 6
+    success_rate_pct: 60.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 9
+    recovery_episodes: 4
+    within_roll_260_270_count: 10
+    end_reasons:
+      dropped: 2
+      outside_goal: 1
+      success: 6
+      timeout_not_released: 1
+    pre_close_err_mm:
+      mean: 7.6856
+      median: 8.085
+      p95: 12.061
+      max: 12.605
+      min: 1.503
+      n: 10
+    cube_push_mm:
+      mean: 3.92
+      median: 4.09
+      p95: 8.655
+      max: 9.96
+      min: 0.25
+      n: 10
+    max_abs_q_roll:
+      mean: 1.8995
+      median: 1.8009
+      p95: 2.3001
+      max: 2.4128
+      min: 1.6528
+      n: 10
+    min_q_roll:
+      mean: 1.2228
+      median: 1.4796
+      p95: 1.5708
+      max: 1.5708
+      min: 0.0401
+      n: 10
+    max_q_roll:
+      mean: 1.8995
+      median: 1.8009
+      p95: 2.3001
+      max: 2.4128
+      min: 1.6528
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.3722
+      median: 0.04
+      p95: 1.1447
+      max: 1.4803
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 24.7
+      median: 25.0
+      p95: 28.55
+      max: 29.0
+      min: 18.0
+      n: 10
+    ik_error_max_mm:
+      mean: 2.355
+      median: 1.735
+      p95: 3.9435
+      max: 4.29
+      min: 1.07
+      n: 10
+    time_to_success_s:
+      mean: 11.8
+      median: 11.45
+      p95: 13.575
+      max: 13.7
+      min: 10.35
+      n: 6
+  suite_b_faults__joint_db_day2__-90deg:
+    suite: suite_b_faults
+    condition: joint_db_day2
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    n_episodes: 10
+    success_count: 3
+    success_rate_pct: 30.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 8
+    recovery_episodes: 4
+    within_roll_260_270_count: 7
+    end_reasons:
+      dropped: 3
+      outside_goal: 2
+      success: 3
+      timeout_carrying: 2
+    pre_close_err_mm:
+      mean: 7.483
+      median: 6.692
+      p95: 13.2605
+      max: 14.426
+      min: 1.233
+      n: 10
+    cube_push_mm:
+      mean: 4.912
+      median: 4.66
+      p95: 8.95
+      max: 10.12
+      min: 1.06
+      n: 10
+    max_abs_q_roll:
+      mean: 2.2212
+      median: 2.2332
+      p95: 2.7414
+      max: 2.7426
+      min: 1.6062
+      n: 10
+    min_q_roll:
+      mean: -2.2212
+      median: -2.2332
+      p95: -1.6471
+      max: -1.6062
+      min: -2.7426
+      n: 10
+    max_q_roll:
+      mean: -1.1611
+      median: -1.1588
+      p95: -0.768
+      max: -0.724
+      min: -1.5314
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.3852
+      median: 0.04
+      p95: 1.0042
+      max: 1.0276
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 22.5
+      median: 21.5
+      p95: 28.0
+      max: 28.0
+      min: 18.0
+      n: 10
+    ik_error_max_mm:
+      mean: 3.552
+      median: 1.74
+      p95: 7.8165
+      max: 8.01
+      min: 1.51
+      n: 10
+    time_to_success_s:
+      mean: 14.7667
+      median: 13.4
+      p95: 18.035
+      max: 18.55
+      min: 12.35
+      n: 3
+  suite_b_faults__joint_db_day2__0deg:
+    suite: suite_b_faults
+    condition: joint_db_day2
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    n_episodes: 10
+    success_count: 7
+    success_rate_pct: 70.0
+    first_grasp_success_pct: 100.0
+    grasped_pct: 100.0
+    recovery_total: 3
+    recovery_episodes: 2
+    within_roll_260_270_count: 10
+    end_reasons:
+      dropped: 2
+      outside_goal: 1
+      success: 7
+    pre_close_err_mm:
+      mean: 8.7096
+      median: 10.0865
+      p95: 12.7393
+      max: 13.462
+      min: 1.651
+      n: 10
+    cube_push_mm:
+      mean: 10.815
+      median: 12.975
+      p95: 14.4135
+      max: 14.49
+      min: 3.24
+      n: 10
+    max_abs_q_roll:
+      mean: 0.6073
+      median: 0.488
+      p95: 1.3415
+      max: 1.7059
+      min: 0.0782
+      n: 10
+    min_q_roll:
+      mean: -0.4234
+      median: -0.1375
+      p95: 0.0
+      max: 0.0
+      min: -1.7059
+      n: 10
+    max_q_roll:
+      mean: 0.3211
+      median: 0.1981
+      p95: 0.822
+      max: 0.8597
+      min: 0.0
+      n: 10
+    max_dtgt_arm_rad:
+      mean: 0.2396
+      median: 0.04
+      p95: 1.0619
+      max: 1.2762
+      min: 0.04
+      n: 10
+    max_dtgt_arm_approach_rad:
+      mean: 0.04
+      median: 0.04
+      p95: 0.04
+      max: 0.04
+      min: 0.04
+      n: 10
+    dq_sign_rev:
+      mean: 27.5
+      median: 27.0
+      p95: 31.55
+      max: 32.0
+      min: 23.0
+      n: 10
+    ik_error_max_mm:
+      mean: 2.132
+      median: 1.425
+      p95: 5.621
+      max: 7.52
+      min: 1.03
+      n: 10
+    time_to_success_s:
+      mean: 12.3643
+      median: 12.65
+      p95: 14.12
+      max: 14.45
+      min: 10.8
+      n: 7
+episode_elapsed_s: 172.89
+occlusion_comparison:
+  baseline_px_total: 263
+  baseline_area_px: 231.5
+  area_scale_sim_over_real: 0.7269
+  open_gripper_rad: 0.61
+  records:
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.08
+    ik_err_mm: 2.557
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.055
+    ik_err_mm: 0.014
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.035
+    ik_err_mm: 0.019
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.02
+    ik_err_mm: 0.019
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.08
+    ik_err_mm: 3.181
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.055
+    ik_err_mm: 1.122
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.035
+    ik_err_mm: 0.017
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.02
+    ik_err_mm: 0.02
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.08
+    ik_err_mm: 3.25
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.055
+    ik_err_mm: 1.245
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.035
+    ik_err_mm: 0.005
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  - gp_xy:
+    - 0.303
+    - 0.0
+    d_xy_mm: 0.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.02
+    ik_err_mm: 0.018
+    visible_total_pct: 0.0
+    visible_largest_pct: 0.0
+    centroid_shift_mm: null
+    dx_mm: null
+    dy_mm: null
+    filtered_detected: false
+  approach_offset_records:
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.08
+    ik_err_mm: 0.018
+    visible_total_pct: 39.92
+    visible_largest_pct: 36.93
+    centroid_shift_mm: 6.04
+    dx_mm: 2.64
+    dy_mm: 5.44
+    filtered_detected: false
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.055
+    ik_err_mm: 0.008
+    visible_total_pct: 30.04
+    visible_largest_pct: 26.78
+    centroid_shift_mm: 7.09
+    dx_mm: 3.42
+    dy_mm: 6.22
+    filtered_detected: false
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.035
+    ik_err_mm: 0.006
+    visible_total_pct: 26.24
+    visible_largest_pct: 22.68
+    centroid_shift_mm: 7.79
+    dx_mm: 3.42
+    dy_mm: 7.0
+    filtered_detected: false
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.02
+    ik_err_mm: 0.003
+    visible_total_pct: 25.48
+    visible_largest_pct: 22.03
+    centroid_shift_mm: 8.21
+    dx_mm: 2.64
+    dy_mm: 7.77
+    filtered_detected: false
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.08
+    ik_err_mm: 0.032
+    visible_total_pct: 96.96
+    visible_largest_pct: 96.76
+    centroid_shift_mm: 0.93
+    dx_mm: -0.48
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.055
+    ik_err_mm: 0.01
+    visible_total_pct: 86.69
+    visible_largest_pct: 85.96
+    centroid_shift_mm: 1.34
+    dx_mm: 1.08
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.035
+    ik_err_mm: 0.008
+    visible_total_pct: 87.45
+    visible_largest_pct: 86.61
+    centroid_shift_mm: 0.85
+    dx_mm: 0.3
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.02
+    ik_err_mm: 0.004
+    visible_total_pct: 87.45
+    visible_largest_pct: 86.61
+    centroid_shift_mm: 0.85
+    dx_mm: 0.3
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.08
+    ik_err_mm: 0.034
+    visible_total_pct: 97.34
+    visible_largest_pct: 97.19
+    centroid_shift_mm: 0.48
+    dx_mm: -0.48
+    dy_mm: -0.01
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.055
+    ik_err_mm: 0.01
+    visible_total_pct: 87.45
+    visible_largest_pct: 86.61
+    centroid_shift_mm: 1.34
+    dx_mm: 1.08
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.035
+    ik_err_mm: 0.008
+    visible_total_pct: 92.78
+    visible_largest_pct: 92.66
+    centroid_shift_mm: 0.85
+    dx_mm: 0.3
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.268
+    - 0.0
+    d_xy_mm: 35.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.02
+    ik_err_mm: 0.004
+    visible_total_pct: 93.54
+    visible_largest_pct: 93.09
+    centroid_shift_mm: 0.85
+    dx_mm: 0.3
+    dy_mm: -0.79
+    filtered_detected: true
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.08
+    ik_err_mm: 0.034
+    visible_total_pct: 12.17
+    visible_largest_pct: 9.07
+    centroid_shift_mm: 10.83
+    dx_mm: 8.87
+    dy_mm: 6.22
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.055
+    ik_err_mm: 0.01
+    visible_total_pct: 6.84
+    visible_largest_pct: 4.32
+    centroid_shift_mm: 12.39
+    dx_mm: 9.65
+    dy_mm: 7.77
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.035
+    ik_err_mm: 0.009
+    visible_total_pct: 8.75
+    visible_largest_pct: 6.26
+    centroid_shift_mm: 11.79
+    dx_mm: 8.87
+    dy_mm: 7.77
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: 0deg
+    roll_offset_rad: 0.0
+    z_m: 0.02
+    ik_err_mm: 0.005
+    visible_total_pct: 7.6
+    visible_largest_pct: 5.18
+    centroid_shift_mm: 12.32
+    dx_mm: 8.87
+    dy_mm: 8.55
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.08
+    ik_err_mm: 1.452
+    visible_total_pct: 46.39
+    visible_largest_pct: 42.76
+    centroid_shift_mm: 5.81
+    dx_mm: 5.75
+    dy_mm: -0.79
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.055
+    ik_err_mm: 0.009
+    visible_total_pct: 36.5
+    visible_largest_pct: 32.4
+    centroid_shift_mm: 7.35
+    dx_mm: 7.31
+    dy_mm: -0.79
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.035
+    ik_err_mm: 0.013
+    visible_total_pct: 35.74
+    visible_largest_pct: 31.75
+    centroid_shift_mm: 7.31
+    dx_mm: 7.31
+    dy_mm: -0.01
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: +90deg
+    roll_offset_rad: 1.5708
+    z_m: 0.02
+    ik_err_mm: 0.007
+    visible_total_pct: 38.78
+    visible_largest_pct: 34.99
+    centroid_shift_mm: 6.53
+    dx_mm: 6.53
+    dy_mm: -0.01
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.08
+    ik_err_mm: 1.654
+    visible_total_pct: 48.67
+    visible_largest_pct: 45.36
+    centroid_shift_mm: 5.75
+    dx_mm: 5.75
+    dy_mm: -0.01
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.055
+    ik_err_mm: 0.008
+    visible_total_pct: 38.02
+    visible_largest_pct: 33.91
+    centroid_shift_mm: 7.35
+    dx_mm: 7.31
+    dy_mm: -0.79
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.035
+    ik_err_mm: 0.013
+    visible_total_pct: 38.02
+    visible_largest_pct: 33.91
+    centroid_shift_mm: 7.35
+    dx_mm: 7.31
+    dy_mm: -0.79
+    filtered_detected: false
+  - gp_xy:
+    - 0.278
+    - 0.0
+    d_xy_mm: 25.0
+    angle_label: -90deg
+    roll_offset_rad: -1.5708
+    z_m: 0.02
+    ik_err_mm: 0.008
+    visible_total_pct: 43.73
+    visible_largest_pct: 40.17
+    centroid_shift_mm: 6.58
+    dx_mm: 6.53
+    dy_mm: -0.79
+    filtered_detected: false
+occlusion_elapsed_s: 34.5

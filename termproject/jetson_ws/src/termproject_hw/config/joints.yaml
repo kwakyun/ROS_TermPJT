@@ -49,7 +49,8 @@ max_vel_rad_s:
 device: /dev/ttyACM0
 baudrate: 1000000
 publish_hz: 20.0
-control_hz: 30.0
+# 제어 루프 주기(50 Hz = 20 ms 틱)로 부드러운 마이크로 웨이포인트 보간을 수행합니다.
+control_hz: 50.0
 # 목표 도달 후에도 마지막 목표를 서보에 다시 보내는 주기입니다.
 heartbeat_hz: 10.0
 
@@ -57,3 +58,8 @@ feetech:
   model: STS3215
   ticks_per_rev: 4096
   center_tick: 2048
+  # 서보 내부 속도 제한(tick/s): 기존 3000(~4.6 rad/s)은 틱마다 급출발·급정지 떨림을 유발하므로
+  # 550(~0.84 rad/s, 그리퍼 0.60 rad/s의 ~1.4배 / 팔 0.35 rad/s의 ~2.4배)으로 낮춰 20 ms 틱 간 연속 활주합니다.
+  write_speed: 550
+  # 서보 가속도 레지스터(0~254): 기존 30 대비 완만한 12로 설정해 틱 전환 충격을 줄입니다.
+  write_acceleration: 12

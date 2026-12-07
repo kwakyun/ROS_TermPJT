@@ -130,15 +130,21 @@ class RecoveryWrapper:
         q_cmd = q_target.copy()
         trim_ki = float(getattr(self.adapter, "trim_ki", 0.0))
         trim_max = float(getattr(self.adapter, "trim_max", 0.0))
+        trim_max_vec = getattr(self.adapter, "trim_max_vec", None)
         trim_dz = float(getattr(self.adapter, "trim_dz", 0.0))
         dt = float(self.core.dt)
-        if trim_ki > 0.0 and trim_max > 0.0:
+        has_vec = trim_max_vec is not None and len(trim_max_vec) == 5
+        max_cap = float(np.max(trim_max_vec)) if has_vec else trim_max
+        if trim_ki > 0.0 and max_cap > 0.0:
             shortfall = q_target[:5] - q_meas[:5]
             for idx in range(5):
+                cap_i = float(trim_max_vec[idx]) if has_vec else trim_max
+                if cap_i <= 0.0:
+                    continue
                 if abs(shortfall[idx]) > trim_dz:
                     self._rec_trim[idx] = float(np.clip(
                         self._rec_trim[idx] + trim_ki * shortfall[idx] * dt,
-                        -trim_max, trim_max,
+                        -cap_i, cap_i,
                     ))
         q_cmd[:5] += self._rec_trim
         return q_cmd
@@ -205,7 +211,7 @@ class RecoveryWrapper:
         )
         self._q_prev = q_meas[:5].copy()
 
-        hold_block = bool(meta.get("hold_close", False))
+        hold_block = bool(meta.get("hold_close", False)) or bool(meta.get("hold_open", False))
         grasp_block = grasped_est
         release_guard = (
             self._release_t is not None

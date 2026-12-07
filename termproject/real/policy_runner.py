@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 import time
 from datetime import datetime
@@ -58,23 +59,57 @@ CSV_HEADER = [
 OBS_CUBE_REL_XY = slice(16, 18)       # observation.py [16:19] 큐브 - 제어점 의 x, y
 
 
+def runner_ready_pose(cfg: dict, kin: ArmKinematics, rn_cfg: dict | None = None) -> np.ndarray:
+    """grasp_roll_offset_rad 를 반영한 실물/시뮬 준비 자세 계산."""
+    off = float((rn_cfg or {}).get("grasp_roll_offset_rad", 0.0) or 0.0)
+    if abs(off) < 1e-9:
+        return ready_pose(cfg, kin)
+    r = cfg["robot"]
+    lo, hi = kin.ranges[ROLL_INDEX]
+    roll_val = float(np.clip(float(r["ready_wrist_roll_rad"]) + off, lo, hi))
+    q0 = np.array([0.0, 0.3, 0.0, 1.3, roll_val, float(r["gripper_open_rad"])], dtype=float)
+    q, err = kin.solve(q0, r["ready_tcp_xyz"])
+    if err > 2e-3:
+        raise RuntimeError(f"runner ready pose IK error {err * 1000:.1f} mm")
+    return q
+
+
 class _ObsGripRemapModel:
-    """정책 입력 관측의 그리퍼 관절(obs[GRIPPER_INDEX])만 바꿔 predict 하는 1회용 프록시.
+    """정책 입력 관측의 그리퍼(obs[5])·상대 xy·가상 roll 오프셋을 바꿔 predict 하는 1회용 프록시.
 
     recenter=True 이면 큐브-제어점 x,y(obs[16:18])도 0 으로 둔다(가려진 운반 중 잡을 때 오프셋 제거).
+    roll_offset != 0 이면 정책 관측의 wrist_roll 과 gripper_yaw(sin 2φ, cos 2φ)를 가상 오프셋만큼
+    보정해 수직 파지 정책이 수평(±90°) 자세에서도 동일 관측 공간에서 추론하도록 한다.
     """
 
-    def __init__(self, model, value: float, recenter: bool = False) -> None:
+    def __init__(
+        self,
+        model,
+        value: float | None = None,
+        recenter: bool = False,
+        roll_offset: float = 0.0,
+        roll_to_yaw_sign: float = 1.0,
+    ) -> None:
         self.model = model
-        self.value = float(value)
+        self.value = None if value is None else float(value)
         self.recenter = bool(recenter)
+        self.roll_offset = float(roll_offset)
+        self.roll_to_yaw_sign = float(roll_to_yaw_sign)
         self.obs_in = None
 
     def predict(self, obs, deterministic: bool = True):
         o = np.array(obs, copy=True)
-        o[GRIPPER_INDEX] = self.value
+        if self.value is not None:
+            o[GRIPPER_INDEX] = self.value
         if self.recenter:
             o[OBS_CUBE_REL_XY] = 0.0
+        if abs(self.roll_offset) > 1e-9:
+            o[ROLL_INDEX] = float(o[ROLL_INDEX]) - self.roll_offset
+            delta = -2.0 * self.roll_to_yaw_sign * self.roll_offset
+            s2, c2 = float(o[9]), float(o[10])
+            cd, sd = math.cos(delta), math.sin(delta)
+            o[9] = s2 * cd + c2 * sd
+            o[10] = c2 * cd - s2 * sd
         self.obs_in = o
         return self.model.predict(o, deterministic=deterministic)
 
@@ -92,8 +127,16 @@ class RealRunnerAdapter:
         self.grip_open_boost = float(rn_cfg.get("gripper_open_boost_rad", 0.0))
         self.trim_ki = float(rn_cfg.get("trim_ki", 0.0))
         self.trim_max = float(rn_cfg.get("trim_max_rad", 0.12))
+        self.trim_max_vec = np.full(5, self.trim_max, dtype=float)
+        trim_by_joint = rn_cfg.get("trim_max_by_joint")
+        if isinstance(trim_by_joint, dict):
+            for jname, jval in trim_by_joint.items():
+                if jname in JOINT_NAMES[:5]:
+                    self.trim_max_vec[JOINT_NAMES[:5].index(jname)] = float(jval)
         self.trim_dz = float(rn_cfg.get("trim_deadzone_rad", 0.005))
         self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
+        raw_floor_goal = rn_cfg.get("floor_anti_windup_goal_z_m", None)
+        self.floor_anti_windup_goal_z_m = None if raw_floor_goal is None else float(raw_floor_goal)
         self.freeze_dist = float(rn_cfg.get("freeze_vision_dist_m", 0.0))
         self.freeze_max_z = float(rn_cfg.get("freeze_vision_max_z_m", 0.065))
         raw_hold = rn_cfg.get("close_hold_q_rad", None)
@@ -101,9 +144,33 @@ class RealRunnerAdapter:
         self.close_hold_max_s = float(rn_cfg.get("close_hold_max_s", 1.3))
         self.close_stall_s = float(rn_cfg.get("close_hold_stall_s", 0.25))
         self.close_hold_open_thresh = float(rn_cfg.get("close_hold_open_thresh", 0.0))
+        # 목표 놓기(release) 대기·래치·부분열림 비전 가드 (미설정 시 하위호환 비활성)
+        raw_open_hold = rn_cfg.get("open_hold_q_rad", None)
+        self.open_hold_q = None if raw_open_hold is None else float(raw_open_hold)
+        self.open_hold_max_s = float(rn_cfg.get("open_hold_max_s", 0.85))
+        self.open_hold_goal_r = float(rn_cfg.get("open_hold_goal_r_m", 0.035))
+        self.open_hold_max_z = float(rn_cfg.get("open_hold_max_z_m", 0.016))
+        self.release_open_thresh = float(rn_cfg.get("release_open_thresh", -0.15))
+        self.release_latch_enabled = bool(rn_cfg.get("release_latch_enabled", False))
+        self.release_settle_s = float(rn_cfg.get("release_settle_s", 0.15))
+        self.estimator_resight_guard = bool(rn_cfg.get("estimator_resight_guard", False))
         # 접근 가드: 수평으로 큐브 옆에 있는 동안(그리퍼 열림) 목표 제어점 z 하한. 0 이면 비활성.
         self.approach_guard_z = float(rn_cfg.get("approach_guard_z_m", 0.0) or 0.0)
         self.approach_guard_xy = float(rn_cfg.get("approach_guard_xy_m", 0.006))
+        self.approach_guard_rearm_xy = float(rn_cfg.get("approach_guard_rearm_xy_m", self.approach_guard_xy))
+        self.approach_guard_z_slew = float(rn_cfg.get("approach_guard_z_slew_m", 0.0) or 0.0)
+        raw_smooth_alpha = rn_cfg.get("target_smooth_alpha", 1.0)
+        self.target_smooth_alpha = 1.0 if raw_smooth_alpha is None else float(raw_smooth_alpha)
+        self.max_arm_target_delta = float(rn_cfg.get("max_arm_target_delta_rad", 0.0) or 0.0)
+        self.grasp_roll_offset = float(rn_cfg.get("grasp_roll_offset_rad", 0.0) or 0.0)
+        q_p = self.q_ready.copy()
+        q_m = self.q_ready.copy()
+        q_p[ROLL_INDEX] += 0.05
+        q_m[ROLL_INDEX] -= 0.05
+        yaw_plus = float(self.kin.fk(q_p)["gripper_yaw"])
+        yaw_minus = float(self.kin.fk(q_m)["gripper_yaw"])
+        dyaw = (yaw_plus - yaw_minus + math.pi / 2.0) % math.pi - math.pi / 2.0
+        self._roll_to_yaw_sign = 1.0 if dyaw >= 0.0 else -1.0
         # 잡힘 관측 재매핑: 실물 그리퍼가 큐브에 막혀 q≈0.17 에서 멈추면(시뮬은 0.01~0.09 까지 조임)
         # 정책이 들기 단계로 넘어가지 못한다. 안정 정지 시 정책 관측의 q_grip 만 target 으로 바꾼다.
         self.grasp_obs_remap_enabled = bool(rn_cfg.get("grasp_obs_remap_enabled", False))
@@ -137,10 +204,20 @@ class RealRunnerAdapter:
         self.close_last_g = None
         self.close_stall_acc = 0.0
         self.close_hold_done = False
+        self.open_hold_t0: float | None = None
+        self.open_hold_arm_q: np.ndarray | None = None
+        self.open_hold_done = False
+        self.release_latched = False
+        self.release_latch_t0: float | None = None
+        self.release_done_t: float | None = None
+        self._was_grasped_for_open = False
         self.grasp_obs_last_g = None
         self.grasp_obs_stall_acc = 0.0
         self.grasp_obs_active = False
         self.grasp_roll_ref = None
+        self._approach_guard_released = False
+        self._prev_guard_z: float | None = None
+        self._q_target_smooth_prev: np.ndarray | None = None
 
     def _load_raw_limits(self) -> np.ndarray:
         lim = np.array(self.kin.ranges, dtype=float)
@@ -229,16 +306,46 @@ class RealRunnerAdapter:
         if cxy is not None:
             self._saw_fresh_det = True
 
+        # 놓기 래치 중 조가 아직 완전히 벌어지기 전에는 부분 가림/조 간섭 비전 검출을 억제해 추정기 튐 방지
+        thresh_q = self.open_hold_q if self.open_hold_q is not None else 0.40
+        if (
+            self.estimator_resight_guard
+            and ((self.release_latched and self.release_done_t is None)
+                 or (self.open_hold_t0 is not None and not self.open_hold_done))
+            and float(q_meas[self.grip_idx]) < thresh_q
+        ):
+            cxy_eff, cyaw_eff = None, None
+
+        was_grasped_now = bool(
+            self.core.grip_closed_cmd and float(q_meas[self.grip_idx]) > float(self.core.grasp_detect)
+        )
+        if was_grasped_now or self.grasp_obs_active:
+            if not self.open_hold_done:
+                self._was_grasped_for_open = True
+        elif not self.release_latched and self.open_hold_t0 is None:
+            self.open_hold_done = False
+
         # 판단은 이전 틱의 닫힘 명령 + 실제 q_grip 기준. 재매핑은 정책 관측 obs[5] 에만 적용되고
         # FK·추정기·grasp 판정·IK·닫힘대기·trim·가드·반환/로그·recovery 는 모두 실제 q_meas 를 쓴다.
         remap = self._update_grasp_obs_remap(float(q_meas[self.grip_idx]))
+        if self.release_latched:
+            remap = False
+            self.grasp_obs_active = False
+            self.grasp_obs_last_g = None
+            self.grasp_obs_stall_acc = 0.0
         if not remap:
             self.grasp_roll_ref = None
         elif self.grasp_roll_ref is None:   # 재매핑이 켜지는 틱의 측정 roll 을 기준으로 고정
             self.grasp_roll_ref = float(q_meas[ROLL_INDEX])
         recenter = bool(remap and self.grasp_obs_recenter_enabled)
-        if remap:
-            proxy = _ObsGripRemapModel(self.core.model, self.grasp_obs_target, recenter=recenter)
+        if remap or abs(self.grasp_roll_offset) > 1e-9:
+            proxy = _ObsGripRemapModel(
+                self.core.model,
+                value=(self.grasp_obs_target if remap else None),
+                recenter=recenter,
+                roll_offset=self.grasp_roll_offset,
+                roll_to_yaw_sign=self._roll_to_yaw_sign,
+            )
             real_model, self.core.model = self.core.model, proxy
             try:
                 q_target, action, info = self.core.step(q_meas, cxy_eff, cyaw_eff)
@@ -247,10 +354,55 @@ class RealRunnerAdapter:
             info = {**info, "obs": proxy.obs_in}
         else:
             q_target, action, info = self.core.step(q_meas, cxy_eff, cyaw_eff)
+
+        g_now = float(q_meas[self.grip_idx])
+        d_goal_est = float(
+            np.linalg.norm(np.asarray(info["cube_est"][:2], dtype=float) - np.asarray(self.core.goal_xyz[:2], dtype=float))
+        )
+        in_release_zone = (d_goal_est <= self.open_hold_goal_r) and (float(gp[2]) <= self.open_hold_max_z)
+
+        if self.release_latch_enabled:
+            if (
+                not self.release_latched
+                and self._was_grasped_for_open
+                and in_release_zone
+                and float(action[4]) <= self.release_open_thresh
+            ):
+                self.release_latched = True
+                self.release_latch_t0 = float(t)
+                self.release_done_t = None
+            if self.release_latched:
+                elapsed_latch = float(t) - (self.release_latch_t0 if self.release_latch_t0 is not None else float(t))
+                if g_now >= thresh_q or elapsed_latch + 1e-9 >= self.open_hold_max_s:
+                    if self.release_done_t is None:
+                        self.release_done_t = float(t)
+                if self.release_done_t is not None and (float(t) - self.release_done_t) + 1e-9 >= self.release_settle_s:
+                    self.release_latched = False
+                    self.release_latch_t0 = None
+                    self.release_done_t = None
+                    self._was_grasped_for_open = False
+                if self.release_latched:
+                    if action[4] > 0.0:
+                        action = action.copy()
+                        action[4] = -1.0
+                    q_target = q_target.copy()
+                    q_target[self.grip_idx] = float(self.core.mapper.g_open)
+                    self.core.grip_closed_cmd = False
+                    remap = False
+                    recenter = False
+                    self.close_hold_t0 = None
+                    self.close_hold_arm_q = None
+                    self.close_last_g = None
+                    self.close_stall_acc = 0.0
+                    self.close_hold_done = False
+                    self.grasp_obs_active = False
+                    self.grasp_obs_last_g = None
+                    self.grasp_obs_stall_acc = 0.0
+
         q_target, guard_meta = self._apply_approach_guard(q_target, gp)
 
         hold_close = False
-        if self.close_hold_q is not None:
+        if self.close_hold_q is not None and not self.release_latched:
             should_reset = (
                 action[4] <= self.close_hold_open_thresh
                 if self.close_hold_t0 is not None
@@ -263,7 +415,6 @@ class RealRunnerAdapter:
                 self.close_stall_acc = 0.0
                 self.close_hold_done = False
             else:
-                g_now = float(q_meas[self.grip_idx])
                 if self.close_hold_t0 is None:
                     self.close_hold_t0 = float(t)
                     self.close_hold_arm_q = q_meas[:5].copy()
@@ -285,6 +436,34 @@ class RealRunnerAdapter:
                     q_target[:5] = self.close_hold_arm_q
                     hold_close = True
 
+        hold_open = False
+        if self.open_hold_q is not None and not hold_close and not self.open_hold_done:
+            opening_cmd = (float(action[4]) <= self.release_open_thresh) or self.release_latched
+            if not opening_cmd:
+                if self.open_hold_t0 is not None and not self.release_latched:
+                    self.open_hold_t0 = None
+                    self.open_hold_arm_q = None
+            elif self._was_grasped_for_open and (self.open_hold_t0 is not None or in_release_zone):
+                if self.open_hold_t0 is None:
+                    self.open_hold_t0 = float(t)
+                    self.open_hold_arm_q = q_meas[:5].copy()
+                elapsed_o = float(t) - self.open_hold_t0
+                if g_now >= self.open_hold_q or elapsed_o + 1e-9 >= self.open_hold_max_s:
+                    self.open_hold_done = True
+                    self.open_hold_t0 = None
+                    self.open_hold_arm_q = None
+                    if not self.release_latched:
+                        self._was_grasped_for_open = False
+                else:
+                    q_target = q_target.copy()
+                    q_target[:5] = self.open_hold_arm_q
+                    q_target[self.grip_idx] = float(self.core.mapper.g_open)
+                    self.core.grip_closed_cmd = False
+                    self.grasp_obs_active = False
+                    hold_open = True
+
+        hold_arm = hold_close or hold_open
+
         roll_lo = roll_hi = None
         roll_at_edge = 0                    # -1: 하한, +1: 상한에 붙음 (해당 방향 trim 누적 차단)
         if self.grasp_roll_window > 0.0 and self.grasp_roll_ref is not None:
@@ -300,20 +479,46 @@ class RealRunnerAdapter:
                 q_target = q_target.copy()
                 q_target[ROLL_INDEX] = r_clip
 
-        if not hold_close and self.trim_ki > 0.0 and self.trim_max > 0.0 and self.q_exp_prev is not None:
+        if hold_arm:
+            self._q_target_smooth_prev = q_target[:5].copy()
+        elif (0.0 < self.target_smooth_alpha < 1.0) or (self.max_arm_target_delta > 0.0):
+            prev = self._q_target_smooth_prev if self._q_target_smooth_prev is not None else q_meas[:5]
+            q_sm = (
+                self.target_smooth_alpha * q_target[:5] + (1.0 - self.target_smooth_alpha) * prev
+                if (0.0 < self.target_smooth_alpha < 1.0)
+                else q_target[:5].copy()
+            )
+            if self.max_arm_target_delta > 0.0:
+                q_sm = prev + np.clip(q_sm - prev, -self.max_arm_target_delta, self.max_arm_target_delta)
+            if roll_lo is not None:
+                q_sm[ROLL_INDEX] = float(np.clip(q_sm[ROLL_INDEX], roll_lo, roll_hi))
+            q_target = q_target.copy()
+            q_target[:5] = q_sm
+            self._q_target_smooth_prev = q_sm.copy()
+        else:
+            self._q_target_smooth_prev = q_target[:5].copy()
+
+        eff_floor_z = self.floor_anti_windup_z_m
+        if self.floor_anti_windup_goal_z_m is not None and bool(info.get("grasped_est", False)) and d_goal_est <= 0.04:
+            eff_floor_z = self.floor_anti_windup_goal_z_m
+
+        if not hold_arm and self.trim_ki > 0.0 and float(np.max(self.trim_max_vec)) > 0.0 and self.q_exp_prev is not None:
             floor_block = (
-                self.floor_anti_windup_z_m > 0.0
-                and gp[2] <= self.floor_anti_windup_z_m
+                eff_floor_z > 0.0
+                and gp[2] <= eff_floor_z
                 and self._q_prev_meas is not None
                 and float(np.max(np.abs(q_meas[:5] - self._q_prev_meas))) < 1e-3
                 and self._last_a_dz < -0.1
             )
             shortfall = self.q_exp_prev - q_meas[:5]
-            # 바닥 근처(gp_z <= floor_anti_windup_z_m)에서는 정지 여부와 무관하게 z 를 낮추는 방향의 누적 차단
+            # 바닥 근처(gp_z <= eff_floor_z)에서는 정지 여부와 무관하게 z 를 낮추는 방향의 누적 차단
             lowers_z = (self._gp_z_lowering_mask(q_meas, shortfall)
-                        if self.floor_anti_windup_z_m > 0.0 and gp[2] <= self.floor_anti_windup_z_m
+                        if eff_floor_z > 0.0 and gp[2] <= eff_floor_z
                         else np.zeros(5, dtype=bool))
             for idx in range(5):
+                cap_i = float(self.trim_max_vec[idx])
+                if cap_i <= 0.0:
+                    continue
                 if abs(shortfall[idx]) > self.trim_dz:
                     is_rewind = shortfall[idx] * self.q_trim[idx] < 0.0
                     if (floor_block or lowers_z[idx]) and not is_rewind:
@@ -323,9 +528,9 @@ class RealRunnerAdapter:
                         continue
                     rate = self.trim_ki * (2.0 if is_rewind else 1.0)
                     self.q_trim[idx] = float(np.clip(self.q_trim[idx] + rate * shortfall[idx] * self.core.dt,
-                                                     -self.trim_max, self.trim_max))
+                                                     -cap_i, cap_i))
 
-        if hold_close:
+        if hold_arm:
             self.q_exp_prev = q_meas[:5].copy()
         else:
             self.q_exp_prev = q_meas[:5] + np.clip(q_target[:5] - q_meas[:5], -self.step_lim_arm, self.step_lim_arm)
@@ -338,11 +543,13 @@ class RealRunnerAdapter:
             self.q_trim[ROLL_INDEX] = float(np.clip(self.q_trim[ROLL_INDEX], roll_lo - r_t, roll_hi - r_t))
         q_cmd = q_target.copy()
         q_cmd[:5] += self.q_trim[:5]
-        if hold_close:                      # 닫힘 대기가 팔 목표를 덮어썼으므로 가드는 무효
+        if hold_arm:                        # 닫힘/열림 대기가 팔 목표를 덮어썼으므로 가드는 무효
             guard_meta["approach_guard"] = False
         g_floor = float(q_meas[self.grip_idx]) + self.grip_off - self.grasp_hold_squeeze
         hold_clamp = bool(self.grasp_obs_active and float(q_cmd[self.grip_idx]) + self.grip_off < g_floor)
-        meta = {"vision_frozen": vision_frozen, "hold_close": hold_close, "q_trim": self.q_trim.copy(),
+        meta = {"vision_frozen": vision_frozen, "hold_close": hold_close,
+                "hold_open": hold_open, "release_latched": self.release_latched,
+                "q_trim": self.q_trim.copy(),
                 "grasp_obs_remap": bool(remap), "grasp_hold_clamp": hold_clamp,
                 "grasp_obs_recenter": recenter, "grasp_roll_clamp": roll_lo is not None, **guard_meta}
         return q_cmd, q_target, action, info, meta
@@ -350,8 +557,8 @@ class RealRunnerAdapter:
     def _apply_approach_guard(self, q_target: np.ndarray, gp_meas: np.ndarray) -> tuple[np.ndarray, dict]:
         """그리퍼가 열린 채 큐브와 수평으로 떨어져 있으면 목표 제어점 z 를 approach_guard_z 이상으로 올린다.
 
-        실물에서는 x 수렴이 z 하강보다 늦어 손가락이 큐브 옆면을 밀어내므로, 수평 정렬 전에는 큐브 윗면
-        높이 아래로 내려가지 못하게 한다. 목표 xy 는 유지하고 z 만 올려 IK 를 다시 푼다(실패 시 원 목표 유지).
+        수평 거리 히스테리시스(approach_guard_xy / approach_guard_rearm_xy)와 z 슬루 제한
+        (approach_guard_z_slew)으로 경계 플립 및 1-틱 급변을 방지한다.
         """
         gm = {"approach_guard": False, "approach_guard_ik_fail": False, "approach_guard_ik_err": 0.0}
         cube_xy = self.core.estimator.xy
@@ -359,23 +566,60 @@ class RealRunnerAdapter:
             self.approach_guard_z <= 0.0
             or self.core.grip_closed_cmd
             or cube_xy is None
-            or float(np.linalg.norm(np.asarray(gp_meas[:2]) - np.asarray(cube_xy))) <= self.approach_guard_xy
         ):
+            self._approach_guard_released = False
+            self._prev_guard_z = None
             return q_target, gm
+
+        d_xy = float(np.linalg.norm(np.asarray(gp_meas[:2]) - np.asarray(cube_xy)))
+        if not self._approach_guard_released and d_xy <= self.approach_guard_xy:
+            self._approach_guard_released = True
+        elif self._approach_guard_released and d_xy > self.approach_guard_rearm_xy:
+            self._approach_guard_released = False
+
         tgt_gp = self.kin.fk(q_target)["grasp_point"]
-        if tgt_gp[2] >= self.approach_guard_z:
-            return q_target, gm
-        want = np.array([tgt_gp[0], tgt_gp[1], self.approach_guard_z])
-        q_new, err = self.kin.solve(q_target, want)       # roll·gripper 는 q_target 값 유지
-        gm["approach_guard_ik_err"] = float(err)
-        new_z = float(self.kin.fk(q_new)["grasp_point"][2])
-        if err > self.core.mapper.max_ik_err or new_z <= float(tgt_gp[2]):
-            gm["approach_guard_ik_fail"] = True
-            return q_target, gm
-        q_out = np.asarray(q_target, dtype=float).copy()
-        q_out[:5] = q_new[:5]
-        gm["approach_guard"] = True
-        return q_out, gm
+        tgt_z = float(tgt_gp[2])
+
+        if not self._approach_guard_released:
+            if tgt_z >= self.approach_guard_z:
+                self._prev_guard_z = tgt_z
+                return q_target, gm
+            want_z = self.approach_guard_z
+            if self.approach_guard_z_slew > 0.0:
+                z_ref = self._prev_guard_z if self._prev_guard_z is not None else float(gp_meas[2])
+                want_z = min(self.approach_guard_z, max(tgt_z, z_ref + self.approach_guard_z_slew))
+            want = np.array([tgt_gp[0], tgt_gp[1], want_z])
+            q_new, err = self.kin.solve(q_target, want)       # roll·gripper 는 q_target 값 유지
+            gm["approach_guard_ik_err"] = float(err)
+            new_z = float(self.kin.fk(q_new)["grasp_point"][2])
+            if err > self.core.mapper.max_ik_err or new_z <= tgt_z:
+                gm["approach_guard_ik_fail"] = True
+                self._prev_guard_z = tgt_z
+                return q_target, gm
+            q_out = np.asarray(q_target, dtype=float).copy()
+            q_out[:5] = q_new[:5]
+            gm["approach_guard"] = True
+            self._prev_guard_z = new_z
+            return q_out, gm
+
+        if (
+            self.approach_guard_z_slew > 0.0
+            and self._prev_guard_z is not None
+            and tgt_z < self._prev_guard_z - self.approach_guard_z_slew
+        ):
+            want_z = self._prev_guard_z - self.approach_guard_z_slew
+            want = np.array([tgt_gp[0], tgt_gp[1], want_z])
+            q_new, err = self.kin.solve(q_target, want)
+            gm["approach_guard_ik_err"] = float(err)
+            new_z = float(self.kin.fk(q_new)["grasp_point"][2])
+            if err <= self.core.mapper.max_ik_err and new_z < self._prev_guard_z:
+                q_out = np.asarray(q_target, dtype=float).copy()
+                q_out[:5] = q_new[:5]
+                self._prev_guard_z = new_z
+                return q_out, gm
+
+        self._prev_guard_z = tgt_z
+        return q_target, gm
 
 
 def main() -> None:
@@ -393,7 +637,7 @@ def main() -> None:
     kin = ArmKinematics(DEFAULT_MODEL, iterations=c["ik_iterations"], damping=c["ik_damping"],
                         orientation_weight=c["ik_orientation_weight"])
     core = PolicyCore(cfg, kin, model)
-    q_ready = ready_pose(cfg, kin)
+    q_ready = runner_ready_pose(cfg, kin, rn)
     adapter = RealRunnerAdapter(core, kin, q_ready, rn)
     runner = RecoveryWrapper(adapter, rn)
     sim_hz = 1.0 / core.dt
@@ -433,7 +677,7 @@ def main() -> None:
                 f"policy {run}/policy_{rn['which']}.zip loaded, obs={cfg['observation']['variant']}, "
                 f"gripper_offset={adapter.grip_off:+.3f}, trim_ki={adapter.trim_ki:.2f}, "
                 f"freeze_dist={adapter.freeze_dist:.3f}, close_hold_q={adapter.close_hold_q}, "
-                f"recovery={runner.recovery_enabled}"
+                f"roll_offset={adapter.grasp_roll_offset:+.3f}, recovery={runner.recovery_enabled}"
             )
 
         # ---------------- 입력

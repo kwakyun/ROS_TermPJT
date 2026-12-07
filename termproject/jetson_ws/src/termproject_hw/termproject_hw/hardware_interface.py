@@ -25,6 +25,8 @@ class JointConfig:
     ticks_per_rev: int
     center_tick: int
     servo_type: str
+    write_speed: int = 550
+    write_acceleration: int = 12
 
 
 def load_joint_config(path: str) -> JointConfig:
@@ -37,6 +39,15 @@ def load_joint_config(path: str) -> JointConfig:
     servo_type = str(feetech.get("model", "sts")).lower()
     if "sts" in servo_type or "3215" in servo_type:
         servo_type = "sts"
+
+    raw_write_speed = feetech.get("write_speed", 550)
+    write_speed = max(
+        50, min(4095, int(550 if raw_write_speed is None else raw_write_speed))
+    )
+    raw_write_accel = feetech.get("write_acceleration", 12)
+    write_acceleration = max(
+        0, min(254, int(12 if raw_write_accel is None else raw_write_accel))
+    )
 
     return JointConfig(
         joint_names=names,
@@ -68,7 +79,51 @@ def load_joint_config(path: str) -> JointConfig:
         ticks_per_rev=int(feetech.get("ticks_per_rev", 4096)),
         center_tick=int(feetech.get("center_tick", 2048)),
         servo_type=servo_type,
+        write_speed=write_speed,
+        write_acceleration=write_acceleration,
     )
+
+
+def validate_target(
+    name: str,
+    position: float,
+    limits: Dict[str, Tuple[float, float]],
+    tol: float,
+) -> Tuple[str, float]:
+    """Return (status, value); status is 'ok', 'clamped' or 'reject'."""
+    lower, upper = limits[name]
+    if not math.isfinite(position):
+        return "reject", position
+    if lower <= position <= upper:
+        return "ok", position
+    if lower - tol <= position <= upper + tol:
+        return "clamped", min(max(position, lower), upper)
+    return "reject", position
+
+
+def compute_ramp_step(
+    commanded: List[float],
+    target: List[float],
+    config: JointConfig,
+) -> Tuple[List[float], bool]:
+    """Compute one velocity-limited ramp step toward target."""
+    if len(commanded) != len(config.joint_names) or len(target) != len(
+        config.joint_names
+    ):
+        raise ValueError("commanded and target lengths must match joint_names")
+    dt = 1.0 / config.control_hz
+    next_command: List[float] = []
+    for index, name in enumerate(config.joint_names):
+        current = commanded[index]
+        difference = target[index] - current
+        max_step = config.max_vel_rad_s[name] * dt
+        step = max(-max_step, min(max_step, difference))
+        next_command.append(current + step)
+    reached = all(
+        abs(goal - cmd) <= 1.0e-9
+        for goal, cmd in zip(target, next_command)
+    )
+    return next_command, reached
 
 
 class FeetechBus:

@@ -597,6 +597,7 @@ def run_episode(
 ) -> dict[str, Any]:
     """결함 주입 시뮬레이션 1회 실행 후 고정 지표 딕셔너리 반환."""
     RealRunnerAdapter = _import_real_adapter()
+    from policy_runner import runner_ready_pose  # noqa: E402
     cfg, model = load_run_bundle(run, which=which)
     f_dict = copy.deepcopy(PRESETS["ideal"])
     if faults:
@@ -613,7 +614,16 @@ def run_episode(
         options = {"cube_xy": [sx, sy], "cube_yaw": syaw}
     robot.reset(seed=seed, options=options)
 
-    q_ready = ready_pose(cfg, robot.kin)
+    q_ready = runner_ready_pose(cfg, robot.kin, rn_cfg)
+    if abs(float(rn_cfg.get("grasp_roll_offset_rad", 0.0) or 0.0)) > 1e-9:
+        robot.data.qpos[robot.kin.qadr] = q_ready
+        robot.data.qvel[robot.kin.dadr] = 0.0
+        robot.cmd = q_ready.copy()
+        robot.data.ctrl[robot.act] = q_ready
+        mujoco.mj_forward(robot.model, robot.data)
+        robot.servo.reset(robot.cmd)
+        robot._q_hist.clear()
+        robot._q_hist.append(robot.joint_q().copy())
     core = PolicyCore(cfg, robot.kin, model)
     adapter = RealRunnerAdapter(core, robot.kin, q_ready, rn_cfg)
     if use_recovery:

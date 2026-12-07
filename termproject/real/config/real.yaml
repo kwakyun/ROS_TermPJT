@@ -43,18 +43,34 @@ runner:
   gripper_open_boost_rad: 0.06       # 2회차(12/07) R1-B#1: 열림 ~40 mm(한쪽 여유 7.5 mm)에서 닫힘 중 x 10.7 mm 어긋나 큐브를 밀어냄 → F.4 규칙으로 0.06 (목표 ≥48 mm)
   # Plan A 실물 추종·가림·파지 보정 + P0 보정 (2일차 현장 튜닝 가능)
   trim_ki: 4.5                       # 팔 관절(0..4) 기대 이동 부족분(shortfall) 적분 보상 게인 (0이면 비활성). 2회차(12/07) R0-2: elbow·lift 음방향 불감대 0.03~0.04 rad → F.4 에 따라 3.0→4.5
-  trim_max_rad: 0.10                 # 적분 보상 안전 상한 [rad]. 12/07: 0.14 → 0.06 은 x 오버슈트를 못 줄이고 하강만 0.7 s 지연 → 접근 가드와 함께 0.10
+  trim_max_rad: 0.10                 # 적분 보상 기본 안전 상한 [rad]. 12/07: 0.14 → 0.06 은 x 오버슈트를 못 줄이고 하강만 0.7 s 지연 → 접근 가드와 함께 0.10
+  trim_max_by_joint:                 # 관절별 적분 보상 상한 [rad] (shoulder_lift 는 하중 정적 오차 0.43 rad 보완을 위해 상향)
+    shoulder_lift: 0.14
   trim_deadzone_rad: 0.002           # 기대 이동 부족분 무시 구간 [rad]
   floor_anti_windup_z_m: 0.012       # 이 고도 이하에서 a_dz < -0.1 & 정지 시 하방 trim 누적 정지
+  floor_anti_windup_goal_z_m: 0.007  # 파지 후 목표 4 cm 이내 하강 중에는 바닥 보호 임계 완화 (하중 처짐 보상 허용)
   # 접근 가드 (12/07 R1-B 관찰: 손가락 끝이 큐브 옆에서 큐브 높이까지 먼저 내려가 앞면을 밀어냄)
   approach_guard_z_m: 0.055          # 그리퍼 열림 + 큐브와 수평거리 > xy 일 때 목표 grasp_point z 하한. 0 이면 비활성. 12/07 R1-C#1: 0.042 는 무효 — 먼 쪽 '움직이는 조'가 gp 앞 +32~44 mm 로 뻗어 gp z 39~47 mm 접근 중 큐브 윗면을 밀어냄(사람 관찰·raw cube_x +16 mm 이동) → 0.055
   approach_guard_xy_m: 0.008         # 이 거리 이내로 수평 정렬돼야 하강 허용 (R1-B 수렴 오차 5~7 mm, 손가락 여유 ~10 mm/측)
+  approach_guard_rearm_xy_m: 0.020   # 하강 허용 후 다시 가드를 재무장할 수평 거리 히스테리시스 [m] (경계 플립 방지)
+  approach_guard_z_slew_m: 0.012     # 접근 가드 활성/해제 시 제어점 z 1-틱 변화 상한 [m] (0.28 rad/tick 급변 완화)
+  target_smooth_alpha: 0.70          # 팔 목표(0..4) 지수 평활 계수 (1.0 이면 평활 없음)
+  max_arm_target_delta_rad: 0.04     # 팔 목표(0..4) 1-틱 최대 변화량 [rad] (0 이면 제한 없음)
+  grasp_roll_offset_rad: 0.0         # 수평 파지 가상 roll 오프셋 [rad] (기본 0.0=수직 파지; V5 벤치마크: 0° ideal 90~96.3% vs 무재학습 +1.5708 ideal 30%/day2 60%. +90° 가로 파지는 ready_wrist_roll_rad: 1.5708 재학습 후 사용 권장, 1줄 실험 전환 시에만 +1.5708)
   freeze_vision_dist_m: 0.045        # 그리퍼가 큐브 이 거리 이내 접근 시 부분 가림 전 검출값 고정 (0이면 비활성)
   freeze_vision_max_z_m: 0.055       # 이 고도 미만일 때만 비전 고정 (재상승 시 자동 해제)
   close_hold_q_rad: 0.16             # 닫힘 전환 후 q_gripper가 이 값 이하로 닫힐 때까지 팔 위치 유지 (null이면 비활성)
   close_hold_max_s: 1.3              # 닫힘 대기 최대 시간 [s]
   close_hold_stall_s: 0.25           # 그리퍼가 큐브에 물려 정지 시 조기 해제 시간 [s]
   close_hold_open_thresh: 0.0        # action[4] <= close_hold_open_thresh 시 해제 (기본 0.0 하위호환)
+  open_hold_q_rad: 0.40              # 목표 놓기 시 q_gripper가 이 값 이상 열릴 때까지 팔 위치 유지 (null이면 비활성)
+  open_hold_max_s: 0.85              # 놓기 팔 유지 최대 시간 [s]
+  open_hold_goal_r_m: 0.035          # 놓기 대기·래치 활성화 목표 수평 반경 [m]
+  open_hold_max_z_m: 0.016           # 놓기 대기·래치 활성화 최대 제어점 고도 [m]
+  release_open_thresh: -0.15         # 목표 놓기 대기·래치 진입 action[4] 임계값
+  release_latch_enabled: true        # 목표 놓기 시작 시 조가 열릴 때까지 열림 명령 래치 (경계 채터/재닫힘 방지)
+  release_settle_s: 0.15             # 조가 열린 뒤 래치 해제 전 안정화 대기 시간 [s]
+  estimator_resight_guard: true      # 놓기 래치 중 조 열림 완료 전 부분 가림 비전 검출 억제
   require_cube_on_start: true        # /pickplace/start 시 신선한 /cube_obs 확인
   # 파지 상태 그리퍼 관측 보정 (12/07 R1-C#2: 실물 파지 q_grip 0.172 에서 멈춤 ↔ 시뮬은 0.01~0.09 까지 조인 뒤에야 들어올림)
   grasp_obs_remap_enabled: true      # 정책 관측 obs[5] 만 바꿈 (명령·닫힘대기·trim·복구·로그는 실측값 사용)

@@ -19,27 +19,24 @@ from rclpy.executors import ExternalShutdownException
 from sensor_msgs.msg import JointState
 from std_srvs.srv import SetBool
 
-from .hardware_interface import FeetechBus, JointConfig, load_joint_config
+from .hardware_interface import (
+    FeetechBus,
+    JointConfig,
+    compute_ramp_step,
+    load_joint_config,
+    validate_target,
+)
 
 
 JOINT_STATE_TOPIC = "/real/joint_states"
 JOINT_TARGET_TOPIC = "/joint_targets"
 TORQUE_SERVICE = "/robot/set_torque"
-WRITE_SPEED = 3000
-WRITE_ACCELERATION = 30
+WRITE_SPEED = 550
+WRITE_ACCELERATION = 12
 LIMIT_CLAMP_TOL_RAD = 0.02
 
 
-def _validate_target(name, position, limits, tol):
-    """Return (status, value); status is 'ok', 'clamped' or 'reject'."""
-    lower, upper = limits[name]
-    if not math.isfinite(position):
-        return "reject", position
-    if lower <= position <= upper:
-        return "ok", position
-    if lower - tol <= position <= upper + tol:
-        return "clamped", min(max(position, lower), upper)
-    return "reject", position
+_validate_target = validate_target
 
 
 class ArmIoNode(Node):
@@ -99,6 +96,11 @@ class ArmIoNode(Node):
             f"Subscribing to targets on {JOINT_TARGET_TOPIC}"
         )
         self.get_logger().info(f"Torque service: {TORQUE_SERVICE}")
+        self.get_logger().info(
+            f"Control loop: control_hz={self._config.control_hz:.1f}, "
+            f"write_speed={self._config.write_speed}, "
+            f"write_acceleration={self._config.write_acceleration}"
+        )
         self.get_logger().warning("Servo torque is disabled on startup")
 
     def _read_and_publish(self) -> None:
@@ -137,8 +139,8 @@ class ArmIoNode(Node):
             # 방지하고 현재 자세에서 그대로 힘이 들어가게 하기 위한 처리다.
             try:
                 self._measured = self._bus.enable_torque_at_current_pose(
-                    WRITE_SPEED,
-                    WRITE_ACCELERATION,
+                    self._config.write_speed,
+                    self._config.write_acceleration,
                 )
             except Exception as exc:
                 response.success = False
@@ -247,20 +249,15 @@ class ArmIoNode(Node):
             return
 
         # 한 제어 주기에 이동할 수 있는 최대 각도만큼 목표에 접근한다.
-        dt = 1.0 / self._config.control_hz
-        next_command: List[float] = []
-        for index, name in enumerate(self._config.joint_names):
-            current = self._commanded[index]
-            difference = target[index] - current
-            max_step = self._config.max_vel_rad_s[name] * dt
-            step = max(-max_step, min(max_step, difference))
-            next_command.append(current + step)
+        next_command, reached = compute_ramp_step(
+            self._commanded, target, self._config
+        )
 
         try:
             self._bus.write_positions(
                 next_command,
-                WRITE_SPEED,
-                WRITE_ACCELERATION,
+                self._config.write_speed,
+                self._config.write_acceleration,
             )
         except Exception as exc:
             self.get_logger().error(f"관절 목표 쓰기 실패: {exc}")
@@ -268,10 +265,6 @@ class ArmIoNode(Node):
 
         self._commanded = next_command
         self._last_write_time = now
-        reached = all(
-            abs(goal - command) <= 1.0e-9
-            for goal, command in zip(target, next_command)
-        )
         if reached and self._moving_to_target:
             self._moving_to_target = False
             self.get_logger().info("목표 명령에 도달해 현재 목표를 유지합니다.")
@@ -310,7 +303,13 @@ def main(args=None) -> None:
         config = load_joint_config(config_path)
         if os.environ.get("ARM_IO_DEVICE"):
             config.device = os.environ["ARM_IO_DEVICE"]
-        print(f"[arm_io] config={config_path} device={config.device}", flush=True)
+        print(
+            f"[arm_io] config={config_path} device={config.device} "
+            f"control_hz={config.control_hz:.1f} "
+            f"write_speed={config.write_speed} "
+            f"write_acceleration={config.write_acceleration}",
+            flush=True,
+        )
         bus = FeetechBus(config)
         node = ArmIoNode(bus, config)
         rclpy.spin(node)

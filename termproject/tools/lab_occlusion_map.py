@@ -352,7 +352,24 @@ def run_selftest() -> int:
     )
     assert abs((q_raw[1] - q_ready[1]) - rn["max_target_jump_rad"]) < 1e-9, "step_limit clip failed"
     q_back = raw_to_policy_q(q_raw, rn["gripper_offset_rad"])
-    assert abs(q_back[GRIPPER_INDEX] - q_ready[GRIPPER_INDEX]) < 1e-9, "gripper offset roundtrip failed"
+    expected_boost = float(rn["gripper_open_boost_rad"]) if q_ready[GRIPPER_INDEX] > 0.3 else 0.0
+    assert abs(q_back[GRIPPER_INDEX] - (q_ready[GRIPPER_INDEX] + expected_boost)) < 1e-9, (
+        f"open gripper offset+boost roundtrip failed: got {q_back[GRIPPER_INDEX]}, "
+        f"expected {q_ready[GRIPPER_INDEX] + expected_boost}"
+    )
+
+    q_closed_target = q_ready.copy()
+    q_closed_target[GRIPPER_INDEX] = 0.10
+    q_raw_closed = policy_to_raw_q(
+        q_closed_target,
+        kin.ranges,
+        gripper_offset_rad=rn["gripper_offset_rad"],
+        gripper_open_boost_rad=rn["gripper_open_boost_rad"],
+    )
+    q_back_closed = raw_to_policy_q(q_raw_closed, rn["gripper_offset_rad"])
+    assert abs(q_back_closed[GRIPPER_INDEX] - 0.10) < 1e-9, (
+        f"closed gripper offset roundtrip failed (boost must be 0.0): got {q_back_closed[GRIPPER_INDEX]}"
+    )
 
     # 6) 합성 가림 CSV 기록 및 분석기 검증
     ref_xy = (0.303, 0.0)

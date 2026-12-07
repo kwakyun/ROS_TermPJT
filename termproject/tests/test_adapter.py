@@ -14,8 +14,8 @@ import yaml
 
 from pickplace.controller import PolicyCore, ready_pose
 from pickplace.env import DEFAULT_MODEL
-from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics
-from real.policy_runner import CSV_HEADER, RealRunnerAdapter
+from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics
+from real.policy_runner import CSV_HEADER, RealRunnerAdapter, runner_ready_pose
 from real.recovery import RecoveryWrapper
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +41,9 @@ class FakePolicy:
     def predict(self, obs, deterministic: bool = True):
         act = self._fn(obs) if self._fn is not None else self._action
         return np.asarray(act, dtype=float).copy(), None
+
+
+BASELINE_SMOOTH_OFF = {"target_smooth_alpha": 1.0, "max_arm_target_delta_rad": 0.0}
 
 
 def make_env_objects(rn_overrides: dict | None = None, action=(0.0, 0.0, 0.0, 0.0, -1.0)):
@@ -118,7 +121,7 @@ def test_T2_trim_saturates_at_trim_max_rad():
 
 
 def test_T3_trim_deadzone():
-    cfg, _, _, policy, core, q_ready, ad = make_env_objects()
+    cfg, _, _, policy, core, q_ready, ad = make_env_objects(rn_overrides=BASELINE_SMOOTH_OFF)
     dt = core.dt
     cxy = np.array([0.30, 0.0])
     yaw_scale = float(cfg["control"]["action_scale"][3])
@@ -148,7 +151,7 @@ def test_T3_trim_deadzone():
 
 
 def test_T4_trim_2x_rewind_when_opposite_sign():
-    cfg, _, _, policy, core, q_ready, ad = make_env_objects()
+    cfg, _, _, policy, core, q_ready, ad = make_env_objects(rn_overrides=BASELINE_SMOOTH_OFF)
     dt = core.dt
     cxy = np.array([0.30, 0.0])
     yaw_scale = float(cfg["control"]["action_scale"][3])
@@ -832,7 +835,7 @@ def _ag_setup(rn_overrides: dict | None, gp_meas, action):
 
 def test_AG1_guard_off_by_default_identical_output():
     action = [1.0, 0.0, -1.0, 0.0, -1.0]
-    rn, kin, policy, core, q_ready, ad, q_meas = _ag_setup(None, [0.285, 0.0, 0.040], action)
+    rn, kin, policy, core, q_ready, ad, q_meas = _ag_setup(BASELINE_SMOOTH_OFF, [0.285, 0.0, 0.040], action)
     rn_nokey = {k: v for k, v in rn.items() if not k.startswith("approach_guard")}
     ad = RealRunnerAdapter(core, kin, q_ready, rn_nokey)
     assert ad.approach_guard_z == 0.0
@@ -847,7 +850,13 @@ def test_AG1_guard_off_by_default_identical_output():
 
 def test_AG2_guard_raises_target_z_keeps_xy_when_offset():
     action = [1.0, 0.0, -1.0, 0.0, -1.0]
-    _, kin, _, core, _, ad, q_meas = _ag_setup({"approach_guard_z_m": AG_Z}, [0.285, 0.0, 0.040], action)
+    ag_base = {
+        **BASELINE_SMOOTH_OFF,
+        "approach_guard_z_m": AG_Z,
+        "approach_guard_rearm_xy_m": 0.008,
+        "approach_guard_z_slew_m": 0.0,
+    }
+    _, kin, _, core, _, ad, q_meas = _ag_setup(ag_base, [0.285, 0.0, 0.040], action)
     q_raw, _ = core.mapper(np.asarray(action), q_meas)
     gp_raw = kin.fk(q_raw)["grasp_point"]
     assert gp_raw[2] < AG_Z - 0.005, f"policy target z must be below guard, got {gp_raw[2]}"
@@ -865,7 +874,13 @@ def test_AG2_guard_raises_target_z_keeps_xy_when_offset():
 
 def test_AG3_guard_inactive_when_within_xy_threshold():
     action = [0.0, 0.0, -1.0, 0.0, -1.0]
-    _, kin, _, core, _, ad, q_meas = _ag_setup({"approach_guard_z_m": AG_Z}, [0.297, 0.0, 0.040], action)
+    ag_base = {
+        **BASELINE_SMOOTH_OFF,
+        "approach_guard_z_m": AG_Z,
+        "approach_guard_rearm_xy_m": 0.008,
+        "approach_guard_z_slew_m": 0.0,
+    }
+    _, kin, _, core, _, ad, q_meas = _ag_setup(ag_base, [0.297, 0.0, 0.040], action)
     q_raw, _ = core.mapper(np.asarray(action), q_meas)
     assert kin.fk(q_raw)["grasp_point"][2] < AG_Z
     _, q_tgt, _, _, meta = ad.step(0.0, q_meas, AG_CUBE, 0.0)
@@ -875,8 +890,14 @@ def test_AG3_guard_inactive_when_within_xy_threshold():
 
 def test_AG4_guard_inactive_when_gripper_commanded_closed():
     action = [1.0, 0.0, -1.0, 0.0, 1.0]
-    _, kin, _, core, _, ad, q_meas = _ag_setup(
-        {"approach_guard_z_m": AG_Z, "close_hold_q_rad": None}, [0.285, 0.0, 0.040], action)
+    ag_base = {
+        **BASELINE_SMOOTH_OFF,
+        "approach_guard_z_m": AG_Z,
+        "approach_guard_rearm_xy_m": 0.008,
+        "approach_guard_z_slew_m": 0.0,
+        "close_hold_q_rad": None,
+    }
+    _, kin, _, core, _, ad, q_meas = _ag_setup(ag_base, [0.285, 0.0, 0.040], action)
     q_raw, _ = core.mapper(np.asarray(action), q_meas)
     assert kin.fk(q_raw)["grasp_point"][2] < AG_Z
     _, q_tgt, _, _, meta = ad.step(0.0, q_meas, AG_CUBE, 0.0)
@@ -886,9 +907,10 @@ def test_AG4_guard_inactive_when_gripper_commanded_closed():
 
 
 # ---------------------------------------------------------------------- Grasp obs remap (GR1~GR5)
-# real.yaml 의 현장 설정값(recenter/roll window ON)과 무관하게 '기본 OFF' 기준선을 고정한다.
+# real.yaml 의 현장 설정값(recenter/roll window/smoothing ON)과 무관하게 '기본 OFF' 기준선을 고정한다.
 GR_ON = {"grasp_obs_remap_enabled": True, "close_hold_q_rad": None, "trim_ki": 0.0,
-         "grasp_obs_recenter_enabled": False, "grasp_roll_window_rad": 0.0}
+         "grasp_obs_recenter_enabled": False, "grasp_roll_window_rad": 0.0,
+         **BASELINE_SMOOTH_OFF}
 
 
 def _gr_setup(rn_overrides):
@@ -1193,7 +1215,506 @@ def test_RW2_roll_window_off_by_default():
         assert meta["grasp_roll_clamp"] is False and math.isclose(q_tgt[4], raw_tgt[4], abs_tol=1e-12)
 
 
+# ---------------------------------------------------------------------- V2 Regressions (AG5~AG6, SM1, TJ1, RO1~RO2)
+def test_AG5_guard_hysteresis_rearm_threshold():
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "approach_guard_z_m": 0.055,
+        "approach_guard_xy_m": 0.008,
+        "approach_guard_rearm_xy_m": 0.020,
+        "approach_guard_z_slew_m": 0.0,
+        "trim_ki": 0.0,
+    }
+    action = [0.0, 0.0, -1.0, 0.0, -1.0]
+    _, _, kin, _, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=action)
+    dt = core.dt
+
+    def _solve_gp(xyz):
+        q, err = kin.solve(q_ready, xyz)
+        assert err < 1e-3, f"IK error {err}"
+        return q
+
+    # d_xy = 0.015 > 0.008 -> arms guard
+    q_15 = _solve_gp([0.285, 0.0, 0.040])
+    _, _, _, _, m0 = ad.step(0.0, q_15, AG_CUBE, 0.0)
+    assert m0["approach_guard"] is True and ad._approach_guard_released is False
+
+    # d_xy = 0.005 <= 0.008 -> releases guard
+    q_05 = _solve_gp([0.295, 0.0, 0.040])
+    _, _, _, _, m1 = ad.step(dt, q_05, AG_CUBE, 0.0)
+    assert m1["approach_guard"] is False and ad._approach_guard_released is True
+
+    # d_xy = 0.015 <= 0.020 -> stays released (hysteresis)
+    _, _, _, _, m2 = ad.step(2 * dt, q_15, AG_CUBE, 0.0)
+    assert m2["approach_guard"] is False and ad._approach_guard_released is True
+
+    # d_xy = 0.025 > 0.020 -> rearms guard
+    q_25 = _solve_gp([0.275, 0.0, 0.040])
+    _, _, _, _, m3 = ad.step(3 * dt, q_25, AG_CUBE, 0.0)
+    assert m3["approach_guard"] is True and ad._approach_guard_released is False
+
+    ad.reset()
+    assert ad._approach_guard_released is False and ad._prev_guard_z is None
+
+
+def test_AG6_guard_z_slew_caps_rise_and_release_drop():
+    slew = 0.012
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "approach_guard_z_m": 0.055,
+        "approach_guard_xy_m": 0.008,
+        "approach_guard_rearm_xy_m": 0.020,
+        "approach_guard_z_slew_m": slew,
+        "trim_ki": 0.0,
+    }
+    action = [0.0, 0.0, -1.0, 0.0, -1.0]
+    _, _, kin, _, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=action)
+    dt = core.dt
+
+    q_low, err = kin.solve(q_ready, [0.280, 0.0, 0.020])
+    assert err < 1e-3
+    prev_z = float(kin.fk(q_low)["grasp_point"][2])
+    # Activating guard from low Z caps each per-tick Z rise to <= slew + 1e-3
+    reached_guard = False
+    for i in range(6):
+        _, q_tgt, _, _, meta = ad.step(i * dt, q_low, AG_CUBE, 0.0)
+        z_now = float(kin.fk(q_tgt)["grasp_point"][2])
+        assert meta["approach_guard"] is True
+        assert z_now - prev_z <= slew + 1e-3, f"rise {z_now - prev_z:.5f} > {slew}"
+        if i == 0:
+            assert z_now < 0.055 - 1e-3, "tick 0 should not jump directly to 0.055"
+        if abs(z_now - 0.055) <= 1e-3:
+            reached_guard = True
+        prev_z = z_now
+    assert reached_guard, f"guard Z did not reach 0.055, stopped at {prev_z}"
+
+    # Releasing guard when lagging below prev_guard_z caps per-tick Z drop to <= slew + 1e-3
+    q_lag_aligned, err = kin.solve(q_ready, [0.298, 0.0, 0.030])
+    assert err < 1e-3
+    _, q_tgt_rel, _, _, meta_rel = ad.step(6 * dt, q_lag_aligned, AG_CUBE, 0.0)
+    z_rel = float(kin.fk(q_tgt_rel)["grasp_point"][2])
+    assert meta_rel["approach_guard"] is False and ad._approach_guard_released is True
+    assert prev_z - z_rel <= slew + 1e-3, f"release drop {prev_z - z_rel:.5f} > {slew}"
+    assert abs((prev_z - z_rel) - slew) <= 1e-3
+
+
+def test_SM1_target_smoothing_delta_limit_hold_close_and_trim_order():
+    rn = {
+        "target_smooth_alpha": 0.70,
+        "max_arm_target_delta_rad": 0.04,
+        "trim_ki": 4.5,
+        "trim_max_rad": 0.10,
+        "trim_deadzone_rad": 0.002,
+        "approach_guard_z_m": 0.0,
+        "close_hold_q_rad": 0.16,
+    }
+    _, _, _, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=[0.0, 0.0, 0.0, -1.0, -1.0])
+    dt = core.dt
+
+    # Tick 0: policy commands negative roll (-0.15 rad from 0.0); smoothed & capped to -0.04 rad
+    q_cmd0, q_tgt0, _, _, meta0 = ad.step(0.0, q_ready, AG_CUBE, 0.0)
+    assert np.allclose(q_cmd0[:5], q_tgt0[:5], atol=1e-12)
+    assert float(np.max(np.abs(q_tgt0[:5] - q_ready[:5]))) <= 0.04 + 1e-12
+
+    # Tick 1: large 1-tick policy jump (> 0.15 rad) by shifting q_meas roll + positive roll action
+    q_jump = q_ready.copy()
+    q_jump[ROLL_INDEX] = 0.15
+    policy.set_action([0.0, 0.0, 0.0, 1.0, -1.0])
+    q_raw1, _ = core.mapper(np.array([0.0, 0.0, 0.0, 1.0, -1.0]), q_jump)
+    assert abs(float(q_raw1[ROLL_INDEX]) - float(q_tgt0[ROLL_INDEX])) > 0.15
+    q_cmd1, q_tgt1, _, _, meta1 = ad.step(dt, q_jump, AG_CUBE, 0.0)
+    assert float(np.max(np.abs(q_tgt1[:5] - q_tgt0[:5]))) <= 0.04 + 1e-12
+    # q_trim is added after smoothing/clamping
+    assert np.any(np.abs(meta1["q_trim"][:5]) > 0.0)
+    assert np.allclose(q_cmd1[:5], q_tgt1[:5] + meta1["q_trim"][:5], atol=1e-12)
+
+    # Tick 2: hold_close bypasses smoothing and updates _q_target_smooth_prev
+    q_hold = q_ready.copy()
+    q_hold[ROLL_INDEX] = 0.35  # > 0.15 rad jump from q_tgt1[ROLL_INDEX]
+    q_hold[GRIPPER_INDEX] = 0.45  # > close_hold_q_rad 0.16
+    policy.set_action([0.0, 0.0, 0.0, 1.0, 1.0])
+    q_cmd2, q_tgt2, _, _, meta2 = ad.step(2 * dt, q_hold, AG_CUBE, 0.0)
+    assert meta2["hold_close"] is True
+    assert abs(float(q_tgt2[ROLL_INDEX]) - float(q_tgt1[ROLL_INDEX])) > 0.15
+    assert np.allclose(q_tgt2[:5], q_hold[:5], atol=1e-12)
+    assert np.allclose(ad._q_target_smooth_prev, q_hold[:5], atol=1e-12)
+    assert np.allclose(q_cmd2[:5], q_tgt2[:5] + meta2["q_trim"][:5], atol=1e-12)
+
+
+def test_TJ1_trim_max_by_joint_shoulder_lift_vs_elbow_flex():
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "trim_ki": 4.5,
+        "trim_max_rad": 0.10,
+        "trim_max_by_joint": {"shoulder_lift": 0.14},
+        "trim_deadzone_rad": 0.002,
+        "approach_guard_z_m": 0.0,
+    }
+    _, _, _, _, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=[0.0, 0.0, 1.0, 0.0, -1.0])
+    dt = core.dt
+    lift_idx = JOINT_NAMES.index("shoulder_lift")
+    elbow_idx = JOINT_NAMES.index("elbow_flex")
+
+    for i in range(200):
+        _, _, _, _, meta = ad.step(i * dt, q_ready, AG_CUBE, 0.0)
+
+    assert math.isclose(abs(float(meta["q_trim"][lift_idx])), 0.14, abs_tol=1e-12), meta["q_trim"]
+    assert math.isclose(abs(float(meta["q_trim"][elbow_idx])), 0.10, abs_tol=1e-12), meta["q_trim"]
+
+
+def test_RO1_grasp_roll_offset_ready_and_virtual_obs():
+    cfg = yaml.safe_load(RUN_CFG_PATH.read_text(encoding="utf-8"))
+    rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
+    _, _, kin, _, _, _, _ = make_env_objects()
+
+    for off in (1.5708, -1.5708):
+        rn_off = {
+            **rcfg["runner"],
+            **BASELINE_SMOOTH_OFF,
+            "grasp_roll_offset_rad": off,
+            "trim_ki": 0.0,
+            "approach_guard_z_m": 0.0,
+            "close_hold_q_rad": None,
+        }
+        q_ready_off = runner_ready_pose(cfg, kin, rn_off)
+        assert abs(float(q_ready_off[ROLL_INDEX]) - off) < 1e-4
+        gp_ready = kin.fk(q_ready_off)["grasp_point"]
+        assert float(np.linalg.norm(gp_ready - np.asarray(cfg["robot"]["ready_tcp_xyz"]))) < 2e-3
+
+        obs_raw = PolicyCore(cfg, kin, FakePolicy()).observe(q_ready_off, AG_CUBE, 0.0)
+        q_same_arm = q_ready_off.copy()
+        q_same_arm[ROLL_INDEX] = 0.0
+        obs_same = PolicyCore(cfg, kin, FakePolicy()).observe(q_same_arm, AG_CUBE, 0.0)
+
+        core_off = PolicyCore(cfg, kin, FakePolicy(action=[0.0, 0.0, 0.0, 0.0, -1.0]))
+        ad_off = RealRunnerAdapter(core_off, kin, q_ready_off, rn_off)
+
+        seen_obs = []
+        core_off.model.set_fn(lambda o: (seen_obs.append(np.array(o, copy=True)), np.array([0.0, 0.0, 0.0, 0.0, -1.0]))[1])
+        _, q_tgt_off, _, info_off, _ = ad_off.step(0.0, q_ready_off, AG_CUBE, 0.0)
+
+        assert abs(float(seen_obs[0][ROLL_INDEX])) < 1e-4, f"virtual roll obs={seen_obs[0][ROLL_INDEX]}"
+        assert abs(float(info_off["obs"][ROLL_INDEX])) < 1e-4
+        assert np.allclose(seen_obs[0][9:11], -obs_raw[9:11], atol=1e-4)
+        assert np.allclose(seen_obs[0][9:11], obs_same[9:11], atol=1e-4)
+        assert np.allclose(info_off["grasp_point"], gp_ready, atol=1e-9)
+        assert abs(float(q_tgt_off[ROLL_INDEX]) - off) < 1e-4
+
+
+def test_RO2_grasp_roll_window_around_offset():
+    cfg = yaml.safe_load(RUN_CFG_PATH.read_text(encoding="utf-8"))
+    rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
+    win = float(rcfg["runner"]["grasp_roll_window_rad"])
+
+    for off in (1.5708, -1.5708):
+        rn = {
+            **rcfg["runner"],
+            **GR_ON,
+            "grasp_roll_offset_rad": off,
+            "grasp_roll_window_rad": win,
+            "trim_ki": 2.0,
+            "trim_max_rad": 0.12,
+            "trim_deadzone_rad": 0.0,
+        }
+        c = cfg["control"]
+        kin = ArmKinematics(
+            DEFAULT_MODEL,
+            iterations=c["ik_iterations"],
+            damping=c["ik_damping"],
+            orientation_weight=c["ik_orientation_weight"],
+        )
+        policy = FakePolicy(action=[0.0, 0.0, 0.0, 0.0, 1.0])
+        core = PolicyCore(cfg, kin, policy)
+        q_ready_off = runner_ready_pose(cfg, kin, rn)
+        ad = RealRunnerAdapter(core, kin, q_ready_off, rn)
+
+        q = _q_with_grip(q_ready_off, 0.172)
+        for i in range(10):
+            _, _, _, _, meta = ad.step(i * core.dt, q, AG_CUBE, 0.0)
+        assert meta["grasp_obs_remap"] is True and meta["grasp_roll_clamp"] is True
+        ref = ad.grasp_roll_ref
+        assert ref is not None and abs(ref - off) < 1e-4
+        assert -2.74 <= ref - win and ref + win <= 2.84
+
+        # Negative and positive edge clamping stay within [ref - win, ref + win] and [-2.74, +2.84]
+        policy.set_action([0.0, 0.0, 0.0, -1.0, 1.0])
+        q_neg = q.copy()
+        q_neg[ROLL_INDEX] = ref - 0.70
+        for i in range(10, 30):
+            q_cmd, q_tgt, _, _, _ = ad.step(i * core.dt, q_neg, AG_CUBE, 0.0)
+            assert ref - win - 1e-9 <= q_tgt[ROLL_INDEX] <= ref + win + 1e-9
+            assert -2.74 <= q_cmd[ROLL_INDEX] <= 2.84
+
+        policy.set_action([0.0, 0.0, 0.0, 1.0, 1.0])
+        q_pos = q.copy()
+        q_pos[ROLL_INDEX] = ref + 0.70
+        for i in range(30, 50):
+            q_cmd, q_tgt, _, _, _ = ad.step(i * core.dt, q_pos, AG_CUBE, 0.0)
+            assert ref - win - 1e-9 <= q_tgt[ROLL_INDEX] <= ref + win + 1e-9
+            assert -2.74 <= q_cmd[ROLL_INDEX] <= 2.84
+
+
+# ---------------------------------------------------------------------- Place/Release Fixes (FZ2, OH1, ES1, OB1)
+def test_OB1_new_place_release_keys_default_off_backward_compat():
+    cfg = yaml.safe_load(RUN_CFG_PATH.read_text(encoding="utf-8"))
+    rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
+    rn_real = dict(rcfg["runner"])
+    assert rn_real["joint_limit_margin_rad"] == 0.002
+    assert rn_real["grasp_roll_offset_rad"] == 0.0
+    assert rn_real["floor_anti_windup_goal_z_m"] == 0.007
+    assert rn_real["open_hold_q_rad"] == 0.40
+    assert rn_real["open_hold_max_s"] == 0.85
+    assert rn_real["open_hold_goal_r_m"] == 0.035
+    assert rn_real["open_hold_max_z_m"] == 0.016
+    assert rn_real["release_open_thresh"] == -0.15
+    assert rn_real["release_latch_enabled"] is True
+    assert rn_real["release_settle_s"] == 0.15
+    assert rn_real["estimator_resight_guard"] is True
+
+    legacy_rn = {
+        k: v for k, v in rn_real.items()
+        if k not in (
+            "floor_anti_windup_goal_z_m",
+            "open_hold_q_rad",
+            "open_hold_max_s",
+            "open_hold_goal_r_m",
+            "open_hold_max_z_m",
+            "release_open_thresh",
+            "release_latch_enabled",
+            "release_settle_s",
+            "estimator_resight_guard",
+        )
+    }
+    c = cfg["control"]
+    kin = ArmKinematics(
+        DEFAULT_MODEL,
+        iterations=c["ik_iterations"],
+        damping=c["ik_damping"],
+        orientation_weight=c["ik_orientation_weight"],
+    )
+    core = PolicyCore(cfg, kin, FakePolicy())
+    ad_legacy = RealRunnerAdapter(core, kin, ready_pose(cfg, kin), legacy_rn)
+    assert ad_legacy.floor_anti_windup_goal_z_m is None
+    assert ad_legacy.open_hold_q is None
+    assert ad_legacy.release_latch_enabled is False
+    assert ad_legacy.estimator_resight_guard is False
+    _, _, _, _, meta = ad_legacy.step(0.0, ready_pose(cfg, kin), AG_CUBE, 0.0)
+    assert meta["hold_open"] is False and meta["release_latched"] is False
+
+
+def _solve_pose(kin: ArmKinematics, q_seed: np.ndarray, xyz) -> np.ndarray:
+    q_cur = q_seed.copy()
+    for _ in range(3):
+        q_cur, err = kin.solve(q_cur, xyz)
+    assert err < 1e-3, f"IK failed for {xyz}: err={err}"
+    return q_cur
+
+
+def test_FZ2_goal_gated_floor_anti_windup():
+    rn_base = {
+        **BASELINE_SMOOTH_OFF,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "open_hold_q_rad": None,
+        "release_latch_enabled": False,
+        "floor_anti_windup_z_m": 0.012,
+        "floor_anti_windup_goal_z_m": 0.007,
+        "trim_ki": 4.5,
+        "trim_deadzone_rad": 0.0,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(
+        rn_overrides=rn_base, action=[0.0, 0.0, -1.0, 0.0, 1.0],
+    )
+    dt = core.dt
+
+    # 1) Off-goal (0.30, 0.0) at gp_z=0.010 even with grasped_est=True -> blocked at 0.012
+    q_off = _solve_pose(kin, q_ready, [0.30, 0.0, 0.010])
+    assert 0.007 < kin.fk(q_off)["grasp_point"][2] <= 0.012
+    q_off[GRIPPER_INDEX] = 0.10
+    c_off = np.array([0.30, 0.0])
+    for i in range(6):
+        _, _, _, info, meta = ad.step(i * dt, q_off, c_off, 0.0)
+    assert bool(info["grasped_est"]) is True
+    assert np.allclose(meta["q_trim"], 0.0, atol=1e-12)
+
+    # 2) At goal (0.39, 0.0) at gp_z=0.010 while NOT grasped (open grip=0.50) -> still blocked at 0.012
+    ad.reset()
+    policy.set_action([0.0, 0.0, -1.0, 0.0, -1.0])
+    q_goal_open = _solve_pose(kin, q_ready, [0.39, 0.0, 0.010])
+    assert 0.007 < kin.fk(q_goal_open)["grasp_point"][2] <= 0.012
+    q_goal_open[GRIPPER_INDEX] = 0.50
+    c_goal = np.array([0.39, 0.0])
+    for i in range(6):
+        _, _, _, info, meta = ad.step(i * dt, q_goal_open, c_goal, 0.0)
+    assert bool(info["grasped_est"]) is False
+    assert np.allclose(meta["q_trim"], 0.0, atol=1e-12)
+
+    # 3) At goal (0.39, 0.0) at gp_z=0.010 while grasped_est=True -> relaxes floor to 0.007, trim accumulates!
+    ad.reset()
+    policy.set_action([0.0, 0.0, -1.0, 0.0, 1.0])
+    q_goal_gr = q_goal_open.copy()
+    q_goal_gr[GRIPPER_INDEX] = 0.10
+    for i in range(6):
+        _, _, _, info, meta = ad.step(i * dt, q_goal_gr, c_goal, 0.0)
+    assert bool(info["grasped_est"]) is True
+    assert float(np.max(np.abs(meta["q_trim"]))) > 1e-3, f"expected downward trim at goal z=0.010, got {meta['q_trim']}"
+
+
+def test_OH1_goal_gated_open_hold_and_release_latch():
+    rn_oh = {
+        **BASELINE_SMOOTH_OFF,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_ki": 0.0,
+        "grasp_obs_remap_enabled": True,
+        "grasp_obs_stall_s": 0.10,
+        "grasp_obs_recenter_enabled": True,
+        "open_hold_q_rad": 0.40,
+        "open_hold_max_s": 0.85,
+        "open_hold_goal_r_m": 0.035,
+        "open_hold_max_z_m": 0.016,
+        "release_open_thresh": -0.15,
+        "release_latch_enabled": True,
+        "release_settle_s": 0.15,
+        "estimator_resight_guard": True,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(
+        rn_overrides=rn_oh, action=[0.0, 0.0, 0.0, 0.0, 1.0],
+    )
+    dt = core.dt
+
+    # Establish grasp off-goal (0.30, 0.0, 0.035) and check mid-air/off-goal open does NOT trigger open_hold/latch
+    q_air = _solve_pose(kin, q_ready, [0.30, 0.0, 0.035])
+    q_air[GRIPPER_INDEX] = 0.172
+    c_off = np.array([0.30, 0.0])
+    t = 0.0
+    for _ in range(5):
+        _, _, _, _, meta = ad.step(t, q_air, c_off, 0.0)
+        t += dt
+    assert meta["grasp_obs_remap"] is True
+    policy.set_action([0.0, 0.0, -1.0, 0.0, -1.0])
+    _, _, _, _, meta_mid = ad.step(t, q_air, c_off, 0.0)
+    assert meta_mid["hold_open"] is False and meta_mid["release_latched"] is False
+
+    # Move into release zone at goal (0.39, 0.0, 0.012), re-establish grasp
+    ad.reset()
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    q_goal = _solve_pose(kin, q_ready, [0.39, 0.0, 0.012])
+    q_goal[GRIPPER_INDEX] = 0.172
+    c_goal = np.array([0.39, 0.0])
+    t = 0.0
+    for _ in range(5):
+        _, _, _, _, meta = ad.step(t, q_goal, c_goal, 0.0)
+        t += dt
+    assert meta["grasp_obs_remap"] is True and ad.grasp_obs_active is True
+
+    # Trigger intentional release (dx=+1.0, dz=+1.0, a_grip=-0.5 <= -0.15)
+    policy.set_action([1.0, 0.0, 1.0, 0.0, -0.5])
+    _, q_tgt, act, _, meta = ad.step(t, q_goal, c_goal, 0.0)
+    t += dt
+    assert meta["hold_open"] is True and meta["release_latched"] is True
+    assert meta["grasp_obs_remap"] is False and meta["grasp_obs_recenter"] is False
+    assert np.allclose(q_tgt[:5], q_goal[:5], atol=1e-12)
+    assert abs(float(q_tgt[GRIPPER_INDEX]) - core.mapper.g_open) < 1e-12
+    assert core.grip_closed_cmd is False
+
+    # Policy flickers a_grip back positive (+0.8): latch forces a_grip=-1.0 & keeps arm held while q_grip=0.25 < 0.40
+    policy.set_action([1.0, 0.0, 1.0, 0.0, 0.8])
+    q_opening = q_goal.copy()
+    q_opening[GRIPPER_INDEX] = 0.25
+    _, q_tgt2, act2, _, meta2 = ad.step(t, q_opening, c_goal, 0.0)
+    t += dt
+    assert meta2["hold_open"] is True and meta2["release_latched"] is True
+    assert act2[4] == -1.0 and core.grip_closed_cmd is False
+    assert np.allclose(q_tgt2[:5], q_goal[:5], atol=1e-12)
+
+    # Jaw clears >= 0.40 -> hold_open drops immediately, release_latched clears after release_settle_s (0.15s)
+    q_cleared = q_goal.copy()
+    q_cleared[GRIPPER_INDEX] = 0.42
+    _, _, _, _, meta3 = ad.step(t, q_cleared, c_goal, 0.0)
+    assert meta3["hold_open"] is False and meta3["release_latched"] is True
+    for k in range(3):
+        t += dt
+        _, _, _, _, meta_s = ad.step(t, q_cleared, c_goal, 0.0)
+    assert meta_s["release_latched"] is False
+
+    # Timeout path: verify open_hold_max_s (0.85s) terminates hold_open & release_latched even if jaw stalls at 0.25
+    ad.reset()
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    t = 0.0
+    for _ in range(5):
+        ad.step(t, q_goal, c_goal, 0.0)
+        t += dt
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -0.5])
+    saw_hold = False
+    for _ in range(25):
+        _, _, _, _, mt = ad.step(t, q_goal, c_goal, 0.0)
+        if mt["hold_open"]:
+            saw_hold = True
+        t += dt
+    assert saw_hold and mt["hold_open"] is False and mt["release_latched"] is False
+    ad.reset()
+    assert ad.open_hold_t0 is None and ad.release_latched is False and ad._was_grasped_for_open is False
+
+
+def test_ES1_estimator_resight_guard_suppresses_during_opening():
+    rn_es = {
+        **BASELINE_SMOOTH_OFF,
+        "freeze_vision_dist_m": 0.0,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_ki": 0.0,
+        "open_hold_q_rad": 0.40,
+        "open_hold_max_s": 0.85,
+        "open_hold_goal_r_m": 0.035,
+        "open_hold_max_z_m": 0.016,
+        "release_open_thresh": -0.15,
+        "release_latch_enabled": True,
+        "release_settle_s": 0.15,
+        "estimator_resight_guard": True,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(
+        rn_overrides=rn_es, action=[0.0, 0.0, 0.0, 0.0, 1.0],
+    )
+    dt = core.dt
+    q_goal = _solve_pose(kin, q_ready, [0.39, 0.0, 0.012])
+    q_goal[GRIPPER_INDEX] = 0.172
+    c_goal = np.array([0.39, 0.0])
+
+    t = 0.0
+    for _ in range(3):
+        _, _, _, info_g, _ = ad.step(t, q_goal, c_goal, 0.0)
+        t += dt
+    est_before = np.asarray(info_g["cube_est"][:2], dtype=float).copy()
+
+    # Initiate release at goal
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -0.5])
+    _, _, _, _, meta = ad.step(t, q_goal, None, None)
+    assert meta["release_latched"] is True
+    t += dt
+
+    # Partial-jaw noisy detection while q_grip=0.22 < 0.40 must be suppressed
+    q_opening = q_goal.copy()
+    q_opening[GRIPPER_INDEX] = 0.22
+    noisy_det = est_before + np.array([-0.010, 0.008])
+    for _ in range(3):
+        _, _, _, info_sup, meta_sup = ad.step(t, q_opening, noisy_det, 0.2)
+        assert meta_sup["release_latched"] is True
+        assert np.allclose(info_sup["cube_est"][:2], est_before, atol=1e-4)
+        t += dt
+
+    # Once jaw clears >= 0.40 and settle finishes, fresh detections update cube_est normally
+    q_cleared = q_goal.copy()
+    q_cleared[GRIPPER_INDEX] = 0.45
+    for _ in range(5):
+        _, _, _, info_after, meta_after = ad.step(t, q_cleared, noisy_det, 0.2)
+        t += dt
+    assert meta_after["release_latched"] is False
+    assert np.linalg.norm(np.asarray(info_after["cube_est"][:2]) - noisy_det) < 1e-6
+
+
 if __name__ == "__main__":
+    import traceback
     failed = 0
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
@@ -1203,4 +1724,5 @@ if __name__ == "__main__":
             except Exception as exc:
                 failed += 1
                 print(f"FAIL {name}: {exc}")
+                traceback.print_exc()
     sys.exit(1 if failed else 0)
