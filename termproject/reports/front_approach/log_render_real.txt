@@ -1,0 +1,2 @@
+render -> reports/front_approach/g1_real_x300_y+0_yaw30.png
+render -> reports/front_approach/g1_real_x300_y+60_yaw45.png

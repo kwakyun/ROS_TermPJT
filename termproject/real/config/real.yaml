@@ -31,6 +31,9 @@ detector:
 
 runner:
   run: A_sym_horiz_p90               # runs/<run>/policy_<which>.zip (+90° 가로 파지 전용 정책)
+  # 앞 접근 후보 A_front_v1_r1(final) 으로는 아직 바꾸지 않는다 (W5, 2026-12-08). 러너 경로(아래 by_approach.front_tilt 블록)
+  #   ideal 10/10, ideal_boundary 26/27, occ_real 10/10 는 통과했지만 서보 불감대 joint_db_day2 가 0/10 (관문 ≥ 7/10, p90 7/10).
+  #   전환 조건: (1) 불감대 관문 통과 정책/러너 (2) 실습 공중·무큐브·단일 파지 단계 통과(docs/25). 실습 A/B 는 --run A_front_v1_r1 로 연다.
   which: final                       # 200k PPO 최종 체크포인트 (official 9/10, extra 93/100, 전체 102/110 = 92.7%; best 는 t=0 BC 동점)
   rate_hz: 20.0                      # 시뮬레이션 제어 주기와 반드시 같게
   cube_timeout_s: 0.25               # 이보다 오래된 검출은 '검출 실패'로 처리
@@ -43,6 +46,9 @@ runner:
   gripper_open_boost_rad: 0.06       # 2회차(12/07) R1-B#1: 열림 ~40 mm(한쪽 여유 7.5 mm)에서 닫힘 중 x 10.7 mm 어긋나 큐브를 밀어냄 → F.4 규칙으로 0.06 (목표 ≥48 mm)
   # Plan A 실물 추종·가림·파지 보정 + P0 보정 (2일차 현장 튜닝 가능)
   trim_ki: 4.5                       # 팔 관절(0..4) 기대 이동 부족분(shortfall) 적분 보상 게인 (0이면 비활성). 2회차(12/07) R0-2: elbow·lift 음방향 불감대 0.03~0.04 rad → F.4 에 따라 3.0→4.5
+  # W6(12/08) trim 정리: 불감대 보상 소유자는 trim 하나로 둔다. Jetson deadband_comp(joints.yaml) 는 off 유지.
+  #   시뮬 p90 joint_db_day2: trim 4.5 = 7/10, trim 끔 + Jetson 보상 = 2~3/10, 둘 다 켬(100 Hz) = 7/10 (이득 없음, 이중 보상).
+  #   Jetson 보상을 켜는 실습 단계(docs/25 6-2)에서만 이 값을 0 으로 둔다. agent/plan24/results/W6.md trim_decision
   trim_max_rad: 0.10                 # 적분 보상 기본 안전 상한 [rad]. 12/07: 0.14 → 0.06 은 x 오버슈트를 못 줄이고 하강만 0.7 s 지연 → 접근 가드와 함께 0.10
   trim_max_by_joint:                 # 관절별 적분 보상 상한 [rad] (shoulder_lift 는 하중 정적 오차 0.43 rad 보완을 위해 상향)
     shoulder_lift: 0.14
@@ -56,6 +62,11 @@ runner:
   approach_guard_z_slew_m: 0.012     # 접근 가드 활성/해제 시 제어점 z 1-틱 변화 상한 [m] (0.28 rad/tick 급변 완화)
   target_smooth_alpha: 0.70          # 팔 목표(0..4) 지수 평활 계수 (1.0 이면 평활 없음)
   max_arm_target_delta_rad: 0.04     # 팔 목표(0..4) 1-틱 최대 변화량 [rad] (0 이면 제한 없음)
+  # 팔 목표 1-틱 변화량 제한 방식: per_joint(관절별 clip) | uniform(관절 0..3 같은 비율 축소, 4 는 개별) | auto.
+  # auto = 정책 run_config 의 control.joint_rate_limit 을 따른다(시뮬 학습 제어기와 단일 계약).
+  # 현재 run(A_sym_horiz_p90)은 키가 없어 per_joint 로 해석 → 기존 동작과 동일. 근거: docs/24 §2.5
+  # (관절별 clip 은 shoulder_lift 만 한계에 걸릴 때 경로를 휘게 해 10 Hz 떨림을 만든다).
+  arm_rate_limit_mode: auto
   grasp_roll_offset_rad: 0.0         # 가상 roll 오프셋 [rad] (A_sym_horiz_p90 은 ready_wrist_roll_rad: 1.5708 네이티브라 0.0 유지; 0° 정책 전환 시에만 ±1.5708 사용)
   freeze_vision_dist_m: 0.045        # 그리퍼가 큐브 이 거리 이내 접근 시 부분 가림 전 검출값 고정 (0이면 비활성)
   freeze_vision_max_z_m: 0.075       # approach_guard_z_m(0.055) 위에서도 접근 중 가림 편향 전 비전 고정이 동작하도록 0.075 적용 (재상승 시 자동 해제)
@@ -92,3 +103,25 @@ runner:
   max_retries: 3                     # 에피소드당 최대 복구 재시도 횟수
   time_limit_s: 30.0
   log_dir: logs/real
+  # ── 접근 방식별 보정 묶음 (docs/24 Phase 4, W5) ─────────────────────────────────────────────
+  # 정책 run_config 의 control.approach 가 블록을 고른다(policy_runner.select_runner_cfg, sim_faults 동일 경로).
+  # 위의 값은 수직(down) 정책용이고, front_tilt 정책이면 아래 키가 덮어쓴다. runner.run 만 바꾸면 따라온다.
+  by_approach:
+    front_tilt:
+      # 닫는 동안 팔 정지 = 정책 학습 계약(run_config control.close_hold: q_thr 0.04, max 1.3 s, stall 0.25 s, min 0.30 s).
+      # 러너 경로에서는 이 어댑터가 유일한 적용자(env close_hold 는 env.step 경로에만 있음 → 이중 적용 없음).
+      # 실물 파지 q≈0.17 은 q_thr 아래로 안 내려가므로 stall 0.25 s 조건으로 풀린다(빈 닫힘은 q_thr 로 즉시 해제).
+      close_hold_q_rad: contract
+      # 수직 접근 전용 보정 — 앞 접근에서는 근거가 없다(W5 측정은 docs/../W5.md min_compensation_set).
+      approach_guard_z_m: 0.0            # 손끝이 큐브 위를 지나며 밀던 수직 접근 문제용. 앞 접근은 큐브 높이에서 수평 직선 접근 → 가드가 접근 자체를 막음
+      grasp_roll_offset_rad: 0.0         # roll 은 front IK 계약이 정함(프록시 금지, runner_ready_pose 가 거부)
+      grasp_roll_window_rad: 0.0         # dyaw 무시(front_phi_max_deg 0) → 블라인드 roll 누적 없음
+      grasp_obs_recenter_enabled: false  # 잡힘 재매핑 중 관측 xy 0 처리 — 앞 접근 joint_db 반사실에서 효과 0 (W5 recenter1)
+      # grasp_jaw_contact_offset_m 은 위 값(-0.0055) 유지: 그리퍼 좌표계(닫힘축 = site Z) 기하라 접근 방식과 무관하고,
+      # 앞 접근에서도 닫힘축이 수평(φ=0)이다. 0 으로 끄면 occ_real 9/10 → 4/10 (W5 block1/block2).
+      target_smooth_alpha: 1.0           # W1b: uniform 정책에 해로움(ideal·boundary 하락)
+      max_arm_target_delta_rad: 0.0
+      # 복구: 앞 접근 파지 순서(W2 1-4 ⑤) — 열기 → 접근축 뒤로 40 mm·위로 20 mm → 사전자세(ready, pitch 30°) → 재검출 → 재접근 1회
+      retreat_back_m: 0.04
+      retreat_up_m: 0.02
+      max_retries: 1

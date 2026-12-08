@@ -1,0 +1,13 @@
+variant,seed,start_x,start_y,start_yaw_deg,start_yaw_fold_deg,success,end_reason,drops,sim_time_s,final_margin_mm,events,rule_fired,close_hold_steps
+per_joint 기준,9,0.32221,-0.02558,37.13333,37.13333,True,success,0,13.65,3.4,5.7:grasped;6.75:lifted;10.85:placed;11.7:released;13.65:success,,25
+per_joint 기준,1034,0.32882,-0.04067,-152.0726,27.9274,True,success,0,13.65,11.9,6.15:grasped;6.85:lifted;10.8:placed;11.7:released;13.65:success,,20
+(b) yaw0 관측(잡힘 전체),9,0.32221,-0.02558,37.13333,37.13333,False,timeout_carrying,0,30.0,-5.94,5.7:grasped;25.55:lifted,,25
+(b) yaw0 관측(잡힘 전체),1034,0.32882,-0.04067,-152.0726,27.9274,True,success,0,13.75,5.31,6.15:grasped;7.0:lifted;10.95:placed;11.8:released;13.75:success,,20
+(b') yaw0 관측(gp_z>25mm 공중만),9,0.32221,-0.02558,37.13333,37.13333,True,success,0,13.6,3.5,5.7:grasped;6.75:lifted;10.8:placed;11.65:released;13.6:success,,25
+(b') yaw0 관측(gp_z>25mm 공중만),1034,0.32882,-0.04067,-152.0726,27.9274,True,success,0,13.5,4.8,6.15:grasped;6.85:lifted;10.75:placed;11.55:released;13.5:success,,20
+(c) uniform,9,0.32221,-0.02558,37.13333,37.13333,True,success,0,13.65,3.4,5.7:grasped;6.75:lifted;10.85:placed;11.7:released;13.65:success,,25
+(c) uniform,1034,0.32882,-0.04067,-152.0726,27.9274,True,success,0,13.65,11.9,6.15:grasped;6.85:lifted;10.8:placed;11.7:released;13.65:success,,20
+(b)+(c),9,0.32221,-0.02558,37.13333,37.13333,False,timeout_carrying,0,30.0,2.61,5.7:grasped;26.3:lifted,,25
+(b)+(c),1034,0.32882,-0.04067,-152.0726,27.9274,True,success,0,13.75,5.31,6.15:grasped;7.0:lifted;10.95:placed;11.8:released;13.75:success,,20
+(d) roll 상한 +0.8 rad [진단],9,0.32221,-0.02558,37.13333,37.13333,True,success,0,13.65,3.13,5.7:grasped;6.75:lifted;10.85:placed;11.7:released;13.65:success,,25
+(d) roll 상한 +0.8 rad [진단],1034,0.32882,-0.04067,-152.0726,27.9274,True,success,0,13.8,11.92,6.15:grasped;6.85:lifted;11.0:placed;11.85:released;13.8:success,,20

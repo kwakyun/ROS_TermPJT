@@ -1,0 +1,58 @@
+label,suite,seed,start,success,end_reason,first_grasp,drops,push_mm,time_s,carry_est_s,adz_rev_carry,max_dtgt_arm
+A_sym_horiz_p90:final,ideal,0,,True,success,True,0,1.44,10.0,3.9,6.41,0.04
+A_sym_horiz_p90:final,ideal,1,,True,success,True,0,2.02,10.7,5.05,4.36,0.04
+A_sym_horiz_p90:final,ideal,2,,True,success,True,0,1.27,10.45,5.25,7.24,0.04
+A_sym_horiz_p90:final,ideal,3,,True,success,True,0,1.58,10.4,5.75,6.43,0.04
+A_sym_horiz_p90:final,ideal,4,,False,outside_goal,True,0,2.19,,4.7,7.02,0.04
+A_sym_horiz_p90:final,ideal,5,,False,timeout_not_released,True,0,1.22,,22.9,10.0,0.04
+A_sym_horiz_p90:final,ideal,6,,True,success,True,0,2.17,9.95,4.65,3.01,0.0349
+A_sym_horiz_p90:final,ideal,7,,True,success,True,0,2.77,10.25,4.25,7.53,0.04
+A_sym_horiz_p90:final,ideal,8,,True,success,True,0,1.57,10.85,5.15,6.99,0.04
+A_sym_horiz_p90:final,ideal,9,,False,outside_goal,True,0,2.08,,5.45,7.16,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, -0.06, 0.0)",False,outside_goal,True,1,4.52,,9.25,6.7,1.1658
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,1.09,10.65,5.7,5.61,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,outside_goal,True,1,4.2,,7.8,8.85,1.1777
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,3.4,13.9,7.2,6.67,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,1.63,10.25,5.8,6.38,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,2.47,10.5,6.15,3.9,0.0348
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, 0.06, 0.0)",False,outside_goal,True,0,3.94,,7.25,7.17,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,1.52,10.55,5.8,6.38,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,1.23,11.35,6.25,4.32,0.0392
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, -0.06, 0.0)",False,outside_goal,True,0,2.68,,5.05,6.14,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, -0.06, 0.3927)",False,outside_goal,True,0,0.5,,4.6,4.13,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, -0.06, 0.7854)",True,success,True,0,4.56,16.1,7.4,6.35,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,1.97,10.05,4.5,7.33,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,1.84,10.15,4.25,5.65,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.34,9.9,4.75,4.0,0.0346
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,2.06,,8.55,6.32,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, 0.06, 0.3927)",False,outside_goal,True,0,1.29,,7.15,7.97,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.3, 0.06, 0.7854)",False,outside_goal,True,0,1.85,,6.4,3.12,1.1759
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, -0.06, 0.0)",False,timeout_not_released,True,1,3.39,,17.35,6.46,1.1797
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, -0.06, 0.3927)",False,outside_goal,True,0,2.02,,4.95,7.07,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, -0.06, 0.7854)",True,success,True,0,3.24,11.6,5.05,6.14,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,2.5,9.95,3.2,6.25,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,3.12,10.1,3.2,6.25,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,4.21,10.0,3.3,4.24,0.0337
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, 0.06, 0.0)",False,timeout_carrying,True,0,4.0,,5.75,6.43,0.04
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, 0.06, 0.3927)",False,timeout_not_released,True,0,1.68,,13.1,8.4,1.176
+A_sym_horiz_p90:final,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,3.48,11.1,4.3,6.28,0.035
+A_sym_horiz_p90:final,occ_real,0,,False,dropped,True,1,1.0,,5.35,3.55,1.1762
+A_sym_horiz_p90:final,occ_real,1,,True,success,True,0,1.9,16.95,8.05,5.09,0.04
+A_sym_horiz_p90:final,occ_real,2,,False,timeout_not_released,True,0,1.15,,15.45,7.44,0.04
+A_sym_horiz_p90:final,occ_real,3,,True,success,True,0,1.47,24.1,7.95,5.66,0.0379
+A_sym_horiz_p90:final,occ_real,4,,True,success,True,0,2.5,15.05,5.35,5.42,0.0393
+A_sym_horiz_p90:final,occ_real,5,,True,success,True,0,1.55,10.15,3.8,6.58,0.04
+A_sym_horiz_p90:final,occ_real,6,,True,success,True,0,2.52,10.1,4.7,3.4,0.0349
+A_sym_horiz_p90:final,occ_real,7,,False,dropped,True,1,2.99,,5.45,5.69,1.1763
+A_sym_horiz_p90:final,occ_real,8,,False,timeout_not_released,True,0,1.38,,13.6,9.34,0.0382
+A_sym_horiz_p90:final,occ_real,9,,True,success,True,0,2.55,23.1,12.75,6.98,0.04
+A_sym_horiz_p90:final,joint_db_day2,0,,False,timeout_carrying,True,0,3.44,,26.3,11.75,0.04
+A_sym_horiz_p90:final,joint_db_day2,1,,False,timeout_carrying,True,1,3.92,,21.95,10.3,0.04
+A_sym_horiz_p90:final,joint_db_day2,2,,False,timeout_not_released,True,2,1.2,,16.85,11.22,1.1764
+A_sym_horiz_p90:final,joint_db_day2,3,,False,outside_goal,True,2,3.34,,12.0,8.33,1.1812
+A_sym_horiz_p90:final,joint_db_day2,4,,False,outside_goal,True,0,6.02,,14.95,9.7,0.04
+A_sym_horiz_p90:final,joint_db_day2,5,,True,success,True,0,4.64,19.15,6.5,7.08,1.1764
+A_sym_horiz_p90:final,joint_db_day2,6,,False,outside_goal,True,0,1.38,,6.55,11.15,0.04
+A_sym_horiz_p90:final,joint_db_day2,7,,False,timeout_carrying,True,0,1.81,,26.55,10.13,0.04
+A_sym_horiz_p90:final,joint_db_day2,8,,True,success,True,0,1.47,25.15,14.0,11.0,0.04
+A_sym_horiz_p90:final,joint_db_day2,9,,True,success,True,0,9.13,20.3,8.9,6.4,0.04

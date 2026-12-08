@@ -1,0 +1,15 @@
+/mnt/c/WorkSpace/ROS_TermPJT/termproject/reports/jitter_fix/jitter_metrics.py:91: RuntimeWarning: Mean of empty slice
+  M = {k: float(np.nanmean([r[k] for r in rs])) for k in keys}
+run                          seed    ok               end       zosc  zosc_flat        a10    adz_rev adz_rev_db    adz_a10     f_peak      carry
+A_front_v1_r3:final             0 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             1 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             2 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             3 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             4 False         lift_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             5 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             6 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             7 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             8 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final             9 False        grasp_fail        nan        nan        nan        nan        nan        nan        nan      0.000
+A_front_v1_r3:final          MEAN  success 0/10  zosc nan  zosc_flat nan  a10 nan  adz_rev nan  adz_rev_db nan  adz_a10 nan  f_peak nan  carry 0.000
+

@@ -1,0 +1,14 @@
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  success                9.9    +6.8
+   1  (0.301,+0.054, -128.1°)  success                9.3    +4.4
+   2  (0.286,-0.024, +113.1°)  success               10.3    +5.6
+   3  (0.275,-0.032, +108.5°)  dropped               30.0    +5.0
+   4  (0.327,+0.001, +171.4°)  success                9.4    +4.5
+   5  (0.318,+0.037,   +5.5°)  success                9.8    +4.6
+   6  (0.302,-0.019,  -47.1°)  success                8.5   +11.1
+   7  (0.308,+0.048,  +99.2°)  success               10.1    +3.6
+   8  (0.290,+0.058,  -65.3°)  success               11.2    +3.8
+   9  (0.322,-0.026,  +37.1°)  success                9.9    +5.8
+official 9/10 (oneshot 9/10)  end_reasons={'success': 9, 'dropped': 1}
+extra 95/100 (95.0%, oneshot 94/100=94.0%)  end_reasons={'success': 95, 'dropped': 4, 'out_of_area': 1}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_sym_horiz_p90_uni/eval_nominal_final

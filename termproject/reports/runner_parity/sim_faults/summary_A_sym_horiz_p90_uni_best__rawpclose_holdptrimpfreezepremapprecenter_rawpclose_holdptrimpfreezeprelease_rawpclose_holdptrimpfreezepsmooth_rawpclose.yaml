@@ -1,0 +1,1047 @@
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter:
+  ideal:
+    n: 10
+    successes: 6
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.38
+    time_success_mean_s: 9.52
+    carry_est_mean_s: 6.27
+    adz_rev_carry_mean: 7.09
+    end_reasons:
+      outside_goal: 3
+      success: 6
+      timeout_carrying: 1
+    failed_seeds:
+    - - 0
+      - null
+      - outside_goal
+    - - 2
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - outside_goal
+    - - 4
+      - null
+      - timeout_carrying
+  ideal_boundary:
+    n: 27
+    successes: 20
+    first_grasp: 27
+    drops: 2
+    push_mm_mean: 2.47
+    time_success_mean_s: 10.18
+    carry_est_mean_s: 7.2
+    adz_rev_carry_mean: 7.35
+    end_reasons:
+      timeout_not_released: 3
+      timeout_carrying: 1
+      success: 20
+      outside_goal: 2
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - lift_fail
+  occ_real:
+    n: 10
+    successes: 10
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.89
+    time_success_mean_s: 13.21
+    carry_est_mean_s: 7.28
+    adz_rev_carry_mean: 6.3
+    end_reasons:
+      success: 10
+    failed_seeds: []
+  joint_db_day2:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 3.69
+    time_success_mean_s: 14.85
+    carry_est_mean_s: 18.56
+    adz_rev_carry_mean: 9.18
+    end_reasons:
+      success: 3
+      timeout_carrying: 5
+      dropped: 1
+      timeout_not_released: 1
+    failed_seeds:
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - dropped
+    - - 4
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_not_released
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release:
+  ideal:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.38
+    time_success_mean_s: 9.45
+    carry_est_mean_s: 9.1
+    adz_rev_carry_mean: 7.63
+    end_reasons:
+      timeout_not_released: 2
+      success: 3
+      outside_goal: 2
+      timeout_carrying: 3
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_not_released
+    - - 1
+      - null
+      - timeout_not_released
+    - - 4
+      - null
+      - outside_goal
+    - - 5
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - outside_goal
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - timeout_carrying
+  ideal_boundary:
+    n: 27
+    successes: 12
+    first_grasp: 27
+    drops: 2
+    push_mm_mean: 2.47
+    time_success_mean_s: 13.01
+    carry_est_mean_s: 8.0
+    adz_rev_carry_mean: 7.53
+    end_reasons:
+      outside_goal: 10
+      success: 12
+      timeout_carrying: 2
+      timeout_not_released: 2
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - lift_fail
+    - - 0
+      - - 0.33
+        - 0.0
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.3927
+      - timeout_carrying
+  occ_real:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 4
+    push_mm_mean: 2.89
+    time_success_mean_s: 15.18
+    carry_est_mean_s: 11.12
+    adz_rev_carry_mean: 6.31
+    end_reasons:
+      timeout_not_released: 2
+      lift_fail: 2
+      outside_goal: 1
+      success: 3
+      out_of_area: 1
+      timeout_carrying: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_not_released
+    - - 1
+      - null
+      - lift_fail
+    - - 2
+      - null
+      - lift_fail
+    - - 3
+      - null
+      - outside_goal
+    - - 7
+      - null
+      - timeout_not_released
+    - - 8
+      - null
+      - out_of_area
+    - - 9
+      - null
+      - timeout_carrying
+  joint_db_day2:
+    n: 10
+    successes: 2
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 3.69
+    time_success_mean_s: 21.15
+    carry_est_mean_s: 18.96
+    adz_rev_carry_mean: 9.29
+    end_reasons:
+      timeout_carrying: 4
+      dropped: 2
+      success: 2
+      timeout_not_released: 1
+      outside_goal: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - dropped
+    - - 6
+      - null
+      - timeout_not_released
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - dropped
+    - - 9
+      - null
+      - outside_goal
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth:
+  ideal:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 2.6
+    time_success_mean_s: 9.97
+    carry_est_mean_s: 4.35
+    adz_rev_carry_mean: 6.45
+    end_reasons:
+      lift_fail: 1
+      success: 8
+      outside_goal: 1
+    failed_seeds:
+    - - 0
+      - null
+      - lift_fail
+    - - 5
+      - null
+      - outside_goal
+  ideal_boundary:
+    n: 27
+    successes: 18
+    first_grasp: 27
+    drops: 1
+    push_mm_mean: 2.61
+    time_success_mean_s: 12.15
+    carry_est_mean_s: 6.96
+    adz_rev_carry_mean: 6.72
+    end_reasons:
+      success: 18
+      outside_goal: 5
+      timeout_carrying: 3
+      out_of_area: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.3927
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.0
+      - out_of_area
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.33
+        - 0.0
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.0
+      - outside_goal
+  occ_real:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 2.51
+    time_success_mean_s: 10.41
+    carry_est_mean_s: 5.93
+    adz_rev_carry_mean: 5.74
+    end_reasons:
+      success: 8
+      outside_goal: 1
+      lift_fail: 1
+    failed_seeds:
+    - - 3
+      - null
+      - outside_goal
+    - - 8
+      - null
+      - lift_fail
+  joint_db_day2:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 4
+    push_mm_mean: 2.27
+    time_success_mean_s: 12.05
+    carry_est_mean_s: 17.02
+    adz_rev_carry_mean: 10.4
+    end_reasons:
+      timeout_carrying: 4
+      dropped: 2
+      outside_goal: 1
+      success: 3
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - dropped
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - outside_goal
+    - - 6
+      - null
+      - dropped
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard:
+  ideal:
+    n: 10
+    successes: 1
+    first_grasp: 10
+    drops: 10
+    push_mm_mean: 2.51
+    time_success_mean_s: 9.45
+    carry_est_mean_s: 8.62
+    adz_rev_carry_mean: 6.3
+    end_reasons:
+      timeout_carrying: 2
+      dropped: 6
+      success: 1
+      timeout_not_released: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - dropped
+    - - 2
+      - null
+      - dropped
+    - - 3
+      - null
+      - dropped
+    - - 4
+      - null
+      - dropped
+    - - 5
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_not_released
+    - - 8
+      - null
+      - dropped
+    - - 9
+      - null
+      - dropped
+  ideal_boundary:
+    n: 27
+    successes: 10
+    first_grasp: 27
+    drops: 27
+    push_mm_mean: 2.48
+    time_success_mean_s: 13.28
+    carry_est_mean_s: 9.96
+    adz_rev_carry_mean: 7.16
+    end_reasons:
+      success: 10
+      timeout_carrying: 3
+      dropped: 11
+      outside_goal: 2
+      timeout_not_released: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.3927
+      - dropped
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.3927
+      - dropped
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.33
+        - 0.0
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.33
+        - 0.0
+        - 0.3927
+      - dropped
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.3927
+      - timeout_carrying
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.7854
+      - dropped
+  occ_real:
+    n: 10
+    successes: 9
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 2.67
+    time_success_mean_s: 10.16
+    carry_est_mean_s: 4.45
+    adz_rev_carry_mean: 5.4
+    end_reasons:
+      success: 9
+      dropped: 1
+    failed_seeds:
+    - - 8
+      - null
+      - dropped
+  joint_db_day2:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 3
+    push_mm_mean: 2.55
+    time_success_mean_s: 20.0
+    carry_est_mean_s: 17.52
+    adz_rev_carry_mean: 9.07
+    end_reasons:
+      success: 3
+      timeout_carrying: 4
+      timeout_not_released: 1
+      outside_goal: 2
+    failed_seeds:
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - timeout_carrying
+    - - 4
+      - null
+      - timeout_not_released
+    - - 6
+      - null
+      - outside_goal
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - outside_goal
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery:
+  ideal:
+    n: 10
+    successes: 6
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.38
+    time_success_mean_s: 9.52
+    carry_est_mean_s: 6.27
+    adz_rev_carry_mean: 7.09
+    end_reasons:
+      outside_goal: 3
+      success: 6
+      timeout_carrying: 1
+    failed_seeds:
+    - - 0
+      - null
+      - outside_goal
+    - - 2
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - outside_goal
+    - - 4
+      - null
+      - timeout_carrying
+  ideal_boundary:
+    n: 27
+    successes: 20
+    first_grasp: 27
+    drops: 2
+    push_mm_mean: 2.47
+    time_success_mean_s: 10.18
+    carry_est_mean_s: 7.2
+    adz_rev_carry_mean: 7.35
+    end_reasons:
+      timeout_not_released: 3
+      timeout_carrying: 1
+      success: 20
+      outside_goal: 2
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - lift_fail
+  occ_real:
+    n: 10
+    successes: 10
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.89
+    time_success_mean_s: 13.21
+    carry_est_mean_s: 7.28
+    adz_rev_carry_mean: 6.3
+    end_reasons:
+      success: 10
+    failed_seeds: []
+  joint_db_day2:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 3.69
+    time_success_mean_s: 14.85
+    carry_est_mean_s: 18.59
+    adz_rev_carry_mean: 9.4
+    end_reasons:
+      success: 3
+      timeout_carrying: 4
+      dropped: 2
+      timeout_not_released: 1
+    failed_seeds:
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - dropped
+    - - 4
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_not_released
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - dropped
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win:
+  ideal:
+    n: 10
+    successes: 6
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.38
+    time_success_mean_s: 9.52
+    carry_est_mean_s: 6.27
+    adz_rev_carry_mean: 7.09
+    end_reasons:
+      outside_goal: 3
+      success: 6
+      timeout_carrying: 1
+    failed_seeds:
+    - - 0
+      - null
+      - outside_goal
+    - - 2
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - outside_goal
+    - - 4
+      - null
+      - timeout_carrying
+  ideal_boundary:
+    n: 27
+    successes: 20
+    first_grasp: 27
+    drops: 2
+    push_mm_mean: 2.47
+    time_success_mean_s: 10.18
+    carry_est_mean_s: 7.2
+    adz_rev_carry_mean: 7.35
+    end_reasons:
+      timeout_not_released: 3
+      timeout_carrying: 1
+      success: 20
+      outside_goal: 2
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - lift_fail
+  occ_real:
+    n: 10
+    successes: 10
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.89
+    time_success_mean_s: 13.21
+    carry_est_mean_s: 7.28
+    adz_rev_carry_mean: 6.3
+    end_reasons:
+      success: 10
+    failed_seeds: []
+  joint_db_day2:
+    n: 10
+    successes: 3
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 3.69
+    time_success_mean_s: 14.85
+    carry_est_mean_s: 18.59
+    adz_rev_carry_mean: 9.4
+    end_reasons:
+      success: 3
+      timeout_carrying: 4
+      dropped: 2
+      timeout_not_released: 1
+    failed_seeds:
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - dropped
+    - - 4
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_not_released
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - dropped
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost:
+  ideal:
+    n: 10
+    successes: 9
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.54
+    time_success_mean_s: 10.06
+    carry_est_mean_s: 4.18
+    adz_rev_carry_mean: 5.71
+    end_reasons:
+      success: 9
+      outside_goal: 1
+    failed_seeds:
+    - - 3
+      - null
+      - outside_goal
+  ideal_boundary:
+    n: 27
+    successes: 20
+    first_grasp: 27
+    drops: 2
+    push_mm_mean: 3.11
+    time_success_mean_s: 11.21
+    carry_est_mean_s: 7.09
+    adz_rev_carry_mean: 7.34
+    end_reasons:
+      success: 20
+      outside_goal: 3
+      timeout_carrying: 2
+      timeout_not_released: 1
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.0
+      - lift_fail
+  occ_real:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 3.05
+    time_success_mean_s: 12.35
+    carry_est_mean_s: 7.84
+    adz_rev_carry_mean: 6.48
+    end_reasons:
+      success: 8
+      outside_goal: 2
+    failed_seeds:
+    - - 5
+      - null
+      - outside_goal
+    - - 8
+      - null
+      - outside_goal
+  joint_db_day2:
+    n: 10
+    successes: 1
+    first_grasp: 10
+    drops: 4
+    push_mm_mean: 2.51
+    time_success_mean_s: 10.9
+    carry_est_mean_s: 18.16
+    adz_rev_carry_mean: 9.7
+    end_reasons:
+      timeout_carrying: 3
+      dropped: 1
+      outside_goal: 4
+      success: 1
+      timeout_not_released: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - dropped
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - outside_goal
+    - - 5
+      - null
+      - outside_goal
+    - - 6
+      - null
+      - outside_goal
+    - - 7
+      - null
+      - timeout_not_released
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - outside_goal

@@ -1,8 +1,10 @@
 """실물 픽앤플레이스 복구 상태 머신 래퍼 (ROS 비의존 순수 파이썬 모듈).
 
 PolicyRunner / 시뮬레이션 루프에서 RealRunnerAdapter 를 감싸 빈 닫힘(empty_close)과
-팔 정지 교착(arm_stall)을 감지하고, 안전한 열기 -> 상승(z=0.08 m) -> 준비 자세 ->
+팔 정지 교착(arm_stall)을 감지하고, 안전한 열기 -> 후퇴 -> 준비 자세 ->
 큐브 재검출 대기(WAIT_DETECT) 순으로 복구한 뒤 정책 제어로 복귀한다.
+후퇴(LIFT_Z08 상태, 이름은 로그 호환으로 유지): down = 수직 상승 z=0.08 m,
+front_tilt = 접근축 뒤로 40 mm·위로 20 mm (앞 접근 파지 순서: 후퇴 -> 사전자세(ready) -> 재접근).
 """
 from __future__ import annotations
 
@@ -38,6 +40,13 @@ class RecoveryWrapper:
         self.release_hold_guard_s = float(cfg.get("release_hold_guard_s", 2.5))
         # WAIT_DETECT 타임아웃(<=0 이면 비활성). 만료 시 ready 자세 유지 + trigger/reason 표기
         self.wait_detect_timeout_s = float(cfg.get("wait_detect_timeout_s", 4.0))
+        # 후퇴 기하: 정책 run_config 의 접근 방식(core.mapper)을 따른다.
+        #   down       : 제어점 수직 상승 z = retreat_lift_z_m (기존)
+        #   front_tilt : 접근축(수평 성분) 뒤로 retreat_back_m, 위로 retreat_up_m (W2 1-4 파지 순서 ⑤), 같은 pitch 계약 IK
+        self.front = bool(getattr(self.core.mapper, "front", False))
+        self.retreat_back_m = float(cfg.get("retreat_back_m", 0.04))
+        self.retreat_up_m = float(cfg.get("retreat_up_m", 0.02))
+        self.retreat_tol_m = float(cfg.get("retreat_tol_m", 0.005))
 
         self.reset()
 
@@ -56,6 +65,7 @@ class RecoveryWrapper:
         self._hold_arm_q: np.ndarray | None = None
         self._lift_target_q: np.ndarray | None = None
         self._lift_ik_err = 0.0
+        self._lift_xyz: np.ndarray | None = None
         self._rec_trim = np.zeros(5, dtype=float)
         self._empty_acc = 0.0
         self._stall_acc = 0.0
@@ -84,19 +94,34 @@ class RecoveryWrapper:
         self.state = "LIFT_Z08"
         self._state_t0 = float(t)
         self._rec_trim[:] = 0.0
-        lift_xyz = np.array([float(gp[0]), float(gp[1]), self.retreat_lift_z_m], dtype=float)
-        q_ik, ik_err = self.kin.solve(q_meas, lift_xyz)
+        if self.front:
+            _, rot = self.kin.site_pose(q_meas)
+            h = np.asarray(rot[:2, 0], dtype=float)
+            h = h / (float(np.linalg.norm(h)) + 1e-9)
+            lift_xyz = np.array([float(gp[0]) - self.retreat_back_m * h[0], float(gp[1]) - self.retreat_back_m * h[1],
+                                 float(gp[2]) + self.retreat_up_m], dtype=float)
+        else:
+            lift_xyz = np.array([float(gp[0]), float(gp[1]), self.retreat_lift_z_m], dtype=float)
+        self._lift_xyz = lift_xyz
+        # 계약 IK(core.mapper.solve): down = 기존 kin.solve 와 비트 동일, front_tilt = pitch·해 가족 검사 포함
+        q_ik, ik_err, ik_ok = self.core.mapper.solve(q_meas, lift_xyz)
         max_ik = float(self.core.mapper.max_ik_err)
-        if (not np.isfinite(ik_err)) or float(ik_err) > max_ik:
+        if (not np.isfinite(ik_err)) or not ik_ok:
             self._lift_target_q = self.q_ready.copy()
             self._lift_target_q[GRIPPER_INDEX] = g_open
             self._lift_ik_err = float(ik_err) if np.isfinite(ik_err) else max_ik
         else:
             q_ik = np.asarray(q_ik, dtype=float).copy()
-            q_ik[ROLL_INDEX] = float(self.q_ready[ROLL_INDEX])
+            if not self.front:              # front_tilt 의 roll 은 IK 계약이 정한다(닫힘축 수평)
+                q_ik[ROLL_INDEX] = float(self.q_ready[ROLL_INDEX])
             q_ik[GRIPPER_INDEX] = g_open
             self._lift_target_q = q_ik
             self._lift_ik_err = float(ik_err)
+
+    def _lift_reached(self, gp: np.ndarray) -> bool:
+        if self.front:
+            return float(np.linalg.norm(np.asarray(gp, dtype=float) - self._lift_xyz)) <= self.retreat_tol_m
+        return float(gp[2]) >= (self.retreat_lift_z_m - 0.005)
 
     def _enter_move_ready(self, t: float) -> None:
         self.state = "MOVE_READY"
@@ -282,7 +307,7 @@ class RecoveryWrapper:
                 return self._recovery_outputs(q_target.copy(), q_target, gp, 0.0)
 
         elif self.state == "LIFT_Z08":
-            if float(gp[2]) >= (self.retreat_lift_z_m - 0.005) or (float(t) - self._state_t0) >= self.lift_timeout_s:
+            if self._lift_reached(gp) or (float(t) - self._state_t0) >= self.lift_timeout_s:
                 self._enter_move_ready(t)
             else:
                 q_target = self._lift_target_q.copy()

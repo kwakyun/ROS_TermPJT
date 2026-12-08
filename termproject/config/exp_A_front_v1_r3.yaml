@@ -1,0 +1,7 @@
+# A_front_v1_r1 + 서보 불감대 DR (W1b: joint_db_day2 에서 uniform 정책 ≤ 3/10). env 경로 불감대 seed 0~9 = 0/10 (v1 best/final).
+# --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v1_r3.yaml
+# 회차마다 관절별 U(0, joint_db_day2 값). 시연 수집에서는 빠진다(train.collect_demo_transitions).
+randomization:
+  joint_deadband_range:
+    - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [0.015, 0.030, 0.040, 0.015, 0.015, 0.0]

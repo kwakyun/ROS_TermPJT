@@ -1,0 +1,69 @@
+{
+ "run": "A_front_v1",
+ "tag": "nominal_final",
+ "n": 110,
+ "success": 103,
+ "bins": {
+  "0-15": {
+   "n": 37,
+   "ok": 37,
+   "rate": 1.0,
+   "fail": []
+  },
+  "15-30": {
+   "n": 36,
+   "ok": 30,
+   "rate": 0.8333333333333334,
+   "fail": [
+    [
+     1020,
+     "dropped"
+    ],
+    [
+     1034,
+     "dropped"
+    ],
+    [
+     1047,
+     "dropped"
+    ],
+    [
+     1057,
+     "dropped"
+    ],
+    [
+     1080,
+     "grasp_fail"
+    ],
+    [
+     1086,
+     "outside_goal"
+    ]
+   ]
+  },
+  "30-40": {
+   "n": 26,
+   "ok": 26,
+   "rate": 1.0,
+   "fail": []
+  },
+  "40-45": {
+   "n": 11,
+   "ok": 10,
+   "rate": 0.9090909090909091,
+   "fail": [
+    [
+     1018,
+     "timeout_carrying"
+    ]
+   ]
+  }
+ },
+ "end_reasons": {
+  "success": 103,
+  "timeout_carrying": 1,
+  "dropped": 4,
+  "grasp_fail": 1,
+  "outside_goal": 1
+ }
+}

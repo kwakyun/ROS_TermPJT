@@ -1,0 +1,38 @@
+label,suite,seed,start,success,end_reason,first_grasp,drops,push_mm,time_s,carry_est_s,adz_rev_carry,max_dtgt_arm
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,0,,False,grasp_fail,False,0,0.0,,0.95,2.11,0.0431
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,1,,False,lift_fail,True,0,0.5,,0.95,4.21,0.0362
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,2,,False,grasp_fail,False,0,0.0,,0.95,2.11,0.0486
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,3,,False,grasp_fail,False,0,0.0,,0.95,3.16,0.0481
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,4,,False,grasp_fail,False,0,0.0,,0.95,2.11,0.0386
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,5,,False,lift_fail,True,0,1.69,,0.95,2.11,0.0395
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,6,,False,grasp_fail,False,0,0.0,,0.95,2.11,0.0439
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,7,,False,lift_fail,True,0,0.69,,0.95,0.0,0.0412
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,8,,False,grasp_fail,True,0,4.44,,0.95,0.0,0.0449
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal,9,,False,grasp_fail,False,0,0.0,,0.95,3.16,0.0372
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, -0.06, 0.0)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0449
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, -0.06, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,2.11,0.0726
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,4.21,0.051
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.0, 0.0)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0664
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.0, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0651
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.0, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0644
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.06, 0.0)",False,lift_fail,True,0,0.38,,0.95,1.05,0.0591
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.06, 0.3927)",False,lift_fail,True,0,3.86,,0.95,1.05,0.0562
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.06, 0.7854)",False,lift_fail,True,0,0.12,,0.95,2.11,0.0454
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, -0.06, 0.0)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.043
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, -0.06, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0476
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,2.11,0.0475
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.0, 0.0)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0447
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.0, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0453
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.0, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,1.05,0.0446
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,lift_fail,True,0,0.45,,0.95,0.0,0.0433
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.06, 0.3927)",False,lift_fail,True,0,2.59,,0.95,0.0,0.041
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.06, 0.7854)",False,lift_fail,True,0,0.34,,0.95,1.05,0.0343
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, -0.06, 0.0)",False,grasp_fail,False,0,0.0,,0.95,6.32,0.0302
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, -0.06, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,5.26,0.0307
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,2.11,0.0302
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.0, 0.0)",False,grasp_fail,False,0,0.0,,0.95,1.05,0.0371
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.0, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,1.05,0.0379
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.0, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0373
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.06, 0.0)",False,grasp_fail,False,0,0.0,,0.95,0.0,0.0344
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.06, 0.3927)",False,grasp_fail,False,0,0.0,,0.95,2.11,0.033
+A_front_v1_r1:final@raw+chc+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.06, 0.7854)",False,grasp_fail,False,0,0.0,,0.95,3.16,0.0296

@@ -1,0 +1,11 @@
+# A_front_v1_r1 + 행동 증분 기준 = 직전 명령 목표(control.action_base: commanded) + 서보 불감대 DR.
+# 근거(W4 진단, agent/plan24/w4/cf_cmd_base.txt): r1 final 재학습 없이 기준만 바꿔도 day2 불감대 0/10 → 6/10, 명목 10/10 유지.
+# r3(불감대 DR 만)은 0/10 — 측정값 기준 증분은 불감대 안에서 목표가 누적되지 않아 PPO 가 빠져나오는 행동을 찾지 못했다.
+# --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v1_r4.yaml
+control:
+  action_base: commanded
+  action_base_bound_rad: 0.06
+randomization:
+  joint_deadband_range:
+    - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    - [0.015, 0.030, 0.040, 0.015, 0.015, 0.0]

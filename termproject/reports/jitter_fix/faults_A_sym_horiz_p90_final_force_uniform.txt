@@ -1,0 +1,4 @@
+A_sym_horiz_p90:final        ideal            7/10  drops 0  t 10.37  carry 6.71  adz_rev 6.62  {'success': 7, 'outside_goal': 2, 'timeout_not_released': 1}
+A_sym_horiz_p90:final        ideal_boundary  15/27  drops 3  t 11.08  carry 6.45  adz_rev 6.09  {'outside_goal': 9, 'success': 15, 'timeout_not_released': 2, 'timeout_carrying': 1}
+A_sym_horiz_p90:final        occ_real         6/10  drops 2  t 16.57  carry 8.24  adz_rev 5.92  {'dropped': 2, 'success': 6, 'timeout_not_released': 2}
+A_sym_horiz_p90:final        joint_db_day2    3/10  drops 5  t 21.53  carry 15.45  adz_rev 9.71  {'timeout_carrying': 3, 'timeout_not_released': 1, 'outside_goal': 3, 'success': 3}

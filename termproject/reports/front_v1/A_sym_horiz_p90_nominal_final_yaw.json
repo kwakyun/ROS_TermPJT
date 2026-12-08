@@ -1,0 +1,75 @@
+{
+ "run": "A_sym_horiz_p90",
+ "tag": "nominal_final",
+ "n": 110,
+ "success": 102,
+ "bins": {
+  "0-15": {
+   "n": 37,
+   "ok": 36,
+   "rate": 0.972972972972973,
+   "fail": [
+    [
+     1067,
+     "dropped"
+    ]
+   ]
+  },
+  "15-30": {
+   "n": 36,
+   "ok": 32,
+   "rate": 0.8888888888888888,
+   "fail": [
+    [
+     1029,
+     "grasp_fail"
+    ],
+    [
+     1034,
+     "timeout_carrying"
+    ],
+    [
+     1039,
+     "dropped"
+    ],
+    [
+     1080,
+     "outside_goal"
+    ]
+   ]
+  },
+  "30-40": {
+   "n": 26,
+   "ok": 24,
+   "rate": 0.9230769230769231,
+   "fail": [
+    [
+     9,
+     "timeout_carrying"
+    ],
+    [
+     1055,
+     "dropped"
+    ]
+   ]
+  },
+  "40-45": {
+   "n": 11,
+   "ok": 10,
+   "rate": 0.9090909090909091,
+   "fail": [
+    [
+     1088,
+     "dropped"
+    ]
+   ]
+  }
+ },
+ "end_reasons": {
+  "success": 102,
+  "timeout_carrying": 2,
+  "grasp_fail": 1,
+  "dropped": 4,
+  "outside_goal": 1
+ }
+}

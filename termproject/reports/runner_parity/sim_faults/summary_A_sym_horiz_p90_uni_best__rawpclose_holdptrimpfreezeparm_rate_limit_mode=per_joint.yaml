@@ -1,0 +1,41 @@
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+arm_rate_limit_mode=per_joint:
+  joint_db_day2:
+    n: 10
+    successes: 2
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 5.63
+    time_success_mean_s: 17.73
+    carry_est_mean_s: 11.3
+    adz_rev_carry_mean: 8.49
+    end_reasons:
+      timeout_not_released: 1
+      out_of_area: 1
+      success: 2
+      outside_goal: 5
+      dropped: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_not_released
+    - - 1
+      - null
+      - out_of_area
+    - - 4
+      - null
+      - outside_goal
+    - - 5
+      - null
+      - dropped
+    - - 6
+      - null
+      - outside_goal
+    - - 7
+      - null
+      - outside_goal
+    - - 8
+      - null
+      - outside_goal
+    - - 9
+      - null
+      - outside_goal

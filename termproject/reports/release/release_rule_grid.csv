@@ -1,0 +1,11 @@
+mode,rule,m_mm,h_mm,T_s,v_mps,success,n,timeout_carrying,outside_goal,dropped,drops_total,resimulated,fired,fixed,broke,fixed_seeds,broke_seeds
+per_joint,off,,,,,19,20,1,0,0,0,0,0,0,0,,
+per_joint,open,-6.0,40.0,1.0,0.01,19,20,1,0,0,1,1,1,0,0,,
+per_joint,open,0.0,40.0,1.0,0.01,19,20,1,0,0,0,0,0,0,0,,
+per_joint,descend+open,-6.0,16.0,1.0,0.01,19,20,1,0,0,0,1,1,0,0,,
+per_joint,descend+open,0.0,16.0,1.0,0.01,19,20,1,0,0,0,0,0,0,0,,
+uniform,off,,,,,19,20,0,0,1,3,0,0,0,0,,
+uniform,open,-6.0,40.0,1.0,0.01,19,20,0,0,1,3,0,0,0,0,,
+uniform,open,0.0,40.0,1.0,0.01,19,20,0,0,1,3,0,0,0,0,,
+uniform,descend+open,-6.0,16.0,1.0,0.01,19,20,0,0,1,3,0,0,0,0,,
+uniform,descend+open,0.0,16.0,1.0,0.01,19,20,0,0,1,3,0,0,0,0,,

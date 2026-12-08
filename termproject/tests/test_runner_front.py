@@ -1,0 +1,244 @@
+"""앞 접근(front_tilt) 정책의 실물 러너 이식 시험 (docs/24 Phase 4, W5).
+
+F1 runner.by_approach 블록 선택: down 정책은 기존 runner 값 그대로, front 정책은 블록이 덮어씀
+F2 ready 자세: front 는 ready_pose(cfg, kin) 경로(pitch 30°), roll 프록시 오프셋은 거부
+F3 close_hold: 'contract' 이면 run_config control.close_hold 값 = env 와 같은 계산 (단일 소유자)
+F4 approach_guard 계약 IK: front 에서 가드 IK 가 pitch 를 유지, down 은 기존 kin.solve 와 비트 동일
+F5 복구 후퇴: front = 접근축 뒤로 40 mm·위로 20 mm (pitch 유지, roll 은 IK), down = 기존 수직 상승과 비트 동일
+F7 trim_mode=carry (불감대 대안, 기본 off): 직전 명령 기준 증분의 단일 소유자
+F6 real.yaml front 블록 계약: 수직 전용 보정(가드·recenter·roll 창·smooth)은 꺼짐, 닫힘축 접촉 오프셋은 공용
+
+실행: python -m tests.test_runner_front
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from pickplace.controller import PolicyCore, pitch_at, ready_pose
+from pickplace.env import CLOSE_HOLD_DEFAULTS, DEFAULT_MODEL, PickPlaceEnv
+from pickplace.kinematics import GRIPPER_INDEX, ROLL_INDEX, ArmKinematics
+from real.policy_runner import RealRunnerAdapter, runner_ready_pose, select_runner_cfg
+from real.recovery import RecoveryWrapper
+
+ROOT = Path(__file__).resolve().parents[1]
+FRONT_CFG = ROOT / "runs" / "A_front_v1_r1" / "run_config.yaml"
+DOWN_CFG = ROOT / "runs" / "A_sym_horiz_p90" / "run_config.yaml"
+REAL_CFG = ROOT / "real" / "config" / "real.yaml"
+
+
+class FakePolicy:
+    def __init__(self, action=(0.0, 0.0, 0.0, 0.0, -1.0)) -> None:
+        self.action = np.asarray(action, dtype=float)
+
+    def predict(self, obs, deterministic=True):
+        return self.action.copy(), None
+
+
+def _load(path):
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def _kin(cfg):
+    c = cfg["control"]
+    return ArmKinematics(DEFAULT_MODEL, iterations=c["ik_iterations"], damping=c["ik_damping"],
+                         orientation_weight=c["ik_orientation_weight"])
+
+
+def _make(cfg_path, rn_over=None, action=(0.0, 0.0, 0.0, 0.0, -1.0)):
+    cfg = _load(cfg_path)
+    rn = select_runner_cfg(_load(REAL_CFG)["runner"], cfg)
+    rn.update(rn_over or {})
+    kin = _kin(cfg)
+    pol = FakePolicy(action)
+    core = PolicyCore(cfg, kin, pol)
+    q_ready = runner_ready_pose(cfg, kin, rn)
+    adapter = RealRunnerAdapter(core, kin, q_ready, rn)
+    return cfg, rn, kin, pol, core, q_ready, adapter
+
+
+def test_F1_select_runner_cfg():
+    base = _load(REAL_CFG)["runner"]
+    down = select_runner_cfg(base, _load(DOWN_CFG))
+    assert "by_approach" not in down
+    assert down == {k: v for k, v in base.items() if k != "by_approach"}, "down 정책은 기존 runner 값 그대로"
+    front = select_runner_cfg(base, _load(FRONT_CFG))
+    block = base["by_approach"]["front_tilt"]
+    for k, v in block.items():
+        assert front[k] == v, k
+    assert "by_approach" not in front
+
+
+def test_F2_front_ready_pose_and_roll_offset_rejected():
+    cfg = _load(FRONT_CFG)
+    kin = _kin(cfg)
+    q = runner_ready_pose(cfg, kin, {"grasp_roll_offset_rad": 0.0})
+    q_ref = ready_pose(cfg, _kin(cfg))
+    assert np.array_equal(q, q_ref)
+    _, rot = kin.site_pose(q)
+    assert abs(kin.pitch_of(rot) - float(cfg["robot"]["ready_pitch_deg"])) < 1.0
+    gp = kin.fk(q)["grasp_point"]
+    assert np.allclose(gp, cfg["robot"]["ready_ctrl_point_xyz"], atol=2e-3)
+    try:
+        runner_ready_pose(cfg, kin, {"grasp_roll_offset_rad": 1.5708})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("front 정책에 roll 프록시 오프셋은 거부해야 함")
+
+
+def test_F3_close_hold_contract_matches_env():
+    cfg, rn, kin, pol, core, q_ready, ad = _make(FRONT_CFG, {"close_hold_q_rad": "contract"})
+    ch = dict(CLOSE_HOLD_DEFAULTS)
+    assert ad.close_hold_q == ch["q_thr"] and ad.close_hold_max_s == ch["max_s"]
+    assert ad.close_stall_s == ch["stall_s"] and ad.close_hold_min_s == ch["min_s"]
+    assert ad.close_hold_open_thresh == ch["open_thresh"] and ad.close_stall_dq == ch["stall_dq"]
+    # 같은 (t, q_meas, action) 열에서 어댑터 hold 결정 = env._apply_close_hold 결정
+    env = PickPlaceEnv(config=cfg)
+    env.reset(seed=0)
+    ad.reset()
+    dt = core.dt
+    q = q_ready.copy()
+    grips = [0.55, 0.45, 0.35, 0.25, 0.17] + [0.15] * 12 + [0.15] * 4
+    acts = [1.0] * 17 + [-1.0] * 4
+    for k, (g, a4) in enumerate(zip(grips, acts)):
+        q[GRIPPER_INDEX] = g
+        pol.action = np.array([0.5, 0.0, 0.0, 0.0, a4])
+        env.data.time = k * dt
+        q_t_env = env._apply_close_hold(np.full(6, 9.0), pol.action, q)
+        _, q_target, _, _, meta = ad.step(k * dt, q, np.array([0.30, 0.0]), 0.0)
+        env_hold = bool(np.allclose(q_t_env[:5], q[:5]))
+        assert env_hold == bool(meta["hold_close"]), (k, env_hold, meta["hold_close"])
+    env.close()
+    # 계약에 close_hold 가 없는 정책 → 비활성
+    _, _, _, _, _, _, ad2 = _make(DOWN_CFG, {"close_hold_q_rad": "contract"})
+    assert ad2.close_hold_q is None
+
+
+def test_F4_guard_uses_contract_ik():
+    cfg, rn, kin, pol, core, q_ready, ad = _make(FRONT_CFG, {"approach_guard_z_m": 0.055,
+                                                            "approach_guard_z_slew_m": 0.0})
+    core.estimator.xy = np.array([0.32, 0.03])
+    tgt = np.array([0.29, 0.03, 0.03])
+    q_t, err, ok = core.mapper.solve(q_ready, tgt)
+    assert ok
+    q_out, gm = ad._apply_approach_guard(q_t, kin.fk(q_t)["grasp_point"])
+    assert gm["approach_guard"]
+    _, rot = kin.site_pose(q_out)
+    gp = kin.fk(q_out)["grasp_point"]
+    assert abs(gp[2] - 0.055) < 2e-3
+    assert abs(kin.pitch_of(rot) - pitch_at(core.mapper.ap, gp)) < 3.0, "front 가드 IK 는 pitch 계약을 지켜야 함"
+    # down: 가드 결과 = 기존 kin.solve 식 (비트 동일)
+    cfg, rn, kin, pol, core, q_ready, ad = _make(DOWN_CFG, {"approach_guard_z_m": 0.055,
+                                                           "approach_guard_z_slew_m": 0.0})
+    core.estimator.xy = np.array([0.32, 0.0])
+    q_t, _ = kin.solve(q_ready, [0.30, 0.0, 0.03])
+    q_out, gm = ad._apply_approach_guard(q_t, kin.fk(q_t)["grasp_point"])
+    tgp = kin.fk(q_t)["grasp_point"]
+    q_ref, _ = kin.solve(q_t, np.array([tgp[0], tgp[1], 0.055]))
+    assert gm["approach_guard"] and np.array_equal(q_out[:5], q_ref[:5])
+
+
+def _to_lift(wrapper, kin, q_low, cxy, dt):
+    t = 0.0
+    for _ in range(6):
+        wrapper.step(t, q_low, cxy, 0.0)
+        t += dt
+    assert wrapper.state == "OPEN"
+    q_o = q_low.copy()
+    q_o[GRIPPER_INDEX] = 0.48
+    _, q_tgt, _, _, meta = wrapper.step(t, q_o, cxy, 0.0)
+    assert meta["recovery_state"] == "LIFT_Z08"
+    return q_o, q_tgt, t + dt
+
+
+def test_F5_front_retreat_geometry_and_down_unchanged():
+    over = {"recovery_enabled": True, "trim_ki": 0.0, "close_hold_q_rad": None, "max_retries": 1}
+    cfg, rn, kin, pol, core, q_ready, ad = _make(FRONT_CFG, over, action=(0.0, 0.0, 0.0, 0.0, 1.0))
+    wr = RecoveryWrapper(ad, rn)
+    assert wr.front
+    q_low, _, ok = core.mapper.solve(q_ready, np.array([0.30, 0.02, 0.013]))
+    assert ok
+    q_low[GRIPPER_INDEX] = -0.09
+    q_o, q_tgt, t = _to_lift(wr, kin, q_low, np.array([0.30, 0.02]), core.dt)
+    pos, rot = kin.site_pose(q_o)
+    gp = kin.fk(q_o)["grasp_point"]
+    h = rot[:2, 0] / np.linalg.norm(rot[:2, 0])
+    want = np.array([gp[0] - 0.04 * h[0], gp[1] - 0.04 * h[1], gp[2] + 0.02])
+    got = kin.fk(q_tgt)["grasp_point"]
+    assert np.linalg.norm(got - want) < 2e-3, (got, want)
+    _, rot_t = kin.site_pose(q_tgt)
+    assert abs(kin.pitch_of(rot_t) - 30.0) < 3.0
+    assert q_tgt[GRIPPER_INDEX] == core.mapper.g_open
+    # 후퇴 도달 판정: 목표 근처면 MOVE_READY
+    q_r = q_tgt.copy()
+    _, _, _, _, meta = wr.step(t, q_r, np.array([0.30, 0.02]), 0.0)
+    assert meta["recovery_state"] == "MOVE_READY"
+    # 1회 재시도 후 추가 트리거 없음
+    assert wr.max_retries == 1
+    # down: 기존 수직 상승 식과 비트 동일
+    cfg, rn, kin, pol, core, q_ready, ad = _make(DOWN_CFG, over, action=(0.0, 0.0, 0.0, 0.0, 1.0))
+    wr = RecoveryWrapper(ad, dict(rn, max_retries=3))
+    assert not wr.front
+    q_low, _ = kin.solve(q_ready, [0.31, 0.0, 0.02])
+    q_low[GRIPPER_INDEX] = -0.09
+    q_o, q_tgt, _ = _to_lift(wr, kin, q_low, np.array([0.31, 0.0]), core.dt)
+    gp = kin.fk(q_o)["grasp_point"]
+    q_ref, _ = kin.solve(q_o, np.array([gp[0], gp[1], 0.08]))
+    q_ref[ROLL_INDEX] = q_ready[ROLL_INDEX]
+    q_ref[GRIPPER_INDEX] = core.mapper.g_open
+    assert np.array_equal(q_tgt, q_ref)
+
+
+def test_F6_front_block_contract():
+    blk = _load(REAL_CFG)["runner"]["by_approach"]["front_tilt"]
+    assert blk["approach_guard_z_m"] == 0.0
+    assert blk["close_hold_q_rad"] == "contract"
+    assert blk["grasp_obs_recenter_enabled"] is False
+    assert "grasp_jaw_contact_offset_m" not in blk, "닫힘축 접촉 오프셋은 그리퍼 좌표계 기하 → 공용 값 유지"
+    assert blk["grasp_roll_window_rad"] == 0.0 and blk["grasp_roll_offset_rad"] == 0.0
+    assert blk["target_smooth_alpha"] == 1.0 and blk["max_arm_target_delta_rad"] == 0.0
+    assert blk["max_retries"] == 1
+
+
+def test_F7_trim_carry_mode_single_owner():
+    """trim_mode=carry: q_trim = 직전 명령 − 측정 (= action_base commanded), bound 넘으면 0. 계약 commanded 와 중복 거부."""
+    over = {"trim_mode": "carry", "trim_carry_bound_rad": 0.06, "close_hold_q_rad": None, "freeze_vision_dist_m": 0.0,
+            "approach_guard_z_m": 0.0, "recovery_enabled": False, "open_hold_q_rad": None, "release_latch_enabled": False,
+            "grasp_obs_remap_enabled": False}
+    cfg, rn, kin, pol, core, q_ready, ad = _make(FRONT_CFG, over, action=(0.0, 0.0, 0.0, 0.0, -1.0))
+    ad.reset()
+    q = q_ready.copy()
+    cxy = np.array([0.30, 0.0])
+    q_cmd1, _, _, _, m1 = ad.step(0.0, q, cxy, 0.0)
+    assert np.allclose(m1["q_trim"][:5], 0.0)
+    q_cmd1 = q_cmd1.copy()
+    q_cmd1[:5] = q[:5] + np.array([0.01, -0.02, 0.015, 0.0, 0.0])   # 불감대 안의 직전 명령을 흉내
+    ad._q_cmd_prev = q_cmd1[:5].copy()
+    q_cmd2, q_t2, _, _, m2 = ad.step(core.dt, q, cxy, 0.0)        # 불감대: 측정이 그대로
+    assert np.allclose(m2["q_trim"][:5], q_cmd1[:5] - q[:5])
+    assert np.allclose(q_cmd2[:5], q_t2[:5] + (q_cmd1[:5] - q[:5]))
+    q_far = q.copy()
+    q_far[2] += 0.2                                                  # bound 초과 → 측정 기준 복귀
+    _, _, _, _, m3 = ad.step(2 * core.dt, q_far, cxy, 0.0)
+    assert np.allclose(m3["q_trim"][:5], 0.0)
+    cfg2 = _load(FRONT_CFG)
+    cfg2["control"]["action_base"] = "commanded"
+    try:
+        RealRunnerAdapter(PolicyCore(cfg2, _kin(cfg2), FakePolicy()), kin, q_ready, dict(rn))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("trim_mode=carry 와 control.action_base=commanded 이중 적용은 거부해야 함")
+
+
+if __name__ == "__main__":
+    n = 0
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            n += 1
+            print("PASS", name)
+    print(f"{n}/{n} PASS")

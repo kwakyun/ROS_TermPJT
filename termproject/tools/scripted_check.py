@@ -4,7 +4,9 @@
       (2) 성공 판정(SuccessTracker)이 단계별로 맞게 바뀌는지 확인.
 ※ 평가·제출용 정책이 아니다. 제출 정책은 반드시 RL(train.py)로 학습한 것을 쓴다.
 
-실행: python -m tools.scripted_check --seeds 0 1 2 3 4 5 6 7 8 9 [--video out.mp4]
+실행: python -m tools.scripted_check --seeds 0 1 2 3 4 5 6 7 8 9
+      앞쪽 비스듬 접근(docs/24 Phase 2): python -m tools.scripted_check --config config/exp_A_front_v1.yaml
+      (control.approach: front_tilt 이면 자동으로 pickplace.train.front_demo_action — BC 시연과 같은 전문가 — 를 쓴다)
 """
 from __future__ import annotations
 
@@ -65,21 +67,26 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, nargs="+", default=list(range(10)))
     ap.add_argument("--config", nargs="*", default=[])
+    ap.add_argument("--expert", choices=["auto", "legacy", "front"], default="auto")
     args = ap.parse_args()
     env = PickPlaceEnv(config=load_config(*args.config))
+    use_front = args.expert == "front" or (args.expert == "auto" and env.mapper.front)
+    if use_front:
+        from pickplace.train import front_demo_action, new_front_state
     n_ok = 0
     for s in args.seeds:
         obs, info = env.reset(seed=s)
-        phase = {"name": "above", "t": 0}
+        phase = new_front_state() if use_front else {"name": "above", "t": 0}
         done = False
         while not done:
-            obs, r, term, trunc, info = env.step(scripted_action(env, phase))
+            act = front_demo_action(env, phase) if use_front else scripted_action(env, phase)
+            obs, r, term, trunc, info = env.step(act)
             done = term or trunc
         n_ok += info["is_success"]
         print(f"seed {s}: start=({info['start_xy'][0]:.3f},{info['start_xy'][1]:+.3f}) "
               f"yaw={np.degrees(info['start_yaw']):+6.1f}° -> {info['end_reason']:<20} "
               f"t={info['sim_time']:.1f}s margin={info['goal_margin_m']*1000:+.1f}mm "
-              f"events={env.tracker.events}")
+              f"events={env.tracker.events}" + (f" retries={phase['retries']} close_hold={env.close_hold_steps}" if use_front else ""))
     print(f"scripted success {n_ok}/{len(args.seeds)}")
 
 

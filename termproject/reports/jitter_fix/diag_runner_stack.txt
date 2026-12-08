@@ -1,0 +1,20 @@
+# sim_faults ideal (plan_a True, use_recovery True), seed 0..9. 실패 = (seed, end_reason, final_margin_mm)
+# 1차: real.yaml 기준 + 단일 키 변경 (A_sym_horiz_p90_uni:best)
+realyaml(auto)       2/10  outside_goal 8 (margin -1.9 ~ -7.3 mm)
+adapter per_joint    4/10  outside_goal 6
+no smooth/delta      4/10  outside_goal 6
+trim off             6/10  outside_goal 3, dropped 1
+recenter off / jaw offset 0 / remap off / roll window off : 2/10 (ideal 에서는 비활성 → 결과 동일)
+open_hold+latch off  2/10  dropped 7, timeout 1
+# 2차: 모든 보정 OFF(RAW_IDEAL_ADAPTER_OFF) + 하나씩 켜기
+variant              uni:best   p90:final
+raw all off          6/10       4/10
+raw + guard          5/10       4/10
+raw + close_hold     6/10       8/10
+raw + trim           1/10       4/10
+raw + smooth/delta   4/10       4/10
+raw + recovery       5/10       4/10
+real.yaml 전체       2/10       9/10   (eval_faults.py ideal)
+# check_parity(seed 3, 400 steps): step_q 물리 = env.step 비트 일치(0.0) — 두 run 모두
+A_sym_horiz_p90      max_obs_diff 0.369  max_q_diff 0.125  stepq_obs 0.0  stepq_joint 0.0
+A_sym_horiz_p90_uni  max_obs_diff 0.268  max_q_diff 0.106  stepq_obs 0.0  stepq_joint 0.0

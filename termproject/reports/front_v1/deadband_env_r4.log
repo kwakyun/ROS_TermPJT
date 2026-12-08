@@ -1,0 +1,2 @@
+A_front_v1_r4:final 1/10 [(0, 'grasp_fail', 30.0), (1, 'grasp_fail', 30.0), (2, 'grasp_fail', 30.0), (3, 'grasp_fail', 30.0), (4, 'timeout_carrying', 30.0), (5, 'timeout_carrying', 30.0), (6, 'grasp_fail', 30.0), (7, 'success', 22.6), (8, 'grasp_fail', 30.0), (9, 'timeout_carrying', 30.0)]
+A_front_v1_r4:best 1/10 [(0, 'grasp_fail', 30.0), (1, 'grasp_fail', 30.0), (2, 'grasp_fail', 30.0), (3, 'grasp_fail', 30.0), (4, 'timeout_carrying', 30.0), (5, 'timeout_carrying', 30.0), (6, 'grasp_fail', 30.0), (7, 'success', 23.2), (8, 'grasp_fail', 30.0), (9, 'grasp_fail', 30.0)]

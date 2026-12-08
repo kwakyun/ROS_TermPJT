@@ -1,0 +1,72 @@
+{
+ "run": "A_front_v1",
+ "tag": "nominal_best",
+ "n": 110,
+ "success": 102,
+ "bins": {
+  "0-15": {
+   "n": 37,
+   "ok": 37,
+   "rate": 1.0,
+   "fail": []
+  },
+  "15-30": {
+   "n": 36,
+   "ok": 30,
+   "rate": 0.8333333333333334,
+   "fail": [
+    [
+     1020,
+     "dropped"
+    ],
+    [
+     1029,
+     "timeout_carrying"
+    ],
+    [
+     1034,
+     "timeout_carrying"
+    ],
+    [
+     1047,
+     "dropped"
+    ],
+    [
+     1063,
+     "timeout_carrying"
+    ],
+    [
+     1080,
+     "grasp_fail"
+    ]
+   ]
+  },
+  "30-40": {
+   "n": 26,
+   "ok": 24,
+   "rate": 0.9230769230769231,
+   "fail": [
+    [
+     1016,
+     "timeout_carrying"
+    ],
+    [
+     1089,
+     "timeout_carrying"
+    ]
+   ]
+  },
+  "40-45": {
+   "n": 11,
+   "ok": 11,
+   "rate": 1.0,
+   "fail": []
+  }
+ },
+ "end_reasons": {
+  "success": 102,
+  "timeout_carrying": 5,
+  "dropped": 2,
+  "grasp_fail": 1
+ }
+}

@@ -22,8 +22,11 @@ from std_srvs.srv import SetBool
 from .hardware_interface import (
     FeetechBus,
     JointConfig,
+    compute_deadband_comp,
     compute_ramp_step,
+    deadband_comp_active,
     load_joint_config,
+    new_deadband_comp_state,
     validate_target,
 )
 
@@ -54,6 +57,11 @@ class ArmIoNode(Node):
         self._moving_to_target = False
         self._last_write_time = 0.0
         self._last_clamp_warn: Dict[str, float] = {}
+        # 서보 불감대 보상 상태 (W6, 기본 off → 쓰는 값 = 램프 명령)
+        self._db_state = new_deadband_comp_state(
+            len(self._config.joint_names), self._config.deadband_comp
+        )
+        self._meas_fresh = False  # 직전 제어 틱 뒤 새 측정을 읽었는지 (보상 stall 판정용)
 
         # 이전 프로그램이 토크를 켠 채 종료되었을 수도 있으므로 실제 하드웨어에
         # 해제 명령을 보내고 나서 ROS 인터페이스를 시작한다.
@@ -99,7 +107,9 @@ class ArmIoNode(Node):
         self.get_logger().info(
             f"Control loop: control_hz={self._config.control_hz:.1f}, "
             f"write_speed={self._config.write_speed}, "
-            f"write_acceleration={self._config.write_acceleration}"
+            f"write_acceleration={self._config.write_acceleration}, "
+            f"ramp_mode={self._config.ramp_mode}, "
+            f"deadband_comp={self._config.deadband_comp.mode}"
         )
         self.get_logger().warning("Servo torque is disabled on startup")
 
@@ -110,6 +120,7 @@ class ArmIoNode(Node):
         except Exception as exc:
             self.get_logger().error(f"관절값 읽기 실패: {exc}")
             return
+        self._meas_fresh = True
 
         message = JointState()
         message.header.stamp = self.get_clock().now().to_msg()
@@ -154,6 +165,9 @@ class ArmIoNode(Node):
             )
             self._torque_enabled = True
             self._moving_to_target = False
+            self._db_state = new_deadband_comp_state(
+                len(self._config.joint_names), self._config.deadband_comp
+            )
             self._last_write_time = time.monotonic()
             response.success = True
             response.message = "현재 자세를 유지하며 실제 로봇 토크를 켰습니다."
@@ -242,9 +256,12 @@ class ArmIoNode(Node):
         ]
         now = time.monotonic()
         heartbeat_period = 1.0 / self._config.heartbeat_hz
+        comp = self._config.deadband_comp
         if (
             not self._moving_to_target
             and now - self._last_write_time < heartbeat_period
+            # 보상 모드는 도착 뒤에도 측정 오차가 남으면 매 틱 판단해야 한다 (off 이면 기존과 같음).
+            and (comp.mode == "off" or self._measured is None)
         ):
             return
 
@@ -252,10 +269,28 @@ class ArmIoNode(Node):
         next_command, reached = compute_ramp_step(
             self._commanded, target, self._config
         )
+        # 불감대 보상(단일 소유자): 램프 명령은 그대로 두고 서보에 쓰는 값만 바꾼다.
+        write_command = next_command
+        if comp.mode != "off" and self._measured is not None:
+            write_command, self._db_state = compute_deadband_comp(
+                next_command,
+                self._measured,
+                self._db_state,
+                comp,
+                limits=[self._config.limit_rad[n] for n in self._config.joint_names],
+                meas_fresh=self._meas_fresh,
+            )
+            self._meas_fresh = False
+            if (
+                not self._moving_to_target
+                and not deadband_comp_active(self._db_state)
+                and now - self._last_write_time < heartbeat_period
+            ):
+                return
 
         try:
             self._bus.write_positions(
-                next_command,
+                write_command,
                 self._config.write_speed,
                 self._config.write_acceleration,
             )

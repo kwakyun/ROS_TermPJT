@@ -1,0 +1,346 @@
+# 1-1/1-3 물리 프로브 (5~7곳, yaw 0/15/30/45, comp=roll 보정). 명령: python -m tools.front_grasp_design probe --scene {orig|real} --offsets=... --comps 0,1
+## orig (원본 모델)
+off=(-10, 0, 28) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=-0.041 drag= 0.0 close=+22.8 slip= 3.4 phi= +0.0 resid= +4.9 yawH= -7.7 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.27,+0.00) yaw 15 | lift=1 att=1 qg=-0.009 drag= 0.0 close=+23.8 slip= 3.9 phi= +0.0 resid=+19.9 yawH= -7.6 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=-0.033 drag= 0.0 close=+22.7 slip= 5.5 phi= +0.0 resid=+34.9 yawH= -5.9 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=2 qg=-0.032 drag= 0.0 close=+23.4 slip= 4.9 phi= +0.0 resid=+11.3 yawH=-13.8 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=-0.034 drag= 0.0 close=+24.0 slip= 4.9 phi= +0.0 resid= +4.4 yawH= -7.5 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.00) yaw 15 | lift=1 att=1 qg=-0.048 drag= 0.0 close=+20.3 slip= 6.2 phi= +0.0 resid=+19.4 yawH= -7.5 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=-0.013 drag= 0.0 close=+23.3 slip= 4.3 phi= +0.0 resid=+34.4 yawH= -6.8 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=2 qg=-0.012 drag= 0.0 close=+21.4 slip= 7.1 phi= +0.0 resid=+20.1 yawH=-10.5 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.032 drag= 0.0 close=+24.0 slip= 5.4 phi= +0.0 resid= +3.9 yawH= -7.3 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.33,+0.00) yaw 15 | lift=1 att=2 qg=-0.019 drag= 0.0 close=+23.5 slip= 7.1 phi= +0.0 resid=+16.0 yawH= -8.0 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.038 drag= 0.0 close=+20.7 slip= 8.6 phi= +0.0 resid=+33.9 yawH= -6.7 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=2 qg=+0.010 drag= 0.0 close=+21.7 slip= 8.6 phi= +0.0 resid=+32.3 yawH=-11.8 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=2 qg=+0.010 drag= 0.0 close=+16.2 slip= 9.9 phi= +0.0 resid=+36.4 yawH= +3.7 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=+0.006 drag= 0.0 close=+22.5 slip= 6.3 phi= +0.0 resid= +6.3 yawH= +4.6 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.004 drag= 0.0 close=+20.5 slip= 6.9 phi= +0.0 resid=+21.3 yawH= +4.5 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=-0.018 drag= 0.0 close=+17.2 slip= 8.4 phi= +0.0 resid=+36.3 yawH= +7.3 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.024 drag= 0.0 close=+17.3 slip= 6.9 phi= +0.0 resid=+17.2 yawH=-18.7 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,-0.06) yaw 15 | lift=1 att=1 qg=-0.039 drag= 0.0 close=+24.2 slip= 5.2 phi= +0.0 resid=+32.2 yawH=-18.4 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=2 qg=-0.005 drag= 0.0 close=+22.6 slip= 7.4 phi= +0.0 resid=+18.2 yawH=-23.7 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=2 qg=-0.040 drag= 0.0 close=+24.0 slip= 6.6 phi= +0.0 resid=+27.4 yawH=-26.1 floor=+0.0 vis=100
+  -> off=(-0.01, 0.0, 0.028) comp=False: 20/20
+off=(-10, 0, 28) comp=1 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=-0.027 drag= 0.0 close=+24.7 slip= 3.7 phi= -9.8 resid= -0.0 yawH= -0.5 floor=-0.1 vis=100
+off=(-10, 0, 28) comp=1 (0.27,+0.00) yaw 15 | lift=0 att=2 qg=-0.100 drag= 0.1 close=+30.5 slip=49.9 phi=-36.2 resid= -0.9 yawH= +5.9 floor=-1.4 vis=100
+off=(-10, 0, 28) comp=1 (0.27,+0.00) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.3 close=+29.9 slip=50.0 phi=-38.0 resid= -0.9 yawH= +4.1 floor=-1.6 vis=100
+off=(-10, 0, 28) comp=1 (0.27,+0.00) yaw 45 | lift=0 att=2 qg=-0.064 drag= 5.8 close= -4.6 slip=49.9 phi=+53.8 resid= -2.0 yawH=-29.0 floor=-1.5 vis=100
+off=(-10, 0, 28) comp=1 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=-0.043 drag= 0.0 close=+23.9 slip= 4.9 phi= -8.7 resid= -0.0 yawH= -4.5 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=1 (0.30,+0.00) yaw 15 | lift=0 att=2 qg=-0.100 drag= 0.4 close=+29.8 slip=49.9 phi=-38.9 resid= -0.9 yawH= +6.5 floor=-1.3 vis=98
+off=(-10, 0, 28) comp=1 (0.30,+0.00) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+29.8 slip=49.9 phi=-35.4 resid= -0.7 yawH= +5.7 floor=-1.2 vis=99
+off=(-10, 0, 28) comp=1 (0.30,+0.00) yaw 45 | lift=0 att=2 qg=-0.086 drag= 1.2 close= +3.4 slip=50.0 phi=+45.3 resid= -1.3 yawH=-25.3 floor=-1.0 vis=100
+off=(-10, 0, 28) comp=1 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.022 drag= 0.0 close=+21.5 slip= 5.4 phi= -7.8 resid= -0.0 yawH= +0.1 floor=+0.0 vis=100
+off=(-10, 0, 28) comp=1 (0.33,+0.00) yaw 15 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+30.1 slip=49.9 phi=-36.4 resid= -0.7 yawH= +4.7 floor=-1.2 vis=100
+off=(-10, 0, 28) comp=1 (0.33,+0.00) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+29.5 slip=49.9 phi=-35.5 resid= -0.7 yawH= +5.2 floor=-1.0 vis=100
+off=(-10, 0, 28) comp=1 (0.33,+0.00) yaw 45 | lift=0 att=2 qg=-0.087 drag= 0.5 close= +4.6 slip=50.0 phi=+44.5 resid= -1.1 yawH=-24.2 floor=-1.0 vis=100
+off=(-10, 0, 28) comp=1 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.042 drag= 0.0 close= +9.8 slip=13.8 phi=+16.9 resid= -0.2 yawH= -0.4 floor=-1.1 vis=100
+off=(-10, 0, 28) comp=1 (0.30,+0.06) yaw 15 | lift=0 att=1 qg=-0.018 drag= 0.0 close=+17.3 slip=73.2 phi=-12.5 resid= -0.1 yawH= +5.2 floor=-0.6 vis=100
+off=(-10, 0, 28) comp=1 (0.30,+0.06) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+27.9 slip=49.9 phi=-30.5 resid= -0.6 yawH=+11.0 floor=-1.0 vis=100
+off=(-10, 0, 28) comp=1 (0.30,+0.06) yaw 45 | lift=0 att=2 qg=-0.100 drag= 2.4 close=+27.5 slip=49.9 phi=-47.8 resid= -1.3 yawH=+15.7 floor=-1.3 vis=100
+off=(-10, 0, 28) comp=1 (0.30,-0.06) yaw  0 | lift=0 att=2 qg=-0.100 drag= 4.9 close=+26.7 slip=50.0 phi=-55.4 resid= -1.8 yawH= -2.3 floor=-1.3 vis=100
+off=(-10, 0, 28) comp=1 (0.30,-0.06) yaw 15 | lift=0 att=2 qg=-0.100 drag= 1.0 close=+30.6 slip=49.9 phi=-40.7 resid= -0.9 yawH= +0.8 floor=-1.5 vis=100
+off=(-10, 0, 28) comp=1 (0.30,-0.06) yaw 30 | lift=0 att=2 qg=-0.100 drag= 1.0 close=+30.2 slip=49.9 phi=-40.2 resid= -0.9 yawH= +1.3 floor=-1.5 vis=100
+off=(-10, 0, 28) comp=1 (0.30,-0.06) yaw 45 | lift=0 att=2 qg=-0.100 drag= 0.0 close= +7.2 slip=49.9 phi=+42.7 resid= -1.2 yawH=-40.6 floor=-1.1 vis=100
+  -> off=(-0.01, 0.0, 0.028) comp=True: 4/20
+off=(-5, 0, 26) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=+0.012 drag= 0.0 close=+18.7 slip= 4.1 phi= +0.0 resid= +4.5 yawH= -5.8 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.27,+0.00) yaw 15 | lift=1 att=1 qg=-0.009 drag= 0.0 close=+19.8 slip= 3.9 phi= +0.0 resid=+19.5 yawH= -8.1 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=-0.024 drag= 0.0 close=+18.4 slip= 5.6 phi= +0.0 resid=+34.5 yawH= -5.6 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.27,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+33.2 slip=49.9 phi= +0.0 resid=-39.3 yawH=+27.0 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=-0.018 drag= 0.0 close=+20.0 slip= 4.5 phi= +0.0 resid= +4.0 yawH= -6.5 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.00) yaw 15 | lift=1 att=1 qg=-0.035 drag= 0.0 close=+19.6 slip= 4.9 phi= +0.0 resid=+19.0 yawH= -7.1 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=-0.024 drag= 0.0 close=+18.7 slip= 7.2 phi= +0.0 resid=+34.0 yawH= -1.2 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=2 qg=-0.038 drag= 0.0 close=+14.6 slip= 6.3 phi= +0.0 resid=+20.5 yawH= -7.1 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.004 drag= 0.0 close=+19.1 slip= 6.1 phi= +0.0 resid= +3.5 yawH= -4.7 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.33,+0.00) yaw 15 | lift=1 att=1 qg=-0.008 drag= 0.0 close=+18.8 slip= 6.3 phi= +0.0 resid=+18.5 yawH= -5.2 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.028 drag= 0.0 close=+14.0 slip= 8.5 phi= +0.0 resid=+33.5 yawH= -5.2 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=2 qg=-0.002 drag= 0.0 close=+15.8 slip= 9.6 phi= +0.0 resid=+33.3 yawH= -8.4 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=2 qg=+0.009 drag= 0.0 close=+13.4 slip= 8.3 phi= +0.0 resid=+26.6 yawH= +3.6 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=-0.034 drag= 0.0 close=+19.7 slip= 5.1 phi= +0.0 resid= +5.9 yawH= +6.6 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.016 drag= 0.0 close=+16.1 slip= 6.7 phi= +0.0 resid=+20.9 yawH= +5.5 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.022 drag= 0.0 close=+17.2 slip= 6.0 phi= +0.0 resid=+35.9 yawH= +7.7 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=-0.035 drag= 0.0 close=+19.6 slip= 4.6 phi= +0.0 resid=+16.8 yawH=-20.6 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,-0.06) yaw 15 | lift=1 att=1 qg=-0.039 drag= 0.0 close=+17.9 slip= 4.6 phi= +0.0 resid=+31.8 yawH=-16.7 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=2 qg=-0.004 drag= 0.0 close=+18.6 slip= 5.3 phi= +0.0 resid=+25.3 yawH=-23.4 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=0 (0.30,-0.06) yaw 45 | lift=0 att=1 qg=+0.075 drag= 0.0 close=+17.3 slip=56.3 phi= +0.0 resid=-28.2 yawH=-18.7 floor=+0.0 vis=100
+  -> off=(-0.005, 0.0, 0.026) comp=False: 18/20
+off=(-5, 0, 26) comp=1 (0.27,+0.00) yaw  0 | lift=0 att=2 qg=-0.015 drag= 0.0 close=+12.2 slip=81.3 phi=+25.4 resid= -0.4 yawH=+15.6 floor=-1.5 vis=100
+off=(-5, 0, 26) comp=1 (0.27,+0.00) yaw 15 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+28.0 slip=50.0 phi=-38.7 resid= -0.9 yawH= +7.6 floor=-1.2 vis=100
+off=(-5, 0, 26) comp=1 (0.27,+0.00) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+28.9 slip=49.9 phi=-49.1 resid= -1.4 yawH= +8.6 floor=-1.3 vis=100
+off=(-5, 0, 26) comp=1 (0.27,+0.00) yaw 45 | lift=0 att=2 qg=-0.073 drag= 2.0 close= +1.0 slip=50.0 phi=+55.5 resid= -2.0 yawH=-36.6 floor=-0.8 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=-0.018 drag= 0.0 close=+17.3 slip= 4.5 phi= -7.9 resid= -0.0 yawH= -0.8 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.00) yaw 15 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+28.1 slip=50.0 phi=-36.0 resid= -0.7 yawH= +8.7 floor=-1.7 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.00) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+28.8 slip=50.0 phi=-47.2 resid= -1.2 yawH= +9.2 floor=-1.4 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.00) yaw 45 | lift=0 att=1 qg=-0.035 drag= 7.2 close= -4.1 slip=31.0 phi=+60.1 resid= -2.0 yawH=-39.3 floor=-1.3 vis=100
+off=(-5, 0, 26) comp=1 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.038 drag= 0.0 close=+20.7 slip= 5.7 phi= -7.0 resid= -0.0 yawH= -2.1 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=1 (0.33,+0.00) yaw 15 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+26.1 slip=49.9 phi=-32.6 resid= -0.5 yawH= +4.6 floor=-1.0 vis=100
+off=(-5, 0, 26) comp=1 (0.33,+0.00) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+28.3 slip=49.9 phi=-43.9 resid= -0.9 yawH= +8.2 floor=-1.0 vis=100
+off=(-5, 0, 26) comp=1 (0.33,+0.00) yaw 45 | lift=0 att=2 qg=-0.033 drag= 2.9 close= +0.2 slip=31.3 phi=+53.1 resid= -1.4 yawH=-40.4 floor=-1.3 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.06) yaw  0 | lift=0 att=1 qg=-0.004 drag= 0.0 close=+13.8 slip=66.9 phi=+17.7 resid= -0.2 yawH=+35.9 floor=-1.4 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=-0.045 drag= 0.0 close=+17.9 slip= 4.3 phi=-11.7 resid= -0.1 yawH=+11.9 floor=+0.0 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.06) yaw 30 | lift=0 att=2 qg=-0.098 drag= 0.0 close=+25.9 slip=49.9 phi=-32.3 resid= -0.6 yawH=+12.9 floor=-1.1 vis=100
+off=(-5, 0, 26) comp=1 (0.30,+0.06) yaw 45 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+28.8 slip=50.0 phi=-49.6 resid= -1.3 yawH=+22.2 floor=-1.3 vis=100
+## real (실형상 고정 조) offset -5,0,16 / -5,0,20
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=-0.011 drag= 0.0 close= +5.4 slip= 3.6 phi= +0.0 resid= +2.0 yawH= +1.9 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw 15 | lift=1 att=1 qg=+0.031 drag= 0.0 close= +5.9 slip= 3.6 phi= +0.0 resid=+17.0 yawH= +1.0 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.003 drag= 2.0 close= +6.6 slip= 3.7 phi= +0.0 resid=+32.0 yawH= -2.4 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw 45 | lift=0 att=1 qg=+0.010 drag= 2.1 close= +8.7 slip=105.6 phi= +0.0 resid=-43.0 yawH=-41.1 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=+0.022 drag= 0.0 close= +5.4 slip= 4.1 phi= +0.0 resid= +1.7 yawH= +2.9 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw 15 | lift=1 att=1 qg=+0.032 drag= 0.0 close= +6.1 slip= 4.1 phi= +0.0 resid=+16.7 yawH= -2.2 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.023 drag= 2.5 close= +8.6 slip= 4.2 phi= +0.0 resid=+31.7 yawH= +4.2 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.121 drag= 2.1 close= +1.3 slip= 5.7 phi= +0.0 resid=-43.3 yawH=-39.0 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.019 drag= 0.0 close= +5.6 slip= 6.0 phi= +0.0 resid= +1.6 yawH= +3.3 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw 15 | lift=1 att=1 qg=+0.029 drag= 0.0 close= +6.2 slip= 5.8 phi= +0.0 resid=+16.6 yawH= -0.2 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.007 drag= 2.7 close= +8.7 slip= 5.7 phi= +0.0 resid=+31.6 yawH= +4.6 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.119 drag= 2.3 close= +1.3 slip= 5.7 phi= +0.0 resid=-43.4 yawH=-39.4 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.024 drag= 0.0 close= +5.3 slip= 5.0 phi= +0.0 resid=-11.2 yawH=+12.9 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=-0.020 drag= 0.0 close= +5.6 slip= 4.9 phi= +0.0 resid= +3.8 yawH=+14.8 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.051 drag= 0.0 close= +6.1 slip= 4.2 phi= +0.0 resid=+18.8 yawH=+11.5 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.015 drag= 2.6 close= +9.0 slip= 4.5 phi= +0.0 resid=+33.8 yawH=+17.6 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +5.5 slip= 4.3 phi= +0.0 resid=+14.6 yawH= -8.2 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw 15 | lift=1 att=1 qg=-0.002 drag= 2.2 close= +8.8 slip= 4.7 phi= +0.0 resid=+29.6 yawH=-15.9 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.107 drag= 2.4 close= +1.5 slip= 4.6 phi= +0.0 resid=+44.6 yawH=+38.2 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.021 drag= 1.2 close= +3.8 slip= 6.5 phi= +0.0 resid=-30.4 yawH=-10.0 floor=+0.0 vis=100
+  -> off=(-0.005, 0.0, 0.016) comp=False: 19/20
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=+0.020 drag= 0.0 close= +5.4 slip= 3.7 phi= -3.9 resid= -0.0 yawH= +4.7 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 15 | lift=1 att=1 qg=+0.069 drag= 0.0 close= +3.7 slip= 8.7 phi=-31.4 resid= -0.3 yawH=+18.1 floor=-1.1 vis=100
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 30 | lift=1 att=2 qg=+0.060 drag= 0.0 close= +7.0 slip=10.1 phi=-41.3 resid= -0.4 yawH=+17.4 floor=-1.0 vis=100
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag= 1.5 close=+14.8 slip=49.9 phi=-63.3 resid= -0.8 yawH=+32.8 floor=-1.0 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +5.4 slip= 4.5 phi= -3.5 resid= -0.0 yawH= +4.0 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 15 | lift=1 att=1 qg=+0.061 drag= 0.0 close= +3.3 slip=10.7 phi=-31.0 resid= -0.2 yawH=+15.7 floor=-1.3 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 30 | lift=1 att=2 qg=+0.026 drag= 0.0 close= +5.8 slip= 9.7 phi=-39.1 resid= -0.4 yawH=+19.5 floor=-1.4 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag=15.3 close= -0.9 slip=50.0 phi=+56.3 resid= -0.8 yawH=-28.2 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=+0.027 drag= 0.0 close= +5.3 slip= 5.6 phi= -3.1 resid= -0.0 yawH= +0.5 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 15 | lift=1 att=1 qg=+0.050 drag= 0.0 close= +3.5 slip= 9.3 phi=-30.8 resid= -0.2 yawH=+18.7 floor=-0.8 vis=100
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 30 | lift=1 att=2 qg=+0.041 drag= 0.0 close= +6.3 slip= 9.1 phi=-41.3 resid= -0.4 yawH=+19.5 floor=-1.6 vis=100
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag=16.6 close= -1.3 slip=49.9 phi=+59.6 resid= -0.8 yawH=-33.4 floor=-0.6 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.006 drag= 1.6 close= +1.7 slip= 2.4 phi=+21.7 resid= -0.1 yawH= +6.5 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=-0.010 drag= 0.0 close= +5.3 slip= 4.6 phi= -7.5 resid= -0.0 yawH=+19.4 floor=+0.0 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.080 drag= 0.0 close= +3.9 slip=10.5 phi=-34.2 resid= -0.3 yawH=+31.6 floor=-1.5 vis=100
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 45 | lift=1 att=2 qg=+0.017 drag= 0.0 close= +5.6 slip= 9.8 phi=-38.9 resid= -0.3 yawH=+32.8 floor=-1.3 vis=100
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.021 drag= 0.0 close= +3.5 slip= 7.9 phi=-27.6 resid= -0.2 yawH= +3.2 floor=-1.1 vis=100
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 15 | lift=0 att=1 qg=+0.030 drag= 0.0 close= +8.8 slip=53.0 phi=-48.7 resid= -0.5 yawH=+26.2 floor=-1.6 vis=100
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+16.9 slip=50.0 phi=-56.6 resid= -0.7 yawH= +7.5 floor=-1.6 vis=100
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 45 | lift=0 att=2 qg=-0.100 drag=11.7 close= -1.4 slip=49.9 phi=+48.3 resid= -0.6 yawH=-34.1 floor=+0.0 vis=100
+  -> off=(-0.005, 0.0, 0.016) comp=True: 14/20
+off=(-5, 0, 20) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=-0.011 drag= 0.0 close= +9.3 slip= 3.7 phi= +0.0 resid= +3.0 yawH= +0.9 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.27,+0.00) yaw 15 | lift=1 att=1 qg=+0.015 drag= 0.0 close= +9.3 slip= 3.7 phi= +0.0 resid=+18.0 yawH= +2.2 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.026 drag= 0.0 close=+12.9 slip= 3.7 phi= +0.0 resid=+33.0 yawH= -3.6 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=+0.123 drag= 0.0 close= +7.2 slip= 3.7 phi= +0.0 resid=-42.0 yawH=-40.7 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=+0.027 drag= 0.0 close= +9.3 slip= 4.2 phi= +0.0 resid= +2.6 yawH= +1.7 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.00) yaw 15 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +9.4 slip= 4.0 phi= +0.0 resid=+17.6 yawH= +3.0 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.010 drag= 0.0 close=+12.7 slip= 4.2 phi= +0.0 resid=+32.6 yawH= -2.8 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.119 drag= 0.0 close= +7.3 slip= 4.3 phi= +0.0 resid=-42.4 yawH=-41.0 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=+0.026 drag= 0.0 close= +9.3 slip= 5.5 phi= +0.0 resid= +2.4 yawH= -1.9 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.33,+0.00) yaw 15 | lift=1 att=1 qg=+0.029 drag= 0.0 close= +9.8 slip= 5.4 phi= +0.0 resid=+17.4 yawH= -3.1 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.018 drag= 0.0 close=+12.5 slip= 5.7 phi= +0.0 resid=+32.4 yawH= -2.6 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.124 drag= 0.0 close= +7.2 slip= 5.6 phi= +0.0 resid=-42.6 yawH=-41.0 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.032 drag= 0.0 close= +9.6 slip= 5.3 phi= +0.0 resid=-10.4 yawH=+10.6 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=+0.023 drag= 0.0 close= +9.5 slip= 4.5 phi= +0.0 resid= +4.6 yawH=+10.9 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.039 drag= 0.0 close=+10.0 slip= 4.5 phi= +0.0 resid=+19.6 yawH=+12.0 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.019 drag= 0.0 close=+12.8 slip= 4.5 phi= +0.0 resid=+34.6 yawH= +9.2 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.025 drag= 0.0 close= +9.3 slip= 4.3 phi= +0.0 resid=+15.5 yawH=-10.4 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,-0.06) yaw 15 | lift=1 att=1 qg=+0.020 drag= 0.0 close=+11.1 slip= 4.6 phi= +0.0 resid=+30.5 yawH=-14.9 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.127 drag= 0.0 close= +7.4 slip= 4.4 phi= +0.0 resid=-44.5 yawH=+31.3 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.012 drag= 0.0 close=+10.1 slip= 3.9 phi= +0.0 resid=-29.5 yawH=-11.2 floor=+0.0 vis=100
+  -> off=(-0.005, 0.0, 0.02) comp=False: 20/20
+off=(-5, 0, 20) comp=1 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=+0.026 drag= 0.0 close= +9.3 slip= 3.6 phi= -5.9 resid= -0.0 yawH= +0.1 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=1 (0.27,+0.00) yaw 15 | lift=1 att=1 qg=+0.067 drag= 0.0 close= +6.9 slip= 8.3 phi=-33.0 resid= -0.4 yawH=+19.4 floor=-1.3 vis=100
+off=(-5, 0, 20) comp=1 (0.27,+0.00) yaw 30 | lift=1 att=2 qg=+0.065 drag= 0.0 close= +8.5 slip= 8.8 phi=-38.1 resid= -0.6 yawH=+16.3 floor=-1.3 vis=100
+off=(-5, 0, 20) comp=1 (0.27,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag=16.6 close= -0.7 slip=49.9 phi=+60.3 resid= -1.4 yawH=-32.2 floor=-0.9 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=+0.019 drag= 0.0 close= +9.4 slip= 4.2 phi= -5.2 resid= -0.0 yawH= +1.0 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.00) yaw 15 | lift=0 att=1 qg=+0.049 drag= 0.0 close= +7.5 slip=56.5 phi=-32.4 resid= -0.4 yawH=-14.9 floor=-1.4 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.00) yaw 30 | lift=1 att=2 qg=+0.052 drag= 0.0 close= +8.6 slip= 9.2 phi=-37.4 resid= -0.5 yawH=+16.6 floor=-1.2 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag=11.4 close= -1.9 slip=49.9 phi=+51.7 resid= -1.0 yawH=-23.8 floor=-0.6 vis=100
+off=(-5, 0, 20) comp=1 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.017 drag= 0.0 close= +9.5 slip= 5.9 phi= -4.7 resid= -0.0 yawH= +4.5 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=1 (0.33,+0.00) yaw 15 | lift=1 att=1 qg=+0.042 drag= 0.0 close= +7.7 slip= 9.1 phi=-32.0 resid= -0.3 yawH=+20.3 floor=-0.8 vis=100
+off=(-5, 0, 20) comp=1 (0.33,+0.00) yaw 30 | lift=1 att=2 qg=+0.043 drag= 0.0 close= +8.5 slip= 9.5 phi=-39.1 resid= -0.5 yawH=+17.0 floor=-1.3 vis=100
+off=(-5, 0, 20) comp=1 (0.33,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag=12.0 close= -1.1 slip=49.9 phi=+54.8 resid= -1.0 yawH=-27.4 floor=-0.5 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=-0.047 drag= 0.0 close= +7.2 slip= 2.2 phi=+20.1 resid= -0.2 yawH= +4.2 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.06) yaw 15 | lift=1 att=1 qg=+0.022 drag= 0.0 close= +9.3 slip= 4.6 phi= -9.2 resid= -0.0 yawH=+18.7 floor=+0.0 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.06) yaw 30 | lift=0 att=1 qg=+0.049 drag= 0.0 close= +7.5 slip=56.5 phi=-35.5 resid= -0.4 yawH= +0.8 floor=-1.1 vis=100
+off=(-5, 0, 20) comp=1 (0.30,+0.06) yaw 45 | lift=1 att=2 qg=+0.033 drag= 0.0 close=+10.4 slip= 9.6 phi=-45.8 resid= -0.7 yawH=+31.8 floor=-1.2 vis=100
+off=(-5, 0, 20) comp=1 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +7.8 slip= 7.0 phi=-29.0 resid= -0.3 yawH= +4.7 floor=-1.0 vis=100
+off=(-5, 0, 20) comp=1 (0.30,-0.06) yaw 15 | lift=1 att=2 qg=+0.034 drag= 0.0 close= +9.0 slip= 7.1 phi=-39.9 resid= -0.6 yawH= +2.2 floor=-1.4 vis=100
+off=(-5, 0, 20) comp=1 (0.30,-0.06) yaw 30 | lift=0 att=2 qg=-0.100 drag= 0.0 close=+19.4 slip=49.9 phi=-52.4 resid= -0.9 yawH= -0.2 floor=-1.4 vis=100
+off=(-5, 0, 20) comp=1 (0.30,-0.06) yaw 45 | lift=0 att=2 qg=-0.100 drag= 6.9 close= -1.9 slip=50.0 phi=+42.0 resid= -0.7 yawH=-32.7 floor=-0.2 vis=100
+  -> off=(-0.005, 0.0, 0.02) comp=True: 13/20
+## real offset -5,0,18 / -5,0,21, yaw 30/40/45, 7곳, comp 0
+off=(-5, 0, 18) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.037 drag= 0.0 close=+11.2 slip= 3.7 phi= +0.0 resid=+32.5 yawH= -2.1 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.00) yaw 40 | lift=1 att=1 qg=+0.121 drag= 0.0 close= +5.5 slip= 6.8 phi= +0.0 resid=+42.5 yawH= -2.4 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=+0.131 drag= 0.0 close= +4.9 slip= 3.6 phi= +0.0 resid=-42.5 yawH=-41.6 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.036 drag= 0.0 close=+11.2 slip= 4.3 phi= +0.0 resid=+32.2 yawH= -1.9 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.00) yaw 40 | lift=1 att=1 qg=+0.109 drag= 0.0 close= +5.1 slip= 4.7 phi= +0.0 resid=+42.2 yawH=+35.7 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.126 drag= 0.0 close= +5.0 slip= 4.3 phi= +0.0 resid=-42.8 yawH=-42.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.037 drag= 0.0 close=+11.2 slip= 5.8 phi= +0.0 resid=+32.0 yawH= -1.6 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,+0.00) yaw 40 | lift=1 att=1 qg=+0.122 drag= 0.0 close= +5.3 slip= 6.2 phi= +0.0 resid=+42.0 yawH=+41.2 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.126 drag= 0.0 close= +5.0 slip= 5.6 phi= +0.0 resid=-43.0 yawH=-42.3 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.030 drag= 0.0 close= +7.8 slip= 4.3 phi= +0.0 resid=+19.2 yawH=+10.3 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.06) yaw 40 | lift=1 att=1 qg=+0.011 drag= 0.0 close=+10.3 slip= 4.8 phi= +0.0 resid=+29.2 yawH=+11.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.024 drag= 0.0 close=+11.4 slip= 4.6 phi= +0.0 resid=+34.2 yawH=+11.8 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.136 drag= 0.0 close= +4.8 slip= 4.2 phi= +0.0 resid=-44.9 yawH=+33.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,-0.06) yaw 40 | lift=1 att=1 qg=+0.019 drag= 0.0 close= +6.4 slip= 9.2 phi= +0.0 resid=-34.9 yawH=-11.2 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.002 drag= 0.0 close= +8.2 slip= 4.0 phi= +0.0 resid=-29.9 yawH=-11.2 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.042 drag= 0.0 close= +8.4 slip= 3.1 phi= +0.0 resid=+17.9 yawH=+14.3 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.06) yaw 40 | lift=1 att=1 qg=+0.038 drag= 0.0 close=+10.2 slip= 3.2 phi= +0.0 resid=+27.9 yawH=+13.5 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=+0.015 drag= 0.0 close=+11.0 slip= 3.3 phi= +0.0 resid=+32.9 yawH=+12.4 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.118 drag= 0.0 close= +5.6 slip= 5.5 phi= +0.0 resid=+43.6 yawH=+33.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,-0.06) yaw 40 | lift=1 att=1 qg=+0.035 drag= 0.0 close= +5.7 slip=11.3 phi= +0.0 resid=-36.4 yawH= -8.5 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +7.0 slip= 7.6 phi= +0.0 resid=-31.4 yawH= -9.4 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.018) comp=False: 21/21
+off=(-5, 0, 21) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.036 drag= 0.0 close=+13.7 slip= 3.8 phi= +0.0 resid=+33.2 yawH= -2.5 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.27,+0.00) yaw 40 | lift=1 att=1 qg=+0.122 drag= 0.0 close= +8.5 slip= 3.6 phi= +0.0 resid=+43.2 yawH=+42.3 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=+0.106 drag= 0.0 close= +8.2 slip= 3.6 phi= +0.0 resid=-41.8 yawH=-41.4 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.024 drag= 0.0 close=+12.8 slip= 4.6 phi= +0.0 resid=+32.8 yawH= -1.4 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,+0.00) yaw 40 | lift=1 att=1 qg=+0.117 drag= 0.0 close= +8.7 slip= 4.2 phi= +0.0 resid=+42.8 yawH=+43.6 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.123 drag= 0.0 close= +8.3 slip= 4.3 phi= +0.0 resid=-42.2 yawH=-40.6 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.013 drag= 0.0 close=+12.9 slip= 5.7 phi= +0.0 resid=+32.6 yawH= -2.5 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.33,+0.00) yaw 40 | lift=1 att=1 qg=+0.081 drag= 0.0 close= +8.1 slip= 5.4 phi= +0.0 resid=+42.6 yawH=+42.0 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.120 drag= 0.0 close= +8.4 slip= 5.7 phi= +0.0 resid=-42.4 yawH=-40.8 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.037 drag= 0.0 close=+11.5 slip= 4.4 phi= +0.0 resid=+19.8 yawH=+11.3 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,+0.06) yaw 40 | lift=1 att=1 qg=+0.037 drag= 0.0 close=+12.7 slip= 4.5 phi= +0.0 resid=+29.8 yawH=+10.7 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.015 drag= 0.0 close=+13.7 slip= 4.4 phi= +0.0 resid=+34.8 yawH= +8.5 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.133 drag= 0.0 close= +8.0 slip= 4.3 phi= +0.0 resid=-44.3 yawH=+31.5 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,-0.06) yaw 40 | lift=1 att=1 qg=-0.013 drag= 0.0 close= +9.0 slip= 8.8 phi= +0.0 resid=-34.3 yawH=-11.7 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.030 drag= 0.0 close=+10.1 slip= 6.5 phi= +0.0 resid=-29.3 yawH=-10.9 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.022 drag= 0.0 close=+11.2 slip= 3.2 phi= +0.0 resid=+18.6 yawH=+12.5 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.27,+0.06) yaw 40 | lift=1 att=1 qg=+0.012 drag= 0.0 close=+13.1 slip= 3.4 phi= +0.0 resid=+28.6 yawH=+11.3 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=+0.033 drag= 0.0 close=+13.6 slip= 3.3 phi= +0.0 resid=+33.6 yawH=+11.4 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.115 drag= 0.0 close= +8.3 slip= 5.1 phi= +0.0 resid=+44.1 yawH=+31.5 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.33,-0.06) yaw 40 | lift=1 att=1 qg=+0.012 drag= 0.0 close= +8.7 slip= 9.9 phi= +0.0 resid=-35.9 yawH=-10.1 floor=+0.0 vis=nan
+off=(-5, 0, 21) comp=0 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=+0.010 drag= 0.0 close= +9.7 slip= 7.0 phi= +0.0 resid=-30.9 yawH=-10.0 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.021) comp=False: 21/21
+## real offset -5,0,16, comp 1, phi_max 15 / 25
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.387 drag= 2.6 close= +0.0 slip= 9.4 phi=-15.0 resid=+24.3 yawH=+10.6 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 40 | lift=1 att=1 qg=+0.387 drag= 3.7 close= -0.0 slip=11.0 phi=-15.0 resid=+34.3 yawH= +4.3 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=-0.016 drag= 8.2 close= +5.9 slip= 2.8 phi=+15.0 resid=-35.5 yawH=-18.1 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=-0.036 drag= 2.9 close= +2.6 slip= 4.4 phi=-15.0 resid=+24.1 yawH=+10.6 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 40 | lift=1 att=1 qg=+0.016 drag= 4.0 close= +0.9 slip= 4.3 phi=-15.0 resid=+34.1 yawH=+10.4 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.012 drag= 4.9 close= -1.8 slip= 9.9 phi=+15.0 resid=-35.7 yawH= -4.5 floor=-1.5 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=-0.014 drag= 2.9 close= +2.7 slip= 5.5 phi=-15.0 resid=+23.9 yawH=+11.0 floor=-0.8 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 40 | lift=1 att=1 qg=+0.029 drag= 4.0 close= +3.6 slip= 5.6 phi=-15.0 resid=+33.9 yawH= +7.5 floor=-0.8 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.007 drag= 4.7 close= -1.3 slip= 9.1 phi=+15.0 resid=-35.9 yawH= -5.2 floor=-0.5 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.021 drag= 0.6 close= +4.1 slip= 4.0 phi=-15.0 resid=+11.1 yawH=+23.5 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 40 | lift=1 att=1 qg=-0.019 drag= 2.2 close= +3.3 slip= 4.3 phi=-15.0 resid=+21.1 yawH=+23.5 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=-0.020 drag= 3.0 close= +3.1 slip= 4.1 phi=-15.0 resid=+26.1 yawH=+23.2 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.091 drag= 4.0 close= -2.8 slip= 4.7 phi=-15.0 resid=+37.0 yawH=+27.5 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 40 | lift=1 att=1 qg=-0.007 drag= 4.4 close= +1.2 slip= 2.7 phi=+15.0 resid=-27.8 yawH=-20.3 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=-0.028 drag= 3.7 close= +2.0 slip= 3.6 phi=+15.0 resid=-22.8 yawH=-22.9 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.035 drag= 0.0 close= +4.6 slip= 3.0 phi=-15.0 resid= +9.7 yawH=+25.1 floor=-1.2 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.06) yaw 40 | lift=1 att=1 qg=+0.032 drag= 1.7 close= +3.1 slip= 4.0 phi=-15.0 resid=+19.7 yawH=+25.3 floor=-1.5 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=+0.034 drag= 2.8 close= +2.2 slip= 4.2 phi=-15.0 resid=+24.7 yawH=+25.2 floor=-1.5 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.091 drag= 5.9 close= -1.1 slip= 5.5 phi=-15.0 resid=+35.5 yawH=+37.2 floor=-0.8 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,-0.06) yaw 40 | lift=1 att=1 qg=-0.025 drag= 4.1 close= +2.1 slip= 3.3 phi=+15.0 resid=-29.2 yawH=-18.7 floor=-0.8 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=-0.019 drag= 3.4 close= +2.8 slip= 3.7 phi=+15.0 resid=-24.2 yawH=-22.5 floor=-0.5 vis=nan
+  -> off=(-0.005, 0.0, 0.016) comp=True: 21/21
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=-0.017 drag= 1.0 close= +5.1 slip= 3.2 phi=-25.0 resid=+18.7 yawH=+15.9 floor=-1.1 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 40 | lift=1 att=1 qg=-0.014 drag= 2.1 close= +5.5 slip= 3.0 phi=-25.0 resid=+28.7 yawH=+15.3 floor=-1.1 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.00) yaw 45 | lift=1 att=2 qg=-0.022 drag= 3.5 close= -1.8 slip= 2.9 phi=+25.0 resid= -3.7 yawH=-15.2 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=-0.015 drag= 1.7 close= +4.6 slip= 3.6 phi=-25.0 resid=+18.5 yawH=+16.0 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 40 | lift=1 att=1 qg=+0.006 drag= 2.9 close= +4.6 slip= 3.1 phi=-25.0 resid=+28.5 yawH=+15.1 floor=-1.4 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.00) yaw 45 | lift=0 att=2 qg=-0.100 drag= 7.9 close= -5.5 slip=49.9 phi=+25.0 resid=-23.2 yawH=-33.0 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=-0.000 drag= 2.1 close= +4.6 slip= 4.3 phi=-25.0 resid=+18.3 yawH=+12.8 floor=-1.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 40 | lift=1 att=1 qg=+0.180 drag= 4.0 close= -2.5 slip=11.6 phi=-25.0 resid=+28.3 yawH=+19.6 floor=-0.7 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,+0.00) yaw 45 | lift=0 att=2 qg=+0.026 drag= 5.5 close= -2.7 slip=40.8 phi=+25.0 resid=-17.6 yawH=-35.3 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.021 drag= 0.0 close= +4.3 slip= 4.8 phi=-25.0 resid= +5.5 yawH=+29.7 floor=-1.2 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 40 | lift=1 att=1 qg=+0.017 drag= 1.3 close= +4.5 slip= 3.4 phi=-25.0 resid=+15.5 yawH=+27.5 floor=-1.2 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=-0.013 drag= 2.0 close= +5.1 slip= 3.7 phi=-25.0 resid=+20.5 yawH=+28.9 floor=-1.2 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=-0.011 drag= 3.2 close= +6.8 slip= 3.7 phi=-25.0 resid=+31.4 yawH= +3.8 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 40 | lift=0 att=2 qg=+0.002 drag= 6.5 close= -3.6 slip=40.7 phi=+25.0 resid=-18.1 yawH=+43.7 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.30,-0.06) yaw 45 | lift=0 att=1 qg=+0.003 drag= 6.3 close= -3.5 slip=40.2 phi=+25.0 resid=-17.4 yawH=+15.6 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.028 drag= 0.0 close= +4.2 slip= 4.0 phi=-25.0 resid= +4.1 yawH=+32.7 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.06) yaw 40 | lift=1 att=1 qg=+0.005 drag= 0.4 close= +5.2 slip= 2.6 phi=-25.0 resid=+14.1 yawH=+28.6 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=-0.014 drag= 1.2 close= +5.4 slip= 2.9 phi=-25.0 resid=+19.1 yawH=+30.4 floor=-1.3 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.156 drag= 5.4 close= -1.8 slip=11.7 phi=-25.0 resid=+29.9 yawH= +9.6 floor=-0.8 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,-0.06) yaw 40 | lift=0 att=1 qg=+0.008 drag= 6.4 close= -3.5 slip=40.0 phi=+25.0 resid=-23.9 yawH=+37.8 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=1 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=-0.007 drag= 5.5 close= -1.5 slip= 3.9 phi=+25.0 resid=-18.9 yawH=-25.6 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.016) comp=True: 16/21
+
+## real 제어점 oz 탐색 (W3 요청: 닫는 중 큐브 변위 닫힘축 ax / 수직), offset -5,0,{14,15,16,18}, yaw 0/30/45, 7곳
+off=(-5, 0, 14) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=-0.008 drag= 0.0 close= +3.7 ax= 3.6/ 0.9 slip= 3.8 phi= +0.0 resid= +1.5 yawH= -1.1 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=-0.029 drag= 4.1 close= +1.1 ax= 5.5/ 0.8 slip= 4.1 phi= +0.0 resid=+31.5 yawH= +3.0 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=+0.118 drag= 6.7 close= -4.9 ax= 8.3/ 0.1 slip= 3.6 phi= +0.0 resid=-43.5 yawH=+44.2 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=+0.024 drag= 0.0 close= +3.3 ax= 3.3/ 0.4 slip= 4.1 phi= +0.0 resid= +1.3 yawH= +3.0 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.080 drag= 6.8 close= -1.5 ax= 4.8/ 0.6 slip= 4.3 phi= +0.0 resid=+31.3 yawH=+41.1 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.110 drag= 4.5 close= -1.6 ax= 5.9/ 0.5 slip= 5.2 phi= +0.0 resid=-43.7 yawH=-35.7 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=+0.024 drag= 0.0 close= +3.3 ax= 3.3/ 0.4 slip= 5.8 phi= +0.0 resid= +1.2 yawH= +2.7 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.026 drag= 7.7 close= +5.3 ax= 7.2/ 5.9 slip= 6.0 phi= +0.0 resid=+31.2 yawH= +7.8 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.085 drag= 4.9 close= -1.6 ax= 5.9/ 0.7 slip= 5.9 phi= +0.0 resid=-43.8 yawH=-37.1 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.027 drag= 0.9 close= +2.4 ax= 4.2/ 0.3 slip= 5.1 phi= +0.0 resid=-11.7 yawH=+13.4 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.011 drag= 5.4 close= +4.8 ax= 5.3/ 5.0 slip= 4.4 phi= +0.0 resid=+18.3 yawH= +5.9 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.108 drag= 7.1 close= -1.5 ax= 5.2/ 0.1 slip= 4.5 phi= +0.0 resid=+33.3 yawH=-34.5 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=-0.005 drag= 1.9 close= +1.9 ax= 5.5/ 0.3 slip= 4.5 phi= +0.0 resid=+14.2 yawH= -9.9 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.103 drag= 5.1 close= -1.6 ax= 5.6/ 0.5 slip= 4.4 phi= +0.0 resid=+44.2 yawH=+36.5 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.095 drag= 3.8 close= -2.1 ax= 5.5/ 1.2 slip= 4.0 phi= +0.0 resid=-30.8 yawH=-44.7 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.27,+0.06) yaw  0 | lift=1 att=1 qg=+0.028 drag= 1.2 close= +2.1 ax= 4.4/ 0.0 slip= 3.1 phi= +0.0 resid=-13.1 yawH=+14.8 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.022 drag= 1.8 close= +1.8 ax= 5.2/ 1.2 slip= 3.1 phi= +0.0 resid=+16.9 yawH=+19.0 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=+0.015 drag= 3.8 close= +2.3 ax= 6.6/ 6.7 slip= 3.2 phi= +0.0 resid=+31.9 yawH=+13.8 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.33,-0.06) yaw  0 | lift=1 att=1 qg=+0.016 drag= 4.7 close= +3.1 ax= 5.2/ 2.3 slip= 5.6 phi= +0.0 resid=+12.8 yawH=-12.2 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.128 drag= 6.4 close= -1.9 ax= 4.8/ 0.5 slip= 5.9 phi= +0.0 resid=+42.8 yawH=+38.8 floor=+0.0 vis=nan
+off=(-5, 0, 14) comp=0 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=+0.007 drag= 4.0 close= -0.5 ax= 6.9/ 1.9 slip= 5.3 phi= +0.0 resid=-32.2 yawH=-11.9 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.014) comp=False: 21/21
+off=(-5, 0, 15) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=+0.011 drag= 0.0 close= +4.2 ax= 4.2/ 0.5 slip= 3.6 phi= +0.0 resid= +1.7 yawH= +2.4 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.016 drag= 2.6 close= +1.8 ax= 5.5/ 0.2 slip= 3.8 phi= +0.0 resid=+31.7 yawH= -1.4 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=+0.127 drag= 3.1 close= -1.0 ax= 5.1/ 0.3 slip= 3.8 phi= +0.0 resid=-43.3 yawH=+38.1 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=-0.019 drag= 0.0 close= +4.7 ax= 4.6/ 0.8 slip= 4.7 phi= +0.0 resid= +1.5 yawH= +1.2 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.025 drag= 4.6 close= +7.3 ax= 7.6/ 7.1 slip= 4.3 phi= +0.0 resid=+31.5 yawH= +5.8 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.112 drag= 3.8 close= -0.2 ax= 6.1/ 0.5 slip= 5.3 phi= +0.0 resid=-43.5 yawH=-39.0 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=+0.026 drag= 0.0 close= +4.3 ax= 4.3/ 0.4 slip= 5.4 phi= +0.0 resid= +1.4 yawH= +3.2 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.013 drag= 5.7 close= +7.4 ax= 7.7/ 7.0 slip= 5.8 phi= +0.0 resid=+31.4 yawH= +6.4 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.107 drag= 3.7 close= +0.0 ax= 5.9/ 0.6 slip= 5.8 phi= +0.0 resid=-43.6 yawH=-39.0 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.031 drag= 0.0 close= +4.1 ax= 4.1/ 0.2 slip= 5.0 phi= +0.0 resid=-11.5 yawH=+12.9 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.023 drag= 1.6 close= +3.1 ax= 6.0/ 1.5 slip= 4.4 phi= +0.0 resid=+18.5 yawH=+16.3 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.026 drag= 4.7 close= +7.4 ax= 7.7/ 7.2 slip= 4.6 phi= +0.0 resid=+33.5 yawH=+18.8 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.015 drag= 0.7 close= +3.6 ax= 5.0/ 0.1 slip= 4.5 phi= +0.0 resid=+14.4 yawH=-10.6 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.110 drag= 4.0 close= -0.3 ax= 6.2/ 0.5 slip= 6.9 phi= +0.0 resid=+44.4 yawH=+41.6 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.026 drag= 2.6 close= +1.5 ax= 6.7/ 0.8 slip= 6.1 phi= +0.0 resid=-30.6 yawH=-10.0 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.27,+0.06) yaw  0 | lift=1 att=1 qg=+0.026 drag= 0.1 close= +4.2 ax= 4.4/ 0.1 slip= 3.1 phi= +0.0 resid=-12.9 yawH=+15.2 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.050 drag= 0.8 close= +4.6 ax= 5.6/ 2.5 slip= 3.1 phi= +0.0 resid=+17.1 yawH=+14.7 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=-0.025 drag= 4.2 close= +2.1 ax= 5.8/ 1.0 slip= 3.3 phi= +0.0 resid=+32.1 yawH=+17.0 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.33,-0.06) yaw  0 | lift=1 att=1 qg=+0.012 drag= 0.1 close= +4.4 ax= 4.6/ 0.2 slip= 5.5 phi= +0.0 resid=+13.0 yawH= -8.9 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.111 drag= 4.1 close= +0.0 ax= 5.9/ 0.5 slip= 5.4 phi= +0.0 resid=+43.0 yawH=+38.1 floor=+0.0 vis=nan
+off=(-5, 0, 15) comp=0 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=+0.035 drag= 2.6 close= +0.5 ax= 5.5/ 1.3 slip= 5.3 phi= +0.0 resid=-32.0 yawH=-42.6 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.015) comp=False: 21/21
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=-0.011 drag= 0.0 close= +5.4 ax= 5.4/ 0.4 slip= 3.6 phi= +0.0 resid= +2.0 yawH= +1.9 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.003 drag= 2.0 close= +6.6 ax= 6.9/ 6.8 slip= 3.7 phi= +0.0 resid=+32.0 yawH= -2.4 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.27,+0.00) yaw 45 | lift=0 att=1 qg=+0.010 drag= 2.1 close= +8.7 ax= 8.7/ 9.1 slip=105.6 phi= +0.0 resid=-43.0 yawH=-41.1 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=+0.022 drag= 0.0 close= +5.4 ax= 5.4/ 0.1 slip= 4.1 phi= +0.0 resid= +1.7 yawH= +2.9 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.023 drag= 2.5 close= +8.6 ax= 7.8/ 7.2 slip= 4.2 phi= +0.0 resid=+31.7 yawH= +4.2 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.121 drag= 2.1 close= +1.3 ax= 5.2/ 0.6 slip= 5.7 phi= +0.0 resid=-43.3 yawH=-39.0 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=-0.019 drag= 0.0 close= +5.6 ax= 5.6/ 0.6 slip= 6.0 phi= +0.0 resid= +1.6 yawH= +3.3 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.007 drag= 2.7 close= +8.7 ax= 8.3/ 7.0 slip= 5.7 phi= +0.0 resid=+31.6 yawH= +4.6 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.119 drag= 2.3 close= +1.3 ax= 5.4/ 0.5 slip= 5.7 phi= +0.0 resid=-43.4 yawH=-39.4 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.024 drag= 0.0 close= +5.3 ax= 5.3/ 0.1 slip= 5.0 phi= +0.0 resid=-11.2 yawH=+12.9 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.051 drag= 0.0 close= +6.1 ax= 5.4/ 2.8 slip= 4.2 phi= +0.0 resid=+18.8 yawH=+11.5 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.015 drag= 2.6 close= +9.0 ax= 8.0/ 7.5 slip= 4.5 phi= +0.0 resid=+33.8 yawH=+17.6 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +5.5 ax= 5.5/ 0.1 slip= 4.3 phi= +0.0 resid=+14.6 yawH= -8.2 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.107 drag= 2.4 close= +1.5 ax= 5.5/ 0.5 slip= 4.6 phi= +0.0 resid=+44.6 yawH=+38.2 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.021 drag= 1.2 close= +3.8 ax= 6.1/ 1.3 slip= 6.5 phi= +0.0 resid=-30.4 yawH=-10.0 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.27,+0.06) yaw  0 | lift=1 att=1 qg=+0.024 drag= 0.0 close= +5.3 ax= 5.3/ 0.1 slip= 3.1 phi= +0.0 resid=-12.6 yawH=+14.9 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.030 drag= 0.0 close= +6.0 ax= 5.2/ 3.0 slip= 3.1 phi= +0.0 resid=+17.4 yawH=+14.9 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=+0.027 drag= 1.2 close= +8.5 ax= 7.3/ 7.5 slip= 3.2 phi= +0.0 resid=+32.4 yawH=+13.7 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.33,-0.06) yaw  0 | lift=1 att=1 qg=+0.007 drag= 0.0 close= +5.6 ax= 5.6/ 0.1 slip= 5.6 phi= +0.0 resid=+13.2 yawH= -8.7 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.119 drag= 2.6 close= +1.4 ax= 5.4/ 0.4 slip= 5.3 phi= +0.0 resid=+43.2 yawH=+34.1 floor=+0.0 vis=nan
+off=(-5, 0, 16) comp=0 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=+0.026 drag= 1.6 close= +2.7 ax= 5.6/ 1.3 slip= 5.3 phi= +0.0 resid=-31.8 yawH=-42.5 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.016) comp=False: 20/21
+off=(-5, 0, 18) comp=0 (0.27,+0.00) yaw  0 | lift=1 att=1 qg=+0.028 drag= 0.0 close= +7.2 ax= 7.2/ 0.3 slip= 3.5 phi= +0.0 resid= +2.5 yawH= +1.7 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.00) yaw 30 | lift=1 att=1 qg=+0.037 drag= 0.0 close=+11.2 ax= 7.4/ 8.4 slip= 3.7 phi= +0.0 resid=+32.5 yawH= -2.1 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.00) yaw 45 | lift=1 att=1 qg=+0.131 drag= 0.0 close= +4.9 ax= 4.8/ 0.5 slip= 3.6 phi= +0.0 resid=-42.5 yawH=-41.6 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.00) yaw  0 | lift=1 att=1 qg=-0.009 drag= 0.0 close= +7.5 ax= 7.5/ 0.3 slip= 4.3 phi= +0.0 resid= +2.2 yawH= +1.6 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.00) yaw 30 | lift=1 att=1 qg=+0.036 drag= 0.0 close=+11.2 ax= 7.3/ 8.4 slip= 4.3 phi= +0.0 resid=+32.2 yawH= -1.9 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.00) yaw 45 | lift=1 att=1 qg=+0.126 drag= 0.0 close= +5.0 ax= 5.0/ 0.5 slip= 4.3 phi= +0.0 resid=-42.8 yawH=-42.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,+0.00) yaw  0 | lift=1 att=1 qg=+0.022 drag= 0.0 close= +7.3 ax= 7.3/ 0.2 slip= 5.6 phi= +0.0 resid= +2.0 yawH= -1.8 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,+0.00) yaw 30 | lift=1 att=1 qg=+0.037 drag= 0.0 close=+11.2 ax= 7.4/ 8.3 slip= 5.8 phi= +0.0 resid=+32.0 yawH= -1.6 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,+0.00) yaw 45 | lift=1 att=1 qg=+0.126 drag= 0.0 close= +5.0 ax= 5.0/ 0.5 slip= 5.6 phi= +0.0 resid=-43.0 yawH=-42.3 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.06) yaw  0 | lift=1 att=1 qg=+0.032 drag= 0.0 close= +7.9 ax= 7.9/ 0.5 slip= 4.6 phi= +0.0 resid=-10.8 yawH=+11.5 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.06) yaw 30 | lift=1 att=1 qg=+0.030 drag= 0.0 close= +7.8 ax= 7.2/ 2.8 slip= 4.3 phi= +0.0 resid=+19.2 yawH=+10.3 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,+0.06) yaw 45 | lift=1 att=1 qg=+0.024 drag= 0.0 close=+11.4 ax= 7.3/ 8.8 slip= 4.6 phi= +0.0 resid=+34.2 yawH=+11.8 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,-0.06) yaw  0 | lift=1 att=1 qg=+0.026 drag= 0.0 close= +7.3 ax= 7.3/ 0.2 slip= 4.5 phi= +0.0 resid=+15.1 yawH= -9.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,-0.06) yaw 30 | lift=1 att=1 qg=+0.136 drag= 0.0 close= +4.8 ax= 4.8/ 0.2 slip= 4.2 phi= +0.0 resid=-44.9 yawH=+33.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.30,-0.06) yaw 45 | lift=1 att=1 qg=+0.002 drag= 0.0 close= +8.2 ax= 7.0/ 4.3 slip= 4.0 phi= +0.0 resid=-29.9 yawH=-11.2 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.06) yaw  0 | lift=1 att=1 qg=+0.023 drag= 0.0 close= +7.4 ax= 7.4/ 0.5 slip= 3.1 phi= +0.0 resid=-12.1 yawH=+13.6 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.06) yaw 30 | lift=1 att=1 qg=+0.042 drag= 0.0 close= +8.4 ax= 7.8/ 3.2 slip= 3.1 phi= +0.0 resid=+17.9 yawH=+14.3 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.27,+0.06) yaw 45 | lift=1 att=1 qg=+0.015 drag= 0.0 close=+11.0 ax= 7.0/ 8.5 slip= 3.3 phi= +0.0 resid=+32.9 yawH=+12.4 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,-0.06) yaw  0 | lift=1 att=1 qg=-0.006 drag= 0.0 close= +7.3 ax= 7.3/ 0.5 slip= 5.6 phi= +0.0 resid=+13.6 yawH=-10.4 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,-0.06) yaw 30 | lift=1 att=1 qg=+0.118 drag= 0.0 close= +5.6 ax= 5.6/ 0.3 slip= 5.5 phi= +0.0 resid=+43.6 yawH=+33.0 floor=+0.0 vis=nan
+off=(-5, 0, 18) comp=0 (0.33,-0.06) yaw 45 | lift=1 att=1 qg=+0.018 drag= 0.0 close= +7.0 ax= 6.9/ 1.2 slip= 7.6 phi= +0.0 resid=-31.4 yawH= -9.4 floor=+0.0 vis=nan
+  -> off=(-0.005, 0.0, 0.018) comp=False: 21/21

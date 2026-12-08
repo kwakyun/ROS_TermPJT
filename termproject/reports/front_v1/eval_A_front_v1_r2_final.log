@@ -1,0 +1,14 @@
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  success               13.0    +8.3
+   1  (0.301,+0.054, -128.1°)  success               15.2    +6.2
+   2  (0.286,-0.024, +113.1°)  success               13.2    +8.1
+   3  (0.275,-0.032, +108.5°)  success               13.3    +8.7
+   4  (0.327,+0.001, +171.4°)  success               13.3    +9.7
+   5  (0.318,+0.037,   +5.5°)  success               13.3   +10.2
+   6  (0.302,-0.019,  -47.1°)  timeout_carrying      30.0    +4.6
+   7  (0.308,+0.048,  +99.2°)  success               13.6   +10.4
+   8  (0.290,+0.058,  -65.3°)  success               13.8   +11.2
+   9  (0.322,-0.026,  +37.1°)  success               13.6    +3.6
+official 9/10 (oneshot 9/10)  end_reasons={'success': 9, 'timeout_carrying': 1}
+extra 91/100 (91.0%, oneshot 91/100=91.0%)  end_reasons={'success': 91, 'timeout_carrying': 4, 'dropped': 5}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v1_r2/eval_nominal_final

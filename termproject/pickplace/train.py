@@ -22,7 +22,8 @@ import yaml
 
 from .env import ROOT, PickPlaceEnv, load_config
 from .geometry import align_error, bottom_corners, fold_quarter, region_margin
-from .kinematics import GRIPPER_INDEX
+from .controller import pitch_at
+from .kinematics import GRIPPER_INDEX, SHOULDER_XY
 from .observation import est_goal_margin
 
 
@@ -146,6 +147,145 @@ def markov_demo_action(env: PickPlaceEnv, state: dict | None = None) -> np.ndarr
     return a
 
 
+FRONT_CARRY_Z = 0.045
+FRONT_DEMO = {"pre_back_m": 0.060, "pre_up_m": 0.030, "approach_mps": 0.03, "transit_mps": 0.10,
+              "settle_steps": 6, "close_steps": 24, "lift_mps": 0.03, "carry_mps": 0.06, "lower_mps": 0.04,
+              "retry": 1, "min_back_m": 0.030}
+
+
+def front_const_radius(ap: dict) -> float:
+    """pitch 표에서 최소 pitch(=파지 pitch) 구간이 시작되는 반경. 표가 없으면 0 (어디서나 상수)."""
+    t = ap.get("pitch_table") or []
+    if not t:
+        return 0.0
+    pmin = min(p for _, p in t)
+    return float(min(r for r, p in t if p <= pmin + 1e-9))
+
+
+def new_front_state() -> dict:
+    return {"phase": "pre", "t": 0, "retries": 0, "prev_g": None}
+
+
+def front_demo_action(env: PickPlaceEnv, st: dict | None = None) -> np.ndarray:
+    """앞쪽 비스듬 접근 시연 전문가 (W2 tools/front_grasp_design.run_trial 상태기계를 Cartesian 행동으로 옮김).
+
+    사전자세(접근축 뒤 60 mm·위 30 mm) → 직선 접근 30 mm/s → 멈춤(오차 < 1 mm 6스텝) → 닫기(팔 정지)
+    → 잡힘 확인(q_grip > grasp_detect_rad) → 같은 pitch 로 수직 상승 → 운반 → 내려놓기 → 열기 → 뒤·위로 후퇴.
+    잡힘 실패 시 열고 접근축 뒤 40 mm·위 20 mm 후퇴 후 재접근(1회). 시뮬 참값 사용(시연 전용).
+    """
+    if st is None:
+        st = new_front_state()
+    P = FRONT_DEMO
+    q = env.joint_q()
+    gp = env.kin.fk(q)["grasp_point"]
+    cube = env.cube_pos()
+    gq = float(q[GRIPPER_INDEX])
+    a = np.zeros(5, dtype=np.float32)
+
+    def move_lin(target, v: float) -> np.ndarray:
+        d = np.asarray(target, float) - gp
+        n = float(np.linalg.norm(d))
+        if n < 1e-9:
+            return np.zeros(3)
+        step = d / n * min(n, v * env.dt)
+        return np.clip(step / env.act_scale[:3], -1.0, 1.0)
+
+    def axis_for(xy) -> np.ndarray:
+        h = np.asarray(xy[:2], float) - SHOULDER_XY
+        h /= np.linalg.norm(h) + 1e-12
+        p = np.radians(pitch_at(env.mapper.ap, xy))
+        return np.array([np.cos(p) * h[0], np.cos(p) * h[1], -np.sin(p)])
+
+    ph = st["phase"]
+    st["t"] += 1
+    if ph in ("pre", "approach", "settle"):
+        if "grasp_xy" not in st or ph == "pre":
+            st["grasp_xy"] = cube[:2].copy()            # 측정(참값) 위치를 사전자세 진입 때 고정
+        ax = axis_for(st["grasp_xy"])
+        p_grasp = np.array([st["grasp_xy"][0], st["grasp_xy"][1], env.rest_z])
+        # 사전자세는 pitch 가 파지 pitch 와 같은 구간(r ≥ front_const_radius)에 둔다 → 직선 접근 내내 pitch 일정
+        r_cube = float(np.linalg.norm(st["grasp_xy"] - SHOULDER_XY))
+        hcos = float(np.linalg.norm(ax[:2]))
+        back = float(np.clip((r_cube - front_const_radius(env.mapper.ap)) / max(hcos, 1e-6),
+                             P["min_back_m"], P["pre_back_m"]))
+        p_pre = p_grasp - back * ax + np.array([0.0, 0.0, P["pre_up_m"]])
+        a[4] = -1.0
+        if ph == "pre":
+            a[:3] = move_lin(p_pre, P["transit_mps"])
+            if np.linalg.norm(gp - p_pre) < 0.003:
+                st.update(phase="approach", t=0)
+        elif ph == "approach":
+            a[:3] = move_lin(p_grasp, P["approach_mps"])
+            if np.linalg.norm(gp - p_grasp) < 0.001 or st["t"] > 120:
+                st.update(phase="settle", t=0)
+        else:
+            a[:3] = move_lin(p_grasp, P["approach_mps"])
+            if st["t"] >= P["settle_steps"]:
+                st.update(phase="close", t=0, prev_g=gq)
+        return a
+    if ph == "close":
+        a[4] = 1.0
+        stalled = st["t"] > 6 and abs(gq - st["prev_g"]) < 0.002
+        st["prev_g"] = gq
+        if stalled or st["t"] >= P["close_steps"]:
+            if gq > float(env.cfg["robot"]["grasp_detect_rad"]):
+                st.update(phase="lift", t=0, lift_xy=gp[:2].copy())
+            else:
+                st.update(phase="back", t=0)
+        return a
+    if ph == "back":
+        ax = axis_for(st["grasp_xy"])
+        a[4] = -1.0
+        if gq < 0.45:
+            return a                                     # 먼저 연다(팔 정지)
+        if "back_target" not in st:
+            st["back_target"] = gp - 0.04 * ax + np.array([0.0, 0.0, 0.02])
+        a[:3] = move_lin(st["back_target"], P["approach_mps"])
+        if np.linalg.norm(gp - st["back_target"]) < 0.003:
+            st.pop("back_target", None)
+            st["retries"] += 1
+            st.update(phase="pre", t=0)
+        return a
+    grasp_off = cube[:2] - gp[:2]
+    place_xy = env.goal_xy - np.clip(grasp_off, -0.015, 0.015)
+    if ph == "lift":
+        a[4] = 1.0
+        a[:3] = move_lin([st["lift_xy"][0], st["lift_xy"][1], FRONT_CARRY_Z], P["lift_mps"])
+        if gp[2] >= FRONT_CARRY_Z - 0.003:
+            st.update(phase="carry", t=0)
+        return a
+    if ph == "carry":
+        a[4] = 1.0
+        a[:3] = move_lin([place_xy[0], place_xy[1], FRONT_CARRY_Z], P["carry_mps"])
+        if np.linalg.norm(gp[:2] - place_xy) < 0.002:
+            st.update(phase="lower", t=0)
+        return a
+    if ph == "lower":
+        a[4] = 1.0
+        a[:3] = move_lin([place_xy[0], place_xy[1], env.rest_z - 0.002], P["lower_mps"])
+        if env.tracker.stage >= 3 or gp[2] < env.rest_z + 0.0005:
+            st.update(phase="open", t=0)
+        return a
+    if ph == "open":
+        a[4] = -1.0
+        if gq > 0.45 or st["t"] > 25:
+            st.update(phase="retreat", t=0, retreat_from=gp.copy())
+        return a
+    # retreat: 접근축 뒤로 40 mm, 위로 40 mm
+    a[4] = -1.0
+    ax = axis_for(st["retreat_from"][:2])
+    tgt = st["retreat_from"] - 0.04 * np.array([ax[0], ax[1], 0.0]) / (np.linalg.norm(ax[:2]) + 1e-12) + np.array([0, 0, 0.04])
+    a[:3] = move_lin(tgt, P["lower_mps"])
+    return a
+
+
+def demo_expert(env: PickPlaceEnv):
+    """설정의 접근 방식에 맞는 시연 전문가 (act_fn(env, state), new_state())."""
+    if env.mapper.front:
+        return front_demo_action, new_front_state
+    return markov_demo_action, (lambda: {"carry": False, "releasing": False, "settled": 0})
+
+
 def collect_demo_transitions(
     cfg: dict, n_episodes: int, seed_start: int = 20000, markov: bool = True,
     recovery_episodes: int = 0,
@@ -165,8 +305,13 @@ def collect_demo_transitions(
         dr["obs_delay_steps"] = [0, 0]
         dr["obs_dropout_prob"] = 0.0
         dr["occlusion_radius_m"] = 0.0
+    # 서보 불감대 DR 은 시연에서 뺀다: 시연 전문가의 느린 직선 접근(1.5 mm/스텝)은 불감대에서 멈춘다.
+    # 불감대 대응(큰 증분)은 RL 단계에서 DR 로 배운다. 키가 없으면 아무것도 바뀌지 않는다.
+    demo_cfg.get("randomization", {}).pop("joint_deadband_range", None)
+    demo_cfg.get("sim", {}).pop("joint_deadband_rad", None)
     env = PickPlaceEnv(config=demo_cfg)
     env.set_curriculum(1.0)
+    expert_fn, expert_init = demo_expert(env)
     obs_l, next_l, act_l, rew_l, done_l, ret_l = [], [], [], [], [], []
     ok_eps = 0
     last_s = seed_start
@@ -175,13 +320,13 @@ def collect_demo_transitions(
         last_s = s
         obs, _ = env.reset(seed=s)
         phase = {"name": "above", "t": 0}
-        expert_state = {"carry": False, "releasing": False, "settled": 0}
+        expert_state = expert_init()
         ep: list[tuple[np.ndarray, np.ndarray, np.ndarray, float, float]] = []
         done = False
         info: dict = {}
         ep_steps = 0
         while not done and (not markov or ep_steps < 340):
-            raw_act = (markov_demo_action(env, expert_state) if markov else scripted_action(env, phase)).astype(np.float32)
+            raw_act = (expert_fn(env, expert_state) if markov else scripted_action(env, phase)).astype(np.float32)
             act = np.clip(raw_act, -1.0 if markov else -0.85, 1.0 if markov else 0.85).astype(np.float32)
             next_obs, rew, term, trunc, info = env.step(act)
             done = bool(term or trunc)
@@ -220,11 +365,12 @@ def collect_demo_transitions(
                 float(np.clip(ry + rng.uniform(-0.015, 0.015), -0.06, 0.06)),
                 float(rng.uniform(0.060, 0.095)),
             ])
-            q_hov, ik_err = env.kin.solve(env.joint_q(), hover_xyz)
-            if ik_err < 0.005:
-                ready_roll = float(demo_cfg["robot"].get("ready_wrist_roll_rad", 0.0))
-                lo_r, hi_r = env.kin.ranges[4]
-                q_hov[4] = float(np.clip(ready_roll + float(rng.uniform(-0.5, 0.5)), lo_r, hi_r))
+            q_hov, ik_err, ik_ok = env.mapper.solve(env.joint_q(), hover_xyz)
+            if ik_err < 0.005 and ik_ok:
+                if not env.mapper.front:                 # 앞 접근은 roll 을 IK 가 정한다
+                    ready_roll = float(demo_cfg["robot"].get("ready_wrist_roll_rad", 0.0))
+                    lo_r, hi_r = env.kin.ranges[4]
+                    q_hov[4] = float(np.clip(ready_roll + float(rng.uniform(-0.5, 0.5)), lo_r, hi_r))
                 q_hov[5] = float(demo_cfg["robot"]["gripper_open_rad"])
                 env.data.qpos[env.jq] = q_hov
                 env.data.ctrl[env.act] = q_hov
@@ -234,13 +380,13 @@ def collect_demo_transitions(
             env.steps = int(rng.integers(80, 220))
             env.estimator.reset()
             obs = env._observe()
-            expert_state = {"carry": False, "releasing": False, "settled": 0}
+            expert_state = expert_init()
             ep = []
             done = False
             info = {}
             ep_steps = 0
             while not done and ep_steps < 350:
-                act = np.clip(markov_demo_action(env, expert_state).astype(np.float32), -1.0, 1.0).astype(np.float32)
+                act = np.clip(expert_fn(env, expert_state).astype(np.float32), -1.0, 1.0).astype(np.float32)
                 next_obs, rew, term, trunc, info = env.step(act)
                 done = bool(term or trunc)
                 ep.append((obs.astype(np.float32), next_obs.astype(np.float32), act, float(rew), float(done)))
@@ -450,6 +596,7 @@ def main() -> None:
                 if dagger_rounds > 0 and dagger_episodes > 0:
                     d_env = PickPlaceEnv(config=cfg)
                     d_env.set_curriculum(1.0)
+                    d_expert_fn, d_expert_init = demo_expert(d_env)
                     actor_params = list(model.policy.mlp_extractor.policy_net.parameters()) + list(
                         model.policy.action_net.parameters()
                     )
@@ -458,12 +605,12 @@ def main() -> None:
                         n_ok = 0
                         for ep_i in range(dagger_episodes):
                             o, _ = d_env.reset(seed=21000 + r_idx * 1000 + ep_i)
-                            expert_state = {"carry": False, "releasing": False, "settled": 0}
+                            expert_state = d_expert_init()
                             done = False
                             ep_st = 0
                             info_d: dict = {}
                             while not done and ep_st < 280:
-                                expert_a = markov_demo_action(d_env, expert_state)
+                                expert_a = d_expert_fn(d_env, expert_state)
                                 new_obs.append(o.astype(np.float32))
                                 new_act.append(np.clip(expert_a, -1.0, 1.0).astype(np.float32))
                                 o_in = vec_norm.normalize_obs(o)

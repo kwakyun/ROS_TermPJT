@@ -1,0 +1,201 @@
+label,suite,seed,start,success,end_reason,first_grasp,drops,push_mm,time_s,carry_est_s,adz_rev_carry,max_dtgt_arm,a10_mm,adz_rev_db,max_stall_s,jet_write_tv_rad_s,jet_write_rev_s,jet_comp_frac,jet_overshoot_rad,jet_track_err_mrad,jet_db_hat_max
+A_sym_horiz_p90:final@full-trim,ideal,0,,True,success,True,0,1.59,13.5,5.2,7.5,0.04,0.399,4.04,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,0,,True,success,True,0,1.2,25.3,6.7,8.81,0.04,0.294,4.33,0.0,0.3278,4.506,0.0,0.0119,2.975,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,0,,True,success,True,0,1.2,25.1,6.5,8.77,0.04,0.297,4.46,0.3,0.3348,4.741,0.1371,0.0142,3.006,"[0.0, 0.0222, 0.0, 0.0, 0.0042]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,0,,True,success,True,0,1.9,10.0,4.2,6.67,0.04,0.169,2.62,0.0,0.5212,5.2,0.0,0.0104,3.728,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,1,,True,success,True,0,3.23,10.15,4.95,6.26,0.04,0.36,2.63,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,1,,False,timeout_not_released,True,0,3.47,,7.4,10.14,0.04,0.38,9.32,0.0,0.2885,3.7,0.0,0.0145,2.512,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,1,,False,outside_goal,True,0,3.47,,6.9,10.43,0.04,0.392,9.42,0.2,0.2965,3.933,0.75,0.0145,2.56,"[0.0, 0.016, 0.0, 0.0, 0.0047]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,1,,True,success,True,0,3.59,15.45,7.5,7.33,0.04,0.208,4.13,0.25,0.5455,6.343,0.2071,0.0217,3.888,"[0.0, 0.0277, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,2,,True,success,True,0,2.25,19.3,8.7,6.67,0.04,0.314,3.79,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,2,,True,success,True,0,2.07,16.35,8.55,10.41,0.04,0.369,6.43,0.7,0.475,5.872,0.0,0.0182,4.082,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,2,,True,success,True,0,2.07,14.85,7.1,11.27,0.04,0.408,7.75,0.3,0.5282,6.195,0.2598,0.0182,4.342,"[0.0, 0.0141, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,2,,True,success,True,0,1.91,10.35,5.15,6.8,0.04,0.16,3.3,0.0,0.5895,5.411,0.0,0.0125,4.18,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,3,,True,success,True,0,1.83,10.35,5.55,6.49,0.04,0.334,1.98,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,3,,True,success,True,1,1.48,25.8,11.65,10.99,0.04,0.398,7.64,0.4,0.4223,6.783,0.0,0.0115,3.701,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,3,,True,success,True,0,1.48,20.9,10.85,11.43,0.04,0.392,7.83,0.4,0.4792,7.368,0.4019,0.0182,4.134,"[0.0, 0.0181, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,3,,True,success,True,0,1.31,10.35,5.55,6.67,0.04,0.162,3.78,0.0,0.6342,3.961,0.0,0.0098,4.523,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,4,,True,success,True,0,2.71,13.1,4.45,8.31,0.04,0.455,4.72,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,4,,True,success,True,0,2.49,13.5,4.6,9.13,0.04,0.304,7.61,0.0,0.465,6.593,0.0,0.0113,3.749,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,4,,True,success,True,0,2.49,13.5,4.6,9.13,0.04,0.304,7.61,0.0,0.465,6.593,0.0,0.0113,3.749,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,4,,True,success,True,0,2.42,13.35,4.55,8.13,0.04,0.273,5.49,0.0,0.4517,6.966,0.0,0.013,3.246,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,5,,False,timeout_not_released,True,0,1.42,,20.5,11.46,0.04,0.23,3.51,6.35,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,5,,True,success,True,0,0.89,13.45,4.85,9.28,0.04,0.28,6.39,0.0,0.4516,5.874,0.0,0.0092,3.642,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,5,,True,success,True,0,0.89,13.45,4.85,9.28,0.04,0.28,6.39,0.0,0.4516,5.874,0.0,0.0092,3.642,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,5,,True,success,True,1,1.05,22.45,7.55,7.95,0.04,0.291,5.7,0.15,0.4374,7.038,0.539,0.0134,3.336,"[0.0, 0.0044, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,6,,True,success,True,0,4.26,9.9,4.75,6.11,0.04,0.35,2.74,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,6,,True,success,True,0,3.56,9.8,4.6,10.43,0.04,0.475,8.91,0.0,0.5958,5.612,0.0,0.0084,4.616,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,6,,True,success,True,0,3.56,10.6,4.6,10.43,0.04,0.475,8.91,0.0,0.553,5.094,0.3491,0.0084,4.476,"[0.0, 0.006, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,6,,True,success,True,0,3.66,11.15,4.5,7.56,0.04,0.271,5.11,0.0,0.5412,4.664,0.0,0.0127,3.713,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,7,,True,success,True,0,2.59,10.65,4.25,6.82,0.04,0.721,2.59,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,7,,True,success,True,0,1.71,16.45,8.1,9.51,0.04,0.334,6.05,0.1,0.45,8.207,0.0,0.0183,3.854,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,7,,True,success,True,0,1.71,14.65,6.3,9.84,0.04,0.31,6.19,0.4,0.4719,7.577,0.1842,0.0128,4.037,"[0.0, 0.0083, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,7,,True,success,True,0,1.94,9.7,4.0,7.25,0.04,0.187,3.25,0.0,0.6034,6.598,0.0,0.0136,4.255,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,8,,True,success,True,0,2.41,10.2,4.9,7.76,0.04,0.335,5.1,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,8,,True,success,True,1,2.42,25.45,10.25,9.56,0.04,0.385,6.54,0.0,0.4467,7.426,0.0,0.013,3.84,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,8,,True,success,True,0,2.42,18.75,8.35,10.54,0.04,0.418,7.54,0.25,0.4998,7.84,0.4424,0.013,4.217,"[0.0, 0.0052, 0.0, 0.0, 0.0043]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,8,,True,success,True,0,1.68,10.15,4.85,8.45,0.04,0.158,3.51,0.0,0.5869,5.911,0.0,0.0144,4.225,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,ideal,9,,True,success,True,0,2.16,13.35,4.65,6.67,0.04,0.469,3.23,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,ideal,9,,True,success,True,0,1.95,24.4,4.85,8.87,0.04,0.257,2.89,0.0,0.3314,3.689,0.0,0.0125,2.875,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",ideal,9,,True,success,True,0,1.95,24.4,4.85,8.87,0.04,0.257,2.89,0.0,0.3314,3.689,0.0,0.0125,2.875,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",ideal,9,,True,success,True,2,1.86,16.8,7.1,5.07,0.04,0.244,1.83,0.0,0.5885,6.548,0.0,0.014,4.152,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,0,,False,timeout_not_released,True,0,1.38,,15.65,8.63,0.04,0.27,0.96,9.75,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,0,,True,success,True,0,1.7,10.1,4.15,10.84,0.04,0.336,5.06,0.05,0.5078,5.545,0.0,0.0116,4.138,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,0,,True,success,True,0,1.7,10.15,4.15,10.84,0.04,0.336,5.06,0.1,0.5068,5.419,0.2913,0.0116,4.08,"[0.0, 0.0047, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,0,,True,success,True,0,1.68,22.35,6.15,6.18,0.04,0.235,2.76,1.3,0.359,5.101,0.6756,0.0145,2.866,"[0.0, 0.0042, 0.0, 0.0, 0.0046]"
+A_sym_horiz_p90:final@full-trim,occ_real,1,,False,timeout_carrying,True,1,3.2,,7.65,5.1,1.1764,0.757,2.61,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,1,,False,outside_goal,True,0,3.57,,5.35,11.96,0.04,0.413,7.29,0.0,0.2471,2.1,0.0,0.018,2.187,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,1,,False,outside_goal,True,0,3.57,,5.35,11.96,0.04,0.413,7.29,0.2,0.2496,2.1,0.0313,0.0204,2.214,"[0.0, 0.0181, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,1,,True,success,True,0,3.69,10.55,5.15,5.83,0.04,0.151,2.91,0.0,0.6372,4.645,0.0,0.0161,4.482,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,2,,False,outside_goal,True,0,0.35,,6.7,5.22,1.1763,0.722,2.99,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,2,,True,success,True,0,0.34,20.85,7.2,10.14,1.1774,0.685,6.67,0.0,0.6005,4.412,0.0,0.0184,4.583,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,2,,True,success,True,0,0.34,20.95,7.4,10.95,1.1769,0.421,7.3,0.75,0.6049,5.442,0.8111,0.0247,4.696,"[0.0, 0.03, 0.0, 0.0, 0.0051]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,2,,False,timeout_not_released,True,0,0.02,,7.4,5.81,0.04,0.231,3.78,0.15,0.2872,3.467,0.7517,0.0161,2.357,"[0.0, 0.03, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,3,,True,success,True,0,0.0,10.4,5.4,2.96,0.04,0.299,1.3,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,3,,True,success,True,1,0.3,20.2,7.15,10.07,1.1804,0.908,7.41,0.0,0.6123,4.752,0.0,0.0173,4.693,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,3,,False,dropped,True,2,0.3,,8.45,9.11,1.1804,0.843,6.86,0.0,0.5558,4.333,0.12,0.0173,4.254,"[0.0, 0.0, 0.0, 0.0, 0.009]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,3,,True,success,True,0,0.41,10.45,5.4,8.15,0.04,0.198,4.26,0.0,0.5589,4.593,0.0,0.0098,4.031,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,4,,True,success,True,0,2.68,9.7,3.5,5.43,0.04,0.506,3.14,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,4,,True,success,True,0,2.2,10.05,3.75,8.0,0.04,0.338,4.0,0.0,0.4444,6.468,0.0,0.0121,3.596,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,4,,True,success,True,0,2.2,10.0,3.75,8.0,0.04,0.338,4.0,0.2,0.4586,6.6,0.294,0.009,3.644,"[0.0, 0.0095, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,4,,True,success,True,0,2.15,9.95,3.7,6.22,0.04,0.264,4.05,0.25,0.4434,5.93,0.2965,0.0072,3.2,"[0.0, 0.0054, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,5,,False,dropped,True,1,1.49,,5.2,6.73,1.1764,0.348,3.46,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,5,,True,success,True,0,2.14,10.2,3.95,10.13,0.04,0.328,3.29,0.0,0.4804,5.098,0.0,0.0115,3.949,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,5,,True,success,True,0,2.14,10.2,3.95,10.13,0.04,0.328,3.29,0.0,0.4804,5.098,0.0,0.0115,3.949,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,5,,True,success,True,0,1.04,22.5,5.9,7.12,0.04,0.243,4.24,0.3,0.3413,4.489,0.68,0.0145,2.767,"[0.0, 0.0041, 0.0, 0.0, 0.0042]"
+A_sym_horiz_p90:final@full-trim,occ_real,6,,True,success,True,0,3.82,10.05,4.65,4.95,0.04,0.406,3.23,0.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,6,,True,success,True,0,3.33,9.95,4.65,10.11,0.04,0.473,7.96,0.0,0.5747,5.628,0.0,0.011,4.448,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,6,,True,success,True,0,3.33,10.3,4.65,10.11,0.04,0.473,7.96,0.0,0.5857,5.534,0.3243,0.011,4.732,"[0.0, 0.0101, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,6,,True,success,True,0,3.41,10.0,4.6,6.09,0.04,0.282,4.57,0.0,0.5808,4.6,0.21,0.0121,3.973,"[0.0, 0.0049, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,7,,True,success,True,0,1.48,23.0,6.5,6.62,0.04,0.42,2.62,0.3,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,7,,True,success,True,0,1.81,10.1,4.35,11.03,0.04,0.366,4.83,0.0,0.4913,5.446,0.0,0.011,4.101,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,7,,True,success,True,0,1.81,10.1,4.35,11.03,0.04,0.366,4.83,0.0,0.4913,5.446,0.0,0.011,4.101,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,7,,False,timeout_not_released,True,0,2.06,,15.35,8.93,0.04,0.151,1.69,9.3,0.2502,3.8,0.77,0.0134,2.988,"[0.0, 0.03, 0.0, 0.0, 0.0041]"
+A_sym_horiz_p90:final@full-trim,occ_real,8,,True,success,True,0,1.91,27.5,11.45,5.5,0.04,0.315,3.58,0.2,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,8,,True,success,True,0,2.29,10.4,5.05,12.87,0.04,0.451,8.51,0.0,0.5598,5.096,0.0,0.011,4.522,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,8,,False,dropped,True,1,2.29,,6.25,11.84,1.1763,0.37,7.36,0.55,0.4355,4.233,0.4813,0.011,3.49,"[0.0, 0.0055, 0.0, 0.0, 0.0062]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,8,,True,success,True,0,1.84,10.4,4.95,7.88,0.04,0.13,3.03,0.0,0.5554,5.481,0.2837,0.0153,4.033,"[0.0, 0.0041, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,occ_real,9,,True,success,True,0,2.14,23.4,6.4,6.72,0.04,0.437,2.66,0.6,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,occ_real,9,,False,dropped,True,1,1.93,,5.15,5.44,1.1763,0.204,2.72,0.0,0.4396,4.467,0.0,0.0114,3.533,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",occ_real,9,,True,success,True,0,1.93,10.35,3.95,5.82,0.04,0.172,2.28,0.0,0.5629,5.894,0.2317,0.0078,4.525,"[0.0, 0.004, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",occ_real,9,,False,outside_goal,True,0,1.83,,3.65,5.21,0.04,0.152,2.47,0.0,0.243,2.667,0.0,0.0079,1.969,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,0,,False,grasp_fail,False,0,1.57,,0.0,nan,0.8267,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,0,,False,grasp_fail,False,0,1.98,,0.0,nan,0.8181,nan,nan,2.5,0.5738,3.333,0.0,0.0488,20.213,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,0,,False,timeout_carrying,True,0,0.78,,27.0,3.96,0.04,0.088,0.33,23.85,0.1415,1.6,0.9967,0.0195,6.267,"[0.0085, 0.03, 0.04, 0.015, 0.0114]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,0,,True,success,True,0,0.6,10.4,4.5,7.56,0.04,0.21,2.0,1.3,0.4754,6.346,0.9904,0.0238,7.879,"[0.01, 0.03, 0.04, 0.015, 0.0097]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,1,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6845,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,1,,False,grasp_fail,False,0,0.0,,0.0,nan,0.662,nan,nan,2.5,0.5864,3.667,0.0,0.0484,19.085,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,1,,False,dropped,True,1,4.79,,18.85,6.15,0.6548,0.211,1.59,14.15,0.3829,4.433,0.9967,0.0211,6.892,"[0.0133, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,1,,False,outside_goal,True,0,2.83,,23.4,12.22,0.0348,0.181,3.72,6.8,0.2885,17.267,0.9967,0.0197,5.591,"[0.0094, 0.03, 0.04, 0.015, 0.0099]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,2,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6282,nan,nan,4.2,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,2,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6179,nan,nan,3.95,0.4887,2.667,0.0,0.0481,18.187,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,2,,False,dropped,True,2,0.04,,15.6,7.82,1.1798,0.74,1.99,4.5,0.4949,5.967,0.9967,0.0252,6.46,"[0.0087, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,2,,False,timeout_carrying,True,0,0.04,,27.65,5.86,0.04,0.168,1.41,15.9,0.1906,2.7,0.9967,0.0208,5.234,"[0.0097, 0.03, 0.04, 0.015, 0.0104]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,3,,False,grasp_fail,False,0,0.0,,0.0,nan,0.5855,nan,nan,5.65,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,3,,False,grasp_fail,False,0,0.0,,0.0,nan,0.5685,nan,nan,5.15,0.4493,3.033,0.0,0.0482,17.916,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,3,,True,success,True,1,0.19,21.45,8.35,8.38,1.0561,1.006,7.07,0.95,0.7132,7.413,0.9953,0.0196,8.096,"[0.0096, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,3,,False,timeout_carrying,False,1,0.81,,19.7,10.76,1.1771,0.575,2.89,1.85,0.4491,6.333,0.9967,0.02,5.983,"[0.0091, 0.03, 0.04, 0.015, 0.01]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,4,,False,lift_fail,True,0,1.2,,26.55,0.15,0.04,0.028,0.11,20.3,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,4,,False,lift_fail,True,0,1.73,,25.8,0.16,0.04,0.006,0.04,24.9,0.1019,2.567,0.0,0.0458,10.201,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,4,,True,success,True,0,3.88,9.8,3.5,7.14,0.04,0.274,5.43,0.65,0.575,9.796,0.9898,0.0458,8.154,"[0.0106, 0.03, 0.04, 0.015, 0.0143]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,4,,True,success,True,0,2.03,14.45,4.5,7.33,0.04,0.272,4.67,0.0,0.5185,8.097,0.9931,0.0142,7.446,"[0.0107, 0.03, 0.04, 0.015, 0.0086]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,5,,False,lift_fail,True,0,1.35,,26.75,1.98,0.04,0.007,0.07,26.75,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,5,,False,lift_fail,True,0,4.45,,26.7,0.15,0.04,0.008,0.04,25.8,0.0955,1.8,0.0,0.0291,11.448,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,5,,False,outside_goal,True,0,3.88,,7.05,5.67,0.04,0.29,2.13,2.45,0.1767,4.367,0.9967,0.0186,4.334,"[0.0088, 0.03, 0.04, 0.015, 0.0096]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,5,,False,timeout_carrying,True,0,2.28,,26.7,9.18,0.04,0.059,0.15,0.7,0.1247,1.5,0.9967,0.0247,4.204,"[0.0087, 0.03, 0.04, 0.015, 0.0093]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,6,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6526,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,6,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6405,nan,nan,2.5,0.5241,3.533,0.0,0.048,18.614,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,6,,False,dropped,True,2,0.27,,5.55,8.11,1.1772,0.937,5.59,3.5,0.6248,4.533,0.9967,0.0335,7.391,"[0.0093, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,6,,False,timeout_not_released,True,0,2.61,,27.55,8.68,0.04,0.141,1.42,3.85,0.2871,4.4,0.9967,0.0241,5.844,"[0.0108, 0.03, 0.04, 0.015, 0.0093]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,7,,False,timeout_carrying,True,0,4.12,,18.1,4.31,0.8174,0.175,0.22,16.35,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,7,,False,lift_fail,True,0,8.63,,5.1,0.39,0.8226,0.082,0.2,3.9,0.4222,3.533,0.0,0.0492,17.103,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,7,,False,timeout_not_released,True,0,2.55,,27.05,9.98,0.04,0.176,1.4,11.6,0.1685,5.933,0.9967,0.0186,4.914,"[0.0088, 0.03, 0.04, 0.015, 0.011]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,7,,False,timeout_not_released,True,0,3.26,,23.7,10.84,0.04,0.188,1.81,8.95,0.2587,5.367,0.9967,0.0204,5.766,"[0.0087, 0.03, 0.04, 0.015, 0.0114]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,8,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6634,nan,nan,2.8,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,8,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6522,nan,nan,2.75,0.4876,3.8,0.0,0.0347,17.915,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,8,,False,dropped,True,1,2.42,,4.5,10.44,1.1778,1.126,7.56,3.45,0.751,7.967,0.9967,0.0351,7.976,"[0.0103, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,8,,True,success,True,0,2.38,20.95,11.6,10.43,1.1772,0.295,6.47,1.1,0.5087,9.021,0.9952,0.0216,6.819,"[0.0103, 0.03, 0.04, 0.015, 0.0106]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2,9,,False,timeout_carrying,True,0,2.87,,26.45,4.01,0.04,0.139,0.11,10.4,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2,9,,False,lift_fail,False,0,7.53,,13.8,0.29,0.9698,0.009,0.14,12.75,0.3507,4.9,0.0,0.0405,16.017,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2,9,,False,timeout_carrying,True,0,2.82,,26.4,10.45,0.04,0.14,0.27,10.6,0.1961,1.133,0.9967,0.0194,6.816,"[0.0094, 0.03, 0.04, 0.015, 0.0106]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2,9,,False,timeout_carrying,True,0,1.91,,26.4,9.66,0.04,0.067,0.42,6.15,0.1845,3.833,0.9967,0.0237,5.46,"[0.0092, 0.03, 0.04, 0.015, 0.0084]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,0,,False,timeout_carrying,True,0,0.14,,27.05,5.4,0.04,0.194,0.52,24.3,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,0,,False,timeout_carrying,True,0,0.71,,26.95,8.2,0.04,0.109,0.59,24.0,0.1171,1.633,0.0,0.0204,8.932,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,0,,False,timeout_carrying,True,0,0.05,,26.85,14.23,0.04,0.196,7.56,0.95,0.2537,32.967,0.91,0.0118,4.45,"[0.0, 0.0064, 0.0149, 0.0043, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,0,,True,success,True,0,0.0,14.4,8.4,11.31,0.04,0.195,2.5,0.05,0.3168,6.736,0.809,0.0109,6.762,"[0.0, 0.0134, 0.0151, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,1,,False,grasp_fail,False,0,4.92,,0.0,nan,0.7059,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,1,,False,grasp_fail,False,0,2.11,,0.0,nan,0.7115,nan,nan,2.5,0.615,4.1,0.0,0.021,10.351,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,1,,False,dropped,True,2,4.21,,13.8,9.06,1.1782,0.697,2.9,1.75,0.5309,5.733,0.9367,0.0178,7.357,"[0.0, 0.0086, 0.0124, 0.0, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,1,,False,timeout_carrying,True,0,4.07,,27.0,9.44,0.0365,0.128,1.37,1.35,0.1892,2.833,0.9367,0.0135,7.147,"[0.0, 0.0082, 0.0134, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,2,,False,timeout_carrying,True,0,0.64,,11.1,8.11,0.6239,0.585,3.6,3.0,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,2,,False,timeout_carrying,True,0,0.99,,13.15,13.76,0.6469,0.171,0.23,9.75,0.2922,5.233,0.0,0.0229,8.73,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,2,,False,timeout_carrying,True,3,0.01,,20.9,11.0,0.04,1.207,2.44,4.35,0.3918,8.8,0.9413,0.024,5.911,"[0.0, 0.0088, 0.0154, 0.0, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,2,,False,timeout_carrying,True,0,0.51,,27.15,11.16,0.0338,0.133,0.85,14.1,0.1578,2.267,0.94,0.0132,5.88,"[0.0, 0.0089, 0.0132, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,3,,False,timeout_carrying,True,1,0.8,,12.25,8.24,0.5851,0.47,0.9,8.3,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,3,,False,dropped,True,1,2.35,,1.25,4.8,0.5862,0.311,2.4,2.5,0.4964,7.333,0.0,0.0223,10.327,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,3,,False,timeout_carrying,True,1,0.61,,26.1,8.97,0.04,0.513,1.99,14.4,0.2342,5.367,0.9467,0.0166,5.607,"[0.0, 0.0091, 0.0107, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,3,,False,timeout_not_released,True,0,1.16,,27.4,8.28,0.0369,0.192,1.93,3.45,0.1931,4.967,0.9483,0.022,6.423,"[0.0042, 0.03, 0.0143, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,4,,False,timeout_carrying,True,0,0.6,,26.6,13.27,0.04,0.163,0.45,16.2,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,4,,False,timeout_carrying,True,0,0.15,,26.65,5.37,0.04,0.062,0.26,15.75,0.094,1.567,0.0,0.0141,6.836,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,4,,False,timeout_carrying,True,0,0.0,,26.65,11.93,0.04,0.1,0.56,16.35,0.1124,2.5,0.8933,0.0106,4.817,"[0.0, 0.0091, 0.011, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,4,,True,success,True,0,0.0,14.4,8.05,8.82,0.0393,0.164,2.36,2.95,0.2994,7.847,0.7778,0.0193,6.552,"[0.0, 0.0098, 0.0138, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,5,,False,timeout_carrying,True,0,4.13,,26.7,4.91,0.04,0.146,0.37,12.3,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,5,,False,timeout_carrying,True,0,1.91,,26.75,5.01,0.04,0.087,0.26,12.1,0.106,2.033,0.0,0.0221,9.162,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,5,,False,timeout_carrying,True,0,1.49,,26.75,6.77,0.04,0.108,0.41,12.4,0.1266,2.367,0.8967,0.0145,4.632,"[0.0, 0.0085, 0.0138, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,5,,False,timeout_carrying,True,0,3.18,,26.7,5.32,0.04,0.088,0.49,18.6,0.1109,1.8,0.895,0.0142,5.438,"[0.0, 0.0131, 0.0152, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,6,,False,timeout_carrying,True,0,1.99,,10.3,13.88,0.6639,0.603,3.88,5.9,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,6,,False,grasp_fail,False,0,1.4,,0.0,nan,0.6639,nan,nan,2.5,0.4267,4.633,0.0,0.0239,10.114,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,6,,False,dropped,True,1,1.32,,13.0,8.08,1.1762,0.565,4.46,3.6,0.5563,8.333,0.94,0.0207,7.985,"[0.0, 0.03, 0.0125, 0.0, 0.0044]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,6,,True,success,True,0,1.25,11.15,5.85,6.32,0.0369,0.168,2.56,0.85,0.5418,7.265,0.8386,0.0195,8.131,"[0.0, 0.0291, 0.015, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,7,,False,timeout_carrying,True,0,3.24,,27.05,3.07,0.04,0.254,0.59,4.9,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,7,,False,timeout_carrying,True,0,4.45,,18.0,13.78,0.8384,0.137,0.56,6.75,0.2795,3.067,0.0,0.0247,9.841,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,7,,False,timeout_carrying,True,0,2.1,,27.0,6.04,0.04,0.169,0.89,14.1,0.1305,2.467,0.91,0.0156,5.642,"[0.0, 0.0095, 0.0142, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,7,,False,timeout_carrying,True,0,3.17,,26.95,11.21,0.04,0.105,0.89,1.25,0.131,2.3,0.9117,0.0154,6.756,"[0.0, 0.009, 0.0124, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,8,,False,grasp_fail,False,0,1.44,,0.0,nan,0.7166,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,8,,False,grasp_fail,False,0,1.7,,0.0,nan,0.6887,nan,nan,2.5,0.5429,4.433,0.0,0.0196,10.267,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,8,,False,timeout_carrying,True,1,0.16,,19.15,7.31,1.1816,0.605,2.25,4.5,0.3526,4.1,0.9367,0.0196,7.058,"[0.0, 0.0087, 0.0118, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,8,,False,timeout_carrying,True,0,1.42,,27.1,6.61,0.036,0.143,1.22,4.5,0.1555,2.2,0.9367,0.016,6.177,"[0.0, 0.0096, 0.0131, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x0.5,9,,False,timeout_carrying,True,0,5.16,,26.45,7.86,0.04,0.108,0.15,23.75,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x0.5,9,,False,timeout_carrying,True,0,1.65,,26.3,9.2,0.04,0.067,0.08,18.25,0.1487,1.6,0.0,0.021,6.399,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x0.5,9,,False,timeout_carrying,True,0,1.2,,25.9,13.67,0.04,0.089,0.35,9.1,0.1581,2.167,0.89,0.0133,5.676,"[0.0, 0.0087, 0.013, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x0.5,9,,False,timeout_not_released,True,0,0.79,,26.1,9.43,0.04,0.076,0.54,5.5,0.1778,2.567,0.89,0.0189,7.161,"[0.0, 0.03, 0.0144, 0.0, 0.0]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,0,,False,grasp_fail,False,0,0.0,,0.0,nan,0.7966,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,0,,False,grasp_fail,False,0,0.0,,0.0,nan,0.1925,nan,nan,5.35,0.2823,15.4,0.0,0.0627,29.444,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,0,,False,timeout_carrying,True,0,0.36,,26.95,4.34,0.04,0.081,0.07,13.95,0.1163,1.233,0.998,0.0199,11.543,"[0.0141, 0.03, 0.04, 0.015, 0.0148]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,0,,False,timeout_carrying,True,0,0.0,,26.75,8.11,0.04,0.116,0.37,11.75,0.1465,2.1,0.9967,0.0215,11.594,"[0.015, 0.03, 0.04, 0.015, 0.0148]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,1,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6299,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,1,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6211,nan,nan,2.5,0.5101,5.767,0.0,0.0616,28.616,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,1,,False,grasp_fail,False,0,8.58,,0.0,nan,0.7102,nan,nan,2.5,0.7064,4.633,0.998,0.0195,11.644,"[0.0147, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,1,,False,grasp_fail,False,0,0.5,,0.0,nan,0.7079,nan,nan,2.5,0.4703,2.967,0.9967,0.0198,10.519,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,2,,False,grasp_fail,False,0,0.0,,0.0,nan,0.5447,nan,nan,2.65,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,2,,False,grasp_fail,False,0,0.0,,0.0,nan,0.1858,nan,nan,4.85,0.301,3.767,0.0,0.0627,28.707,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,2,,False,timeout_carrying,True,0,0.65,,8.45,5.44,0.653,0.235,0.47,6.2,0.5374,6.5,0.998,0.0219,10.359,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,2,,False,timeout_carrying,True,0,2.12,,7.7,11.17,0.6167,0.244,0.52,5.3,0.3699,7.0,0.9967,0.0248,10.018,"[0.015, 0.03, 0.04, 0.015, 0.0149]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,3,,False,grasp_fail,False,0,0.0,,0.0,nan,0.4589,nan,nan,2.9,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,3,,False,grasp_fail,False,0,0.0,,0.0,nan,0.1906,nan,nan,4.75,0.293,3.6,0.0,0.0584,28.94,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,3,,False,dropped,True,1,2.61,,1.35,4.44,0.6112,0.235,1.48,2.5,0.6274,6.633,0.998,0.0194,11.162,"[0.0142, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,3,,False,grasp_fail,True,0,2.76,,1.2,1.67,0.5893,0.324,0.83,2.5,0.4566,7.233,0.9967,0.0196,10.861,"[0.0145, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,4,,False,grasp_fail,False,0,0.0,,0.05,nan,0.2181,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,4,,False,grasp_fail,False,0,0.0,,0.0,nan,0.1924,nan,nan,4.45,0.1802,16.467,0.0,0.0597,23.725,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,4,,False,timeout_not_released,True,0,0.04,,26.4,7.99,0.04,0.058,0.15,11.85,0.1138,2.667,0.998,0.0196,11.182,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,4,,False,timeout_not_released,True,0,0.76,,26.6,5.34,0.04,0.017,0.15,13.1,0.1091,4.233,0.9967,0.0195,11.223,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,5,,False,lift_fail,True,0,7.28,,18.45,0.22,0.1574,0.03,0.05,11.15,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,5,,False,grasp_fail,False,0,0.0,,0.0,nan,0.197,nan,nan,2.65,0.2303,18.767,0.0,0.059,28.014,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,5,,False,lift_fail,True,0,2.92,,26.7,0.79,0.04,0.044,0.07,17.95,0.109,1.567,0.998,0.0195,11.751,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,5,,False,lift_fail,True,0,3.49,,26.65,2.63,0.04,0.023,0.15,9.95,0.1173,1.567,0.9967,0.0172,12.174,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,6,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6189,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,6,,False,grasp_fail,False,0,0.0,,0.0,nan,0.2006,nan,nan,3.85,0.3271,4.733,0.0,0.0557,27.23,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,6,,False,grasp_fail,False,0,0.77,,0.0,nan,0.6869,nan,nan,2.5,0.5213,4.467,0.998,0.0212,11.066,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,6,,False,grasp_fail,False,0,3.56,,0.0,nan,0.6639,nan,nan,2.5,0.2953,4.667,0.9967,0.0233,10.777,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,7,,False,grasp_fail,False,0,0.0,,0.0,nan,0.3385,nan,nan,4.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,7,,False,grasp_fail,False,0,0.0,,0.0,nan,0.203,nan,nan,2.5,0.2532,21.267,0.0,0.0591,28.611,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,7,,False,timeout_carrying,True,0,1.7,,26.9,6.65,0.04,0.088,0.52,9.05,0.1346,1.867,0.998,0.0204,11.71,"[0.0139, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,7,,False,timeout_carrying,True,0,2.76,,26.9,5.8,0.04,0.11,0.41,8.0,0.1348,1.967,0.9967,0.0221,11.761,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,8,,False,grasp_fail,False,0,0.0,,0.0,nan,0.6297,nan,nan,2.5,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,8,,False,grasp_fail,False,0,0.0,,0.0,nan,0.259,nan,nan,2.5,0.3013,11.267,0.0,0.0602,29.257,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,8,,False,grasp_fail,False,0,2.24,,0.0,nan,0.6777,nan,nan,2.5,0.6043,4.533,0.998,0.0237,11.035,"[0.0143, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,8,,False,timeout_carrying,True,0,2.73,,9.45,12.28,0.6785,0.175,0.42,6.85,0.3536,6.2,0.9967,0.0244,9.113,"[0.0145, 0.03, 0.04, 0.015, 0.015]"
+A_sym_horiz_p90:final@full-trim,joint_db_day2_x1.5,9,,False,grasp_fail,False,0,0.0,,0.0,nan,0.3388,nan,nan,3.45,,,,,,
+A_sym_horiz_p90:final@full-trim#tick,joint_db_day2_x1.5,9,,False,grasp_fail,False,0,0.0,,0.0,nan,0.1932,nan,nan,3.25,0.3582,14.067,0.0,0.0627,29.14,"[0.0, 0.0, 0.0, 0.0, 0.0]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01",joint_db_day2_x1.5,9,,False,lift_fail,True,0,2.96,,26.1,5.52,0.04,0.012,0.08,21.95,0.1488,3.033,0.998,0.0207,11.41,"[0.015, 0.03, 0.04, 0.015, 0.015]"
+"A_sym_horiz_p90:final@full-trim#adaptive,eps=0.008,rev=0.01,hz=100",joint_db_day2_x1.5,9,,False,lift_fail,True,0,2.59,,26.15,4.7,0.04,0.016,0.11,21.2,0.1513,2.9,0.9967,0.0208,11.813,"[0.015, 0.03, 0.04, 0.015, 0.015]"

@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import math
 import sys
@@ -31,8 +32,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from pickplace.controller import PolicyCore, ready_pose  # noqa: E402
-from pickplace.env import DEFAULT_MODEL  # noqa: E402
+from pickplace.controller import PolicyCore, approach_params, ready_pose  # noqa: E402
+from pickplace.env import CLOSE_HOLD_DEFAULTS, DEFAULT_MODEL, RATE_LIMIT_MODES, rate_limited_delta  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics  # noqa: E402
 
@@ -59,11 +60,30 @@ CSV_HEADER = [
 OBS_CUBE_REL_XY = slice(16, 18)       # observation.py [16:19] 큐브 - 제어점 의 x, y
 
 
+CONTRACT = "contract"                 # runner 값 대신 정책 run_config 계약을 쓰라는 표시
+
+
+def select_runner_cfg(rn_cfg: dict, cfg: dict) -> dict:
+    """real.yaml runner 섹션 → 이 정책에 쓸 runner 설정 (단일 계약 = 정책 run_config).
+
+    runner.by_approach.<control.approach> 블록이 있으면 그 키로 덮어쓴다. 접근 방식은 run_config 가 정하므로
+    runner.run 만 바꾸면 그 정책에 맞는 보정 묶음이 따라온다(수직 정책 = 블록 없음 = 기존 값 그대로).
+    반환값에는 by_approach 키가 없다(두 번 적용 방지)."""
+    out = {k: v for k, v in rn_cfg.items() if k != "by_approach"}
+    block = (rn_cfg.get("by_approach") or {}).get(approach_params(cfg)["approach"])
+    if block:
+        out.update(copy.deepcopy(block))
+    return out
+
+
 def runner_ready_pose(cfg: dict, kin: ArmKinematics, rn_cfg: dict | None = None) -> np.ndarray:
-    """grasp_roll_offset_rad 를 반영한 실물/시뮬 준비 자세 계산."""
+    """grasp_roll_offset_rad 를 반영한 실물/시뮬 준비 자세 계산.
+    front_tilt 정책은 ready_pose(cfg, kin) 경로(robot.ready_ctrl_point_xyz·ready_pitch_deg)만 쓴다."""
     off = float((rn_cfg or {}).get("grasp_roll_offset_rad", 0.0) or 0.0)
     if abs(off) < 1e-9:
         return ready_pose(cfg, kin)
+    if approach_params(cfg)["approach"] != "down":
+        raise ValueError("grasp_roll_offset_rad is a down-approach proxy; front_tilt roll is set by the IK contract")
     r = cfg["robot"]
     lo, hi = kin.ranges[ROLL_INDEX]
     roll_val = float(np.clip(float(r["ready_wrist_roll_rad"]) + off, lo, hi))
@@ -136,16 +156,42 @@ class RealRunnerAdapter:
                 if jname in JOINT_NAMES[:5]:
                     self.trim_max_vec[JOINT_NAMES[:5].index(jname)] = float(jval)
         self.trim_dz = float(rn_cfg.get("trim_deadzone_rad", 0.005))
+        # trim 자리의 단일 소유 방식 (W5):
+        #   integral (기본, 기존): 기대 이동 부족분 적분 (trim_ki, trim_max*)
+        #   carry   : 직전 명령 기준 증분 = control.action_base: commanded 와 같은 의미를 러너 trim 한 곳에서 구현.
+        #             q_trim = q_cmd(직전, 팔 0..4) − q_meas. 어느 관절이든 |·| ≥ trim_carry_bound_rad 이면 전부 0(측정 기준 복귀,
+        #             controller.action_base 의 bound 규칙과 같음). 불감대 안에서도 정책 증분이 누적돼 빠져나온다.
+        #             env 의 control.action_base seam 과 이중 적용하지 않도록, 정책 계약이 commanded 이면 거부한다.
+        self.trim_mode = str(rn_cfg.get("trim_mode", "integral") or "integral")
+        if self.trim_mode not in ("integral", "carry"):
+            raise ValueError(f"runner.trim_mode must be integral|carry, got {self.trim_mode!r}")
+        if self.trim_mode == "carry" and str(core.cfg.get("control", {}).get("action_base", "measured")) != "measured":
+            raise ValueError("runner.trim_mode=carry duplicates control.action_base=commanded (single owner)")
+        self.trim_carry_bound = float(rn_cfg.get("trim_carry_bound_rad", 0.06))
         self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
         raw_floor_goal = rn_cfg.get("floor_anti_windup_goal_z_m", None)
         self.floor_anti_windup_goal_z_m = None if raw_floor_goal is None else float(raw_floor_goal)
         self.freeze_dist = float(rn_cfg.get("freeze_vision_dist_m", 0.0))
         self.freeze_max_z = float(rn_cfg.get("freeze_vision_max_z_m", 0.065))
         raw_hold = rn_cfg.get("close_hold_q_rad", None)
-        self.close_hold_q = None if raw_hold is None else float(raw_hold)
-        self.close_hold_max_s = float(rn_cfg.get("close_hold_max_s", 1.3))
-        self.close_stall_s = float(rn_cfg.get("close_hold_stall_s", 0.25))
-        self.close_hold_open_thresh = float(rn_cfg.get("close_hold_open_thresh", 0.0))
+        if raw_hold == CONTRACT:
+            # 닫는 동안 팔 정지의 단일 계약 = 정책 run_config control.close_hold (env._apply_close_hold 와 같은 값).
+            # 러너 경로에서는 이 어댑터가 유일한 적용자다(PolicyCore·sim step_q 는 env close_hold 를 거치지 않음).
+            ch = core.cfg.get("control", {}).get("close_hold", False)
+            chc = dict(CLOSE_HOLD_DEFAULTS, **(ch if isinstance(ch, dict) else {})) if ch else None
+            self.close_hold_q = None if chc is None else float(chc["q_thr"])
+            self.close_hold_max_s = float(chc["max_s"]) if chc else 1.3
+            self.close_stall_s = float(chc["stall_s"]) if chc else 0.25
+            self.close_hold_open_thresh = float(chc["open_thresh"]) if chc else 0.0
+            self.close_hold_min_s = float(chc["min_s"]) if chc else 0.30
+            self.close_stall_dq = float(chc["stall_dq"]) if chc else 0.008
+        else:
+            self.close_hold_q = None if raw_hold is None else float(raw_hold)
+            self.close_hold_max_s = float(rn_cfg.get("close_hold_max_s", 1.3))
+            self.close_stall_s = float(rn_cfg.get("close_hold_stall_s", 0.25))
+            self.close_hold_open_thresh = float(rn_cfg.get("close_hold_open_thresh", 0.0))
+            self.close_hold_min_s = 0.30
+            self.close_stall_dq = 0.008
         # 목표 놓기(release) 대기·래치·부분열림 비전 가드 (미설정 시 하위호환 비활성)
         raw_open_hold = rn_cfg.get("open_hold_q_rad", None)
         self.open_hold_q = None if raw_open_hold is None else float(raw_open_hold)
@@ -164,6 +210,13 @@ class RealRunnerAdapter:
         raw_smooth_alpha = rn_cfg.get("target_smooth_alpha", 1.0)
         self.target_smooth_alpha = 1.0 if raw_smooth_alpha is None else float(raw_smooth_alpha)
         self.max_arm_target_delta = float(rn_cfg.get("max_arm_target_delta_rad", 0.0) or 0.0)
+        # 팔 목표 1-틱 변화량 제한 방식. auto = 정책 run_config 의 control.joint_rate_limit (단일 계약)
+        mode = str(rn_cfg.get("arm_rate_limit_mode", "auto") or "auto")
+        if mode == "auto":
+            mode = str(core.cfg.get("control", {}).get("joint_rate_limit", "per_joint"))
+        if mode not in RATE_LIMIT_MODES:
+            raise ValueError(f"runner.arm_rate_limit_mode must be auto|{'|'.join(RATE_LIMIT_MODES)}, got {mode!r}")
+        self.arm_rate_limit_mode = mode
         self.grasp_roll_offset = float(rn_cfg.get("grasp_roll_offset_rad", 0.0) or 0.0)
         q_p = self.q_ready.copy()
         q_m = self.q_ready.copy()
@@ -200,6 +253,7 @@ class RealRunnerAdapter:
         self.core.reset()
         self.q_trim = np.zeros(len(JOINT_NAMES), dtype=float)
         self.q_exp_prev = None
+        self._q_cmd_prev = None
         self._q_prev_meas = None
         self._last_a_dz = 0.0
         self._saw_fresh_det = False
@@ -465,14 +519,14 @@ class RealRunnerAdapter:
                     self.close_stall_acc = 0.0
                     self.close_hold_done = False
                 else:
-                    if abs(g_now - self.close_last_g) < 0.008:
+                    if abs(g_now - self.close_last_g) < self.close_stall_dq:
                         self.close_stall_acc += self.core.dt
                     else:
                         self.close_stall_acc = 0.0
                         self.close_last_g = g_now
                 elapsed = float(t) - self.close_hold_t0
                 if (g_now <= self.close_hold_q or elapsed >= self.close_hold_max_s
-                        or (elapsed >= 0.30 and self.close_stall_acc >= self.close_stall_s)):
+                        or (elapsed >= self.close_hold_min_s and self.close_stall_acc >= self.close_stall_s)):
                     self.close_hold_done = True
                 if not self.close_hold_done:
                     q_target = q_target.copy()
@@ -532,7 +586,7 @@ class RealRunnerAdapter:
                 else q_target[:5].copy()
             )
             if self.max_arm_target_delta > 0.0:
-                q_sm = prev + np.clip(q_sm - prev, -self.max_arm_target_delta, self.max_arm_target_delta)
+                q_sm = prev + rate_limited_delta(q_sm - prev, self.max_arm_target_delta, self.arm_rate_limit_mode)
             if roll_lo is not None:
                 q_sm[ROLL_INDEX] = float(np.clip(q_sm[ROLL_INDEX], roll_lo, roll_hi))
             q_target = q_target.copy()
@@ -545,7 +599,11 @@ class RealRunnerAdapter:
         if self.floor_anti_windup_goal_z_m is not None and bool(info.get("grasped_est", False)) and d_goal_est <= 0.04:
             eff_floor_z = self.floor_anti_windup_goal_z_m
 
-        if not hold_arm and self.trim_ki > 0.0 and float(np.max(self.trim_max_vec)) > 0.0 and self.q_exp_prev is not None:
+        if self.trim_mode == "carry":
+            if not hold_arm and self._q_cmd_prev is not None:
+                carry = self._q_cmd_prev - q_meas[:5]
+                self.q_trim[:5] = carry if float(np.max(np.abs(carry))) < self.trim_carry_bound else 0.0
+        elif not hold_arm and self.trim_ki > 0.0 and float(np.max(self.trim_max_vec)) > 0.0 and self.q_exp_prev is not None:
             floor_block = (
                 eff_floor_z > 0.0
                 and gp[2] <= eff_floor_z
@@ -576,7 +634,8 @@ class RealRunnerAdapter:
         if hold_arm:
             self.q_exp_prev = q_meas[:5].copy()
         else:
-            self.q_exp_prev = q_meas[:5] + np.clip(q_target[:5] - q_meas[:5], -self.step_lim_arm, self.step_lim_arm)
+            self.q_exp_prev = q_meas[:5] + rate_limited_delta(q_target[:5] - q_meas[:5], self.step_lim_arm,
+                                                              self.arm_rate_limit_mode)
 
         self._q_prev_meas = q_meas[:5].copy()
         self._last_a_dz = float(action[2])
@@ -586,6 +645,7 @@ class RealRunnerAdapter:
             self.q_trim[ROLL_INDEX] = float(np.clip(self.q_trim[ROLL_INDEX], roll_lo - r_t, roll_hi - r_t))
         q_cmd = q_target.copy()
         q_cmd[:5] += self.q_trim[:5]
+        self._q_cmd_prev = q_cmd[:5].copy()
         if hold_arm:                        # 닫힘/열림 대기가 팔 목표를 덮어썼으므로 가드는 무효
             guard_meta["approach_guard"] = False
         g_floor = float(q_meas[self.grip_idx]) + self.grip_off - self.grasp_hold_squeeze
@@ -632,10 +692,11 @@ class RealRunnerAdapter:
                 z_ref = self._prev_guard_z if self._prev_guard_z is not None else float(gp_meas[2])
                 want_z = min(self.approach_guard_z, max(tgt_z, z_ref + self.approach_guard_z_slew))
             want = np.array([tgt_gp[0], tgt_gp[1], want_z])
-            q_new, err = self.kin.solve(q_target, want)       # roll·gripper 는 q_target 값 유지
+            # 계약 IK(core.mapper.solve): down = 기존 kin.solve 와 비트 동일, front_tilt = pitch·해 가족 유지
+            q_new, err, ik_ok = self.core.mapper.solve(q_target, want)   # gripper 는 q_target 값 유지
             gm["approach_guard_ik_err"] = float(err)
             new_z = float(self.kin.fk(q_new)["grasp_point"][2])
-            if err > self.core.mapper.max_ik_err or new_z <= tgt_z:
+            if not ik_ok or new_z <= tgt_z:
                 gm["approach_guard_ik_fail"] = True
                 self._prev_guard_z = tgt_z
                 return q_target, gm
@@ -652,10 +713,10 @@ class RealRunnerAdapter:
         ):
             want_z = self._prev_guard_z - self.approach_guard_z_slew
             want = np.array([tgt_gp[0], tgt_gp[1], want_z])
-            q_new, err = self.kin.solve(q_target, want)
+            q_new, err, ik_ok = self.core.mapper.solve(q_target, want)
             gm["approach_guard_ik_err"] = float(err)
             new_z = float(self.kin.fk(q_new)["grasp_point"][2])
-            if err <= self.core.mapper.max_ik_err and new_z < self._prev_guard_z:
+            if ik_ok and new_z < self._prev_guard_z:
                 q_out = np.asarray(q_target, dtype=float).copy()
                 q_out[:5] = q_new[:5]
                 self._prev_guard_z = new_z
@@ -671,10 +732,10 @@ def main() -> None:
     ap.add_argument("--run", default=None)
     args, ros_args = ap.parse_known_args()
     rcfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
-    rn = rcfg["runner"]
-    run = args.run or rn["run"]
+    run = args.run or rcfg["runner"]["run"]
     run_dir = ROOT / "runs" / run
     cfg = yaml.safe_load((run_dir / "run_config.yaml").read_text(encoding="utf-8"))
+    rn = select_runner_cfg(rcfg["runner"], cfg)       # 정책 접근 방식(run_config)이 runner.by_approach 블록을 고른다
     model = load_policy(run_dir / f"policy_{rn['which']}.zip", cfg["training"]["algorithm"])
     c = cfg["control"]
     kin = ArmKinematics(DEFAULT_MODEL, iterations=c["ik_iterations"], damping=c["ik_damping"],
@@ -720,7 +781,8 @@ def main() -> None:
                 f"policy {run}/policy_{rn['which']}.zip loaded, obs={cfg['observation']['variant']}, "
                 f"gripper_offset={adapter.grip_off:+.3f}, trim_ki={adapter.trim_ki:.2f}, "
                 f"freeze_dist={adapter.freeze_dist:.3f}, close_hold_q={adapter.close_hold_q}, "
-                f"roll_offset={adapter.grasp_roll_offset:+.3f}, recovery={runner.recovery_enabled}"
+                f"roll_offset={adapter.grasp_roll_offset:+.3f}, recovery={runner.recovery_enabled}, "
+                f"approach={core.mapper.ap['approach']}, guard_z={adapter.approach_guard_z:.3f}"
             )
 
         # ---------------- 입력

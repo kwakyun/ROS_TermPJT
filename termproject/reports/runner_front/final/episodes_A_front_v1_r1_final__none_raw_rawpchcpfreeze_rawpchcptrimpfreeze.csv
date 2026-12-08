@@ -1,0 +1,229 @@
+label,suite,seed,start,success,end_reason,first_grasp,drops,push_mm,time_s,carry_est_s,adz_rev_carry,max_dtgt_arm
+A_front_v1_r1:final,ideal,0,,True,success,True,0,0.0,13.45,5.35,8.41,0.0332
+A_front_v1_r1:final@raw,ideal,0,,True,success,True,0,1.06,12.9,5.25,8.57,0.0267
+A_front_v1_r1:final@raw+chc+freeze,ideal,0,,True,success,True,0,0.76,12.75,5.15,8.54,0.0284
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,0,,True,success,True,0,0.76,12.8,5.2,8.08,0.025
+A_front_v1_r1:final,ideal,1,,True,success,True,0,0.64,13.7,5.9,6.78,0.0325
+A_front_v1_r1:final@raw,ideal,1,,True,success,True,0,3.61,13.15,5.35,7.29,0.0326
+A_front_v1_r1:final@raw+chc+freeze,ideal,1,,True,success,True,0,2.91,13.1,5.5,5.09,0.0326
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,1,,True,success,True,0,2.91,13.15,5.55,5.41,0.0326
+A_front_v1_r1:final,ideal,2,,True,success,True,0,0.17,13.25,5.4,7.41,0.0308
+A_front_v1_r1:final@raw,ideal,2,,True,success,True,0,1.23,13.0,5.25,8.57,0.0316
+A_front_v1_r1:final@raw+chc+freeze,ideal,2,,True,success,True,0,0.82,12.95,5.25,7.62,0.0316
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,2,,True,success,True,0,0.82,13.05,5.35,7.29,0.0316
+A_front_v1_r1:final,ideal,3,,True,success,True,0,0.65,13.6,5.9,7.29,0.0292
+A_front_v1_r1:final@raw,ideal,3,,True,success,True,0,4.69,13.05,5.4,6.67,0.0303
+A_front_v1_r1:final@raw+chc+freeze,ideal,3,,True,success,True,0,1.71,13.0,5.55,6.85,0.0303
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,3,,True,success,True,0,1.71,13.15,5.7,7.37,0.0303
+A_front_v1_r1:final,ideal,4,,True,success,True,0,1.6,13.9,5.0,6.4,0.0241
+A_front_v1_r1:final@raw,ideal,4,,False,timeout_carrying,True,0,0.8,,24.55,5.82,0.0254
+A_front_v1_r1:final@raw+chc+freeze,ideal,4,,True,success,True,0,1.71,13.1,5.0,6.8,0.0251
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,4,,True,success,True,0,1.71,13.15,5.05,6.53,0.0234
+A_front_v1_r1:final,ideal,5,,True,success,True,0,0.75,13.2,5.35,6.54,0.0255
+A_front_v1_r1:final@raw,ideal,5,,False,timeout_not_released,True,0,0.0,,1.7,8.82,0.0275
+A_front_v1_r1:final@raw+chc+freeze,ideal,5,,True,success,True,0,0.0,12.75,5.15,6.8,0.0258
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,5,,True,success,True,0,0.0,12.85,5.25,6.48,0.0229
+A_front_v1_r1:final,ideal,6,,True,success,True,0,0.87,14.1,6.05,6.94,0.0362
+A_front_v1_r1:final@raw,ideal,6,,True,success,True,0,2.95,13.5,5.85,7.18,0.027
+A_front_v1_r1:final@raw+chc+freeze,ideal,6,,False,timeout_carrying,True,0,2.04,,25.0,4.48,0.027
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,6,,True,success,True,0,2.04,17.2,9.35,5.67,0.0292
+A_front_v1_r1:final,ideal,7,,True,success,True,0,1.15,13.75,6.05,6.61,0.0279
+A_front_v1_r1:final@raw,ideal,7,,False,grasp_fail,True,0,0.88,,1.75,6.29,0.0306
+A_front_v1_r1:final@raw+chc+freeze,ideal,7,,True,success,True,0,0.0,12.95,5.45,7.52,0.0274
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,7,,True,success,True,0,0.0,14.05,6.4,7.03,0.0274
+A_front_v1_r1:final,ideal,8,,True,success,True,0,1.74,14.05,6.2,7.42,0.0296
+A_front_v1_r1:final@raw,ideal,8,,False,dropped,True,1,0.61,,1.0,3.0,0.0321
+A_front_v1_r1:final@raw+chc+freeze,ideal,8,,True,success,True,0,0.2,13.2,5.65,7.26,0.0293
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,8,,True,success,True,0,0.2,13.25,5.7,7.02,0.0293
+A_front_v1_r1:final,ideal,9,,True,success,True,0,0.34,13.85,5.4,6.67,0.0237
+A_front_v1_r1:final@raw,ideal,9,,True,success,True,0,3.23,13.4,5.45,8.07,0.0274
+A_front_v1_r1:final@raw+chc+freeze,ideal,9,,True,success,True,0,2.06,13.05,5.2,6.92,0.0257
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal,9,,True,success,True,0,2.06,13.15,5.3,7.17,0.0237
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,0,1.37,13.6,6.1,7.7,0.0287
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,0,4.28,13.05,5.6,9.11,0.0283
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,0,2.03,13.1,5.85,7.52,0.0283
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,0,2.03,13.35,6.1,8.03,0.0283
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,3.31,13.4,6.0,7.83,0.0261
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,7.76,13.8,5.9,7.8,0.0273
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,4.68,13.15,5.85,6.84,0.0273
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,4.68,13.2,5.9,6.95,0.0273
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, -0.06, 0.7854)",True,success,True,0,1.92,13.95,6.45,6.51,0.0265
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, -0.06, 0.7854)",True,success,True,0,4.16,20.0,12.55,7.49,0.0276
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, -0.06, 0.7854)",True,success,True,0,2.43,13.6,6.35,6.77,0.0276
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, -0.06, 0.7854)",True,success,True,0,2.43,13.8,6.55,6.87,0.0276
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,2.64,14.25,6.3,9.52,0.0303
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, 0.0, 0.0)",False,timeout_not_released,True,0,1.41,,1.5,6.0,0.0717
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,0.95,13.3,6.25,8.64,0.0306
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,0.95,13.4,6.35,5.51,0.0306
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.61,14.2,6.3,8.1,0.0326
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, 0.0, 0.3927)",False,timeout_not_released,True,0,3.0,,0.95,4.21,0.0336
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,1.65,13.25,6.15,7.8,0.0336
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,1.65,13.4,6.3,7.14,0.0336
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,0.18,14.9,6.75,6.07,0.0415
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, 0.0, 0.7854)",False,timeout_carrying,True,0,2.08,,25.35,5.4,0.0407
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,2.02,13.7,6.6,7.73,0.0407
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,1.65,14.35,6.95,8.2,0.0404
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,2.18,14.75,7.05,8.94,0.0268
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,1.33,13.75,6.3,8.41,0.0268
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,1.38,13.7,6.25,7.36,0.0268
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,1.38,13.75,6.3,7.14,0.0268
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,2.33,14.3,6.6,7.42,0.0276
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,1.35,13.55,6.15,7.48,0.0274
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,1.56,13.6,6.2,7.1,0.0274
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,1.56,14.25,6.6,8.03,0.0274
+A_front_v1_r1:final,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,0.0,14.0,6.35,8.35,0.0279
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,0.06,14.35,6.95,7.63,0.0281
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,0.03,13.25,5.85,7.86,0.0282
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,0.03,13.4,6.0,7.5,0.0272
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,1.72,13.5,5.6,6.79,0.0325
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,0.14,13.05,5.25,7.81,0.0324
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,0.35,13.05,5.25,8.38,0.0324
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,0.35,13.35,5.3,7.92,0.0324
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, -0.06, 0.3927)",False,dropped,True,1,0.92,,8.85,4.41,0.0401
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,2.98,13.3,5.35,7.29,0.0324
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,1.6,13.2,5.4,8.52,0.0324
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,1.6,13.25,5.45,8.07,0.0324
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, -0.06, 0.7854)",True,success,True,0,0.12,14.0,6.05,6.45,0.0318
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, -0.06, 0.7854)",True,success,True,0,1.24,13.55,5.75,6.43,0.0322
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, -0.06, 0.7854)",True,success,True,0,0.78,13.7,5.85,7.35,0.0322
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, -0.06, 0.7854)",True,success,True,0,0.78,13.75,5.9,7.46,0.0322
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,3.92,14.15,5.9,6.1,0.0231
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.61,13.15,5.55,8.29,0.0257
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.63,13.1,5.5,8.36,0.0275
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.99,13.45,5.8,5.86,0.0237
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,0.0,13.65,5.3,5.09,0.0236
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,0.06,12.95,5.3,6.98,0.0252
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,0.04,12.9,5.25,5.71,0.0252
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,0.0,12.85,5.2,6.15,0.0252
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,0.0,15.15,6.1,5.9,0.0224
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,0.78,13.75,5.5,6.18,0.0257
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,0.32,13.55,5.7,7.54,0.0267
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,0.0,13.65,5.75,7.13,0.0257
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, 0.06, 0.0)",True,success,True,0,1.29,13.4,5.6,6.43,0.0317
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,0.0,,1.9,5.79,0.0348
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, 0.06, 0.0)",True,success,True,0,0.0,12.95,5.4,6.3,0.0317
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, 0.06, 0.0)",True,success,True,0,0.0,13.65,6.15,6.99,0.0317
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,1.04,13.3,5.55,5.95,0.032
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, 0.06, 0.3927)",False,grasp_fail,True,0,0.0,,1.8,6.11,0.0328
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,0.0,12.9,5.4,6.85,0.0319
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,0.01,14.2,6.5,6.0,0.0319
+A_front_v1_r1:final,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,0.51,13.45,5.7,7.37,0.0323
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,2.17,12.95,5.3,6.6,0.0324
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,1.67,12.8,5.25,6.48,0.0324
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,1.67,12.85,5.3,6.79,0.0324
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,3.3,14.35,5.65,7.26,0.0246
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,2.15,14.15,5.55,6.67,0.0256
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,2.53,13.8,5.2,7.5,0.0261
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,2.53,13.85,5.25,6.86,0.023
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,0,0.43,14.1,5.45,6.06,0.0248
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,0,1.7,13.65,5.15,6.02,0.0281
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,0,1.05,13.55,5.15,6.21,0.0246
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,0,1.05,13.75,5.2,6.15,0.0246
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, -0.06, 0.7854)",True,success,True,0,0.04,14.5,5.9,6.27,0.0223
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, -0.06, 0.7854)",True,success,True,0,0.28,13.5,5.3,6.23,0.0258
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, -0.06, 0.7854)",True,success,True,0,0.3,13.7,5.35,7.29,0.0276
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, -0.06, 0.7854)",True,success,True,0,0.3,14.0,5.4,7.04,0.024
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,2.48,13.75,5.0,5.8,0.0243
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,2.59,13.25,4.95,6.67,0.0246
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,2.64,13.15,4.85,5.36,0.0242
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,2.64,13.2,4.9,5.31,0.0241
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,0.88,13.55,4.75,5.47,0.0236
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,0.85,12.7,4.75,6.11,0.0283
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,0.59,12.65,4.75,6.11,0.0281
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,0.59,12.65,4.75,5.68,0.0251
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.23,14.05,5.25,7.62,0.0235
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,5.24,13.5,5.2,5.96,0.024
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,1.93,13.15,5.05,6.93,0.0272
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,1.93,13.2,5.1,6.08,0.0238
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,0.62,13.55,5.2,5.77,0.023
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, 0.06, 0.0)",False,outside_goal,True,0,0.16,,2.25,6.67,0.03
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,0.0,13.2,4.95,6.67,0.0255
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,0.0,13.25,5.0,7.0,0.0231
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,0.01,13.2,5.15,4.08,0.024
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, 0.06, 0.3927)",False,grasp_fail,True,0,0.9,,2.3,6.52,0.0301
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,0.8,12.85,5.0,4.0,0.0264
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,0.8,12.9,5.05,3.96,0.0242
+A_front_v1_r1:final,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,0.71,13.75,5.65,7.43,0.0243
+A_front_v1_r1:final@raw,ideal_boundary,0,"(0.33, 0.06, 0.7854)",False,dropped,True,1,2.64,,8.25,6.55,0.0273
+A_front_v1_r1:final@raw+chc+freeze,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,2.18,15.5,7.6,7.37,0.0241
+A_front_v1_r1:final@raw+chc+trim+freeze,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,2.18,15.9,7.7,7.92,0.0241
+A_front_v1_r1:final,occ_real,0,,True,success,True,0,0.0,14.0,5.75,6.78,0.0323
+A_front_v1_r1:final@raw,occ_real,0,,False,grasp_fail,False,0,5.02,,4.45,7.42,0.0459
+A_front_v1_r1:final@raw+chc+freeze,occ_real,0,,True,success,True,0,1.01,13.15,5.5,5.82,0.0253
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,0,,True,success,True,0,1.01,13.45,5.55,6.13,0.0242
+A_front_v1_r1:final,occ_real,1,,True,success,True,0,0.96,14.7,6.9,5.22,0.033
+A_front_v1_r1:final@raw,occ_real,1,,False,grasp_fail,True,0,1.29,,2.1,5.71,0.0332
+A_front_v1_r1:final@raw+chc+freeze,occ_real,1,,True,success,True,0,2.95,13.5,5.85,5.98,0.0332
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,1,,True,success,True,0,2.95,13.55,5.9,6.27,0.0332
+A_front_v1_r1:final,occ_real,2,,True,success,True,0,0.41,13.95,6.0,5.83,0.0305
+A_front_v1_r1:final@raw,occ_real,2,,False,grasp_fail,False,0,2.1,,4.35,7.13,0.0483
+A_front_v1_r1:final@raw+chc+freeze,occ_real,2,,True,success,True,0,0.68,13.45,5.7,8.07,0.0311
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,2,,True,success,True,0,0.68,13.85,5.85,5.64,0.0311
+A_front_v1_r1:final,occ_real,3,,True,success,True,0,0.99,14.25,6.45,5.43,0.0292
+A_front_v1_r1:final@raw,occ_real,3,,False,grasp_fail,True,0,2.62,,4.3,5.81,0.0575
+A_front_v1_r1:final@raw+chc+freeze,occ_real,3,,True,success,True,0,1.99,13.6,6.15,7.8,0.0304
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,3,,True,success,True,0,1.99,13.95,6.25,6.56,0.0304
+A_front_v1_r1:final,occ_real,4,,True,success,True,0,2.27,14.1,5.2,5.38,0.0227
+A_front_v1_r1:final@raw,occ_real,4,,False,dropped,False,1,2.01,,3.6,5.0,0.0424
+A_front_v1_r1:final@raw+chc+freeze,occ_real,4,,True,success,True,0,1.54,13.3,5.15,5.63,0.0253
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,4,,True,success,True,0,1.54,13.4,5.25,5.14,0.0225
+A_front_v1_r1:final,occ_real,5,,True,success,True,0,1.44,13.35,5.45,6.61,0.023
+A_front_v1_r1:final@raw,occ_real,5,,False,timeout_not_released,False,0,0.34,,1.65,7.88,0.0321
+A_front_v1_r1:final@raw+chc+freeze,occ_real,5,,True,success,True,0,0.26,12.85,5.2,5.96,0.0262
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,5,,True,success,True,0,0.26,12.95,5.3,5.28,0.0225
+A_front_v1_r1:final,occ_real,6,,True,success,True,0,0.77,14.15,6.1,6.39,0.0332
+A_front_v1_r1:final@raw,occ_real,6,,False,dropped,True,1,3.59,,3.75,7.47,0.0497
+A_front_v1_r1:final@raw+chc+freeze,occ_real,6,,True,success,True,0,2.42,13.55,5.9,6.61,0.0263
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,6,,True,success,True,0,2.42,13.6,5.95,5.88,0.0263
+A_front_v1_r1:final,occ_real,7,,True,success,True,0,1.59,13.4,5.7,7.54,0.0278
+A_front_v1_r1:final@raw,occ_real,7,,False,dropped,False,1,0.29,,2.55,8.24,0.0293
+A_front_v1_r1:final@raw+chc+freeze,occ_real,7,,True,success,True,0,0.47,12.95,5.4,7.96,0.0273
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,7,,False,timeout_not_released,True,1,0.59,,4.05,7.9,0.0293
+A_front_v1_r1:final,occ_real,8,,True,success,True,0,0.93,14.3,6.45,6.51,0.0296
+A_front_v1_r1:final@raw,occ_real,8,,False,grasp_fail,False,0,1.56,,2.4,7.92,0.0328
+A_front_v1_r1:final@raw+chc+freeze,occ_real,8,,True,success,True,0,0.05,13.45,5.85,5.3,0.0292
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,8,,True,success,True,0,0.05,13.5,5.9,5.76,0.0292
+A_front_v1_r1:final,occ_real,9,,True,success,True,0,0.58,14.15,5.75,5.57,0.0218
+A_front_v1_r1:final@raw,occ_real,9,,False,dropped,True,1,2.42,,4.35,3.68,0.0358
+A_front_v1_r1:final@raw+chc+freeze,occ_real,9,,True,success,True,0,2.47,13.3,5.4,7.22,0.0245
+A_front_v1_r1:final@raw+chc+trim+freeze,occ_real,9,,True,success,True,0,2.47,13.4,5.5,7.09,0.0218
+A_front_v1_r1:final,joint_db_day2,0,,False,grasp_fail,True,0,11.91,,2.4,5.42,1.0364
+A_front_v1_r1:final@raw,joint_db_day2,0,,False,grasp_fail,False,0,0.0,,1.05,4.76,0.0647
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,0,,False,grasp_fail,False,0,0.0,,1.05,4.76,0.0515
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,0,,False,dropped,True,1,0.81,,10.3,9.81,0.1187
+A_front_v1_r1:final,joint_db_day2,1,,False,dropped,True,1,4.18,,4.5,8.22,0.7028
+A_front_v1_r1:final@raw,joint_db_day2,1,,False,grasp_fail,False,0,0.0,,1.05,5.71,0.0561
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,1,,False,grasp_fail,False,0,0.0,,1.05,3.81,0.0736
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,1,,False,dropped,True,1,5.4,,8.75,11.09,0.0737
+A_front_v1_r1:final,joint_db_day2,2,,False,dropped,True,1,5.61,,10.0,9.9,0.2316
+A_front_v1_r1:final@raw,joint_db_day2,2,,False,grasp_fail,False,0,0.0,,1.05,9.52,0.0549
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,2,,False,grasp_fail,False,0,0.0,,1.05,3.81,0.0694
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,2,,False,dropped,True,1,0.23,,7.45,8.32,0.0707
+A_front_v1_r1:final,joint_db_day2,3,,False,grasp_fail,False,0,27.82,,2.4,2.5,0.9765
+A_front_v1_r1:final@raw,joint_db_day2,3,,False,grasp_fail,False,0,0.0,,1.05,7.62,0.0779
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,3,,False,grasp_fail,False,0,0.0,,1.05,1.9,0.0664
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,3,,False,out_of_area,True,1,0.21,,9.75,10.67,0.1013
+A_front_v1_r1:final,joint_db_day2,4,,False,dropped,True,1,9.74,,20.7,11.79,0.1234
+A_front_v1_r1:final@raw,joint_db_day2,4,,False,grasp_fail,False,0,0.0,,1.05,2.86,0.0607
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,4,,False,grasp_fail,False,0,0.0,,1.05,1.9,0.0577
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,4,,False,dropped,True,1,9.52,,7.0,10.71,0.1002
+A_front_v1_r1:final,joint_db_day2,5,,False,dropped,True,1,5.49,,5.75,9.91,0.9223
+A_front_v1_r1:final@raw,joint_db_day2,5,,False,grasp_fail,False,0,0.0,,0.0,nan,0.0224
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,5,,False,grasp_fail,False,0,0.0,,0.0,nan,0.0224
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,5,,False,dropped,True,1,9.86,,16.5,15.15,0.2518
+A_front_v1_r1:final,joint_db_day2,6,,False,dropped,True,1,0.47,,7.45,9.93,1.5803
+A_front_v1_r1:final@raw,joint_db_day2,6,,False,grasp_fail,False,0,0.0,,1.05,2.86,0.0515
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,6,,False,grasp_fail,False,0,0.0,,1.05,2.86,0.0553
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,6,,False,dropped,True,1,1.45,,8.4,11.67,0.0826
+A_front_v1_r1:final,joint_db_day2,7,,False,timeout_carrying,True,1,11.72,,14.3,11.54,0.1137
+A_front_v1_r1:final@raw,joint_db_day2,7,,False,grasp_fail,False,0,0.0,,1.05,14.29,0.0502
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,7,,False,grasp_fail,False,0,0.0,,1.05,0.95,0.05
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,7,,False,dropped,True,1,11.02,,17.8,14.72,0.2717
+A_front_v1_r1:final,joint_db_day2,8,,False,dropped,True,1,1.07,,10.6,13.3,1.2001
+A_front_v1_r1:final@raw,joint_db_day2,8,,False,grasp_fail,False,0,0.0,,1.05,2.86,0.0348
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,8,,False,grasp_fail,False,0,0.0,,1.05,0.0,0.0747
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,8,,False,dropped,True,1,4.32,,8.7,11.49,0.0908
+A_front_v1_r1:final,joint_db_day2,9,,False,grasp_fail,True,0,10.0,,3.6,5.0,1.1213
+A_front_v1_r1:final@raw,joint_db_day2,9,,False,grasp_fail,False,0,0.0,,1.05,3.81,0.0545
+A_front_v1_r1:final@raw+chc+freeze,joint_db_day2,9,,False,grasp_fail,False,0,0.0,,1.05,3.81,0.0545
+A_front_v1_r1:final@raw+chc+trim+freeze,joint_db_day2,9,,False,grasp_fail,True,0,10.8,,1.05,3.81,0.056

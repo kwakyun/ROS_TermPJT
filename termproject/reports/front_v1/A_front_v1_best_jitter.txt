@@ -1,0 +1,13 @@
+run                          seed    ok               end       zosc  zosc_flat        a10    adz_rev adz_rev_db    adz_a10     f_peak      carry
+A_front_v1:best                 0  True           success      0.618      0.310      0.121      4.337      0.723      0.006      0.244      4.150
+A_front_v1:best                 1  True           success      0.580      0.296      0.078      3.516      0.659      0.005      0.222      4.550
+A_front_v1:best                 2  True           success      0.612      0.339      0.134      4.719      0.225      0.007      0.455      4.450
+A_front_v1:best                 3  True           success      0.621      0.336      0.129      3.736      0.220      0.007      0.444      4.550
+A_front_v1:best                 4  True           success      0.619      0.321      0.115      5.479      0.548      0.008      0.278      3.650
+A_front_v1:best                 5  True           success      0.584      0.278      0.095      3.590      0.513      0.007      0.260      3.900
+A_front_v1:best                 6  True           success      0.565      0.308      0.044      3.878      0.408      0.003      0.412      4.900
+A_front_v1:best                 7  True           success      0.580      0.332      0.093      3.333      0.476      0.006      0.241      4.200
+A_front_v1:best                 8  True           success      0.572      0.329      0.095      3.556      0.444      0.007      0.449      4.500
+A_front_v1:best                 9  True           success      0.604      0.303      0.059      3.855      0.000      0.005      0.244      4.150
+A_front_v1:best              MEAN  success 10/10  zosc 0.596  zosc_flat 0.315  a10 0.096  adz_rev 4.000  adz_rev_db 0.422  adz_a10 0.006  f_peak 0.325  carry 4.300
+

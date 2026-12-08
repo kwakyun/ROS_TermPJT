@@ -1,0 +1,7 @@
+variant,seed,start_x,start_y,start_yaw_deg,start_yaw_fold_deg,success,end_reason,drops,sim_time_s,final_margin_mm,events,rule_fired,close_hold_steps
+per_joint 기준,9,0.32221,-0.02558,37.13333,37.13333,False,timeout_carrying,0,30.0,-1.23,4.85:grasped;5.35:lifted,,0
+(b) yaw0 관측(잡힘 전체),9,0.32221,-0.02558,37.13333,37.13333,False,dropped,1,30.0,2.8,5.0:grasped;5.1:lifted;5.15:dropped;5.15:approach;5.35:grasped;5.4:approach,,0
+(b') yaw0 관측(gp_z>25mm 공중만),9,0.32221,-0.02558,37.13333,37.13333,True,success,0,23.35,1.39,4.85:grasped;5.35:lifted;16.35:placed;16.45:lifted;16.95:placed;17.05:lifted;17.75:placed;17.9:lifted;18.5:placed;18.65:lifted;20.55:placed;21.4:released;23.35:success,,0
+(c) uniform,9,0.32221,-0.02558,37.13333,37.13333,True,success,0,9.85,7.95,4.2:grasped;4.85:lifted;7.05:placed;7.9:released;9.85:success,,0
+(b)+(c),9,0.32221,-0.02558,37.13333,37.13333,True,success,0,10.3,7.66,4.2:grasped;5.0:lifted;7.45:placed;8.35:released;10.3:success,,0
+(d) roll 상한 +0.8 rad [진단],9,0.32221,-0.02558,37.13333,37.13333,False,timeout_carrying,0,30.0,-22.76,4.85:grasped;5.35:lifted,,0

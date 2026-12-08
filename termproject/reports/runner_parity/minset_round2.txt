@@ -1,0 +1,28 @@
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter ideal            6/10  drops 0  t 9.52  carry 6.27  adz_rev 7.09  {'outside_goal': 3, 'success': 6, 'timeout_carrying': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter ideal_boundary  20/27  drops 2  t 10.18  carry 7.2  adz_rev 7.35  {'timeout_not_released': 3, 'timeout_carrying': 1, 'success': 20, 'outside_goal': 2, 'lift_fail': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter occ_real        10/10  drops 0  t 13.21  carry 7.28  adz_rev 6.3  {'success': 10}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter joint_db_day2    3/10  drops 2  t 14.85  carry 18.56  adz_rev 9.18  {'success': 3, 'timeout_carrying': 5, 'dropped': 1, 'timeout_not_released': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release ideal            3/10  drops 0  t 9.45  carry 9.1  adz_rev 7.63  {'timeout_not_released': 2, 'success': 3, 'outside_goal': 2, 'timeout_carrying': 3}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release ideal_boundary  12/27  drops 2  t 13.01  carry 8.0  adz_rev 7.53  {'outside_goal': 10, 'success': 12, 'timeout_carrying': 2, 'timeout_not_released': 2, 'lift_fail': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release occ_real         3/10  drops 4  t 15.18  carry 11.12  adz_rev 6.31  {'timeout_not_released': 2, 'lift_fail': 2, 'outside_goal': 1, 'success': 3, 'out_of_area': 1, 'timeout_carrying': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release joint_db_day2    2/10  drops 2  t 21.15  carry 18.96  adz_rev 9.29  {'timeout_carrying': 4, 'dropped': 2, 'success': 2, 'timeout_not_released': 1, 'outside_goal': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth ideal            8/10  drops 1  t 9.97  carry 4.35  adz_rev 6.45  {'lift_fail': 1, 'success': 8, 'outside_goal': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth ideal_boundary  18/27  drops 1  t 12.15  carry 6.96  adz_rev 6.72  {'success': 18, 'outside_goal': 5, 'timeout_carrying': 3, 'out_of_area': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth occ_real         8/10  drops 1  t 10.41  carry 5.93  adz_rev 5.74  {'success': 8, 'outside_goal': 1, 'lift_fail': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth joint_db_day2    3/10  drops 4  t 12.05  carry 17.02  adz_rev 10.4  {'timeout_carrying': 4, 'dropped': 2, 'outside_goal': 1, 'success': 3}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard ideal            1/10  drops 10  t 9.45  carry 8.62  adz_rev 6.3  {'timeout_carrying': 2, 'dropped': 6, 'success': 1, 'timeout_not_released': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard ideal_boundary  10/27  drops 27  t 13.28  carry 9.96  adz_rev 7.16  {'success': 10, 'timeout_carrying': 3, 'dropped': 11, 'outside_goal': 2, 'timeout_not_released': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard occ_real         9/10  drops 1  t 10.16  carry 4.45  adz_rev 5.4  {'success': 9, 'dropped': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard joint_db_day2    3/10  drops 3  t 20.0  carry 17.52  adz_rev 9.07  {'success': 3, 'timeout_carrying': 4, 'timeout_not_released': 1, 'outside_goal': 2}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery ideal            6/10  drops 0  t 9.52  carry 6.27  adz_rev 7.09  {'outside_goal': 3, 'success': 6, 'timeout_carrying': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery ideal_boundary  20/27  drops 2  t 10.18  carry 7.2  adz_rev 7.35  {'timeout_not_released': 3, 'timeout_carrying': 1, 'success': 20, 'outside_goal': 2, 'lift_fail': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery occ_real        10/10  drops 0  t 13.21  carry 7.28  adz_rev 6.3  {'success': 10}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery joint_db_day2    3/10  drops 2  t 14.85  carry 18.59  adz_rev 9.4  {'success': 3, 'timeout_carrying': 4, 'dropped': 2, 'timeout_not_released': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win ideal            6/10  drops 0  t 9.52  carry 6.27  adz_rev 7.09  {'outside_goal': 3, 'success': 6, 'timeout_carrying': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win ideal_boundary  20/27  drops 2  t 10.18  carry 7.2  adz_rev 7.35  {'timeout_not_released': 3, 'timeout_carrying': 1, 'success': 20, 'outside_goal': 2, 'lift_fail': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win occ_real        10/10  drops 0  t 13.21  carry 7.28  adz_rev 6.3  {'success': 10}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win joint_db_day2    3/10  drops 2  t 14.85  carry 18.59  adz_rev 9.4  {'success': 3, 'timeout_carrying': 4, 'dropped': 2, 'timeout_not_released': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost ideal            9/10  drops 0  t 10.06  carry 4.18  adz_rev 5.71  {'success': 9, 'outside_goal': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost ideal_boundary  20/27  drops 2  t 11.21  carry 7.09  adz_rev 7.34  {'success': 20, 'outside_goal': 3, 'timeout_carrying': 2, 'timeout_not_released': 1, 'lift_fail': 1}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost occ_real         8/10  drops 0  t 12.35  carry 7.84  adz_rev 6.48  {'success': 8, 'outside_goal': 2}
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost joint_db_day2    1/10  drops 4  t 10.9  carry 18.16  adz_rev 9.7  {'timeout_carrying': 3, 'dropped': 1, 'outside_goal': 4, 'success': 1, 'timeout_not_released': 1}

@@ -1,0 +1,25 @@
+variant   seed    ok                end carry_s  zosc_mm adz_rev/s lift_rev/s
+base         0  True            success    2.70    0.813      5.19       7.41
+base         1  True            success    2.65    0.979      7.92       9.43
+base         2  True            success    4.20    0.783     13.81      15.71
+base         3  True            success    6.10    0.727     12.62      14.26
+base         4  True            success    1.70    1.378      7.65       8.82
+base         5  True            success    2.15    0.872      3.72       4.65
+base         6  True            success    2.30    0.928      9.57       8.70
+base         7  True            success    3.10    0.906      7.10       9.35
+base         8  True            success    5.30    0.699     10.57      12.64
+base         9 False   timeout_carrying   24.70    0.155     10.53      10.53
+base      MEAN  success 9/10  carry 5.49s  zosc 0.824 mm  adz_rev 8.87/s  lift_rev 10.15/s
+
+uniform      0  True            success    3.45    1.406      8.41       6.96
+uniform      1  True            success    2.75    0.779      7.27       6.55
+uniform      2  True            success    4.35    0.545      5.75       5.98
+uniform      3  True            success    5.05    0.554      7.72       7.72
+uniform      4  True            success    1.85    1.084     11.89      11.35
+uniform      5  True            success    2.05    0.857     10.24      10.24
+uniform      6  True            success    2.45    0.734      4.90       5.31
+uniform      7  True            success    3.30    0.633      7.58       6.36
+uniform      8  True            success    4.10    0.635      7.07       4.39
+uniform      9  True            success    2.20    0.846      3.18       5.45
+uniform   MEAN  success 10/10  carry 3.16s  zosc 0.807 mm  adz_rev 7.40/s  lift_rev 7.03/s
+

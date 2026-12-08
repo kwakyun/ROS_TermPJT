@@ -1,0 +1,128 @@
+version: 1
+source: tools/front_grasp_design.py (docs/24 Phase 1, W2)
+frames:
+  control_point: gripperframe + R_site @ offset (m). site +X=접근축, +Z=닫힘축(고정→움직이는 조)
+  pitch: 접근축이 수평에서 아래로 기운 각(deg)
+  phi: 닫힘축을 수평(φ=0)에서 접근축 둘레로 돌린 각(deg)
+  r: 어깨 shoulder_pan 축 (0.0388353, 0) 에서의 수평 거리(m)
+pitch_schedule:
+  table_r_pitch:
+  - - 0.2012
+    - 30.0
+  - - 0.2112
+    - 30.0
+  - - 0.2212
+    - 30.0
+  - - 0.2312
+    - 30.0
+  - - 0.2412
+    - 30.0
+  - - 0.2512
+    - 30.0
+  - - 0.2612
+    - 30.0
+  - - 0.2712
+    - 30.0
+  - - 0.2812
+    - 30.0
+  - - 0.2912
+    - 30.0
+  - - 0.3012
+    - 30.0
+  - - 0.3112
+    - 30.0
+  - - 0.3212
+    - 30.0
+  - - 0.3312
+    - 30.0
+  - - 0.3412
+    - 30.0
+  - - 0.3512
+    - 30.0
+  - - 0.3612
+    - 30.0
+  - - 0.3712
+    - 30.0
+  - - 0.3812
+    - 30.0
+  - - 0.3912
+    - 30.0
+  rule: pitch(r) = interp(r, table). 시작 영역 30°, 멀리는 '파지·운반 모두 도달 가능한 최소 pitch + 5°'
+roll_compensation:
+  enabled: false
+  formula: δ = fold_quarter(cube_yaw - atan2(t)) ; φ = atan(tan δ / sin p), 부호는 잔여
+    정렬오차가 작은 쪽
+  phi_max_deg: 70.0
+  reason_disabled: '1-3 물리 시험: 보정 시 들어올림 real 14/20, orig 4/20 (보정 없음 19~20/20). φ≥15°
+    부터 아래쪽 손가락이 바닥에 닿고(-1.4 mm) 기운 손가락이 큐브를 쐐기처럼 밀어냄. 평행 조가 큐브를 스스로 돌려 무는 효과로 충분'
+grasp_sequence:
+  steps:
+  - ready(pitch 30, φ0)
+  - 'pre-pose: 파지점 - pre_back·a + pre_up·z (관절 보간 후 정지)'
+  - 직선 접근(approach_speed)
+  - '멈춤: 제어점 오차<1 mm & |qd|<0.02 rad/s + settle_steps'
+  - 닫기(팔 정지, close_steps 또는 그리퍼 정지)
+  - 잡힘 확인 q_grip > grasp_detect_rad
+  - '성공: 같은 pitch·φ 로 수직 상승 lift_m'
+  - '실패: 열기 → 접근축 뒤 40 mm·위 20 mm 후퇴 → 재측정 → 재접근(retry 회)'
+  rate_limit: '4관절(+roll) 같은 비율 축소 램프 (docs/24 Phase 5, joint_rate_limit: uniform)'
+designs:
+  orig:
+    offset_m:
+    - -0.01
+    - 0.0
+    - 0.028
+    pitch_grasp_deg: 30.0
+    branch: 1
+    yaw_comp: false
+    phi_max_deg: 70.0
+    pre_back_m: 0.06
+    pre_up_m: 0.03
+    approach_speed_mps: 0.03
+    settle_steps: 6
+    close_steps: 24
+    grip_open_rad: 0.55
+    grip_closed_rad: -0.1
+    grasp_detect_rad: -0.05
+    lift_m: 0.05
+    lift_speed_mps: 0.03
+    retry: 1
+    ready_ctrl_point_xyz:
+    - 0.24
+    - 0.0
+    - 0.08
+  real:
+    offset_m:
+    - -0.005
+    - 0.0
+    - 0.018
+    pitch_grasp_deg: 30.0
+    branch: 1
+    yaw_comp: false
+    phi_max_deg: 70.0
+    pre_back_m: 0.06
+    pre_up_m: 0.03
+    approach_speed_mps: 0.03
+    settle_steps: 6
+    close_steps: 24
+    grip_open_rad: 0.55
+    grip_closed_rad: -0.1
+    grasp_detect_rad: -0.05
+    lift_m: 0.05
+    lift_speed_mps: 0.03
+    retry: 1
+    ready_ctrl_point_xyz:
+    - 0.24
+    - 0.0
+    - 0.08
+ready_pose_proposal:
+  ctrl_point_xyz_m:
+  - 0.24
+  - 0.0
+  - 0.08
+  pitch_deg: 30.0
+  phi_deg: 0.0
+  gripper_rad: 0.55
+  note: 현 ready_tcp (0.24,0,0.085) 수직 자세 대신 pitch 30 자세. 접근 전 관절 이동량 감소
+model_note: orig = models/pickplace_scene.xml(학습 환경, 고정 조 볼록 껍질), real = models/pickplace_scene_bracket.xml(실형상
+  고정 조 + 브래킷). 실물 이식은 real 값 사용 권장

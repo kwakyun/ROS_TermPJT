@@ -1,0 +1,7 @@
+# A_front_v1 + W3 권고 보상 (agent/plan24/results/W3.md reward_recommendations). 함께 --exp config/exp_A_front_v1.yaml 뒤에 덮어쓴다.
+reward:
+  grasp_motion_penalty: 0.02        # 닫는 중(손가락 접촉~들기 전) 제어점 이동 −0.02 × min(Δgp_xy/1 mm, 2)
+  finger_push_penalty_per_m: 5.0    # 들기 전 열린 손가락이 큐브를 민 거리 −5 /m
+  hover_penalty: 0.03               # 목표 35 mm 안에서 잡은 채 공중 3.5 s 초과 −0.03/스텝
+  hover_grace_s: 3.5
+  hover_radius_m: 0.035

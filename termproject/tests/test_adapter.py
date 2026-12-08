@@ -13,7 +13,7 @@ import numpy as np
 import yaml
 
 from pickplace.controller import PolicyCore, ready_pose
-from pickplace.env import DEFAULT_MODEL
+from pickplace.env import DEFAULT_MODEL, rate_limited_delta
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics
 from real.policy_runner import CSV_HEADER, RealRunnerAdapter, runner_ready_pose
 from real.recovery import RecoveryWrapper
@@ -1768,6 +1768,92 @@ def test_JO1_grasp_jaw_contact_offset_rigid_rotation_and_recenter():
     expected_off1 = -0.0055 * z1 + 0.003 * t1
     assert np.allclose(core.estimator._grasp_offset, expected_off1, atol=1e-4)
     assert np.allclose(seen[-1][16:18], -0.0055 * z1, atol=1e-4)
+
+
+# ---------------------------------------------------------------------- 팔 목표 변화량 제한 방식 (UR, docs/24 Phase 5-3)
+def _ur_tick(mode, max_delta):
+    rn = {"target_smooth_alpha": 1.0, "max_arm_target_delta_rad": max_delta, "trim_ki": 0.0,
+          "approach_guard_z_m": 0.0, "close_hold_q_rad": None, "arm_rate_limit_mode": mode}
+    _, _, _, _, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=[0.0, 0.0, 0.0, 0.0, -1.0])
+    ad.reset()
+    prev = q_ready[:5].copy()
+    prev[0] -= 0.02      # shoulder_pan: 한계(0.04) 이내
+    prev[1] -= 0.20      # shoulder_lift: 한계의 5배 → 이 관절만 넘침
+    prev[ROLL_INDEX] -= 0.10
+    ad._q_target_smooth_prev = prev.copy()
+    _, q_tgt, _, _, _ = ad.step(0.0, q_ready, None, None)
+    return ad, prev, q_tgt
+
+
+def test_UR1_arm_rate_limit_auto_follows_run_config():
+    _, _, _, _, core, q_ready, ad = make_env_objects()
+    assert ad.arm_rate_limit_mode == "per_joint"           # A_sym_v8 run_config 에 키 없음 → per_joint
+    core.cfg.setdefault("control", {})["joint_rate_limit"] = "uniform"
+    ad2 = RealRunnerAdapter(core, ad.kin, q_ready, dict(ad.rn))
+    assert ad2.arm_rate_limit_mode == "uniform"
+    try:
+        make_env_objects(rn_overrides={"arm_rate_limit_mode": "bogus"})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid arm_rate_limit_mode must raise")
+
+
+def test_UR2_uniform_preserves_arm_direction_when_one_joint_exceeds():
+    _, prev, q_raw = _ur_tick("per_joint", 0.0)            # 제한 없음 → 원래 목표
+    d_raw = q_raw[:5] - prev
+    assert abs(d_raw[1]) > 0.04 and np.all(np.abs(d_raw[[0, 2, 3]]) < 0.04)
+    ad_pj, _, q_pj = _ur_tick("per_joint", 0.04)
+    ad_u, _, q_u = _ur_tick("uniform", 0.04)
+    d_pj, d_u = q_pj[:5] - prev, q_u[:5] - prev
+    assert np.allclose(d_pj, np.clip(d_raw, -0.04, 0.04), atol=1e-12)      # 기존 관절별 clip 그대로
+    s = float(np.max(np.abs(d_raw[:4]) / 0.04))
+    assert np.allclose(d_u[:4], d_raw[:4] / s, atol=1e-12)                  # 팔 4관절 같은 비율
+    assert abs(abs(d_u[1]) - 0.04) < 1e-12
+    cos = float(np.dot(d_u[:4], d_raw[:4]) / (np.linalg.norm(d_u[:4]) * np.linalg.norm(d_raw[:4])))
+    assert cos > 1.0 - 1e-12                                                 # 방향 보존
+    cos_pj = float(np.dot(d_pj[:4], d_raw[:4]) / (np.linalg.norm(d_pj[:4]) * np.linalg.norm(d_raw[:4])))
+    assert cos_pj < cos
+    assert abs(d_u[ROLL_INDEX] - d_pj[ROLL_INDEX]) < 1e-12                  # wrist_roll 은 개별 clip
+    # 기대 이동(q_exp_prev)도 같은 방식: 측정(q_ready) 기준 step_lim_arm 으로 계산
+    q_meas = ad_u._q_prev_meas
+    exp_u = q_meas + rate_limited_delta(q_u[:5] - q_meas, ad_u.step_lim_arm, "uniform")
+    exp_pj = q_meas + np.clip(q_pj[:5] - q_meas, -ad_pj.step_lim_arm, ad_pj.step_lim_arm)
+    assert np.allclose(ad_u.q_exp_prev, exp_u, atol=1e-12)
+    assert np.allclose(ad_pj.q_exp_prev, exp_pj, atol=1e-12)
+
+
+# ---------------------------------------------------------------------- 보정 전부 off = PolicyCore (AO, W1b)
+def test_AO1_adapter_all_off_equals_policy_core_including_release():
+    """sim_faults.ADAPTER_ALL_OFF 이면 어댑터 목표·관측이 PolicyCore 와 같아야 한다 (접근·파지·목표 놓기·공중 놓기 포함).
+    V7 놓기 키(open_hold/release_latch/resight_guard)가 '보정 off' 정의에서 빠져 러너 경로 성공률을 오진한 회귀 방지."""
+    from tools.sim_faults import ADAPTER_ALL_OFF
+    cfg, rn, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=dict(ADAPTER_ALL_OFF))
+    ref_policy = FakePolicy()
+    ref = PolicyCore(cfg, kin, ref_policy)
+    ad.reset(); ref.reset()
+    q_air = _solve_pose(kin, q_ready, [0.30, 0.0, 0.035])
+    q_goal = _solve_pose(kin, q_ready, [0.39, 0.0, 0.012])
+    script = []
+    for k in range(6):   # 접근(열림)
+        script.append((q_ready, np.array([0.30, 0.0]), [0.3, 0.0, -0.5, 0.2, -1.0]))
+    for k in range(6):   # 공중 파지 → 공중 놓기
+        q = q_air.copy(); q[GRIPPER_INDEX] = 0.172
+        script.append((q, np.array([0.30, 0.0]), [0.0, 0.0, 0.0, 0.0, 1.0] if k < 4 else [0.0, 0.0, -1.0, 0.0, -1.0]))
+    for k in range(10):  # 목표 위 파지 → 목표 놓기 (open_hold·latch 가 켜져 있으면 팔 목표가 고정됨)
+        q = q_goal.copy(); q[GRIPPER_INDEX] = 0.172 if k < 6 else 0.20
+        a = [0.0, 0.0, 0.0, 0.0, 1.0] if k < 5 else [1.0, 0.0, 1.0, 0.0, -0.5]
+        script.append((q, np.array([0.39, 0.0]) if k % 3 else None, a))
+    t = 0.0
+    for q, cxy, a in script:
+        policy.set_action(a); ref_policy.set_action(a)
+        q_cmd, q_tgt, act, info, meta = ad.step(t, q, cxy, 0.0 if cxy is not None else None)
+        q_ref, act_ref, info_ref = ref.step(q, cxy, 0.0 if cxy is not None else None)
+        assert np.allclose(q_tgt, q_ref, atol=1e-12), (t, q_tgt - q_ref)
+        assert np.allclose(q_cmd, q_tgt, atol=1e-12), (t, q_cmd - q_tgt)
+        assert np.allclose(info["obs"], info_ref["obs"], atol=1e-7), t
+        assert not meta["hold_open"] and not meta["release_latched"] and not meta["hold_close"]
+        t += core.dt
 
 
 if __name__ == "__main__":

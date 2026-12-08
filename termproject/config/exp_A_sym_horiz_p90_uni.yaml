@@ -1,0 +1,12 @@
+# A_sym_horiz_p90 와 같은 레시피 + 팔 4관절 같은 비율 속도 제한 (docs/24 Phase 5-2, 운반 중 10 Hz 떨림 제거)
+robot:
+  ready_wrist_roll_rad: 1.5708
+observation:
+  variant: sym
+  occlusion_radius_m: 0.0
+reward:
+  variant: sym
+randomization:
+  enabled: false
+control:
+  joint_rate_limit: uniform

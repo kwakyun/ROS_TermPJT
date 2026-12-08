@@ -1,0 +1,8 @@
+{
+  "run": "A_sym_horiz_p90_uni",
+  "algorithm": "ppo",
+  "steps": 202752,
+  "train_seconds": 1351.1,
+  "n_envs": 6,
+  "seed": 7
+}

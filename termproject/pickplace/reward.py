@@ -73,6 +73,16 @@ def staged_reward(s: dict, cfg: dict, variant: str) -> tuple[float, dict]:
                     and (s["on_floor"] or s["clearance"] < 0.008))
     terms["carry_scrape"] = -float(cfg.get("carry_scrape_penalty", 0.0)) if carry_scrape else 0.0
     terms["action"] = -cfg["action_cost"] * float(np.sum(np.square(s["action"][:4])))
+    # ---- docs/24 Phase 2-4 / W3 권고 항 (가중치 기본 0 → 기존 보상과 같은 값)
+    w_gm = float(cfg.get("grasp_motion_penalty", 0.0))       # 닫는 중(손가락 접촉 시작~들기 전) 제어점 수평 이동
+    terms["grasp_motion"] = (-w_gm * min(s.get("grasp_motion_m", 0.0) / 0.001, 2.0)) if w_gm else 0.0
+    w_fp = float(cfg.get("finger_push_penalty_per_m", 0.0))  # 들기 전, 열린 손가락이 닿아 큐브가 밀린 거리
+    terms["finger_push"] = (-w_fp * s.get("finger_push_m", 0.0)) if w_fp else 0.0
+    w_hv = float(cfg.get("hover_penalty", 0.0))              # 목표 반경 안에서 잡은 채 공중에 머문 시간 > grace
+    terms["hover"] = (-w_hv if s.get("hover_s", 0.0) > float(cfg.get("hover_grace_s", 3.5)) else 0.0) if w_hv else 0.0
+    w_ar = float(cfg.get("action_rate_penalty", 0.0))        # 행동 변화량 ‖a_t − a_{t−1}‖ (이동·회전 4축)
+    terms["action_rate"] = (-w_ar * float(np.linalg.norm(np.asarray(s["action"][:4]) - np.asarray(s["prev_action"][:4])))
+                            if (w_ar and s.get("prev_action") is not None) else 0.0)
     terms["success"] = cfg["success_bonus"] if s["success"] else 0.0
     terms["failure"] = -cfg["failure_penalty"] if s["failure"] else 0.0
     terms["_stage_name"] = max(stage, key=stage.get)  # 디버그용(합산 제외)

@@ -1,0 +1,10 @@
+== 1-5 브래킷(가정 30x25x15 mm, 고정 조 바깥면) 최소 거리 [mm] — 경로: 접근·상승·운반·놓기, 큐브는 접근 구간만
+side  scale dx_mm | floor_min(위치·구간)  cube_min(위치·구간)
+fixed  1.0     0 | floor_min  +29.2 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +44.9 mm @(0.27,+0.06) yaw0 approach
+fixed  0.5     0 | floor_min  +38.3 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +43.6 mm @(0.30,+0.06) yaw0 approach
+fixed  1.5     0 | floor_min  +20.0 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +40.4 mm @(0.30,+0.06) yaw30 approach
+fixed  1.0    20 | floor_min  +19.2 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +31.3 mm @(0.27,+0.06) yaw40 approach
+fixed  1.5    20 | floor_min  +10.0 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +26.7 mm @(0.27,+0.06) yaw45 approach
+under  1.0     0 | floor_min   +6.1 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +43.8 mm @(0.33,-0.06) yaw45 approach
+under  1.5     0 | floor_min   -4.2 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +36.2 mm @(0.30,-0.06) yaw40 approach
+under  1.0    20 | floor_min   -3.9 mm @(0.33,-0.06) yaw0 phi+0 approach | cube_min  +27.0 mm @(0.27,+0.00) yaw45 approach

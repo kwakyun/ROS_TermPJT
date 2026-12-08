@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pickplace.controller import PolicyCore, ready_pose  # noqa: E402
-from pickplace.env import DEFAULT_MODEL, PickPlaceEnv, deep_update  # noqa: E402
+from pickplace.env import DEFAULT_MODEL, PickPlaceEnv, deep_update, rate_limited_delta  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
 from pickplace.geometry import (StepFacts, bottom_corners, fold_quarter,  # noqa: E402
                                 region_margin)
@@ -30,6 +30,8 @@ from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # no
 from pickplace.reward import staged_reward  # noqa: E402
 
 REAL_CONFIG_PATH = ROOT / "real" / "config" / "real.yaml"
+HW_PKG_ROOT = ROOT / "jetson_ws" / "src" / "termproject_hw"
+JOINTS_YAML_PATH = HW_PKG_ROOT / "config" / "joints.yaml"
 OCCLUSION_MODEL_PATH = ROOT / "reports" / "occlusion" / "occlusion_model.yaml"
 
 # A4 산출물(occlusion_model.yaml)이 없을 때 사용하는 day1_facts 기반 기본값
@@ -142,6 +144,119 @@ class ServoModel:
         # 3) 선택적 중력 처짐 (정상상태 오차)
         sag = self._as_vec(self.gravity_sag_rad, len(cmd))
         return out - sag
+
+
+def _import_jetson_hw():
+    """Jetson termproject_hw.hardware_interface 를 그대로 import (복사 금지, 단일 진실 공급원)."""
+    if str(HW_PKG_ROOT) not in sys.path:
+        sys.path.insert(0, str(HW_PKG_ROOT))
+    import termproject_hw.hardware_interface as hw  # noqa: E402
+    return hw
+
+
+class JetsonModel:
+    """Jetson arm_io 제어 루프 모사 (W6). 실물과 같은 순서·주기:
+    PC 목표(20 Hz) → [control_hz 틱마다] 램프 → hardware_interface.compute_deadband_comp → 서보(ServoModel).
+    보상기가 보는 측정은 publish_hz 로만 갱신된다 (arm_io._read_and_publish 와 같음, 최대 1/publish_hz 묵음).
+    램프는 정책 계약(run_config control.joint_rate_limit, max_joint_vel_rad_s)을 틱 dt 로 적용한다.
+    faults 키 jetson=None(기본)이면 이 모델은 쓰이지 않고 기존 PC 주기 경로 그대로다 (비트 동일)."""
+
+    def __init__(self, spec: dict | str | None = None) -> None:
+        hw = _import_jetson_hw()
+        self.hw = hw
+        jc = hw.load_joint_config(str(JOINTS_YAML_PATH))
+        spec = {} if spec in (None, True, "joints_yaml", "tick") else dict(spec)
+        self.control_hz = float(spec.get("control_hz", jc.control_hz))
+        self.publish_hz = float(spec.get("publish_hz", jc.publish_hz))
+        self.limits = [jc.limit_rad[n] for n in jc.joint_names]
+        comp = jc.deadband_comp
+        c = spec.get("deadband_comp")
+        if c is not None:
+            db = c.get("db_rad", comp.db_rad)
+            db = [float(v) * float(c.get("db_scale", 1.0)) for v in db]
+            comp = hw.DeadbandCompConfig(mode=str(c.get("mode", "off")), db_rad=db,
+                                         eps_rad=float(c.get("eps_rad", comp.eps_rad)),
+                                         release_rad=float(c.get("release_rad", comp.release_rad)),
+                                         move_eps_rad=float(c.get("move_eps_rad", comp.move_eps_rad)),
+                                         stall_samples=int(c.get("stall_samples", comp.stall_samples)),
+                                         max_blocked_samples=int(c.get("max_blocked_samples",
+                                                                       comp.max_blocked_samples)),
+                                         learn_up=float(c.get("learn_up", comp.learn_up)),
+                                         learn_down=float(c.get("learn_down", comp.learn_down)),
+                                         rev_eps_rad=float(c.get("rev_eps_rad", comp.rev_eps_rad)),
+                                         db_init_frac=float(c.get("db_init_frac", comp.db_init_frac)))
+        elif spec.get("comp_off", True) and not spec.get("use_yaml_comp", False):
+            comp = hw.DeadbandCompConfig(mode="off", db_rad=list(comp.db_rad))
+        self.comp = comp
+        self.reset(np.zeros(len(jc.joint_names)))
+
+    def reset(self, q0: np.ndarray) -> None:
+        q0 = np.asarray(q0, dtype=float)
+        self.state = self.hw.new_deadband_comp_state(len(q0), getattr(self, "comp", None))
+        self.meas = q0.copy()
+        self.fresh = True
+        self.phys = 0
+        self.last_write: Optional[np.ndarray] = None
+        self.n_ticks = 0
+        self.write_tv = 0.0          # 팔 관절(0..4) 쓰기 값 총변화 [rad] — 서보 마모·버징 대리 지표
+        self.write_rev = 0           # 팔 관절 쓰기 값 증감 반전 횟수 (Δ > 1e-4 rad 인 변화만)
+        self.comp_ticks = 0          # 보상이 걸린(쓰기 ≠ 램프 명령) 틱 수
+        self.overshoot = 0.0         # 램프 명령이 멈춘 관절에서 측정이 명령을 이동 방향으로 지나친 최대량 [rad]
+        self._prev_d = np.zeros(5)
+        self._dir = np.zeros(len(q0))
+        self._prev_cmd: Optional[np.ndarray] = None
+        self._prev_meas: Optional[np.ndarray] = None
+        self.track_err_sum = 0.0     # 팔 관절 |램프 명령 - 측정| 평균의 틱 합
+        self.db_hat_max = np.zeros(5)  # adaptive: 학습된 db_hat 의 회차 최대
+
+    def stats(self, dt_total: float) -> dict[str, Any]:
+        T = max(float(dt_total), 1e-9)
+        return {"jet_write_tv_rad_s": round(self.write_tv / T, 4), "jet_write_rev_s": round(self.write_rev / T, 3),
+                "jet_comp_frac": round(self.comp_ticks / max(self.n_ticks, 1), 4),
+                "jet_overshoot_rad": round(self.overshoot, 4),
+                "jet_track_err_mrad": round(1000.0 * self.track_err_sum / max(self.n_ticks, 1), 3),
+                "jet_db_hat_max": [round(float(v), 4) for v in self.db_hat_max]}
+
+    def tick(self, cmd: np.ndarray) -> np.ndarray:
+        w, self.state = self.hw.compute_deadband_comp(list(cmd), list(self.meas), self.state, self.comp,
+                                                      limits=self.limits, meas_fresh=self.fresh)
+        self.fresh = False
+        w = np.asarray(w, dtype=float)
+        self.n_ticks += 1
+        if self.state.db_hat:
+            self.db_hat_max = np.maximum(self.db_hat_max, np.asarray(self.state.db_hat[:5]))
+        if np.any(np.abs(w - cmd) > 1e-12):
+            self.comp_ticks += 1
+        # 과주행: 서보(측정)가 마지막으로 움직인 방향으로 멈춘 램프 명령을 지나친 양 (불감대 지연과 구분)
+        if self._prev_cmd is not None and self._prev_meas is not None:
+            dm = self.meas - self._prev_meas
+            self._dir = np.where(np.abs(dm) > 1e-4, np.sign(dm), self._dir)
+            still = np.abs(cmd - self._prev_cmd) < 1e-12
+            ov = np.where(still, (self.meas - cmd) * self._dir, 0.0)[:5]
+            self.overshoot = max(self.overshoot, float(np.max(ov)))
+            self.track_err_sum += float(np.mean(np.abs(cmd - self.meas)[:5]))
+        self._prev_cmd = cmd.copy()
+        self._prev_meas = self.meas.copy()
+        if self.last_write is not None:
+            dw = (w - self.last_write)[:5]
+            self.write_tv += float(np.sum(np.abs(dw)))
+            big = np.abs(dw) > 1e-4
+            rev = big & (np.sign(dw) == -self._prev_d) & (self._prev_d != 0)
+            self.write_rev += int(rev.sum())
+            self._prev_d = np.where(big, np.sign(dw), self._prev_d)
+        self.last_write = w.copy()
+        return w
+
+
+def build_jetson_model(faults: Optional[dict[str, Any]]) -> Optional[JetsonModel]:
+    """faults['jetson']: None(기본, PC 주기 경로) | 'tick'(Jetson 틱, 보상 off) | 'joints_yaml'(joints.yaml 그대로)
+    | dict(control_hz, publish_hz, deadband_comp={mode, db_rad, db_scale, eps_rad, release_rad})."""
+    spec = (faults or {}).get("jetson")
+    if spec is None or spec is False:
+        return None
+    if spec == "joints_yaml":
+        return JetsonModel({"use_yaml_comp": True})
+    return JetsonModel(spec)
 
 
 @dataclass
@@ -295,9 +410,11 @@ class RealisticSimRobot(PickPlaceEnv):
         camera: Optional[CameraModel] = None,
         render_mode: Optional[str] = None,
         render_size: tuple[int, int] = (640, 480),
+        jetson: Optional[JetsonModel] = None,
     ) -> None:
         super().__init__(config=config, config_paths=config_paths,
                          render_mode=render_mode, render_size=render_size)
+        self.jetson = jetson
         self.servo = servo or ServoModel()
         self.gripper = gripper or GripperModel()
         self.camera = camera
@@ -307,6 +424,8 @@ class RealisticSimRobot(PickPlaceEnv):
         obs, info = super().reset(seed=seed, options=options)
         q0 = self.joint_q()
         self.servo.reset(self.cmd)
+        if self.jetson is not None:
+            self.jetson.reset(q0)
         if self.camera is not None:
             self.camera.reset()
         self._q_hist.clear()
@@ -350,17 +469,45 @@ class RealisticSimRobot(PickPlaceEnv):
         vmax[GRIPPER_INDEX] = self.gripper.max_vel_rad_s(
             r["gripper_open_rad"], r["gripper_closed_rad"], vmax[GRIPPER_INDEX]
         )
-        step_lim = vmax * self.dt
-        self.cmd = self.cmd + np.clip(self.policy_target - self.cmd, -step_lim, step_lim)
-        ctrl = self.servo.apply(self.cmd, step_lim=step_lim)
-        self.data.ctrl[self.act] = ctrl
-        mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
+        if self.jetson is not None:
+            self._jetson_physics(vmax)
+        else:
+            step_lim = vmax * self.dt
+            # PickPlaceEnv.step 과 같은 램프 (control.joint_rate_limit: per_joint | uniform, run_config 계약)
+            self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, step_lim, self.rate_limit_mode)
+            ctrl = self.servo.apply(self.cmd, step_lim=step_lim)
+            self.data.ctrl[self.act] = ctrl
+            mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
         self.steps += 1
         self._q_hist.append(self.joint_q())
 
         act_vec = (np.zeros(5, dtype=np.float64) if action_for_log is None
                    else np.asarray(action_for_log, dtype=np.float64).reshape(5))
         return self._after_physics_step(act_vec)
+
+    def _jetson_physics(self, vmax: np.ndarray) -> None:
+        """PC 1 주기(frame_skip 물리 스텝)를 Jetson 틱(control_hz)과 측정 갱신(publish_hz) 경계로 나눠 진행.
+        틱·측정 위상은 에피소드 전체 물리 스텝 수로 이어진다 (50 Hz / 20 Hz → PC 주기당 틱 2~3회)."""
+        J = self.jetson
+        ts = float(self.model.opt.timestep)
+        tick_n = max(1, int(round(1.0 / (J.control_hz * ts))))
+        pub_n = max(1, int(round(1.0 / (J.publish_hz * ts))))
+        lim = vmax * (tick_n * ts)
+        n = int(self.cfg["control"]["frame_skip"])
+        done = 0
+        while done < n:
+            c = J.phys
+            if c % pub_n == 0:
+                J.meas = self.joint_q().copy()
+                J.fresh = True
+            if c % tick_n == 0:
+                self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, lim, self.rate_limit_mode)
+                w = J.tick(self.cmd)
+                self.data.ctrl[self.act] = self.servo.apply(w, step_lim=lim)
+            chunk = min(tick_n - c % tick_n, pub_n - c % pub_n, n - done)
+            mujoco.mj_step(self.model, self.data, nstep=chunk)
+            done += chunk
+            J.phys += chunk
 
     def _after_physics_step(self, action: np.ndarray, ik_err: float = 0.0):
         """PickPlaceEnv.step (env.py L315-360) 의 접촉·판정·보상·종료 로직을 그대로 재사용."""
@@ -483,6 +630,30 @@ PRESETS: dict[str, dict[str, Any]] = {
     },
 }
 
+# 러너 보정 '전부 off' 단일 정의 (W1b). 이 설정이면 RealRunnerAdapter 의 팔/그리퍼 목표 = PolicyCore 목표,
+# 관측 = PolicyCore 관측이어야 한다 (tests.test_adapter::test_AO1 이 강제). 안전 clip(max_target_jump_rad,
+# joint_limit_margin_rad) 과 gripper_offset_rad(좌표 변환) 은 보정이 아니라 하드웨어 계약이므로 남긴다.
+# 주의: tools/eval_horizontal_grasp.RAW_IDEAL_ADAPTER_OFF 는 V7 놓기 키(open_hold·release_latch·resight_guard)
+# 이전에 만들어져 이 키들이 켜진 채였다 → '보정 off 러너 4~6/10' 오진의 원인. 새 진단은 이 상수를 쓴다.
+ADAPTER_ALL_OFF: dict[str, Any] = {
+    "grasp_roll_offset_rad": 0.0,
+    "trim_ki": 0.0,
+    "freeze_vision_dist_m": 0.0,
+    "close_hold_q_rad": None,
+    "gripper_open_boost_rad": 0.0,
+    "approach_guard_z_m": 0.0,
+    "target_smooth_alpha": 1.0,
+    "max_arm_target_delta_rad": 0.0,
+    "grasp_obs_remap_enabled": False,
+    "grasp_obs_recenter_enabled": False,
+    "grasp_roll_window_rad": 0.0,
+    "open_hold_q_rad": None,
+    "release_latch_enabled": False,
+    "estimator_resight_guard": False,
+    "floor_anti_windup_goal_z_m": None,
+    "recovery_enabled": False,
+}
+
 PLAN_A_OFF_OVERRIDES: dict[str, Any] = {
     "trim_ki": 0.0,
     "freeze_vision_dist_m": 0.0,
@@ -550,9 +721,18 @@ def build_fault_components(faults: Optional[dict[str, Any]] = None
 
 
 def build_adapter_cfg(faults: Optional[dict[str, Any]] = None,
-                      adapter_cfg: Optional[dict[str, Any]] = None) -> dict[str, Any]:
-    """real.yaml 의 runner 섹션을 기본으로 하여 plan_a 플래그 및 adapter_cfg 오버라이드 반영."""
+                      adapter_cfg: Optional[dict[str, Any]] = None,
+                      run_cfg: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    """real.yaml 의 runner 섹션을 기본으로 하여 plan_a 플래그 및 adapter_cfg 오버라이드 반영.
+    run_cfg(정책 run_config)를 주면 실물 main() 과 같이 runner.by_approach.<approach> 블록을 먼저 고른다
+    (policy_runner.select_runner_cfg — 실물·시뮬 공용 단일 경로). 프리셋(adapter_cfg)은 그 위에 덮는다."""
     base = copy.deepcopy(load_real_config()["runner"])
+    if run_cfg is not None:
+        _import_real_adapter()
+        from policy_runner import select_runner_cfg  # noqa: E402
+        base = select_runner_cfg(base, run_cfg)
+    else:
+        base.pop("by_approach", None)
     plan_a = bool((faults or {}).get("plan_a", False))
     if adapter_cfg is None:
         if not plan_a:
@@ -604,9 +784,10 @@ def run_episode(
         f_dict.update(faults)
 
     servo, gripper, camera = build_fault_components(f_dict)
-    rn_cfg = build_adapter_cfg(f_dict, adapter_cfg)
+    jetson = build_jetson_model(f_dict)
+    rn_cfg = build_adapter_cfg(f_dict, adapter_cfg, run_cfg=cfg)
 
-    robot = RealisticSimRobot(config=cfg, servo=servo, gripper=gripper, camera=camera)
+    robot = RealisticSimRobot(config=cfg, servo=servo, gripper=gripper, camera=camera, jetson=jetson)
     options = None
     if start is not None:
         sx, sy = float(start[0]), float(start[1])
@@ -622,6 +803,8 @@ def run_episode(
         robot.data.ctrl[robot.act] = q_ready
         mujoco.mj_forward(robot.model, robot.data)
         robot.servo.reset(robot.cmd)
+        if robot.jetson is not None:
+            robot.jetson.reset(robot.joint_q())
         robot._q_hist.clear()
         robot._q_hist.append(robot.joint_q().copy())
     core = PolicyCore(cfg, robot.kin, model)
@@ -791,7 +974,9 @@ def run_episode(
         first_close_empty = not first_grasp_success
 
     success = bool(info["is_success"])
+    jet_stats = jetson.stats(float(info["sim_time"])) if jetson is not None else {}
     return {
+        **jet_stats,
         "success": success,
         "end_reason": str(info["end_reason"]),
         "first_close_t": round(first_close_t, 3) if first_close_t is not None else None,

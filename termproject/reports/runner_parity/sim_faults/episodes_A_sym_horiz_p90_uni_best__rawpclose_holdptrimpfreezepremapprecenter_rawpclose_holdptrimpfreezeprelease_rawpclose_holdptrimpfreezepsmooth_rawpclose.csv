@@ -1,0 +1,400 @@
+label,suite,seed,start,success,end_reason,first_grasp,drops,push_mm,time_s,carry_est_s,adz_rev_carry,max_dtgt_arm
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,0,,False,outside_goal,True,0,4.16,,4.85,6.8,0.0591
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,0,,False,timeout_not_released,True,0,4.16,,7.1,6.9,0.0655
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,0,,False,lift_fail,True,1,3.91,,3.3,6.97,0.0331
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,0,,False,timeout_carrying,True,1,3.99,,11.1,6.13,0.0597
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,0,,False,outside_goal,True,0,4.16,,4.85,6.8,1.1759
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,0,,False,outside_goal,True,0,4.16,,4.85,6.8,0.0591
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,0,,True,success,True,0,2.49,13.55,4.95,6.67,0.0693
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,1,,True,success,True,0,2.21,9.65,4.45,6.74,0.052
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,1,,False,timeout_not_released,True,0,2.21,,8.55,6.78,0.0558
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,1,,True,success,True,0,2.5,10.35,5.1,6.27,0.0384
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,1,,False,dropped,True,2,1.79,,5.85,4.96,0.0627
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,1,,True,success,True,0,2.21,9.65,4.45,6.74,0.052
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,1,,True,success,True,0,2.21,9.65,4.45,6.74,0.052
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,1,,True,success,True,0,3.73,9.85,4.6,4.13,0.0441
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,2,,False,outside_goal,True,0,2.16,,4.55,9.45,0.0481
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,2,,True,success,True,0,2.16,9.55,4.55,9.45,0.0432
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,2,,True,success,True,0,2.41,10.0,5.1,6.27,0.037
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,2,,False,dropped,True,1,3.31,,4.65,6.88,0.0652
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,2,,False,outside_goal,True,0,2.16,,4.55,9.45,0.0481
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,2,,False,outside_goal,True,0,2.16,,4.55,9.45,0.0481
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,2,,True,success,True,0,3.54,9.95,4.95,5.66,0.0531
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,3,,False,outside_goal,True,0,1.43,,6.4,5.0,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,3,,True,success,True,0,1.43,9.6,5.05,4.95,0.0529
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,3,,True,success,True,0,3.06,10.2,5.7,4.56,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,3,,False,dropped,True,1,3.02,,5.25,6.48,0.0576
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,3,,False,outside_goal,True,0,1.43,,6.4,5.0,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,3,,False,outside_goal,True,0,1.43,,6.4,5.0,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,3,,False,outside_goal,True,0,2.16,,5.45,7.52,0.062
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,4,,False,timeout_carrying,True,0,1.26,,23.75,7.12,0.0473
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,4,,False,outside_goal,True,0,1.26,,3.8,9.47,0.0516
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,4,,True,success,True,0,1.13,9.3,2.95,7.8,0.0372
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,4,,False,dropped,True,1,1.2,,2.65,6.79,0.0664
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,4,,False,timeout_carrying,True,0,1.26,,23.75,7.12,0.0473
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,4,,False,timeout_carrying,True,0,1.26,,23.75,7.12,0.0473
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,4,,True,success,True,0,1.43,9.15,2.8,5.0,0.0464
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,5,,True,success,True,0,2.58,9.55,3.35,7.46,0.044
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,5,,False,timeout_carrying,True,0,2.58,,5.45,7.34,0.061
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,5,,False,outside_goal,True,0,2.21,,4.05,8.15,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,5,,False,timeout_carrying,True,1,2.38,,24.65,4.71,0.0725
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,5,,True,success,True,0,2.58,9.55,3.35,7.46,0.044
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,5,,True,success,True,0,2.58,9.55,3.35,7.46,0.044
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,5,,True,success,True,0,2.45,9.65,3.45,6.38,0.0432
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,6,,True,success,True,0,2.21,9.15,4.15,5.3,0.0442
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,6,,True,success,True,0,2.21,9.2,4.15,5.3,0.0442
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,6,,True,success,True,0,1.85,9.35,4.35,3.22,0.034
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,6,,True,success,True,0,2.52,9.45,4.2,4.76,0.0599
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,6,,True,success,True,0,2.21,9.15,4.15,5.3,0.0442
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,6,,True,success,True,0,2.21,9.15,4.15,5.3,0.0442
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,6,,True,success,True,0,1.65,9.3,4.2,4.52,0.0443
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,7,,True,success,True,0,3.19,9.45,3.65,8.77,0.0522
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,7,,False,outside_goal,True,0,3.19,,4.35,8.51,0.0571
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,7,,True,success,True,0,2.24,10.1,4.3,5.58,0.035
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,7,,False,timeout_not_released,True,1,2.86,,19.4,8.87,0.0503
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,7,,True,success,True,0,3.19,9.45,3.65,8.77,0.0522
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,7,,True,success,True,0,3.19,9.45,3.65,8.77,0.0522
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,7,,True,success,True,0,1.72,9.4,3.6,5.0,0.0502
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,8,,True,success,True,0,2.48,9.85,4.5,7.56,0.0621
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,8,,False,timeout_carrying,True,0,2.48,,24.45,8.22,0.0631
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,8,,True,success,True,0,1.89,10.25,4.95,9.49,0.0343
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,8,,False,dropped,True,1,2.09,,5.55,5.95,0.065
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,8,,True,success,True,0,2.48,9.85,4.5,7.56,0.0621
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,8,,True,success,True,0,2.48,9.85,4.5,7.56,0.0621
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,8,,True,success,True,0,2.83,10.05,4.7,7.02,0.043
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal,9,,True,success,True,0,2.16,9.45,3.0,6.67,0.0635
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal,9,,False,timeout_carrying,True,0,2.16,,23.5,9.36,0.0662
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal,9,,True,success,True,0,4.76,10.2,3.7,6.22,0.0333
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal,9,,False,dropped,True,1,1.97,,2.95,7.46,0.0548
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal,9,,True,success,True,0,2.16,9.45,3.0,6.67,0.0635
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal,9,,True,success,True,0,2.16,9.45,3.0,6.67,0.0635
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal,9,,True,success,True,0,3.44,9.6,3.1,5.16,0.0531
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, -0.06, 0.0)",False,timeout_not_released,True,0,2.09,,11.6,8.97,0.0511
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, -0.06, 0.0)",False,outside_goal,True,0,2.09,,6.1,6.56,0.0513
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,0,2.11,10.4,5.9,6.27,0.0374
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,0,1.72,9.85,5.3,9.25,0.0489
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, -0.06, 0.0)",False,timeout_not_released,True,0,2.09,,11.6,8.97,0.0511
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, -0.06, 0.0)",False,timeout_not_released,True,0,2.09,,11.6,8.97,0.0511
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, -0.06, 0.0)",True,success,True,1,1.86,26.1,8.55,7.49,0.0559
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, -0.06, 0.3927)",False,timeout_not_released,True,0,2.02,,13.6,8.09,0.0576
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,2.02,10.1,5.35,6.92,0.0576
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,1.74,10.5,5.9,7.8,0.0348
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,1,2.96,12.3,6.35,5.83,0.0474
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, -0.06, 0.3927)",False,timeout_not_released,True,0,2.02,,13.6,8.09,0.0576
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, -0.06, 0.3927)",False,timeout_not_released,True,0,2.02,,13.6,8.09,0.0576
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, -0.06, 0.3927)",True,success,True,0,3.01,10.3,5.2,6.15,0.0525
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,timeout_carrying,True,1,2.05,,24.2,10.62,0.0506
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,timeout_carrying,True,1,2.05,,24.2,10.62,0.0506
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, -0.06, 0.7854)",True,success,True,0,4.28,10.3,5.9,6.44,0.0386
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,timeout_carrying,True,1,2.05,,24.95,10.18,0.0694
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,timeout_carrying,True,1,2.05,,24.2,10.62,0.0506
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, -0.06, 0.7854)",False,timeout_carrying,True,1,2.05,,24.2,10.62,0.0506
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, -0.06, 0.7854)",True,success,True,0,3.64,10.5,6.1,8.2,0.0536
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,2.41,9.7,5.55,8.83,0.0596
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, 0.0, 0.0)",False,outside_goal,True,0,2.41,,5.55,8.83,0.0607
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,3.71,10.25,6.05,6.12,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,1,2.41,21.1,14.85,8.01,0.0688
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,2.41,9.7,5.55,8.83,0.0596
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,2.41,9.7,5.55,8.83,0.0596
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, 0.0, 0.0)",True,success,True,0,4.19,9.95,5.7,5.26,0.0591
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.09,9.35,5.15,8.35,0.0521
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.09,9.35,5.15,8.35,0.0521
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.82,12.0,7.75,6.84,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.09,9.35,5.15,8.35,0.0568
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.09,9.35,5.15,8.35,0.0521
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,0.09,9.35,5.15,8.35,0.0521
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, 0.0, 0.3927)",True,success,True,0,1.22,9.85,5.6,6.61,0.0499
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,0.81,10.1,5.65,7.08,0.0541
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, 0.0, 0.7854)",False,outside_goal,True,0,0.81,,5.65,7.08,0.0569
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, 0.0, 0.7854)",False,outside_goal,True,0,1.13,,6.1,5.08,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.0, 0.7854)",False,dropped,True,1,0.81,,5.65,7.08,0.0541
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,0.81,10.1,5.65,7.08,0.0541
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,0.81,10.1,5.65,7.08,0.0541
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, 0.0, 0.7854)",True,success,True,0,2.42,10.6,5.8,5.86,0.0447
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,3.54,10.05,5.5,9.09,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,3.54,10.2,5.5,9.09,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,3.62,10.5,5.9,6.95,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.06, 0.0)",False,dropped,True,1,3.54,,5.5,9.09,0.0574
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,3.54,10.05,5.5,9.09,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,3.54,10.05,5.5,9.09,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, 0.06, 0.0)",True,success,True,0,2.94,10.2,5.6,7.32,0.06
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,4.14,10.45,5.9,8.14,0.0566
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, 0.06, 0.3927)",False,outside_goal,True,0,4.14,,5.9,8.14,0.0566
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,3.16,10.45,5.9,6.1,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.06, 0.3927)",False,dropped,True,2,3.5,,24.5,9.39,0.0717
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,4.14,10.45,5.9,8.14,0.0566
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,4.14,10.45,5.9,8.14,0.0566
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, 0.06, 0.3927)",True,success,True,0,2.53,10.05,5.45,6.06,0.0593
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,2.98,11.0,5.8,5.69,0.0578
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.27, 0.06, 0.7854)",False,outside_goal,True,0,2.98,,5.8,5.69,0.0588
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,3.42,11.85,6.4,7.5,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.27, 0.06, 0.7854)",False,dropped,True,1,2.98,,5.8,5.69,0.0578
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,2.98,11.0,5.8,5.69,0.0578
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.27, 0.06, 0.7854)",True,success,True,0,2.98,11.0,5.8,5.69,0.0578
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.27, 0.06, 0.7854)",False,outside_goal,True,0,3.42,,5.75,6.43,0.0427
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,2.28,9.75,4.05,8.4,0.0405
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, -0.06, 0.0)",False,outside_goal,True,0,2.28,,8.25,8.36,0.0601
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,2.83,21.15,7.7,5.97,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, -0.06, 0.0)",False,dropped,True,1,2.0,,4.35,6.9,0.0562
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,2.28,9.75,4.05,8.4,0.0405
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,2.28,9.75,4.05,8.4,0.0405
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, -0.06, 0.0)",True,success,True,0,1.66,14.15,5.65,6.37,0.068
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,3.23,10.1,4.25,6.59,0.0514
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,3.23,10.25,4.25,6.59,0.0514
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, -0.06, 0.3927)",False,timeout_carrying,True,1,2.62,,5.35,5.98,0.0332
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, -0.06, 0.3927)",False,dropped,True,2,2.83,,18.15,5.73,0.067
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,3.23,10.1,4.25,6.59,0.0514
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,3.23,10.1,4.25,6.59,0.0514
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, -0.06, 0.3927)",True,success,True,0,2.85,15.45,5.8,6.03,0.0669
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,outside_goal,True,0,1.99,,12.55,4.3,0.0294
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,outside_goal,True,0,1.99,,12.55,4.3,0.0294
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,timeout_carrying,True,0,2.98,,27.15,4.49,0.0341
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,timeout_carrying,True,0,1.82,,27.2,3.9,0.0293
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,outside_goal,True,0,1.99,,12.55,4.3,0.0294
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,outside_goal,True,0,1.99,,12.55,4.3,0.0294
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, -0.06, 0.7854)",False,timeout_carrying,True,0,4.18,,27.15,10.2,0.0305
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.26,9.4,4.0,10.75,0.0585
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.26,23.35,5.35,10.84,0.0585
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.1,9.85,4.4,6.82,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.0, 0.0)",False,outside_goal,True,1,2.95,,13.8,5.43,0.0695
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.26,9.4,4.0,10.75,0.0585
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, 0.0, 0.0)",True,success,True,0,2.26,9.4,4.0,10.75,0.0585
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, 0.0, 0.0)",False,outside_goal,True,0,4.09,,4.15,10.84,0.0642
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,2.06,9.4,3.8,7.37,0.0563
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, 0.0, 0.3927)",False,timeout_not_released,True,0,2.06,,7.8,7.18,0.0574
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,2.25,10.0,4.35,3.45,0.0389
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.0, 0.3927)",False,dropped,True,2,2.83,,6.35,6.61,0.063
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,2.06,9.4,3.8,7.37,0.0563
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,2.06,9.4,3.8,7.37,0.0563
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, 0.0, 0.3927)",True,success,True,0,2.32,9.6,3.95,4.81,0.0587
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.01,9.25,4.25,4.71,0.0482
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.01,9.25,4.25,4.71,0.0482
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.02,9.9,4.9,4.69,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.13,9.2,4.15,5.78,0.0428
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.01,9.25,4.25,4.71,0.0482
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.01,9.25,4.25,4.71,0.0482
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, 0.0, 0.7854)",True,success,True,0,2.63,9.15,4.15,4.82,0.0386
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,2.76,,4.05,5.68,0.0412
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,2.76,,6.7,5.97,0.058
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,3.12,,4.65,9.03,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,dropped,True,1,2.43,,4.25,6.35,0.0587
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,2.76,,4.05,5.68,0.0412
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,outside_goal,True,0,2.76,,4.05,5.68,0.0412
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, 0.06, 0.0)",False,timeout_not_released,True,0,2.57,,17.6,10.91,0.0645
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,2.6,9.6,3.95,7.09,0.0424
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,2.6,9.75,3.95,7.09,0.0424
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,1.82,10.95,5.2,9.42,0.0348
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,4,2.55,25.25,11.15,7.26,0.0678
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,2.6,9.6,3.95,7.09,0.0424
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,2.6,9.6,3.95,7.09,0.0424
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, 0.06, 0.3927)",True,success,True,0,3.2,9.75,4.1,9.27,0.0435
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,3.02,9.75,4.4,5.45,0.0534
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,3.02,9.75,4.4,5.45,0.0534
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,2.58,10.05,4.8,3.96,0.0325
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,1.88,9.7,4.35,3.45,0.0598
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,3.02,9.75,4.4,5.45,0.0534
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,3.02,9.75,4.4,5.45,0.0534
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.3, 0.06, 0.7854)",True,success,True,0,4.28,9.7,4.4,5.0,0.0397
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,1.99,14.75,5.3,7.36,0.0597
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, -0.06, 0.0)",False,outside_goal,True,0,1.99,,17.9,10.78,0.0668
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, -0.06, 0.0)",False,out_of_area,True,0,3.2,,6.9,9.86,0.0339
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, -0.06, 0.0)",False,timeout_not_released,True,1,3.92,,24.15,6.42,0.0685
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,1.99,14.75,5.3,7.36,0.0597
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, -0.06, 0.0)",True,success,True,0,1.99,14.75,5.3,7.36,0.0597
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, -0.06, 0.0)",False,outside_goal,True,0,4.17,,3.9,7.44,0.0614
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, -0.06, 0.3927)",False,timeout_not_released,True,0,4.87,,22.5,7.96,0.0632
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,0,4.87,15.15,5.4,7.41,0.0638
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, -0.06, 0.3927)",False,outside_goal,True,0,2.99,,4.6,7.83,0.0357
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,1,4.39,13.75,5.4,7.96,0.0625
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, -0.06, 0.3927)",False,timeout_not_released,True,0,4.87,,22.5,7.96,0.0632
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, -0.06, 0.3927)",False,timeout_not_released,True,0,4.87,,22.5,7.96,0.0632
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, -0.06, 0.3927)",True,success,True,0,4.5,10.95,4.25,7.76,0.0447
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,lift_fail,True,1,2.64,,20.55,8.86,0.0674
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,lift_fail,True,1,2.64,,20.55,8.86,0.0674
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,timeout_carrying,True,0,2.18,,26.15,13.12,0.0336
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,outside_goal,True,0,2.61,,3.05,5.25,0.0626
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,lift_fail,True,1,2.64,,20.55,8.86,0.0674
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,lift_fail,True,1,2.64,,20.55,8.86,0.0674
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, -0.06, 0.7854)",False,timeout_carrying,True,0,3.06,,26.15,12.89,0.027
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,1.93,9.65,3.15,6.98,0.0512
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, 0.0, 0.0)",False,timeout_not_released,True,0,1.93,,9.15,8.63,0.0663
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, 0.0, 0.0)",False,outside_goal,True,0,1.37,,2.9,5.17,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.0, 0.0)",False,dropped,True,3,1.84,,7.5,7.47,0.0599
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,1.93,9.65,3.15,6.98,0.0512
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,1.93,9.65,3.15,6.98,0.0512
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, 0.0, 0.0)",True,success,True,0,2.75,9.2,2.7,7.04,0.0474
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,3.34,9.1,2.55,5.49,0.0636
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,3.34,23.5,4.05,6.91,0.0636
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,3.87,20.85,4.5,6.44,0.0391
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.0, 0.3927)",False,dropped,True,1,2.83,,2.65,8.68,0.0544
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,3.34,9.1,2.55,5.49,0.0636
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,3.34,9.1,2.55,5.49,0.0636
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, 0.0, 0.3927)",True,success,True,0,5.53,9.95,3.35,6.57,0.0482
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.15,13.3,2.65,6.79,0.038
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.15,16.0,2.65,6.79,0.038
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.43,9.55,3.25,7.08,0.0377
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.4,12.5,2.65,7.55,0.0395
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.15,13.3,2.65,6.79,0.038
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,2.15,13.3,2.65,6.79,0.038
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, 0.0, 0.7854)",True,success,True,0,3.05,9.05,2.7,7.78,0.0375
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,2.66,9.8,3.25,7.38,0.0393
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, 0.06, 0.0)",False,outside_goal,True,0,2.66,,3.25,7.38,0.0542
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, 0.06, 0.0)",False,outside_goal,True,0,4.35,,4.9,7.35,0.0329
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,2.66,9.8,3.25,7.38,0.0538
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,2.66,9.8,3.25,7.38,0.0393
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, 0.06, 0.0)",True,success,True,0,2.66,9.8,3.25,7.38,0.0393
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, 0.06, 0.0)",False,lift_fail,True,1,2.83,,11.05,7.6,0.0468
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,1.24,9.65,3.1,5.81,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, 0.06, 0.3927)",False,timeout_carrying,True,0,1.24,,23.25,8.0,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,0.94,19.55,6.2,6.29,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.06, 0.3927)",False,timeout_carrying,True,1,1.56,,24.2,10.21,0.0674
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,1.24,9.65,3.1,5.81,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,1.24,9.65,3.1,5.81,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, 0.06, 0.3927)",True,success,True,0,1.66,9.75,3.2,6.88,0.053
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,3.44,9.5,3.15,6.67,0.0429
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,3.44,9.5,3.15,6.67,0.0429
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,2.96,10.55,4.2,5.48,0.033
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,ideal_boundary,0,"(0.33, 0.06, 0.7854)",False,dropped,True,1,3.35,,4.25,8.0,0.0664
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,3.44,9.5,3.15,6.67,0.0429
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,3.44,9.5,3.15,6.67,0.0429
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,ideal_boundary,0,"(0.33, 0.06, 0.7854)",True,success,True,0,3.46,9.85,3.35,6.57,0.063
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,0,,True,success,True,0,4.8,12.3,6.35,6.77,0.039
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,0,,False,timeout_not_released,True,0,4.8,,9.6,7.29,0.0494
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,0,,True,success,True,0,2.64,10.15,4.15,6.02,0.035
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,0,,True,success,True,0,4.97,11.85,3.55,4.79,0.0503
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,0,,True,success,True,0,4.8,12.3,6.35,6.77,0.039
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,0,,True,success,True,0,4.8,12.3,6.35,6.77,0.039
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,0,,True,success,True,0,2.04,9.6,3.65,4.38,0.0467
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,1,,True,success,True,0,2.86,10.6,5.35,4.49,0.0504
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,1,,False,lift_fail,True,2,2.86,,8.45,5.21,0.0636
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,1,,True,success,True,0,1.86,10.4,5.1,2.94,0.038
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,1,,True,success,True,0,2.21,9.75,4.4,4.77,0.0513
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,1,,True,success,True,0,2.86,10.6,5.35,4.49,0.0504
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,1,,True,success,True,0,2.86,10.6,5.35,4.49,0.0504
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,1,,True,success,True,0,3.38,23.55,17.6,7.27,0.0495
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,2,,True,success,True,0,3.36,10.2,5.25,5.9,0.053
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,2,,False,lift_fail,True,1,3.36,,8.65,5.66,0.0589
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,2,,True,success,True,0,3.18,10.45,5.45,6.42,0.037
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,2,,True,success,True,0,3.12,9.7,4.7,4.47,0.0588
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,2,,True,success,True,0,3.36,10.2,5.25,5.9,0.053
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,2,,True,success,True,0,3.36,10.2,5.25,5.9,0.053
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,2,,True,success,True,0,3.98,9.95,4.9,5.51,0.0403
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,3,,True,success,True,0,2.98,9.85,5.35,5.79,0.0386
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,3,,False,outside_goal,True,1,2.98,,19.0,5.89,0.0582
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,3,,False,outside_goal,True,0,2.51,,9.1,6.04,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,3,,True,success,True,0,2.75,9.8,5.3,6.42,0.0489
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,3,,True,success,True,0,2.98,9.85,5.35,5.79,0.0386
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,3,,True,success,True,0,2.98,9.85,5.35,5.79,0.0386
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,3,,True,success,True,0,3.13,16.4,11.7,7.86,0.0446
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,4,,True,success,True,0,1.5,14.05,7.55,8.21,0.0467
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,4,,True,success,True,0,1.5,14.05,7.55,8.21,0.0467
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,4,,True,success,True,0,1.39,9.95,3.5,7.43,0.0391
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,4,,True,success,True,0,1.39,9.15,2.75,6.18,0.0527
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,4,,True,success,True,0,1.5,14.05,7.55,8.21,0.0467
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,4,,True,success,True,0,1.5,14.05,7.55,8.21,0.0467
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,4,,True,success,True,0,1.77,9.5,3.05,6.56,0.0477
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,5,,True,success,True,0,3.0,22.15,15.8,8.67,0.0434
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,5,,True,success,True,0,3.0,22.15,15.8,8.67,0.0451
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,5,,True,success,True,0,2.73,10.4,4.1,5.61,0.0347
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,5,,True,success,True,0,2.82,9.45,3.2,5.94,0.0483
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,5,,True,success,True,0,3.0,22.15,15.8,8.67,0.0434
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,5,,True,success,True,0,3.0,22.15,15.8,8.67,0.0434
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,5,,False,outside_goal,True,0,2.84,,16.0,9.56,0.044
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,6,,True,success,True,0,2.86,9.35,4.2,2.14,0.0502
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,6,,True,success,True,0,2.86,9.35,4.2,2.14,0.0502
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,6,,True,success,True,0,1.84,9.8,4.65,3.01,0.0339
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,6,,True,success,True,0,2.49,9.55,4.25,3.06,0.0606
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,6,,True,success,True,0,2.86,9.35,4.2,2.14,0.0502
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,6,,True,success,True,0,2.86,9.35,4.2,2.14,0.0502
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,6,,True,success,True,0,2.29,9.7,4.4,4.09,0.0442
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,7,,True,success,True,0,3.08,10.4,4.45,6.29,0.0433
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,7,,False,timeout_not_released,True,0,3.08,,9.1,7.03,0.0581
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,7,,True,success,True,0,2.24,11.2,5.25,6.1,0.0347
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,7,,True,success,True,0,2.56,9.4,3.55,6.2,0.0529
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,7,,True,success,True,0,3.08,10.4,4.45,6.29,0.0433
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,7,,True,success,True,0,3.08,10.4,4.45,6.29,0.0433
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,7,,True,success,True,0,4.43,10.1,4.1,7.07,0.0387
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,8,,True,success,True,0,2.25,9.85,4.5,4.67,0.0477
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,8,,False,out_of_area,True,0,2.25,,8.05,5.22,0.0708
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,8,,False,lift_fail,True,1,1.74,,13.85,5.85,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,8,,False,dropped,True,1,1.72,,6.75,4.3,0.0673
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,8,,True,success,True,0,2.25,9.85,4.5,4.67,0.0477
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,8,,True,success,True,0,2.25,9.85,4.5,4.67,0.0477
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,8,,False,outside_goal,True,0,2.57,,9.65,5.8,0.0713
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,occ_real,9,,True,success,True,0,2.22,23.35,13.95,10.04,0.0657
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,occ_real,9,,False,timeout_carrying,True,0,2.22,,20.8,7.74,0.0601
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,occ_real,9,,True,success,True,0,4.95,10.95,4.15,7.95,0.0333
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,occ_real,9,,True,success,True,0,2.64,12.75,6.0,7.83,0.0423
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,occ_real,9,,True,success,True,0,2.22,23.35,13.95,10.04,0.0657
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,occ_real,9,,True,success,True,0,2.22,23.35,13.95,10.04,0.0657
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,occ_real,9,,True,success,True,0,4.05,10.0,3.3,6.67,0.0382
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,0,,True,success,True,0,2.09,20.1,8.5,7.06,0.0671
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,0,,False,timeout_carrying,True,0,2.09,,14.35,7.04,0.0578
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,0,,False,timeout_carrying,True,0,3.04,,26.35,12.11,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,0,,True,success,True,0,2.09,21.3,9.35,6.95,0.0672
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,0,,True,success,True,0,2.09,20.1,8.5,7.06,0.0671
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,0,,True,success,True,0,2.09,20.1,8.5,7.06,0.0671
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,0,,False,timeout_carrying,True,0,3.85,,26.35,12.41,0.0556
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,1,,False,timeout_carrying,True,0,11.28,,26.65,10.32,0.0666
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,1,,False,timeout_carrying,True,0,11.28,,26.65,10.32,0.0666
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,1,,False,dropped,True,2,2.26,,20.55,11.87,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,1,,False,timeout_carrying,True,0,4.62,,26.8,10.37,0.0666
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,1,,False,timeout_carrying,True,0,11.28,,26.65,10.32,0.0666
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,1,,False,timeout_carrying,True,0,11.28,,26.65,10.32,0.0666
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,1,,False,dropped,True,1,6.85,,25.8,11.78,0.0666
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,2,,False,timeout_carrying,True,0,1.31,,27.2,12.43,0.0656
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,2,,False,timeout_carrying,True,0,1.31,,27.2,12.43,0.0656
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,2,,False,timeout_carrying,True,0,0.03,,27.25,12.0,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,2,,False,timeout_carrying,True,0,1.26,,27.15,10.5,0.072
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,2,,False,timeout_carrying,True,0,1.31,,27.2,12.43,0.0656
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,2,,False,timeout_carrying,True,0,1.31,,27.2,12.43,0.0656
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,2,,False,timeout_carrying,True,1,0.42,,22.55,9.71,0.0683
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,3,,False,dropped,True,1,1.48,,15.45,10.74,0.065
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,3,,False,dropped,True,1,1.48,,15.45,10.74,0.065
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,3,,False,outside_goal,True,1,0.2,,22.0,11.45,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,3,,False,timeout_carrying,True,0,3.08,,27.6,12.07,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,3,,False,dropped,True,1,1.48,,15.45,10.74,1.176
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,3,,False,dropped,True,1,1.48,,15.45,10.74,0.065
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,3,,False,outside_goal,True,1,1.01,,17.55,9.4,0.0616
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,4,,False,timeout_carrying,True,0,0.62,,20.6,9.03,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,4,,True,success,True,0,0.62,29.75,16.7,8.32,0.0557
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,4,,True,success,True,0,0.09,12.05,4.35,9.66,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,4,,False,timeout_not_released,True,1,0.62,,13.55,7.97,0.0652
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,4,,False,timeout_carrying,True,0,0.62,,20.6,9.03,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,4,,False,timeout_carrying,True,0,0.62,,20.6,9.03,0.0545
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,4,,True,success,True,0,0.25,10.9,3.8,6.58,0.0637
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,5,,True,success,True,0,3.84,12.6,6.0,7.83,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,5,,True,success,True,0,3.84,12.55,6.0,7.83,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,5,,True,success,True,0,0.16,11.6,4.65,6.88,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,5,,True,success,True,0,3.84,12.6,6.0,7.83,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,5,,True,success,True,0,3.84,12.6,6.0,7.83,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,5,,True,success,True,0,3.84,12.6,6.0,7.83,0.0554
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,5,,False,outside_goal,True,0,4.84,,6.2,8.55,0.058
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,6,,False,timeout_not_released,True,0,5.05,,26.95,6.75,0.0628
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,6,,False,timeout_not_released,True,0,5.05,,26.95,6.75,0.0628
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,6,,False,dropped,True,1,9.98,,6.6,9.55,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,6,,False,outside_goal,True,0,2.81,,6.7,8.51,0.0669
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,6,,False,timeout_not_released,True,0,5.05,,26.95,6.75,0.0628
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,6,,False,timeout_not_released,True,0,5.05,,26.95,6.75,0.0628
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,6,,False,outside_goal,True,0,2.07,,20.75,8.77,0.0663
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,7,,False,timeout_carrying,True,0,2.89,,26.35,11.39,0.0616
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,7,,False,timeout_carrying,True,0,2.89,,26.35,11.39,0.0616
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,7,,False,timeout_carrying,True,0,2.37,,26.4,11.93,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,7,,False,timeout_carrying,True,0,2.89,,26.35,11.39,0.0616
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,7,,False,timeout_carrying,True,0,2.89,,26.35,11.39,0.0616
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,7,,False,timeout_carrying,True,0,2.89,,26.35,11.39,0.0616
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,7,,False,timeout_not_released,True,1,2.15,,23.6,10.93,0.0673
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,8,,False,timeout_carrying,True,1,5.81,,23.05,10.11,0.0652
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,8,,False,dropped,True,1,5.81,,23.35,12.25,0.0655
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,8,,False,timeout_carrying,True,0,1.24,,26.7,11.87,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,8,,False,outside_goal,True,1,2.15,,20.5,8.39,0.0644
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,8,,False,dropped,True,1,5.81,,23.35,12.25,0.0655
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,8,,False,dropped,True,1,5.81,,23.35,12.25,0.0655
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,8,,False,timeout_carrying,True,0,0.6,,26.65,11.59,0.0645
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+remap+recenter,joint_db_day2,9,,True,success,True,0,2.49,11.85,4.85,6.19,0.0595
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+release,joint_db_day2,9,,False,outside_goal,True,0,2.49,,6.55,5.8,0.0623
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+smooth,joint_db_day2,9,,True,success,True,0,3.34,12.5,5.35,6.73,0.04
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+guard,joint_db_day2,9,,True,success,True,1,2.18,26.1,11.2,6.7,0.0558
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+recovery,joint_db_day2,9,,True,success,True,0,2.49,11.85,4.85,6.19,0.0595
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+roll_win,joint_db_day2,9,,True,success,True,0,2.49,11.85,4.85,6.19,0.0595
+A_sym_horiz_p90_uni:best@raw+close_hold+trim+freeze+open_boost,joint_db_day2,9,,False,outside_goal,True,0,3.09,,8.35,7.31,0.0657

@@ -1,0 +1,1 @@
+reports/front_v1/A_front_v1_r1_final_seed3.csv  end=success  t=13.10  events=[(5.45, 'grasped'), (6.0, 'lifted'), (10.35, 'placed'), (11.15, 'released'), (13.1, 'success')]

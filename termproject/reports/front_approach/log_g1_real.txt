@@ -1,0 +1,106 @@
+[real] (0.27,+0.00) yaw  0 s0 | lift=1 att=1 qg=+0.028 drag= 0.0 ax= 7.2/ 0.0 slip= 3.6 phi= +0.0 resid= +2.7 yawH= +0.9 vis=100 brk=+29
+[real] (0.27,+0.00) yaw  0 s1 | lift=1 att=1 qg=+0.020 drag= 0.0 ax= 7.4/ 0.2 slip= 3.6 phi= +0.0 resid= +2.0 yawH= +2.5 vis=100 brk=+29
+[real] (0.27,+0.00) yaw  0 s2 | lift=1 att=1 qg=+0.028 drag= 0.0 ax= 7.2/ 0.1 slip= 3.9 phi= +0.0 resid= +2.7 yawH= +1.7 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 15 s0 | lift=1 att=1 qg=+0.017 drag= 0.0 ax= 7.4/ 0.3 slip= 4.1 phi= +0.0 resid=+17.1 yawH= -0.2 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 15 s1 | lift=1 att=1 qg=+0.025 drag= 0.0 ax= 7.4/ 1.7 slip= 3.7 phi= +0.0 resid=+17.5 yawH= +3.3 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 15 s2 | lift=1 att=1 qg=+0.018 drag= 0.0 ax= 7.2/ 0.2 slip= 4.1 phi= +0.0 resid=+17.3 yawH= +2.3 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 30 s0 | lift=1 att=1 qg=+0.037 drag= 0.0 ax= 7.4/ 8.3 slip= 3.7 phi= +0.0 resid=+32.1 yawH= -1.7 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 30 s1 | lift=1 att=1 qg=-0.010 drag= 0.0 ax= 7.7/ 9.1 slip= 3.9 phi= +0.0 resid=+32.9 yawH= -3.2 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 30 s2 | lift=1 att=1 qg=+0.006 drag= 0.0 ax= 7.4/ 8.1 slip= 3.8 phi= +0.0 resid=+32.8 yawH= -3.1 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 40 s0 | lift=1 att=1 qg=+0.104 drag= 0.0 ax= 5.2/ 2.6 slip= 3.8 phi= +0.0 resid=+42.6 yawH=+40.4 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 40 s1 | lift=1 att=1 qg=+0.118 drag= 0.0 ax= 5.5/ 0.1 slip= 6.8 phi= +0.0 resid=+42.7 yawH= -2.0 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 40 s2 | lift=1 att=1 qg=+0.101 drag= 0.0 ax= 6.0/ 2.6 slip= 3.8 phi= +0.0 resid=+42.5 yawH=+38.9 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 45 s0 | lift=1 att=1 qg=+0.131 drag= 0.0 ax= 4.8/ 0.5 slip= 5.0 phi= +0.0 resid=-42.5 yawH=-41.3 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 45 s1 | lift=1 att=1 qg=+0.132 drag= 0.0 ax= 4.9/ 0.1 slip= 3.8 phi= +0.0 resid=-42.6 yawH=-43.5 vis=100 brk=+29
+[real] (0.27,+0.00) yaw 45 s2 | lift=1 att=1 qg=+0.130 drag= 0.0 ax= 4.8/ 0.5 slip= 3.7 phi= +0.0 resid=-42.4 yawH=-42.0 vis=100 brk=+29
+[real] (0.30,+0.00) yaw  0 s0 | lift=1 att=1 qg=-0.011 drag= 0.0 ax= 7.4/ 0.4 slip= 4.3 phi= +0.0 resid= +2.6 yawH= +1.2 vis=100 brk=+29
+[real] (0.30,+0.00) yaw  0 s1 | lift=1 att=1 qg=+0.026 drag= 0.0 ax= 7.3/ 0.1 slip= 4.2 phi= +0.0 resid= +2.2 yawH= +2.2 vis=100 brk=+29
+[real] (0.30,+0.00) yaw  0 s2 | lift=1 att=1 qg=+0.029 drag= 0.0 ax= 7.3/ 0.4 slip= 4.2 phi= +0.0 resid= +2.1 yawH= +1.4 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 15 s0 | lift=1 att=1 qg=+0.019 drag= 0.0 ax= 7.4/ 0.1 slip= 3.9 phi= +0.0 resid=+17.1 yawH= +2.8 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 15 s1 | lift=1 att=1 qg=+0.015 drag= 0.0 ax= 7.2/ 0.2 slip= 4.1 phi= +0.0 resid=+17.1 yawH= +2.0 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 15 s2 | lift=1 att=1 qg=-0.004 drag= 0.0 ax= 7.5/ 0.3 slip= 4.5 phi= +0.0 resid=+17.4 yawH= +1.5 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 30 s0 | lift=1 att=1 qg=+0.011 drag= 0.0 ax= 6.8/ 8.4 slip= 4.3 phi= +0.0 resid=+32.0 yawH= -2.3 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 30 s1 | lift=1 att=1 qg=+0.037 drag= 0.0 ax= 7.4/ 8.2 slip= 4.4 phi= +0.0 resid=+31.8 yawH= -1.2 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 30 s2 | lift=1 att=1 qg=+0.036 drag= 0.0 ax= 7.3/ 8.3 slip= 3.9 phi= +0.0 resid=+32.1 yawH= -1.8 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 40 s0 | lift=1 att=1 qg=+0.113 drag= 0.0 ax= 5.0/ 0.1 slip= 7.0 phi= +0.0 resid=+42.4 yawH= -3.3 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 40 s1 | lift=1 att=1 qg=+0.113 drag= 0.0 ax= 5.0/ 0.1 slip= 4.2 phi= +0.0 resid=+42.1 yawH=+36.0 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 40 s2 | lift=1 att=1 qg=+0.115 drag= 0.0 ax= 5.5/ 0.0 slip= 6.8 phi= +0.0 resid=+42.1 yawH= -1.5 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 45 s0 | lift=1 att=1 qg=+0.127 drag= 0.0 ax= 4.9/ 0.5 slip= 4.2 phi= +0.0 resid=-43.0 yawH=-41.9 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 45 s1 | lift=1 att=1 qg=+0.132 drag= 0.0 ax= 4.8/ 0.5 slip= 4.2 phi= +0.0 resid=-43.1 yawH=-41.8 vis=100 brk=+29
+[real] (0.30,+0.00) yaw 45 s2 | lift=1 att=1 qg=+0.129 drag= 0.0 ax= 4.9/ 0.5 slip= 4.2 phi= +0.0 resid=-43.2 yawH=-41.8 vis=100 brk=+29
+[real] (0.33,+0.00) yaw  0 s0 | lift=1 att=1 qg=-0.010 drag= 0.0 ax= 7.3/ 0.1 slip= 5.4 phi= +0.0 resid= +2.0 yawH= +1.6 vis=100 brk=+29
+[real] (0.33,+0.00) yaw  0 s1 | lift=1 att=1 qg=+0.023 drag= 0.0 ax= 7.4/ 0.1 slip= 5.6 phi= +0.0 resid= +1.7 yawH= -0.8 vis=100 brk=+29
+[real] (0.33,+0.00) yaw  0 s2 | lift=1 att=1 qg=+0.020 drag= 0.0 ax= 7.4/ 0.0 slip= 5.5 phi= +0.0 resid= +2.3 yawH= +2.7 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 15 s0 | lift=1 att=1 qg=+0.020 drag= 0.0 ax= 7.4/ 1.2 slip= 5.4 phi= +0.0 resid=+16.7 yawH= +3.9 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 15 s1 | lift=1 att=1 qg=+0.003 drag= 0.0 ax= 7.3/ 0.1 slip= 5.8 phi= +0.0 resid=+16.8 yawH= +2.4 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 15 s2 | lift=1 att=1 qg=+0.030 drag= 0.0 ax= 7.2/ 2.8 slip= 5.4 phi= +0.0 resid=+16.6 yawH= -2.2 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 30 s0 | lift=1 att=1 qg=+0.014 drag= 0.0 ax= 7.9/ 8.3 slip= 5.7 phi= +0.0 resid=+32.1 yawH= -1.8 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 30 s1 | lift=1 att=1 qg=+0.037 drag= 0.0 ax= 7.4/ 8.3 slip= 5.8 phi= +0.0 resid=+31.9 yawH= -1.5 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 30 s2 | lift=1 att=1 qg=+0.033 drag= 0.0 ax= 6.9/ 8.3 slip= 5.2 phi= +0.0 resid=+31.9 yawH= -1.9 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 40 s0 | lift=1 att=1 qg=+0.112 drag= 0.0 ax= 5.1/ 0.3 slip= 5.9 phi= +0.0 resid=+42.3 yawH=+33.4 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 40 s1 | lift=1 att=1 qg=+0.128 drag= 0.0 ax= 5.2/ 0.6 slip= 5.4 phi= +0.0 resid=+41.8 yawH=+42.9 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 40 s2 | lift=1 att=1 qg=+0.126 drag= 0.0 ax= 5.0/ 0.8 slip= 5.7 phi= +0.0 resid=+41.7 yawH=+41.0 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 45 s0 | lift=1 att=1 qg=+0.126 drag= 0.0 ax= 5.0/ 0.5 slip= 5.6 phi= +0.0 resid=-42.9 yawH=-42.1 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 45 s1 | lift=1 att=1 qg=+0.131 drag= 0.0 ax= 4.9/ 0.5 slip= 5.0 phi= +0.0 resid=-43.4 yawH=-42.2 vis=100 brk=+29
+[real] (0.33,+0.00) yaw 45 s2 | lift=1 att=1 qg=+0.128 drag= 0.0 ax= 4.9/ 0.5 slip= 5.2 phi= +0.0 resid=-42.7 yawH=-42.4 vis=100 brk=+29
+[real] (0.30,+0.06) yaw  0 s0 | lift=1 att=1 qg=+0.017 drag= 0.0 ax= 7.5/ 0.4 slip= 4.2 phi= +0.0 resid=-11.2 yawH=+11.5 vis=100 brk=+29
+[real] (0.30,+0.06) yaw  0 s1 | lift=1 att=1 qg=+0.024 drag= 0.0 ax= 7.4/ 0.4 slip= 5.0 phi= +0.0 resid=-11.1 yawH=+12.2 vis=100 brk=+29
+[real] (0.30,+0.06) yaw  0 s2 | lift=1 att=1 qg=+0.017 drag= 0.0 ax= 7.5/ 0.4 slip= 4.9 phi= +0.0 resid=-10.7 yawH=+10.8 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 15 s0 | lift=1 att=1 qg=+0.024 drag= 0.0 ax= 7.3/ 0.1 slip= 4.5 phi= +0.0 resid= +4.3 yawH=+15.2 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 15 s1 | lift=1 att=1 qg=+0.027 drag= 0.0 ax= 7.3/ 0.2 slip= 4.3 phi= +0.0 resid= +4.1 yawH=+15.1 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 15 s2 | lift=1 att=1 qg=+0.021 drag= 0.0 ax= 7.4/ 0.2 slip= 4.4 phi= +0.0 resid= +3.9 yawH=+14.9 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 30 s0 | lift=1 att=1 qg=+0.027 drag= 0.0 ax= 7.4/ 4.0 slip= 4.2 phi= +0.0 resid=+19.6 yawH= +8.4 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 30 s1 | lift=1 att=1 qg=+0.032 drag= 0.0 ax= 7.3/ 3.3 slip= 4.1 phi= +0.0 resid=+19.0 yawH=+10.4 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 30 s2 | lift=1 att=1 qg=+0.030 drag= 0.0 ax= 7.4/ 4.0 slip= 4.6 phi= +0.0 resid=+19.5 yawH=+10.6 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 40 s0 | lift=1 att=1 qg=+0.037 drag= 0.0 ax= 7.5/ 7.4 slip= 4.4 phi= +0.0 resid=+29.2 yawH=+11.5 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 40 s1 | lift=1 att=1 qg=+0.023 drag= 0.0 ax= 7.5/ 7.1 slip= 4.5 phi= +0.0 resid=+28.7 yawH=+12.1 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 40 s2 | lift=1 att=1 qg=+0.017 drag= 0.0 ax= 6.9/ 7.3 slip= 4.6 phi= +0.0 resid=+29.1 yawH=+11.7 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 45 s0 | lift=1 att=1 qg=-0.003 drag= 0.0 ax= 7.9/ 8.5 slip= 4.5 phi= +0.0 resid=+34.5 yawH=+10.6 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 45 s1 | lift=1 att=1 qg=+0.036 drag= 0.0 ax= 7.5/ 8.6 slip= 4.6 phi= +0.0 resid=+33.9 yawH=+12.3 vis=100 brk=+29
+[real] (0.30,+0.06) yaw 45 s2 | lift=1 att=1 qg=+0.030 drag= 0.0 ax= 6.9/ 8.5 slip= 4.3 phi= +0.0 resid=+34.5 yawH=+10.3 vis=100 brk=+29
+[real] (0.30,-0.06) yaw  0 s0 | lift=1 att=1 qg=+0.001 drag= 0.0 ax= 7.6/ 0.5 slip= 4.3 phi= +0.0 resid=+15.3 yawH=-11.5 vis=100 brk=+29
+[real] (0.30,-0.06) yaw  0 s1 | lift=1 att=1 qg=+0.021 drag= 0.0 ax= 7.3/ 0.2 slip= 4.5 phi= +0.0 resid=+15.5 yawH=-12.3 vis=100 brk=+29
+[real] (0.30,-0.06) yaw  0 s2 | lift=1 att=1 qg=-0.006 drag= 0.0 ax= 7.5/ 0.5 slip= 4.5 phi= +0.0 resid=+14.9 yawH=-10.9 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 15 s0 | lift=1 att=1 qg=+0.012 drag= 0.0 ax= 7.0/ 7.4 slip= 5.0 phi= +0.0 resid=+30.4 yawH=-15.0 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 15 s1 | lift=1 att=1 qg=-0.002 drag= 0.0 ax= 6.9/ 7.2 slip= 4.5 phi= +0.0 resid=+29.9 yawH=-15.9 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 15 s2 | lift=1 att=1 qg=+0.035 drag= 0.0 ax= 7.3/ 7.5 slip= 4.5 phi= +0.0 resid=+30.4 yawH=-15.1 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 30 s0 | lift=1 att=1 qg=+0.133 drag= 0.0 ax= 4.8/ 0.3 slip= 4.3 phi= +0.0 resid=-44.5 yawH=+33.2 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 30 s1 | lift=1 att=1 qg=+0.136 drag= 0.0 ax= 4.8/ 0.2 slip= 4.4 phi= +0.0 resid=-44.9 yawH=+32.8 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 30 s2 | lift=1 att=1 qg=+0.131 drag= 0.0 ax= 4.9/ 0.3 slip= 4.3 phi= +0.0 resid=-44.7 yawH=+33.1 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 40 s0 | lift=1 att=1 qg=-0.006 drag= 0.0 ax= 7.3/ 1.7 slip= 8.2 phi= +0.0 resid=-34.8 yawH=-12.2 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 40 s1 | lift=1 att=1 qg=+0.019 drag= 0.0 ax= 6.5/ 1.1 slip= 9.6 phi= +0.0 resid=-35.3 yawH=-11.0 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 40 s2 | lift=1 att=1 qg=+0.024 drag= 0.0 ax= 5.5/ 1.1 slip= 9.2 phi= +0.0 resid=-35.2 yawH=-10.0 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 45 s0 | lift=1 att=1 qg=+0.050 drag= 0.0 ax= 6.5/ 0.6 slip= 6.5 phi= +0.0 resid=-30.2 yawH=-10.0 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 45 s1 | lift=1 att=1 qg=+0.034 drag= 0.0 ax= 7.5/ 0.8 slip= 6.3 phi= +0.0 resid=-30.2 yawH=-10.6 vis=100 brk=+29
+[real] (0.30,-0.06) yaw 45 s2 | lift=1 att=1 qg=+0.040 drag= 0.0 ax= 7.1/ 0.7 slip= 5.7 phi= +0.0 resid=-29.7 yawH=-11.1 vis=100 brk=+29
+[real] (0.27,+0.06) yaw  0 s0 | lift=1 att=1 qg=+0.025 drag= 0.0 ax= 7.3/ 0.1 slip= 3.0 phi= +0.0 resid=-12.0 yawH=+13.2 vis=100 brk=+29
+[real] (0.27,+0.06) yaw  0 s1 | lift=1 att=1 qg=+0.027 drag= 0.0 ax= 7.3/ 0.5 slip= 3.1 phi= +0.0 resid=-12.4 yawH=+14.1 vis=100 brk=+29
+[real] (0.27,+0.06) yaw  0 s2 | lift=1 att=1 qg=+0.023 drag= 0.0 ax= 7.4/ 0.5 slip= 3.1 phi= +0.0 resid=-12.1 yawH=+13.5 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 15 s0 | lift=1 att=1 qg=-0.008 drag= 0.0 ax= 7.3/ 0.1 slip= 3.3 phi= +0.0 resid= +2.6 yawH=+16.2 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 15 s1 | lift=1 att=1 qg=-0.012 drag= 0.0 ax= 7.4/ 0.2 slip= 3.3 phi= +0.0 resid= +2.8 yawH=+16.0 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 15 s2 | lift=1 att=1 qg=+0.017 drag= 0.0 ax= 7.4/ 0.2 slip= 3.4 phi= +0.0 resid= +3.1 yawH=+15.7 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 30 s0 | lift=1 att=1 qg=+0.030 drag= 0.0 ax= 7.2/ 2.8 slip= 3.2 phi= +0.0 resid=+18.0 yawH=+14.7 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 30 s1 | lift=1 att=1 qg=+0.029 drag= 0.0 ax= 7.2/ 3.1 slip= 3.1 phi= +0.0 resid=+17.6 yawH=+14.7 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 30 s2 | lift=1 att=1 qg=+0.028 drag= 0.0 ax= 7.4/ 3.7 slip= 3.2 phi= +0.0 resid=+17.9 yawH=+13.6 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 40 s0 | lift=1 att=1 qg=+0.037 drag= 0.0 ax= 7.5/ 7.2 slip= 3.2 phi= +0.0 resid=+28.1 yawH=+12.3 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 40 s1 | lift=1 att=1 qg=+0.016 drag= 0.0 ax= 7.0/ 6.8 slip= 3.2 phi= +0.0 resid=+27.4 yawH=+13.3 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 40 s2 | lift=1 att=1 qg=-0.005 drag= 0.0 ax= 7.9/ 7.1 slip= 3.2 phi= +0.0 resid=+28.2 yawH=+11.6 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 45 s0 | lift=1 att=1 qg=+0.023 drag= 0.0 ax= 7.7/ 7.9 slip= 3.4 phi= +0.0 resid=+33.3 yawH=+11.0 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 45 s1 | lift=1 att=1 qg=+0.013 drag= 0.0 ax= 6.9/ 8.5 slip= 3.3 phi= +0.0 resid=+32.9 yawH=+12.4 vis=100 brk=+29
+[real] (0.27,+0.06) yaw 45 s2 | lift=1 att=1 qg=-0.005 drag= 0.0 ax= 6.9/ 7.7 slip= 3.2 phi= +0.0 resid=+32.7 yawH=+10.8 vis=100 brk=+29
+[real] (0.33,-0.06) yaw  0 s0 | lift=1 att=1 qg=+0.017 drag= 0.0 ax= 7.4/ 0.4 slip= 5.3 phi= +0.0 resid=+13.2 yawH= -6.6 vis=100 brk=+29
+[real] (0.33,-0.06) yaw  0 s1 | lift=1 att=1 qg=+0.011 drag= 0.0 ax= 7.5/ 0.2 slip= 5.0 phi= +0.0 resid=+14.0 yawH= -9.7 vis=100 brk=+29
+[real] (0.33,-0.06) yaw  0 s2 | lift=1 att=1 qg=+0.019 drag= 0.0 ax= 7.4/ 0.1 slip= 4.8 phi= +0.0 resid=+13.9 yawH= -8.2 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 15 s0 | lift=1 att=1 qg=+0.024 drag= 0.0 ax= 8.2/ 6.6 slip= 5.6 phi= +0.0 resid=+28.8 yawH=-12.0 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 15 s1 | lift=1 att=1 qg=+0.019 drag= 0.0 ax= 8.3/ 6.4 slip= 5.2 phi= +0.0 resid=+28.4 yawH=-12.9 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 15 s2 | lift=1 att=1 qg=-0.015 drag= 0.0 ax= 7.7/ 6.8 slip= 5.2 phi= +0.0 resid=+28.9 yawH=-14.8 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 30 s0 | lift=1 att=1 qg=+0.121 drag= 0.0 ax= 5.5/ 0.2 slip= 5.3 phi= +0.0 resid=+43.4 yawH=+33.3 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 30 s1 | lift=1 att=1 qg=+0.117 drag= 0.0 ax= 5.6/ 0.3 slip= 5.4 phi= +0.0 resid=+43.4 yawH=+33.3 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 30 s2 | lift=1 att=1 qg=+0.119 drag= 0.0 ax= 5.6/ 0.3 slip= 5.3 phi= +0.0 resid=+43.6 yawH=+33.4 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 40 s0 | lift=1 att=1 qg=+0.046 drag= 0.0 ax= 5.3/ 1.2 slip=10.7 phi= +0.0 resid=-36.1 yawH= -7.8 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 40 s1 | lift=1 att=1 qg=+0.061 drag= 0.0 ax= 5.2/ 1.0 slip=11.0 phi= +0.0 resid=-36.4 yawH= -8.9 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 40 s2 | lift=1 att=1 qg=+0.050 drag= 0.0 ax= 5.6/ 1.0 slip=10.7 phi= +0.0 resid=-36.6 yawH= -8.1 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 45 s0 | lift=1 att=1 qg=+0.031 drag= 0.0 ax= 6.8/ 1.1 slip= 7.1 phi= +0.0 resid=-31.2 yawH= -9.2 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 45 s1 | lift=1 att=1 qg=+0.127 drag= 0.0 ax= 5.3/ 1.1 slip= 4.9 phi= +0.0 resid=-31.7 yawH=-44.5 vis=100 brk=+29
+[real] (0.33,-0.06) yaw 45 s2 | lift=1 att=1 qg=+0.022 drag= 0.0 ax= 6.8/ 1.2 slip= 8.1 phi= +0.0 resid=-31.4 yawH= -9.2 vis=100 brk=+29
+[real] G1 FAIL theta*=None | 미끄러짐 기준 제외 시 PASS theta*=None  (220s)

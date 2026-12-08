@@ -1,0 +1,13 @@
+variant   seed    ok                end carry_s  zosc_mm adz_rev/s lift_rev/s
+base         0  True            success    2.80    0.799      3.93       2.14
+base         1  True            success    2.80    0.717      8.57       7.50
+base         2  True            success    4.30    0.706      5.81       4.65
+base         3  True            success    4.85    0.543      7.42       3.51
+base         4  True            success    1.90    1.017      7.37       6.32
+base         5  True            success    2.50    0.859      6.40       6.00
+base         6 False       outside_goal    2.30    0.498      3.91       4.35
+base         7  True            success    3.20    0.644      3.44       3.44
+base         8  True            success    4.30    0.744      3.02       3.02
+base         9  True            success    2.30    0.758      4.35       3.48
+base      MEAN  success 9/10  carry 3.12s  zosc 0.729 mm  adz_rev 5.42/s  lift_rev 4.44/s
+

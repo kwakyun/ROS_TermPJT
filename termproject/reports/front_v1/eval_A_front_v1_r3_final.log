@@ -1,0 +1,14 @@
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  grasp_fail            30.0   -72.0
+   1  (0.301,+0.054, -128.1°)  grasp_fail            30.0   -78.0
+   2  (0.286,-0.024, +113.1°)  grasp_fail            30.0   -95.7
+   3  (0.275,-0.032, +108.5°)  grasp_fail            30.0  -105.7
+   4  (0.327,+0.001, +171.4°)  lift_fail             30.0   -50.1
+   5  (0.318,+0.037,   +5.5°)  grasp_fail            30.0   -24.3
+   6  (0.302,-0.019,  -47.1°)  grasp_fail            30.0   -80.4
+   7  (0.308,+0.048,  +99.2°)  grasp_fail            30.0   -71.8
+   8  (0.290,+0.058,  -65.3°)  grasp_fail            30.0   -92.0
+   9  (0.322,-0.026,  +37.1°)  grasp_fail            30.0   -60.3
+official 0/10 (oneshot 0/10)  end_reasons={'grasp_fail': 9, 'lift_fail': 1}
+extra 0/100 (0.0%, oneshot 0/100=0.0%)  end_reasons={'timeout_carrying': 6, 'grasp_fail': 89, 'lift_fail': 3, 'dropped': 2}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v1_r3/eval_nominal_final

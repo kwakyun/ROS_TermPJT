@@ -4,9 +4,17 @@
   빈 그리퍼 준비 자세, 로봇-큐브 비접촉 확인, 물리 시간 30초 상한.
 - 공통 성공 조건: geometry.SuccessTracker (집기→들기→내려놓기→해제→밑면 전체 목표 안 2초 유지)
 - Action(5): [Δx, Δy, Δz, Δyaw(손목 roll), 그리퍼(>0 닫기)] ∈ [-1,1]
-  → 제어점 목표 → kinematics.ArmKinematics IK → 관절 목표 → 속도 제한(실물 arm_io와 같은 램프)
+  → 제어점 목표 → kinematics.ArmKinematics IK → 관절 목표 → 속도 제한(rate_limited_delta,
+  control.joint_rate_limit: per_joint(기본) | uniform — 실물 policy_runner·Jetson arm_io 램프와 같은 계산)
 - 관측: observation.build_observation (base / sym) — 실물과 같은 함수
 - Domain Randomization: cfg.randomization.enabled
+- docs/24 Phase 2 (모든 키의 기본값 = 기존 동작):
+  sim.scene                (장면 파일, models/ 기준. 기본 pickplace_scene.xml)
+  control.approach         (down | front_tilt) + front_pitch_deg / front_pitch_table / front_branch / front_phi_max_deg
+  control.grasp_offset_local, robot.ready_ctrl_point_xyz / ready_pitch_deg  (controller.py)
+  sim.joint_deadband_rad   (서보 불감대 [rad], 스칼라 또는 6관절. tools/sim_faults.ServoModel 과 같은 계산. 기본 없음)
+  randomization.joint_deadband_range  ([[lo×6], [hi×6]] 회차마다 관절별 균등 추출 — randomization.enabled 와 무관하게 키가 있으면 사용)
+  control.close_hold       (닫는 동안 팔 정지 — 실물 policy_runner close_hold 와 같은 조건, W3 CloseHoldMixin 과 같은 계산)
 """
 from __future__ import annotations
 
@@ -23,7 +31,7 @@ from gymnasium import spaces
 
 from .geometry import (StepFacts, SuccessTracker, bottom_corners, fold_quarter,
                        region_margin, wrap_pi, yaw_from_rot)
-from .controller import ActionMapper, ready_pose
+from .controller import ActionMapper, action_base, ready_pose
 from .kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics
 from .observation import CubeEstimator, build_observation, make_space
 from .reward import staged_reward
@@ -31,6 +39,17 @@ from .reward import staged_reward
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config" / "task.yaml"
 DEFAULT_MODEL = ROOT / "models" / "pickplace_scene.xml"
+CLOSE_HOLD_DEFAULTS = {"q_thr": 0.04, "max_s": 1.3, "stall_s": 0.25, "open_thresh": 0.0,
+                       "min_s": 0.30, "stall_dq": 0.008}
+
+
+def scene_path(cfg: dict) -> Path:
+    """sim.scene (models/ 기준 파일명 또는 경로). 없으면 기존 장면."""
+    sc = (cfg.get("sim") or {}).get("scene")
+    if not sc:
+        return DEFAULT_MODEL
+    p = Path(sc)
+    return p if p.is_absolute() else ROOT / "models" / p
 
 
 def deep_update(base: dict, over: dict) -> dict:
@@ -41,6 +60,33 @@ def deep_update(base: dict, over: dict) -> dict:
         else:
             out[k] = v
     return out
+
+
+ARM_RATE_JOINTS = 4   # IK 가 함께 푸는 팔 관절 0..3 (shoulder_pan, shoulder_lift, elbow_flex, wrist_flex)
+RATE_LIMIT_MODES = ("per_joint", "uniform")
+
+
+def rate_limited_delta(delta, step_lim, mode: str = "per_joint", n_arm: int = ARM_RATE_JOINTS) -> np.ndarray:
+    """1 제어주기 관절 변화량에 속도 한계를 적용한다 (시뮬 env · 실물 policy_runner · Jetson 램프 공통 계산).
+
+    per_joint : 관절마다 따로 clip (기존). 한 관절만 한계에 걸리면 관절 사이 비율이 깨져
+                제어점 경로가 휘고, 측정 관절 기준 재계산과 맞물려 2스텝 주기 떨림을 만든다(docs/24 §2.5).
+    uniform   : 앞 n_arm 관절은 max(|d_i|/lim_i) > 1 일 때 같은 비율로 축소(경로 방향 보존),
+                나머지 관절(wrist_roll, gripper)은 관절별 clip.
+    """
+    d = np.asarray(delta, dtype=np.float64)
+    lim = np.broadcast_to(np.asarray(step_lim, dtype=np.float64), d.shape)
+    if mode == "per_joint":
+        return np.clip(d, -lim, lim)
+    if mode != "uniform":
+        raise ValueError(f"unknown joint rate limit mode: {mode!r} (expected one of {RATE_LIMIT_MODES})")
+    d = d.copy()
+    la, da = lim[:n_arm], d[:n_arm]
+    pos = la > 0.0
+    s = float(np.max(np.abs(da[pos]) / la[pos])) if np.any(pos) else 0.0
+    if s > 1.0:
+        d[:n_arm] = da / s
+    return np.clip(d, -lim, lim)
 
 
 def load_config(*paths: str | Path) -> dict:
@@ -64,7 +110,7 @@ class PickPlaceEnv(gym.Env):
         t, r, c = self.cfg["task"], self.cfg["robot"], self.cfg["control"]
         self.render_mode = render_mode
         self.render_size = render_size
-        self.model = mujoco.MjModel.from_xml_path(str(DEFAULT_MODEL))
+        self.model = mujoco.MjModel.from_xml_path(str(scene_path(self.cfg)))
         self.data = mujoco.MjData(self.model)
         self.kin = ArmKinematics(model=self.model, iterations=c["ik_iterations"],
                                  damping=c["ik_damping"],
@@ -84,7 +130,10 @@ class PickPlaceEnv(gym.Env):
         mesh_of = lambda g: (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_MESH, m.geom_dataid[g])  # noqa: E731
                              if m.geom_dataid[g] >= 0 else "")
         coll = [g for g in range(m.ngeom) if m.geom_contype[g] or m.geom_conaffinity[g]]
-        self.fixed_jaw = {g for g in coll if mesh_of(g) == "wrist_roll_follower_so101_v1"}
+        gname = lambda g: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or ""  # noqa: E731
+        # 고정 손가락: 원본 메시 + 실형상 장면(pickplace_scene_bracket.xml)의 fixed_* 박스
+        self.fixed_jaw = {g for g in coll if mesh_of(g) == "wrist_roll_follower_so101_v1"
+                          or gname(g).startswith("fixed_")}
         self.moving_jaw = {g for g in coll if mesh_of(g) == "moving_jaw_so101_v1"}
         robot_root = name(mujoco.mjtObj.mjOBJ_BODY, "base")
         self.robot_geoms = {g for g in coll if self._is_descendant(m.geom_bodyid[g], robot_root)}
@@ -117,6 +166,17 @@ class PickPlaceEnv(gym.Env):
         self.tcp_low = np.array(c["tcp_low"], dtype=float)
         self.tcp_high = np.array(c["tcp_high"], dtype=float)
         self.vmax_nominal = np.array(r["max_joint_vel_rad_s"], dtype=float)
+        self.rate_limit_mode = str(c.get("joint_rate_limit", "per_joint"))
+        if self.rate_limit_mode not in RATE_LIMIT_MODES:
+            raise ValueError(f"control.joint_rate_limit must be one of {RATE_LIMIT_MODES}, got {self.rate_limit_mode!r}")
+        ch = c.get("close_hold", False)
+        self.close_hold_cfg = (dict(CLOSE_HOLD_DEFAULTS, **(ch if isinstance(ch, dict) else {}))
+                               if ch else None)
+        db = sim.get("joint_deadband_rad")
+        self.deadband_fixed = None if db is None else np.broadcast_to(np.asarray(db, float), (len(JOINT_NAMES),)).copy()
+        dbr = (self.cfg.get("randomization") or {}).get("joint_deadband_range")
+        self.deadband_range = None if dbr is None else np.asarray(dbr, float).reshape(2, len(JOINT_NAMES))
+        self.deadband = None
         self.obs_variant = self.cfg["observation"]["variant"]
         self.include_goal_margin = bool(self.cfg["observation"].get("include_goal_margin", False))
         self.rew_variant = self.cfg["reward"]["variant"]
@@ -216,6 +276,11 @@ class PickPlaceEnv(gym.Env):
             mujoco.mj_step(self.model, self.data)
         self.data.time = 0.0
         self.start = {"cube_xy": xy.copy(), "cube_yaw": wrap_pi(yaw)}
+        if self.deadband_range is not None:
+            self.deadband = self.np_random.uniform(self.deadband_range[0], self.deadband_range[1])
+        else:
+            self.deadband = self.deadband_fixed
+        self._servo_ctrl = q_ready.copy()    # 불감대 모델의 서보 유지 명령
         self.cmd = q_ready.copy()            # arm_io 램프 상태(실제로 서보에 보내는 목표)
         self.policy_target = q_ready.copy()  # 정책이 요청한 목표
         self.grip_closed_cmd = False
@@ -225,6 +290,11 @@ class PickPlaceEnv(gym.Env):
         self._meas_queue = deque(maxlen=8)
         self._prev_cube_xy = self.cube_pos()[:2].copy()
         self._last_action = np.zeros(5)
+        self._close_hold_state = dict(t0=None, arm=None, last_g=None, stall=0.0, done=False)
+        self.close_hold_steps = 0
+        self._finger_touch_started = False
+        self._hover_s = 0.0
+        self._prev_gp = self.kin.fk(q_ready)["grasp_point"].copy()
         obs = self._observe()
         return obs, self._info(False, False, "running")
 
@@ -299,17 +369,56 @@ class PickPlaceEnv(gym.Env):
 
     # ================================================================ 제어
     def action_to_joint_target(self, action: np.ndarray, q_meas: np.ndarray) -> tuple[np.ndarray, float]:
-        """정책 Action → 6관절 목표 (controller.ActionMapper — 실물 policy_runner와 같은 코드)."""
-        return self.mapper(action, q_meas)
+        """정책 Action → 6관절 목표 (controller.ActionMapper — 실물 policy_runner와 같은 코드).
+        control.action_base: commanded 이면 직전 명령 목표를 증분 기준으로 쓴다(controller.action_base)."""
+        prev = self.policy_target if self.steps > 0 else None
+        base = action_base(self.cfg, q_meas, prev)
+        # 기준이 없으면(기본 measured) 2인자 호출 — mapper 를 감싸는 기존 도구(release_repro.CloseHoldMixin 등) 호환
+        return self.mapper(action, q_meas) if base is None else self.mapper(action, q_meas, base)
+
+    def _apply_close_hold(self, q_t: np.ndarray, action: np.ndarray, q_meas: np.ndarray) -> np.ndarray:
+        """닫는 동안 팔 정지(실물 policy_runner close_hold 와 같은 조건, W3 tools/release_repro.CloseHoldMixin 과 같은 계산).
+        닫힘 명령 시작 시점의 팔 관절 5개(roll 포함)를 고정. q_gripper ≤ q_thr, 경과 ≥ max_s,
+        또는 (경과 ≥ min_s 이고 그리퍼 정지 ≥ stall_s) 이면 해제. 열림 명령이면 초기화."""
+        c, s = self.close_hold_cfg, self._close_hold_state
+        t, g = float(self.data.time), float(q_meas[GRIPPER_INDEX])
+        reset = (action[4] <= c["open_thresh"]) if s["t0"] is not None else (action[4] <= 0.0)
+        if reset:
+            s.update(t0=None, arm=None, last_g=None, stall=0.0, done=False)
+            return q_t
+        if s["t0"] is None:
+            s.update(t0=t, arm=np.asarray(q_meas[:5], float).copy(), last_g=g, stall=0.0, done=False)
+        elif abs(g - s["last_g"]) < c["stall_dq"]:
+            s["stall"] += self.dt
+        else:
+            s["stall"], s["last_g"] = 0.0, g
+        el = t - s["t0"]
+        if g <= c["q_thr"] or el >= c["max_s"] or (el >= c["min_s"] and s["stall"] >= c["stall_s"]):
+            s["done"] = True
+        if not s["done"]:
+            q_t = q_t.copy()
+            q_t[:5] = s["arm"]
+            self.close_hold_steps += 1
+        return q_t
 
     def step(self, action):
         action = np.asarray(action, dtype=np.float64).reshape(5)
         q_meas = self.joint_q()
         self.policy_target, ik_err = self.action_to_joint_target(action, q_meas)
+        if self.close_hold_cfg is not None:
+            self.policy_target = self._apply_close_hold(self.policy_target, action, q_meas)
         self.grip_closed_cmd = bool(action[4] > 0)
         step_lim = self.vmax * self.dt
-        self.cmd = self.cmd + np.clip(self.policy_target - self.cmd, -step_lim, step_lim)
-        self.data.ctrl[self.act] = self.cmd
+        self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, step_lim, self.rate_limit_mode)
+        if self.deadband is None:
+            self.data.ctrl[self.act] = self.cmd
+        else:
+            # 서보 불감대 (tools/sim_faults.ServoModel.apply 와 같은 계산, 지연 없음):
+            # |목표 − 유지 명령| < deadband 이면 이전 명령 유지, 넘으면 step_lim 안에서 따라간다
+            delta = self.cmd - self._servo_ctrl
+            moved = np.abs(delta) >= self.deadband
+            self._servo_ctrl = np.where(moved, self._servo_ctrl + np.clip(delta, -step_lim, step_lim), self._servo_ctrl)
+            self.data.ctrl[self.act] = self._servo_ctrl
         mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
         self.steps += 1
 
@@ -339,8 +448,23 @@ class PickPlaceEnv(gym.Env):
         disp = float(np.linalg.norm(cpos[:2] - self._prev_cube_xy))
         push = disp if (con["robot"] and not grasped) else 0.0
         self._prev_cube_xy = cpos[:2].copy()
+        gp_now = self.kin.fk(q)["grasp_point"]
+        finger = con["fixed"] or con["moving"]
+        if not self.grip_closed_cmd:
+            self._finger_touch_started = False
+        elif finger:
+            self._finger_touch_started = True
+        pre_lift = not self.tracker.ever_lifted
+        # W3 권고 보상 입력 (가중치 기본 0 → 보상 불변)
+        grasp_motion = (float(np.linalg.norm(gp_now[:2] - self._prev_gp[:2]))
+                        if (self.grip_closed_cmd and pre_lift and con["floor"] and self._finger_touch_started) else 0.0)
+        finger_push = disp if (finger and con["floor"] and pre_lift and not self.grip_closed_cmd) else 0.0
+        hovering = (grasped and self.tracker.ever_lifted and not con["floor"]
+                    and float(np.linalg.norm(cpos[:2] - self.goal_xy)) <= float(self.cfg["reward"].get("hover_radius_m", 0.035)))
+        self._hover_s = self._hover_s + self.dt if hovering else 0.0
+        self._prev_gp = gp_now.copy()
         reward, terms = staged_reward({
-            "grasp_point": self.kin.fk(q)["grasp_point"], "cube_pos": cpos, "goal_xy": self.goal_xy,
+            "grasp_point": gp_now, "cube_pos": cpos, "goal_xy": self.goal_xy,
             "grasped": grasped, "lifted": lifted, "clearance": clearance, "on_floor": con["floor"],
             "inside_goal": margin >= 0.0, "released": (not con["robot"]) and gripper_open,
             "ever_lifted": self.tracker.ever_lifted,
@@ -350,6 +474,8 @@ class PickPlaceEnv(gym.Env):
             "cube_yaw": self.cube_yaw(), "gripper_yaw": self.kin.fk(q)["gripper_yaw"],
             "push_displacement": push, "action": action, "success": success, "failure": out,
             "dropped_now": dropped_now, "goal_margin_m": margin,
+            "grasp_motion_m": grasp_motion, "finger_push_m": finger_push, "hover_s": self._hover_s,
+            "prev_action": self._last_action,
         }, self.cfg["reward"], self.rew_variant)
 
         terminated = bool(success or out)

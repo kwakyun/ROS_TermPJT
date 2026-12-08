@@ -1,0 +1,47 @@
+{
+ "run": "A_sym_horiz_p90_uni",
+ "tag": "nominal_best",
+ "n": 110,
+ "success": 108,
+ "bins": {
+  "0-15": {
+   "n": 37,
+   "ok": 37,
+   "rate": 1.0,
+   "fail": []
+  },
+  "15-30": {
+   "n": 36,
+   "ok": 36,
+   "rate": 1.0,
+   "fail": []
+  },
+  "30-40": {
+   "n": 26,
+   "ok": 25,
+   "rate": 0.9615384615384616,
+   "fail": [
+    [
+     1069,
+     "dropped"
+    ]
+   ]
+  },
+  "40-45": {
+   "n": 11,
+   "ok": 10,
+   "rate": 0.9090909090909091,
+   "fail": [
+    [
+     6,
+     "outside_goal"
+    ]
+   ]
+  }
+ },
+ "end_reasons": {
+  "success": 108,
+  "outside_goal": 1,
+  "dropped": 1
+ }
+}

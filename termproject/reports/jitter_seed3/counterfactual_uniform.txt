@@ -1,0 +1,25 @@
+variant   seed    ok                end carry_s  zosc_mm adz_rev/s lift_rev/s
+uniform      0  True            success    3.45    1.406      8.41       6.96
+uniform      1  True            success    2.75    0.779      7.27       6.55
+uniform      2  True            success    4.35    0.545      5.75       5.98
+uniform      3  True            success    5.05    0.554      7.72       7.72
+uniform      4  True            success    1.85    1.084     11.89      11.35
+uniform      5  True            success    2.05    0.857     10.24      10.24
+uniform      6  True            success    2.45    0.734      4.90       5.31
+uniform      7  True            success    3.30    0.633      7.58       6.36
+uniform      8  True            success    4.10    0.635      7.07       4.39
+uniform      9  True            success    2.20    0.846      3.18       5.45
+uniform   MEAN  success 10/10  carry 3.16s  zosc 0.807 mm  adz_rev 7.40/s  lift_rev 7.03/s
+
+uniform_cmd    0  True            success    2.15    0.949      5.58       3.26
+uniform_cmd    1 False timeout_not_released    5.15    1.543      6.02       6.02
+uniform_cmd    2  True            success    4.45    0.714      8.76       8.09
+uniform_cmd    3  True            success    4.85    0.604      9.07       7.63
+uniform_cmd    4  True            success    1.80    0.985      7.78       9.44
+uniform_cmd    5  True            success    2.20    0.872      7.73       7.73
+uniform_cmd    6  True            success    2.35    0.870      7.66       7.23
+uniform_cmd    7  True            success    2.85    0.699      8.07       8.07
+uniform_cmd    8  True            success    3.85    0.658      6.75       5.97
+uniform_cmd    9  True            success    1.95    0.862      4.10       5.64
+uniform_cmd MEAN  success 9/10  carry 3.16s  zosc 0.876 mm  adz_rev 7.15/s  lift_rev 6.91/s
+
