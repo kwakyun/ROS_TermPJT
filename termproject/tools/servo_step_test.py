@@ -315,7 +315,7 @@ def directional_deadband_warnings(summary: dict, thresh: float = DIR_DEADBAND_WA
         for key, label in (("deadband_pos_rad", "양방향"), ("deadband_neg_rad", "음방향")):
             v = float(js.get(key, 0.0))
             if v >= thresh - 1e-9:
-                msgs.append(f"[주의] {jname} {label} 불감대 {v:.3f} rad — docs/20 F.4 고불감대 분기 검토")
+                msgs.append(f"[주의] {jname} {label} 불감대 {v:.3f} rad — docs/25 §7 측정·재피팅 진행")
     return msgs
 
 

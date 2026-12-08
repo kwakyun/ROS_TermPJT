@@ -1,4 +1,4 @@
-# docs/24 Phase 2·3 (W4): 앞쪽 비스듬 접근(pitch 30° 상수) 정책.
+# 구 docs/24(→ docs/27 §6) Phase 2·3 (W4): 앞쪽 비스듬 접근(pitch 30° 상수) 정책.
 # 레시피 = A_sym_horiz_p90_uni (sym 관측·보상, DR 없음, PPO, joint_rate_limit uniform) + 아래 구조 변경.
 # 설계 근거: agent/plan24/results/W2.md (reports/front_approach/front_grasp_params.yaml 의 real 설계)
 sim:

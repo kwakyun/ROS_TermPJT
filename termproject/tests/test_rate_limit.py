@@ -1,4 +1,4 @@
-"""관절 속도 제한 방식(control.joint_rate_limit: per_joint | uniform) 시험 — docs/24 Phase 5-1.
+"""관절 속도 제한 방식(control.joint_rate_limit: per_joint | uniform) 시험 — 구 docs/24(→ docs/27 §6) Phase 5-1.
 
 실행: python -m tests.test_rate_limit
 """
@@ -75,7 +75,7 @@ def test_R2_uniform_preserves_direction_one_joint_over():
 
 
 def test_R3_uniform_env_matches_validated_formula():
-    """env 의 uniform 램프가 진단에서 검증한 UniformScaleEnv 계산식(docs/24 §2.5)과 같다."""
+    """env 의 uniform 램프가 진단에서 검증한 UniformScaleEnv 계산식(구 docs/24(→ docs/27 §6) §2.5)과 같다."""
     for c0, tgt, c1, lim, _ in _rollout("uniform"):
         q_t = tgt.copy()
         d = q_t[:4] - c0[:4]

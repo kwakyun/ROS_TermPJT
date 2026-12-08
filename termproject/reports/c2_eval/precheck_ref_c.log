@@ -1,0 +1,2 @@
+preset=none base=commanded bound=0.06 tick=off dyn=0 s=0.0: 17/20 {'success': 17, 'dropped': 3} mean_steps=314 (24s)
+preset=real_fit base=commanded bound=0.06 tick=100 dyn=0 s=0.0: 19/20 {'success': 19, 'timeout_carrying': 1} mean_steps=279 (37s)

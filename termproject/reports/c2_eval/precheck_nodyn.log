@@ -1,0 +1,4 @@
+preset=real_fit base=commanded bound=0.12 tick=100 dyn=0 s=0.0: 19/20 {'success': 19, 'dropped': 1} mean_steps=284 (21s)
+preset=real_fit base=commanded bound=0.12 tick=100 dyn=0 s=0.2: 13/20 {'dropped': 6, 'success': 13, 'timeout_carrying': 1} mean_steps=384 (27s)
+preset=real_fit base=commanded bound=0.12 tick=100 dyn=0 s=0.5: 5/20 {'timeout_carrying': 10, 'success': 5, 'dropped': 5} mean_steps=521 (39s)
+preset=real_fit base=commanded bound=0.12 tick=100 dyn=0 s=1.0: 3/20 {'grasp_fail': 5, 'success': 3, 'timeout_carrying': 10, 'out_of_area': 1, 'dropped': 1} mean_steps=557 (52s)

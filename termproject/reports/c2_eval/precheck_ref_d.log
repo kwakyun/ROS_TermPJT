@@ -1,0 +1,1 @@
+preset=none base=commanded bound=0.12 tick=off dyn=0 s=0.0: 56/60 {'success': 56, 'timeout_carrying': 2, 'dropped': 1, 'lift_fail': 1} mean_steps=293 (80s)

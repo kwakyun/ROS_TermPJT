@@ -6,7 +6,7 @@
   QoS sensor_data, 출력 크기 output_width x output_height (기본 640x480, 늘림 resize).
   → real/config/homography.yaml(image_size 640x480)과 같은 영상 기하를 유지한다.
 - 원본 대비 변경: YOLO·cv_bridge 의존 제거(Image 메시지를 직접 구성),
-  USB(V4L2) 카메라에 MJPG + 내부 버퍼 1장 고정 적용 (docs/21 §2.3 저속 대응).
+  USB(V4L2) 카메라에 MJPG + 내부 버퍼 1장 고정 적용 (구 docs/21(→ docs/27 §1.2) §2.3 저속 대응).
 
 설정: config/camera.yaml (패키지 share) 또는 --ros-args -p config_path:=<yaml>
 개별 덮어쓰기: --ros-args -p device:=/dev/video2 -p publish_hz:=15.0

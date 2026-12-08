@@ -1,0 +1,28 @@
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  success               13.0    +9.3
+   1  (0.301,+0.054, -128.1°)  success               14.0    +7.2
+   2  (0.286,-0.024, +113.1°)  success               12.9    +8.9
+   3  (0.275,-0.032, +108.5°)  success               13.3   +11.6
+   4  (0.327,+0.001, +171.4°)  success               12.6    +8.7
+   5  (0.318,+0.037,   +5.5°)  success               12.3    +5.7
+   6  (0.302,-0.019,  -47.1°)  success               13.4   +11.4
+   7  (0.308,+0.048,  +99.2°)  success               13.0   +10.3
+   8  (0.290,+0.058,  -65.3°)  success               16.3    +9.1
+   9  (0.322,-0.026,  +37.1°)  dropped               30.0    +2.7
+official 9/10 (oneshot 9/10)  end_reasons={'success': 9, 'dropped': 1}
+extra 89/100 (89.0%, oneshot 89/100=89.0%)  end_reasons={'success': 89, 'timeout_carrying': 6, 'dropped': 5}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v2/eval_nominal_best
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  success               12.6    +9.8
+   1  (0.301,+0.054, -128.1°)  dropped               30.0    -3.8
+   2  (0.286,-0.024, +113.1°)  success               14.1    +7.5
+   3  (0.275,-0.032, +108.5°)  success               13.4   +10.1
+   4  (0.327,+0.001, +171.4°)  success               12.7    +8.4
+   5  (0.318,+0.037,   +5.5°)  success               15.5    +9.9
+   6  (0.302,-0.019,  -47.1°)  success               13.7   +11.9
+   7  (0.308,+0.048,  +99.2°)  success               13.2    +9.5
+   8  (0.290,+0.058,  -65.3°)  success               12.6   +11.2
+   9  (0.322,-0.026,  +37.1°)  dropped               30.0    -6.5
+official 8/10 (oneshot 8/10)  end_reasons={'success': 8, 'dropped': 2}
+extra 87/100 (87.0%, oneshot 87/100=87.0%)  end_reasons={'success': 87, 'timeout_carrying': 10, 'dropped': 3}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v2/eval_nominal_final

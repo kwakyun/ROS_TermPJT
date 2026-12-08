@@ -1770,7 +1770,7 @@ def test_JO1_grasp_jaw_contact_offset_rigid_rotation_and_recenter():
     assert np.allclose(seen[-1][16:18], -0.0055 * z1, atol=1e-4)
 
 
-# ---------------------------------------------------------------------- 팔 목표 변화량 제한 방식 (UR, docs/24 Phase 5-3)
+# ---------------------------------------------------------------------- 팔 목표 변화량 제한 방식 (UR, 구 docs/24(→ docs/27 §6) Phase 5-3)
 def _ur_tick(mode, max_delta):
     rn = {"target_smooth_alpha": 1.0, "max_arm_target_delta_rad": max_delta, "trim_ki": 0.0,
           "approach_guard_z_m": 0.0, "close_hold_q_rad": None, "arm_rate_limit_mode": mode}

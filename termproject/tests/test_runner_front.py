@@ -1,4 +1,4 @@
-"""앞 접근(front_tilt) 정책의 실물 러너 이식 시험 (docs/24 Phase 4, W5).
+"""앞 접근(front_tilt) 정책의 실물 러너 이식 시험 (구 docs/24(→ docs/27 §6) Phase 4, W5).
 
 F1 runner.by_approach 블록 선택: down 정책은 기존 runner 값 그대로, front 정책은 블록이 덮어씀
 F2 ready 자세: front 는 ready_pose(cfg, kin) 경로(pitch 30°), roll 프록시 오프셋은 거부

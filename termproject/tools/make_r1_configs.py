@@ -1,4 +1,4 @@
-"""R1 시도 행렬용 설정 파일 생성 (docs/20 G.3). real.yaml 은 R1-C(기본값) 그대로 두고 A·B 만 파생한다.
+"""R1 시도 행렬용 설정 파일 생성 (구 docs/20(→ docs/25 §0) G.3). real.yaml 은 R1-C(기본값) 그대로 두고 A·B 만 파생한다.
 
   python3 -m tools.make_r1_configs            # → real/config/r1/r1a.yaml, r1b.yaml, r1c.yaml
   python3 real/policy_runner.py --config real/config/r1/r1a.yaml --run A_sym_v8

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<!-- W2 사본(docs/24 Phase 1-5): models/robot.xml + 고정 조 실형상 박스 + 손목 카메라 브래킷. 원본은 수정하지 않는다. -->
+<!-- W2 사본(구 docs/24(→ docs/27 §6) Phase 1-5): models/robot.xml + 고정 조 실형상 박스 + 손목 카메라 브래킷. 원본은 수정하지 않는다. -->
 <mujoco model="so101_new_calib_bracket">
   <compiler angle="radian" meshdir="assets" autolimits="true" />
   <default>

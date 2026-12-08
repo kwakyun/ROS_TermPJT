@@ -46,7 +46,7 @@ max_vel_rad_s:
   wrist_roll: 0.55
   gripper: 0.60
 
-# 램프 속도 제한 방식 (docs/24 Phase 5-4): per_joint = 관절별 clip(기존) | uniform = 아래 묶음 관절을
+# 램프 속도 제한 방식 (구 docs/24(→ docs/27 §6) Phase 5-4): per_joint = 관절별 clip(기존) | uniform = 아래 묶음 관절을
 # 같은 비율로 축소해 제어점 경로 방향 보존(시뮬 control.joint_rate_limit: uniform 과 같은 계산).
 ramp_mode: per_joint
 ramp_uniform_joints: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex]

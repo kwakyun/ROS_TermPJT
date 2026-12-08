@@ -8,11 +8,11 @@ SO-101 로봇팔 + 천장 카메라 + RL(PPO) 정책으로 25 mm 큐브를 목�
 │   ├── pickplace/  real/  tools/  tests/  config/  models/  runs/  reports/  logs/
 │   ├── jetson_ws/  Jetson 패키지 termproject_hw (arm_io, top_camera_publisher)
 │   └── pc_env.sh   PC(WSL) 터미널 표준 환경
-└── docs/          계획·개념·학습 보고서·실습 절차서
+└── docs/          문서 안내(00)·실습 절차(25)·계획(26)·실측 기록(27)·과거 요약(90)
 ```
 
 ## 실물 실습 표준 절차
-[`docs/20_2회차_실습_AZ_절차서.md`](docs/20_2회차_실습_AZ_절차서.md) 하나로 사전 준비(PC venv, Jetson 빌드)부터 본 평가까지 진행한다.
+[`docs/25_앞접근_실습절차서.md`](docs/25_앞접근_실습절차서.md) §0(기동: PC venv, Jetson 빌드)부터 순서대로 진행한다. 문서 목록은 [`docs/00_문서안내.md`](docs/00_문서안내.md).
 
 ```bash
 # PC (WSL Ubuntu 22.04 + ROS 2 Humble)

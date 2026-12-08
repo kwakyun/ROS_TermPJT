@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!--
-  [W2 사본, docs/24 Phase 1-5] pickplace_scene.xml + 실형상 고정 조 + 손목 카메라 브래킷. 원본은 그대로 둔다.
+  [W2 사본, 구 docs/24(→ docs/27 §6) Phase 1-5] pickplace_scene.xml + 실형상 고정 조 + 손목 카메라 브래킷. 원본은 그대로 둔다.
   7조 텀프로젝트 Advanced Pick-and-place 장면.
   - 로봇·작업판·카메라: 11주차 제공 physicai_arm.xml / robot.xml 그대로 사용 (수정 금지)
   - 큐브 1개(대상 큐브, 25 mm, 11 g). 색은 시각용이며 배정 색에 맞게 rgba만 바꾼다.

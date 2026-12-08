@@ -11,7 +11,7 @@
 IK: shoulder_pan, shoulder_lift, elbow_flex, wrist_flex 4관절로
     approach="down"(기본, 기존 정책): (1) 제어점 위치 3개 + (2) 접근 축이 아래를 향하는 자세를 DLS 로 푼다.
         wrist_roll(그리퍼 yaw)과 gripper는 IK 밖에서 직접 명령한다.
-    approach="front_tilt"(docs/24 Phase 2, W2 설계): 제어점 위치 3개 + 접근 축 pitch(수평에서 아래로 기운 각) 1개를
+    approach="front_tilt"(구 docs/24(→ docs/27 §6) Phase 2, W2 설계): 제어점 위치 3개 + 접근 축 pitch(수평에서 아래로 기운 각) 1개를
         4관절 DLS 로 풀고, 매 반복 wrist_roll 을 해석적으로 맞춰 닫힘 축(site +Z)을 접근 축 둘레 φ 에 둔다.
         φ=0 이면 닫힘 축은 수평, 방향 t = branch·(-h_y, h_x, 0) (h = 접근 축 수평 방향).
 """

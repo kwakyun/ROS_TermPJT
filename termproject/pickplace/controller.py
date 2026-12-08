@@ -23,7 +23,7 @@ def configure_kinematics(cfg: dict, kin: ArmKinematics) -> None:
 
 
 def approach_params(cfg: dict) -> dict:
-    """접근 방식 설정(기본 = 기존 수직 접근). front_tilt 키는 docs/24 Phase 2 (W2 설계)."""
+    """접근 방식 설정(기본 = 기존 수직 접근). front_tilt 키는 구 docs/24(→ docs/27 §6) Phase 2 (W2 설계)."""
     c = cfg["control"]
     approach = str(c.get("approach", "down"))
     if approach not in APPROACHES:

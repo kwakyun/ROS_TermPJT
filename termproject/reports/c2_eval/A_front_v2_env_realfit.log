@@ -1,0 +1,28 @@
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  grasp_fail            30.0    +5.4
+   1  (0.301,+0.054, -128.1°)  timeout_carrying      30.0   -16.0
+   2  (0.286,-0.024, +113.1°)  grasp_fail            30.0    +1.4
+   3  (0.275,-0.032, +108.5°)  grasp_fail            30.0   -38.0
+   4  (0.327,+0.001, +171.4°)  timeout_carrying      30.0   -29.9
+   5  (0.318,+0.037,   +5.5°)  timeout_carrying      30.0   -50.2
+   6  (0.302,-0.019,  -47.1°)  grasp_fail            30.0    +1.4
+   7  (0.308,+0.048,  +99.2°)  timeout_carrying      30.0   -19.4
+   8  (0.290,+0.058,  -65.3°)  timeout_not_released  30.0  -157.7
+   9  (0.322,-0.026,  +37.1°)  grasp_fail            30.0    +2.4
+official 0/10 (oneshot 0/10)  end_reasons={'grasp_fail': 5, 'timeout_carrying': 4, 'timeout_not_released': 1}
+extra 6/100 (6.0%, oneshot 6/100=6.0%)  end_reasons={'timeout_carrying': 57, 'grasp_fail': 27, 'lift_fail': 3, 'timeout_not_released': 4, 'success': 6, 'dropped': 2, 'out_of_area': 1}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v2/eval_env_realfit_best
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  timeout_carrying      30.0    +7.0
+   1  (0.301,+0.054, -128.1°)  timeout_carrying      30.0   -30.4
+   2  (0.286,-0.024, +113.1°)  grasp_fail            30.0    +1.1
+   3  (0.275,-0.032, +108.5°)  grasp_fail            30.0   -23.6
+   4  (0.327,+0.001, +171.4°)  timeout_carrying      30.0   -17.1
+   5  (0.318,+0.037,   +5.5°)  timeout_carrying      30.0   -47.7
+   6  (0.302,-0.019,  -47.1°)  grasp_fail            30.0    +1.2
+   7  (0.308,+0.048,  +99.2°)  grasp_fail            30.0   -87.6
+   8  (0.290,+0.058,  -65.3°)  timeout_carrying      30.0   -18.8
+   9  (0.322,-0.026,  +37.1°)  grasp_fail            30.0    +1.9
+official 0/10 (oneshot 0/10)  end_reasons={'timeout_carrying': 5, 'grasp_fail': 5}
+extra 4/100 (4.0%, oneshot 4/100=4.0%)  end_reasons={'success': 4, 'grasp_fail': 35, 'timeout_carrying': 53, 'lift_fail': 3, 'timeout_not_released': 3, 'dropped': 1, 'out_of_area': 1}
+saved /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v2/eval_env_realfit_final

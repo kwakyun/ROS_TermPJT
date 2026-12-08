@@ -1,4 +1,4 @@
-"""front_tilt IK 시험 (docs/24 Phase 2-1, W4).
+"""front_tilt IK 시험 (구 docs/24(→ docs/27 §6) Phase 2-1, W4).
 
 K1 기본 approach="down" 은 명시 인자와 무인자가 비트 단위로 같다(기존 정책·실물 로그 재생 불변)
 K2 front_tilt: 시작 영역·운반·목표 위치에서 위치 오차 < 0.5 mm, pitch 오차 < 0.5°, φ=0(닫힘축 수평), 해 가족 유지

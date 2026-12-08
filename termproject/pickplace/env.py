@@ -8,7 +8,7 @@
   control.joint_rate_limit: per_joint(기본) | uniform — 실물 policy_runner·Jetson arm_io 램프와 같은 계산)
 - 관측: observation.build_observation (base / sym) — 실물과 같은 함수
 - Domain Randomization: cfg.randomization.enabled
-- docs/24 Phase 2 (모든 키의 기본값 = 기존 동작):
+- 구 docs/24(→ docs/27 §6) Phase 2 (모든 키의 기본값 = 기존 동작):
   sim.scene                (장면 파일, models/ 기준. 기본 pickplace_scene.xml)
   control.approach         (down | front_tilt) + front_pitch_deg / front_pitch_table / front_branch / front_phi_max_deg
   control.grasp_offset_local, robot.ready_ctrl_point_xyz / ready_pitch_deg  (controller.py)
@@ -78,7 +78,7 @@ def rate_limited_delta(delta, step_lim, mode: str = "per_joint", n_arm: int = AR
     """1 제어주기 관절 변화량에 속도 한계를 적용한다 (시뮬 env · 실물 policy_runner · Jetson 램프 공통 계산).
 
     per_joint : 관절마다 따로 clip (기존). 한 관절만 한계에 걸리면 관절 사이 비율이 깨져
-                제어점 경로가 휘고, 측정 관절 기준 재계산과 맞물려 2스텝 주기 떨림을 만든다(docs/24 §2.5).
+                제어점 경로가 휘고, 측정 관절 기준 재계산과 맞물려 2스텝 주기 떨림을 만든다(구 docs/24(→ docs/27 §6) §2.5).
     uniform   : 앞 n_arm 관절은 max(|d_i|/lim_i) > 1 일 때 같은 비율로 축소(경로 방향 보존),
                 나머지 관절(wrist_roll, gripper)은 관절별 clip.
     """

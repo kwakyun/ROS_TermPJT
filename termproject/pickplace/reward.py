@@ -73,7 +73,7 @@ def staged_reward(s: dict, cfg: dict, variant: str) -> tuple[float, dict]:
                     and (s["on_floor"] or s["clearance"] < 0.008))
     terms["carry_scrape"] = -float(cfg.get("carry_scrape_penalty", 0.0)) if carry_scrape else 0.0
     terms["action"] = -cfg["action_cost"] * float(np.sum(np.square(s["action"][:4])))
-    # ---- docs/24 Phase 2-4 / W3 권고 항 (가중치 기본 0 → 기존 보상과 같은 값)
+    # ---- 구 docs/24(→ docs/27 §6) Phase 2-4 / W3 권고 항 (가중치 기본 0 → 기존 보상과 같은 값)
     w_gm = float(cfg.get("grasp_motion_penalty", 0.0))       # 닫는 중(손가락 접촉 시작~들기 전) 제어점 수평 이동
     terms["grasp_motion"] = (-w_gm * min(s.get("grasp_motion_m", 0.0) / 0.001, 2.0)) if w_gm else 0.0
     w_fp = float(cfg.get("finger_push_penalty_per_m", 0.0))  # 들기 전, 열린 손가락이 닿아 큐브가 밀린 거리

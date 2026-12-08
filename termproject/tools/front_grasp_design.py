@@ -1,6 +1,6 @@
 """[Phase 1 / 관문 G1] 앞쪽 비스듬 접근(사슴벌레식) 스크립트 파지 설계·검증 도구 (정책 없음, 시뮬 전용).
 
-docs/24 §3 Phase 1 의 1-1 ~ 1-5 와 G1 판정 시험을 한 도구로 재현한다.
+구 docs/24(→ docs/27 §6) §3 Phase 1 의 1-1 ~ 1-5 와 G1 판정 시험을 한 도구로 재현한다.
 pickplace/·real/ 는 읽기만 한다(load_config, ArmKinematics 상수). 모델은 원본 또는 W2 소유 사본
 (models/pickplace_scene_bracket.xml)을 직접 읽는다.
 
@@ -298,7 +298,7 @@ class Rig:
         return self.q_ready_default.copy()
 
     def step_to(self, q_target, cmd, rec=None):
-        """20 Hz 한 스텝: 4관절 같은 비율 축소 램프(docs/24 Phase 5)로 cmd 를 q_target 쪽으로."""
+        """20 Hz 한 스텝: 4관절 같은 비율 축소 램프(구 docs/24(→ docs/27 §6) Phase 5)로 cmd 를 q_target 쪽으로."""
         dq = q_target - cmd
         lim = self.vmax * self.dt
         arm = slice(0, IK_JOINTS + 1)

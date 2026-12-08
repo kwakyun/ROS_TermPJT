@@ -1,3 +1,3 @@
-# A_front_v1_r1 + 행동 변화량 감점 (docs/24 Phase 2-4 ②). --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v1_r2.yaml
+# A_front_v1_r1 + 행동 변화량 감점 (구 docs/24(→ docs/27 §6) Phase 2-4 ②). --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v1_r2.yaml
 reward:
   action_rate_penalty: 0.02         # −0.02 × ‖a_t − a_{t−1}‖ (이동·회전 4축)

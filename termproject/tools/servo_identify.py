@@ -69,7 +69,7 @@ Z_CONTACT = 0.020
 BLOCK_RAD = 0.12
 BLOCK_PRE_S, BLOCK_POST_S = 0.25, 1.0
 MIN_CHUNK_S = 2.0
-JOINT_EXCLUDE_BY_PREFIX = {"20261130": [4]}   # 11/30 wrist_roll: EEPROM 한계 9틱으로 명령 무시 (docs/22 A4)
+JOINT_EXCLUDE_BY_PREFIX = {"20261130": [4]}   # 11/30 wrist_roll: EEPROM 한계 9틱으로 명령 무시 (구 docs/22(→ docs/27 §1.2) A4)
 DRIVE_ROWS_NOMINAL = 600.0                                 # 주행 로그 30 s × 20 Hz (구간 가중 = 행 수 / 600)
 STEP_WEIGHT = 3.0                                          # docs/26 §8: 계단 시험 우선 가중 (주행 로그 3개 분량)
 TOL_REL = 0.10                                             # 불확실성: 비용 ≤ (1+TOL) × 최소 인 격자 범위
@@ -140,7 +140,7 @@ def load_drive_log(path: Path, role: str, jetson: Optional[dict] = None, ranges:
         u = np.clip(u, ranges[:, 0], ranges[:, 1])
     jmp = float(jet["max_target_jump_rad"])
     u[:, :ARM] = np.clip(u[:, :ARM], q[:, :ARM] - jmp, q[:, :ARM] + jmp)
-    # Jetson arm_io 메시지 전체 거부 재현 (docs/22 §5.3): 팔 관절 하나라도 joints.yaml 한계 + tol 밖이면 이전 목표 유지.
+    # Jetson arm_io 메시지 전체 거부 재현 (구 docs/22(→ docs/27 §3) §5.3): 팔 관절 하나라도 joints.yaml 한계 + tol 밖이면 이전 목표 유지.
     # 모델 한계(wrist_flex 1.6580627) > arm_io 한계(1.65806) 라 한계 clip 된 명령은 R1-C#4 이전에는 거부됐다.
     tol = REJECT_TOL.get(path.name, jet.get("reject_tol", 0.0))
     rej = np.any((u[:, :ARM] < ARM_IO_LIMITS[:ARM, 0] - tol - 1e-12)
@@ -265,7 +265,7 @@ def build_dataset(step_logs: Sequence[str], fit_logs: Sequence[str], holdout_log
         else:
             drives.append(load_drive_log(p, "fit", jetson=current_jetson(), ranges=ranges))
     MASK_INFO.clear()
-    # 11/30: wrist_roll EEPROM 각도 한계 9틱(docs/22 A4, 12/07 재기록 전) → 명령 무시, 그 관절은 동정에서 제외
+    # 11/30: wrist_roll EEPROM 각도 한계 9틱(구 docs/22(→ docs/27 §1.2) A4, 12/07 재기록 전) → 명령 무시, 그 관절은 동정에서 제외
     for d in drives:
         mask, info = free_space_mask(d)
         ch = split_chunks(d, mask)

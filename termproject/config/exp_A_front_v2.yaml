@@ -1,17 +1,23 @@
-# A_front_v2 (docs/26 단계 C2 초안, W10 C1 — 아직 실행하지 않음. G_B 미달 시에만 코디네이터 지시로 학습)
+# A_front_v2 (docs/26 단계 C2, W11 실행: commanded 기준 증분 + 램프 0.5)
 # r1 가중치에서 실물형 서보(real_fit) DR 미세조정. r3/r4 실패(처음부터 불감대 DR, BC 앵커 고착) 대응:
-#   --init-from runs/A_front_v1_r1/policy_best.zip, 커리큘럼 0 → 1 (첫 30 %), BC 앵커 감쇠 0.5 → 0 (첫 20 %).
+#   --init-from runs/A_front_v1_r1/policy_best.zip, 커리큘럼 0 → 1 (첫 50 %), BC 앵커 감쇠 0.5 → 0 (첫 20 %).
 # --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v2.yaml
 # 서보 수치는 real/config/servo_fit.yaml (W7 재피팅) 에서만 읽는다. 여기 수치를 복사하지 않는다.
 sim:
   servo_preset: real_fit           # tools.servo_models 프리셋 (측정 관절 = 채택 모델, 미측정 = DR 이 덮어씀)
   servo_dynamics: true             # 전달 지연(lag_s) + 1차 응답(τ) 포함
   jetson_tick: 100                 # W8 A2d 결정 P1 (control_hz 100, tick_sync off). joints.yaml 기본 50 과 무관하게 명시
+control:
+  # W10 strength_diagnosis: measured 기준 증분은 방향성 띠 안에서 명령을 붙잡힌 서보 위치로 재고정 → 접근 정체.
+  # 정책 계약 자체를 직전 명령 기준으로 바꾼다. 러너 PolicyCore 도 같은 controller.action_base 를 쓴다(단일 계약).
+  # 러너 trim_mode=carry 는 이 계약과 이중 적용이므로 거부된다(policy_runner).
+  action_base: commanded
+  action_base_bound_rad: 0.12      # lift 띠 폭(강도 1 에서 75 mrad) 보다 넓게. 넘으면 측정 기준 복귀
 randomization:
   servo_fit_scale: [0.7, 1.3]      # 측정 관절(lift·elbow·wrist_roll) 띠·k·τ 관절별 배율
   # servo_unmeasured_range 생략 = 프리셋 감도 전체 범위 (pan·wrist_flex 반폭 = U(0, 1) × wrist_roll 반폭)
 curriculum:
-  servo_ramp_frac: 0.3             # 첫 30 % 스텝 동안 서보 결함 강도 0 → 1
+  servo_ramp_frac: 0.5             # 첫 50 % 스텝 동안 서보 결함 강도 0 → 1 (W10 risk 1: 0.3 은 출발 붕괴 위험)
 training:
   total_timesteps: 150000
   n_envs: 6

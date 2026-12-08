@@ -1,0 +1,8 @@
+{
+  "run": "A_front_v2",
+  "algorithm": "ppo",
+  "steps": 153600,
+  "train_seconds": 947.7,
+  "n_envs": 6,
+  "seed": 7
+}

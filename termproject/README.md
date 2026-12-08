@@ -3,13 +3,12 @@
 RL(PPO)로 무작위 시작 배치(X 0.270~0.330, Y ±0.060, yaw ±π)의 25 mm 큐브를
 집기 → 들어 올리기 → 운반 → 내려놓기 → 완전 해제 → (0.390, 0.000) 50×50 mm 영역 안 2초 유지까지 수행한다.
 
-자세한 계획·개념·실행 방법은 `../docs/` 의 세 문서를 본다.
+자세한 기록은 `../docs/` 를 본다.
 
 | 문서 | 내용 |
 |---|---|
-| `docs/01_프로젝트_진행계획서.md` | 요구사항 대응, 시스템 설계, 실험 계획, 일정, 역할 |
-| `docs/02_역할별_개념정리.md` | 역할별로 숙지할 개념, 코드 위치, 예상 질의응답 |
-| `docs/03_실습_진행가이드.md` | 설치 → 검증 → 학습 → 평가 → 영상 → 실물 적용 명령 순서 |
+| `docs/90_과거기록_요약.md` | 과제 규정, 하드웨어·센서 실측값, 학습 이력(v1~v8) 요약 (옛 01~14 문서 압축본) |
+| `docs/` 의 최신 번호 문서 | 현재 진행 중인 계획·실습 절차 |
 
 ## 폴더 구조
 
@@ -48,7 +47,7 @@ termproject/
 ## 빠른 실행
 
 ```bash
-source <termproject 경로>/pc_env.sh                 # ROS → venv → PYTHONPATH → DDS (docs/20 C.4)
+source <termproject 경로>/pc_env.sh                 # ROS → venv → PYTHONPATH → DDS (docs/25 §0-1)
 python -m tests.test_success_rules                 # 판정 규칙
 python -m tools.scripted_check                     # 환경이 과제를 수행 가능한지 (10/10 기대)
 python -m pickplace.train --exp config/exp_A_sym.yaml --run A_sym_v8

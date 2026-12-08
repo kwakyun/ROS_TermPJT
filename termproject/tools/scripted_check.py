@@ -5,7 +5,7 @@
 ※ 평가·제출용 정책이 아니다. 제출 정책은 반드시 RL(train.py)로 학습한 것을 쓴다.
 
 실행: python -m tools.scripted_check --seeds 0 1 2 3 4 5 6 7 8 9
-      앞쪽 비스듬 접근(docs/24 Phase 2): python -m tools.scripted_check --config config/exp_A_front_v1.yaml
+      앞쪽 비스듬 접근(구 docs/24(→ docs/27 §6) Phase 2): python -m tools.scripted_check --config config/exp_A_front_v1.yaml
       (control.approach: front_tilt 이면 자동으로 pickplace.train.front_demo_action — BC 시연과 같은 전문가 — 를 쓴다)
 """
 from __future__ import annotations

@@ -51,7 +51,7 @@ class JointConfig:
 RAMP_MODES = ("per_joint", "uniform")
 
 # ---------------------------------------------------------------------------------------------
-# 서보 불감대 보상 (W6, docs/24 Phase 7 / W5 deadband 절 남은 길 (나))
+# 서보 불감대 보상 (W6, 구 docs/24(→ docs/27 §6) Phase 7 / W5 deadband 절 남은 길 (나))
 #   이 함수들이 불감대 보상의 **단일 소유자**다. PC 러너 trim(real/policy_runner.py)과 같은 문제를 겨냥하므로
 #   보상을 켜면 러너 trim 은 끈다 (agent/plan24/results/W6.md trim_decision).
 #   시뮬(tools/sim_faults.py)은 이 모듈을 그대로 import 해서 Jetson 과 같은 위치(램프 뒤, 서보 앞)에 넣는다.
