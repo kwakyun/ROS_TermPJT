@@ -1,0 +1,14 @@
+# exp_A_front_v2 스모크 전용 (코드가 도는지만 확인, 결과 무의미). exp_A_front_v2.yaml 뒤에 덮어쓴다.
+# python -m pickplace.train --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v2.yaml \
+#   config/exp_A_front_v2_smoke.yaml --run smoke/w10_init --init-from runs/A_front_v1_r1/policy_best.zip --steps 512 --n-envs 1
+training:
+  demo_episodes: 2
+  recovery_demo_episodes: 1
+  vf_warmup_iters: 1
+  eval_episodes: 1
+  eval_every_steps: 100000
+  checkpoint_every_steps: 100000
+  ppo:
+    n_steps: 256
+    batch_size: 64
+    n_epochs: 1

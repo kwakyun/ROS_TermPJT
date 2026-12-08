@@ -1,0 +1,776 @@
+A_sym_horiz_p90:final#tick:
+  ideal:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 4
+    push_mm_mean: 2.17
+    time_success_mean_s: 16.31
+    carry_est_mean_s: 6.62
+    adz_rev_carry_mean: 9.54
+    a10_mm_mean: 0.598
+    adz_rev_db_mean: 7.05
+    jet_write_tv_rad_s_mean: 0.5519
+    jet_write_rev_s_mean: 6.4333
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.7273
+    jet_overshoot_rad_max: 0.0237
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 8
+      lift_fail: 1
+      timeout_carrying: 1
+    failed_seeds:
+    - - 2
+      - null
+      - lift_fail
+    - - 3
+      - null
+      - timeout_carrying
+  ideal_boundary:
+    n: 27
+    successes: 20
+    first_grasp: 27
+    drops: 8
+    push_mm_mean: 2.44
+    time_success_mean_s: 15.17
+    carry_est_mean_s: 8.36
+    adz_rev_carry_mean: 9.93
+    a10_mm_mean: 0.447
+    adz_rev_db_mean: 6.03
+    jet_write_tv_rad_s_mean: 0.5153
+    jet_write_rev_s_mean: 6.3132
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 5.3747
+    jet_overshoot_rad_max: 0.1552
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 20
+      dropped: 2
+      timeout_not_released: 2
+      timeout_carrying: 1
+      outside_goal: 2
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - timeout_carrying
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.0
+      - outside_goal
+  occ_real:
+    n: 10
+    successes: 5
+    first_grasp: 10
+    drops: 3
+    push_mm_mean: 1.8
+    time_success_mean_s: 11.12
+    carry_est_mean_s: 9.07
+    adz_rev_carry_mean: 10.46
+    a10_mm_mean: 0.424
+    adz_rev_db_mean: 5.02
+    jet_write_tv_rad_s_mean: 0.4696
+    jet_write_rev_s_mean: 5.2667
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 7.1798
+    jet_overshoot_rad_max: 0.1544
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      timeout_not_released: 2
+      outside_goal: 1
+      dropped: 2
+      success: 5
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_not_released
+    - - 1
+      - null
+      - timeout_not_released
+    - - 2
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - dropped
+    - - 9
+      - null
+      - dropped
+A_sym_horiz_p90:final#tick,hz=100:
+  ideal:
+    n: 10
+    successes: 10
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.1
+    time_success_mean_s: 12.86
+    carry_est_mean_s: 5.26
+    adz_rev_carry_mean: 7.11
+    a10_mm_mean: 0.238
+    adz_rev_db_mean: 4.32
+    jet_write_tv_rad_s_mean: 0.5447
+    jet_write_rev_s_mean: 5.8894
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 3.8908
+    jet_overshoot_rad_max: 0.0214
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 10
+    failed_seeds: []
+  ideal_boundary:
+    n: 27
+    successes: 23
+    first_grasp: 27
+    drops: 3
+    push_mm_mean: 2.5
+    time_success_mean_s: 13.87
+    carry_est_mean_s: 6.44
+    adz_rev_carry_mean: 7.75
+    a10_mm_mean: 0.26
+    adz_rev_db_mean: 4.31
+    jet_write_tv_rad_s_mean: 0.5172
+    jet_write_rev_s_mean: 5.5145
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 3.7297
+    jet_overshoot_rad_max: 0.0216
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 23
+      dropped: 3
+      outside_goal: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - dropped
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.7854
+      - dropped
+  occ_real:
+    n: 10
+    successes: 9
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 1.79
+    time_success_mean_s: 14.84
+    carry_est_mean_s: 6.25
+    adz_rev_carry_mean: 6.9
+    a10_mm_mean: 0.223
+    adz_rev_db_mean: 3.87
+    jet_write_tv_rad_s_mean: 0.4698
+    jet_write_rev_s_mean: 6.1833
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.7215
+    jet_overshoot_rad_max: 0.1554
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 9
+      dropped: 1
+    failed_seeds:
+    - - 3
+      - null
+      - dropped
+A_sym_horiz_p90:final#tick,sync=time_interp:
+  ideal:
+    n: 10
+    successes: 6
+    first_grasp: 10
+    drops: 4
+    push_mm_mean: 1.94
+    time_success_mean_s: 18.74
+    carry_est_mean_s: 6.94
+    adz_rev_carry_mean: 9.12
+    a10_mm_mean: 0.504
+    adz_rev_db_mean: 6.59
+    jet_write_tv_rad_s_mean: 0.5242
+    jet_write_rev_s_mean: 5.1733
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.3409
+    jet_overshoot_rad_max: 0.0127
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 6
+      outside_goal: 3
+      timeout_not_released: 1
+    failed_seeds:
+    - - 1
+      - null
+      - outside_goal
+    - - 2
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - outside_goal
+    - - 4
+      - null
+      - timeout_not_released
+  ideal_boundary:
+    n: 27
+    successes: 21
+    first_grasp: 27
+    drops: 15
+    push_mm_mean: 2.35
+    time_success_mean_s: 18.84
+    carry_est_mean_s: 8.83
+    adz_rev_carry_mean: 8.86
+    a10_mm_mean: 0.483
+    adz_rev_db_mean: 6.05
+    jet_write_tv_rad_s_mean: 0.5254
+    jet_write_rev_s_mean: 5.832
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 5.0588
+    jet_overshoot_rad_max: 0.1357
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 21
+      dropped: 1
+      outside_goal: 2
+      timeout_carrying: 1
+      timeout_not_released: 2
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.0
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.3927
+      - timeout_not_released
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.7854
+      - timeout_not_released
+    - - 0
+      - - 0.33
+        - 0.0
+        - 0.3927
+      - outside_goal
+  occ_real:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 3
+    push_mm_mean: 1.63
+    time_success_mean_s: 15.54
+    carry_est_mean_s: 6.73
+    adz_rev_carry_mean: 8.2
+    a10_mm_mean: 0.464
+    adz_rev_db_mean: 5.09
+    jet_write_tv_rad_s_mean: 0.5604
+    jet_write_rev_s_mean: 5.3857
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.9141
+    jet_overshoot_rad_max: 0.0906
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 8
+      outside_goal: 2
+    failed_seeds:
+    - - 1
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - outside_goal
+A_sym_horiz_p90:final#tick,servo=write_speed:
+  ideal:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 4
+    push_mm_mean: 2.17
+    time_success_mean_s: 16.31
+    carry_est_mean_s: 6.62
+    adz_rev_carry_mean: 9.54
+    a10_mm_mean: 0.598
+    adz_rev_db_mean: 7.05
+    jet_write_tv_rad_s_mean: 0.5519
+    jet_write_rev_s_mean: 6.4333
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.7273
+    jet_overshoot_rad_max: 0.0237
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 8
+      lift_fail: 1
+      timeout_carrying: 1
+    failed_seeds:
+    - - 2
+      - null
+      - lift_fail
+    - - 3
+      - null
+      - timeout_carrying
+  ideal_boundary:
+    n: 27
+    successes: 20
+    first_grasp: 27
+    drops: 8
+    push_mm_mean: 2.44
+    time_success_mean_s: 15.17
+    carry_est_mean_s: 8.36
+    adz_rev_carry_mean: 9.93
+    a10_mm_mean: 0.447
+    adz_rev_db_mean: 6.03
+    jet_write_tv_rad_s_mean: 0.5153
+    jet_write_rev_s_mean: 6.3132
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 5.3747
+    jet_overshoot_rad_max: 0.1552
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 20
+      dropped: 2
+      timeout_not_released: 2
+      timeout_carrying: 1
+      outside_goal: 2
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.0
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - timeout_carrying
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.0
+      - outside_goal
+  occ_real:
+    n: 10
+    successes: 5
+    first_grasp: 10
+    drops: 3
+    push_mm_mean: 1.8
+    time_success_mean_s: 11.12
+    carry_est_mean_s: 9.07
+    adz_rev_carry_mean: 10.46
+    a10_mm_mean: 0.424
+    adz_rev_db_mean: 5.02
+    jet_write_tv_rad_s_mean: 0.4696
+    jet_write_rev_s_mean: 5.2667
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 7.1798
+    jet_overshoot_rad_max: 0.1544
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      timeout_not_released: 2
+      outside_goal: 1
+      dropped: 2
+      success: 5
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_not_released
+    - - 1
+      - null
+      - timeout_not_released
+    - - 2
+      - null
+      - outside_goal
+    - - 3
+      - null
+      - dropped
+    - - 9
+      - null
+      - dropped
+A_sym_horiz_p90:final#tick,hz=100,servo=write_speed:
+  ideal:
+    n: 10
+    successes: 10
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.1
+    time_success_mean_s: 12.86
+    carry_est_mean_s: 5.26
+    adz_rev_carry_mean: 7.11
+    a10_mm_mean: 0.238
+    adz_rev_db_mean: 4.32
+    jet_write_tv_rad_s_mean: 0.5447
+    jet_write_rev_s_mean: 5.8894
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 3.8908
+    jet_overshoot_rad_max: 0.0214
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 10
+    failed_seeds: []
+  ideal_boundary:
+    n: 27
+    successes: 23
+    first_grasp: 27
+    drops: 3
+    push_mm_mean: 2.5
+    time_success_mean_s: 13.87
+    carry_est_mean_s: 6.44
+    adz_rev_carry_mean: 7.75
+    a10_mm_mean: 0.26
+    adz_rev_db_mean: 4.31
+    jet_write_tv_rad_s_mean: 0.5172
+    jet_write_rev_s_mean: 5.5145
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 3.7297
+    jet_overshoot_rad_max: 0.0216
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 23
+      dropped: 3
+      outside_goal: 1
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - dropped
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.7854
+      - dropped
+  occ_real:
+    n: 10
+    successes: 9
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 1.79
+    time_success_mean_s: 14.84
+    carry_est_mean_s: 6.25
+    adz_rev_carry_mean: 6.9
+    a10_mm_mean: 0.223
+    adz_rev_db_mean: 3.87
+    jet_write_tv_rad_s_mean: 0.4698
+    jet_write_rev_s_mean: 6.1833
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.7215
+    jet_overshoot_rad_max: 0.1554
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 9
+      dropped: 1
+    failed_seeds:
+    - - 3
+      - null
+      - dropped
+A_sym_horiz_p90:final#tick,sync=time_interp,servo=write_speed:
+  ideal:
+    n: 10
+    successes: 7
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 2.0
+    time_success_mean_s: 16.76
+    carry_est_mean_s: 10.24
+    adz_rev_carry_mean: 10.22
+    a10_mm_mean: 0.335
+    adz_rev_db_mean: 6.04
+    jet_write_tv_rad_s_mean: 0.499
+    jet_write_rev_s_mean: 6.9459
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 6.1783
+    jet_overshoot_rad_max: 0.1419
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 7
+      timeout_carrying: 1
+      timeout_not_released: 1
+      outside_goal: 1
+    failed_seeds:
+    - - 3
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_not_released
+    - - 9
+      - null
+      - outside_goal
+  ideal_boundary:
+    n: 27
+    successes: 15
+    first_grasp: 27
+    drops: 14
+    push_mm_mean: 2.37
+    time_success_mean_s: 18.24
+    carry_est_mean_s: 7.65
+    adz_rev_carry_mean: 8.98
+    a10_mm_mean: 0.593
+    adz_rev_db_mean: 5.94
+    jet_write_tv_rad_s_mean: 0.4788
+    jet_write_rev_s_mean: 5.2321
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 4.3811
+    jet_overshoot_rad_max: 0.0745
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 15
+      timeout_not_released: 1
+      dropped: 4
+      outside_goal: 5
+      timeout_carrying: 2
+    failed_seeds:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.7854
+      - timeout_not_released
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.7854
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.0
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.7854
+      - dropped
+    - - 0
+      - - 0.3
+        - 0.06
+        - 0.7854
+      - timeout_carrying
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.3927
+      - outside_goal
+    - - 0
+      - - 0.33
+        - 0.0
+        - 0.0
+      - dropped
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.0
+      - dropped
+  occ_real:
+    n: 10
+    successes: 8
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 1.72
+    time_success_mean_s: 13.56
+    carry_est_mean_s: 6.68
+    adz_rev_carry_mean: 9.36
+    a10_mm_mean: 0.328
+    adz_rev_db_mean: 5.55
+    jet_write_tv_rad_s_mean: 0.5408
+    jet_write_rev_s_mean: 4.9289
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 5.4022
+    jet_overshoot_rad_max: 0.141
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      success: 8
+      outside_goal: 2
+    failed_seeds:
+    - - 3
+      - null
+      - outside_goal
+    - - 5
+      - null
+      - outside_goal

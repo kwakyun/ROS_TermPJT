@@ -25,8 +25,15 @@ from .hardware_interface import (
     compute_deadband_comp,
     compute_ramp_step,
     deadband_comp_active,
+    format_tick_stats,
     load_joint_config,
     new_deadband_comp_state,
+    ramp_limits,
+    summarize_tick_times,
+    tick_sync_begin,
+    tick_sync_lead,
+    tick_sync_period,
+    tick_sync_step,
     validate_target,
 )
 
@@ -62,6 +69,16 @@ class ArmIoNode(Node):
             len(self._config.joint_names), self._config.deadband_comp
         )
         self._meas_fresh = False  # 직전 제어 틱 뒤 새 측정을 읽었는지 (보상 stall 판정용)
+        # 틱 동기 (W8, 기본 off → 틱마다 compute_ramp_step, 기존과 같음)
+        self._tick_seg = None
+        self._ramp_vel, self._ramp_mode, self._ramp_group = ramp_limits(self._config)
+        # 틱 소요 시간 통계 (W8 A2a, 측정·로그만)
+        self._stat_busy: List[float] = []
+        self._stat_read: List[float] = []
+        self._stat_interval: List[float] = []
+        self._stat_pending_read = 0.0
+        self._stat_last_tick: Optional[float] = None
+        self._stat_last_log = time.monotonic()
 
         # 이전 프로그램이 토크를 켠 채 종료되었을 수도 있으므로 실제 하드웨어에
         # 해제 명령을 보내고 나서 ROS 인터페이스를 시작한다.
@@ -109,17 +126,25 @@ class ArmIoNode(Node):
             f"write_speed={self._config.write_speed}, "
             f"write_acceleration={self._config.write_acceleration}, "
             f"ramp_mode={self._config.ramp_mode}, "
-            f"deadband_comp={self._config.deadband_comp.mode}"
+            f"deadband_comp={self._config.deadband_comp.mode}, "
+            f"tick_sync={self._config.tick_sync}, "
+            f"tick_stats_log_s={self._config.tick_stats_log_s:.1f}"
         )
         self.get_logger().warning("Servo torque is disabled on startup")
 
     def _read_and_publish(self) -> None:
         """Read every servo and publish one JointState message."""
+        t_read = time.monotonic()
         try:
             self._measured = self._bus.read_positions()
         except Exception as exc:
             self.get_logger().error(f"관절값 읽기 실패: {exc}")
             return
+        finally:
+            if self._config.tick_stats_log_s > 0.0:
+                dur = time.monotonic() - t_read
+                self._stat_pending_read += dur
+                self._stat_read.append(dur)
         self._meas_fresh = True
 
         message = JointState()
@@ -168,6 +193,7 @@ class ArmIoNode(Node):
             self._db_state = new_deadband_comp_state(
                 len(self._config.joint_names), self._config.deadband_comp
             )
+            self._tick_seg = None
             self._last_write_time = time.monotonic()
             response.success = True
             response.message = "현재 자세를 유지하며 실제 로봇 토크를 켰습니다."
@@ -189,6 +215,7 @@ class ArmIoNode(Node):
 
         self._torque_enabled = False
         self._commanded = None
+        self._tick_seg = None
         self._targets.clear()
         self._moving_to_target = False
         response.success = True
@@ -240,6 +267,22 @@ class ArmIoNode(Node):
         # 일부 관절만 들어오면 나머지 관절은 기존 목표를 유지한다.
         self._targets.update(accepted)
         self._moving_to_target = True
+        if self._config.tick_sync == "time_interp" and self._commanded is not None:
+            # 수신 시각부터 PC 주기 동안 선형 보간하는 새 구간 (hardware_interface.tick_sync_begin)
+            full_target = [
+                self._targets.get(name, self._commanded[index])
+                for index, name in enumerate(self._config.joint_names)
+            ]
+            self._tick_seg = tick_sync_begin(
+                self._tick_seg,
+                self._commanded,
+                full_target,
+                time.monotonic(),
+                tick_sync_period(self._config),
+                self._ramp_vel,
+                self._ramp_mode,
+                self._ramp_group,
+            )
         values = ", ".join(
             f"{name}={position:.3f}" for name, position in accepted.items()
         )
@@ -247,6 +290,36 @@ class ArmIoNode(Node):
 
     def _control_step(self) -> None:
         """Move the saved command toward the target within velocity limits."""
+        if self._config.tick_stats_log_s <= 0.0:
+            self._control_tick()
+            return
+        t_start = time.monotonic()
+        try:
+            self._control_tick()
+        finally:
+            self._record_tick(t_start, time.monotonic())
+
+    def _record_tick(self, t_start: float, t_end: float) -> None:
+        """틱 소요 시간 통계 누적·주기 로그 (W8 A2a). 제어 동작에는 영향 없음."""
+        if self._stat_last_tick is not None:
+            self._stat_interval.append(t_start - self._stat_last_tick)
+        self._stat_last_tick = t_start
+        self._stat_busy.append((t_end - t_start) + self._stat_pending_read)
+        self._stat_pending_read = 0.0
+        if t_end - self._stat_last_log >= self._config.tick_stats_log_s:
+            summary = summarize_tick_times(
+                self._stat_busy,
+                self._stat_interval,
+                1.0 / self._config.control_hz,
+                self._stat_read,
+            )
+            self.get_logger().info(format_tick_stats(summary))
+            self._stat_busy.clear()
+            self._stat_read.clear()
+            self._stat_interval.clear()
+            self._stat_last_log = t_end
+
+    def _control_tick(self) -> None:
         if not self._torque_enabled or self._commanded is None:
             return
 
@@ -265,10 +338,21 @@ class ArmIoNode(Node):
         ):
             return
 
-        # 한 제어 주기에 이동할 수 있는 최대 각도만큼 목표에 접근한다.
-        next_command, reached = compute_ramp_step(
-            self._commanded, target, self._config
-        )
+        if self._config.tick_sync == "time_interp" and self._tick_seg is not None:
+            # 틱 동기(P2): 수신 시각 기준 연속 궤적을 표본화 (속도 제한은 구간 목표에서 한 번만 적용)
+            next_command, reached, self._tick_seg = tick_sync_step(
+                self._tick_seg,
+                now,
+                self._ramp_vel,
+                self._ramp_mode,
+                self._ramp_group,
+                lead_s=tick_sync_lead(self._config),
+            )
+        else:
+            # 한 제어 주기에 이동할 수 있는 최대 각도만큼 목표에 접근한다.
+            next_command, reached = compute_ramp_step(
+                self._commanded, target, self._config
+            )
         # 불감대 보상(단일 소유자): 램프 명령은 그대로 두고 서보에 쓰는 값만 바꾼다.
         write_command = next_command
         if comp.mode != "off" and self._measured is not None:

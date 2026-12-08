@@ -32,8 +32,18 @@ class JointConfig:
     ramp_uniform_joints: Tuple[str, ...] = ()
     # 서보 불감대 보상 (W6). 기본 off → 서보에 쓰는 값 = 램프 명령 그대로 (기존 동작과 비트 동일).
     deadband_comp: "DeadbandCompConfig" = None  # type: ignore[assignment]
+    # 틱 동기 (W8). off = 틱마다 compute_ramp_step (기존, 비트 동일) | time_interp = PC 주기 시간 기준 보간
+    tick_sync: str = "off"
+    tick_sync_period_s: Optional[float] = None   # None → 1/publish_hz
+    tick_sync_lead_ticks: float = 1.0            # 틱에서 p(now + lead_ticks/control_hz) 를 씀 (1 = 램프와 같은 의미)
+    # 틱 소요 시간 통계 로그 주기 [s] (0 = 끔). 측정·로그만 하고 제어 동작은 바꾸지 않는다.
+    tick_stats_log_s: float = 10.0
 
     def __post_init__(self) -> None:
+        if self.tick_sync not in TICK_SYNC_MODES:
+            raise ValueError(f"tick_sync must be one of {TICK_SYNC_MODES}, got {self.tick_sync!r}")
+        if self.tick_sync_period_s is not None and not self.tick_sync_period_s > 0.0:
+            raise ValueError("tick_sync_period_s must be > 0")
         if self.deadband_comp is None:
             self.deadband_comp = DeadbandCompConfig(db_rad=[0.0] * len(self.joint_names))
 
@@ -350,6 +360,12 @@ def load_joint_config(path: str) -> JointConfig:
         ramp_mode=ramp_mode,
         ramp_uniform_joints=ramp_uniform_joints,
         deadband_comp=load_deadband_comp(raw.get("deadband_comp"), names),
+        # YAML 따옴표 없는 off → False 도 off
+        tick_sync="off" if raw.get("tick_sync") in (None, False, "") else str(raw.get("tick_sync")),
+        tick_sync_period_s=(None if raw.get("tick_sync_period_s") is None
+                            else float(raw.get("tick_sync_period_s"))),
+        tick_sync_lead_ticks=float(raw.get("tick_sync_lead_ticks", 1.0)),
+        tick_stats_log_s=float(raw.get("tick_stats_log_s", 10.0) or 0.0),
     )
 
 
@@ -370,31 +386,30 @@ def validate_target(
     return "reject", position
 
 
-def compute_ramp_step(
-    commanded: List[float],
-    target: List[float],
-    config: JointConfig,
+def rate_limited_step(
+    commanded: Sequence[float],
+    target: Sequence[float],
+    max_steps: Sequence[float],
+    ramp_mode: str = "per_joint",
+    uniform_idx: Sequence[int] = (),
 ) -> Tuple[List[float], bool]:
-    """Compute one velocity-limited ramp step toward target."""
-    if len(commanded) != len(config.joint_names) or len(target) != len(
-        config.joint_names
-    ):
-        raise ValueError("commanded and target lengths must match joint_names")
-    dt = 1.0 / config.control_hz
-    differences = [goal - cur for goal, cur in zip(target, commanded)]
-    max_steps = [config.max_vel_rad_s[name] * dt for name in config.joint_names]
-    if config.ramp_mode == "uniform" and config.ramp_uniform_joints:
-        # 팔 관절 묶음은 가장 많이 넘친 관절 비율로 함께 줄여 관절 사이 비율(=제어점 경로 방향)을 유지한다.
-        group = [config.joint_names.index(n) for n in config.ramp_uniform_joints]
+    """속도 제한 한 걸음 (순수 함수, 램프 계산의 단일 소유자).
+
+    max_steps: 관절별 이번 걸음의 최대 이동량 [rad] (= 속도 한계 × 걸음 시간).
+    uniform: uniform_idx 관절 묶음을 가장 많이 넘친 관절 비율로 함께 줄여 관절 사이 비율(=제어점 경로 방향)을 유지한다.
+    compute_ramp_step(틱 dt)과 tick_sync time_interp(PC 주기 dt)가 같이 쓴다 → 속도 제한·uniform 이 한 곳에서만 적용된다.
+    """
+    differences = [float(goal) - float(cur) for goal, cur in zip(target, commanded)]
+    if ramp_mode == "uniform" and uniform_idx:
         scale = max(
-            (abs(differences[i]) / max_steps[i] for i in group if max_steps[i] > 0.0),
+            (abs(differences[i]) / max_steps[i] for i in uniform_idx if max_steps[i] > 0.0),
             default=0.0,
         )
         if scale > 1.0:
-            for i in group:
+            for i in uniform_idx:
                 differences[i] /= scale
     next_command: List[float] = []
-    for index in range(len(config.joint_names)):
+    for index in range(len(differences)):
         max_step = max_steps[index]
         step = max(-max_step, min(max_step, differences[index]))
         next_command.append(commanded[index] + step)
@@ -403,6 +418,228 @@ def compute_ramp_step(
         for goal, cmd in zip(target, next_command)
     )
     return next_command, reached
+
+
+def ramp_limits(config: "JointConfig") -> Tuple[List[float], str, Tuple[int, ...]]:
+    """joints.yaml → (관절별 속도 한계 [rad/s], ramp_mode, uniform 묶음 인덱스)."""
+    vel = [config.max_vel_rad_s[name] for name in config.joint_names]
+    group: Tuple[int, ...] = ()
+    if config.ramp_mode == "uniform" and config.ramp_uniform_joints:
+        group = tuple(config.joint_names.index(n) for n in config.ramp_uniform_joints)
+    return vel, config.ramp_mode, group
+
+
+def compute_ramp_step(
+    commanded: List[float],
+    target: List[float],
+    config: JointConfig,
+) -> Tuple[List[float], bool]:
+    """Compute one velocity-limited ramp step toward target (틱 dt = 1/control_hz)."""
+    if len(commanded) != len(config.joint_names) or len(target) != len(
+        config.joint_names
+    ):
+        raise ValueError("commanded and target lengths must match joint_names")
+    dt = 1.0 / config.control_hz
+    vel, mode, group = ramp_limits(config)
+    return rate_limited_step(commanded, target, [v * dt for v in vel], mode, group)
+
+
+# ---------------------------------------------------------------------------------------------
+# 틱 동기 (W8, docs/26 A2 P2): PC 주기(20 Hz)와 Jetson 틱(50 Hz)의 비정수비 해소.
+#   off         : 틱마다 compute_ramp_step (기존). PC 50 ms 당 틱이 2/3 회 교대 → 속도 제한 구간의 PC 주기당
+#                 이동량이 0.4·D / 0.6·D 로 흔들린다 (D = vmax × PC 주기, W6 risks 1).
+#   time_interp : 새 목표를 받은 시각 t0 에 "PC 주기 한 번의 램프 목표" goal = rate_limited_step(p(t0), target, vmax·T)
+#                 를 정하고, 틱은 연속 시간 궤적 p(t) = start + (goal − start)·min((t − t0)/T, 1) 를 표본화만 한다.
+#                 p(t0) 는 직전 구간의 연속 궤적 값(마지막 틱 값이 아님) → 구간 경계에서도 속도가 일정하다.
+#                 다음 목표가 늦으면(t ≥ t0 + T) 같은 목표로 다음 PC 주기 구간을 이어 간다 (시뮬 PC 램프와 같은 의미).
+#                 속도 제한·uniform 은 goal 계산(rate_limited_step) 한 번에서만 적용된다 → 틱 램프와 이중 적용 없음.
+#                 틱 수와 무관하게 PC 주기당 이동량 = 시뮬(정책 학습) 램프의 한 걸음. 버스 쓰기 횟수는 그대로.
+# ---------------------------------------------------------------------------------------------
+TICK_SYNC_MODES = ("off", "time_interp")
+
+
+@dataclass(frozen=True)
+class TickSyncSegment:
+    """time_interp 의 현재 구간 (불변). start→goal 을 [t0, t0 + period_s] 동안 선형 이동, 최종 목표는 target."""
+
+    start: Tuple[float, ...]
+    goal: Tuple[float, ...]
+    target: Tuple[float, ...]
+    t0: float
+    period_s: float
+
+
+def tick_sync_period(config: "JointConfig") -> float:
+    """보간 구간 길이 [s] = tick_sync_period_s (없으면 1/publish_hz = PC 주기)."""
+    if config.tick_sync_period_s is not None:
+        return float(config.tick_sync_period_s)
+    return 1.0 / float(config.publish_hz)
+
+
+def tick_sync_lead(config: "JointConfig") -> float:
+    """틱 표본 앞섬 [s] = tick_sync_lead_ticks / control_hz."""
+    return float(config.tick_sync_lead_ticks) / float(config.control_hz)
+
+
+def _segment_eval(seg: TickSyncSegment, now: float) -> List[float]:
+    a = (float(now) - seg.t0) / seg.period_s
+    a = 0.0 if a < 0.0 else (1.0 if a > 1.0 else a)
+    return [s + (g - s) * a for s, g in zip(seg.start, seg.goal)]
+
+
+def _segment_roll(
+    seg: TickSyncSegment,
+    now: float,
+    vel: Sequence[float],
+    ramp_mode: str,
+    uniform_idx: Sequence[int],
+    max_roll: int = 1000,
+) -> TickSyncSegment:
+    """now 가 구간 끝을 지났고 아직 target 이 아니면 같은 target 으로 다음 PC 주기 구간을 잇는다."""
+    steps = [v * seg.period_s for v in vel]
+    for _ in range(max_roll):
+        if float(now) < seg.t0 + seg.period_s:
+            break
+        if all(abs(g - t) <= 1.0e-9 for g, t in zip(seg.goal, seg.target)):
+            break
+        goal, _ = rate_limited_step(seg.goal, seg.target, steps, ramp_mode, uniform_idx)
+        seg = TickSyncSegment(start=seg.goal, goal=tuple(goal), target=seg.target,
+                              t0=seg.t0 + seg.period_s, period_s=seg.period_s)
+    return seg
+
+
+def tick_sync_begin(
+    seg: Optional[TickSyncSegment],
+    commanded: Sequence[float],
+    target: Sequence[float],
+    now: float,
+    period_s: float,
+    vel: Sequence[float],
+    ramp_mode: str = "per_joint",
+    uniform_idx: Sequence[int] = (),
+) -> TickSyncSegment:
+    """새 목표 수신(시각 now) → 새 구간. 시작점은 직전 구간의 연속 궤적 값(없으면 commanded)."""
+    if period_s <= 0.0:
+        raise ValueError("tick_sync period must be > 0")
+    if seg is None:
+        p0 = [float(v) for v in commanded]
+    else:
+        p0 = _segment_eval(_segment_roll(seg, now, vel, ramp_mode, uniform_idx), now)
+    goal, _ = rate_limited_step(p0, target, [v * period_s for v in vel], ramp_mode, uniform_idx)
+    return TickSyncSegment(start=tuple(p0), goal=tuple(goal), target=tuple(float(t) for t in target),
+                           t0=float(now), period_s=float(period_s))
+
+
+def tick_sync_step(
+    seg: TickSyncSegment,
+    now: float,
+    vel: Sequence[float],
+    ramp_mode: str = "per_joint",
+    uniform_idx: Sequence[int] = (),
+    lead_s: float = 0.0,
+) -> Tuple[List[float], bool, TickSyncSegment]:
+    """틱(시각 now)에서 쓸 명령 = 연속 궤적 표본 p(now + lead_s). (명령, target 도달 여부, 갱신 구간).
+
+    lead_s = 틱 dt 이면 compute_ramp_step 과 같은 의미(틱에서 "다음 틱 시각의 위치"를 씀)가 된다:
+    lead 0 은 수신 직후 틱이 α≈0 이라 한 틱(20 ms)을 버려 램프보다 늦다. 구간 계산(속도 제한)은 바뀌지 않는다.
+    앞섬은 현재 구간 끝(goal)에서 멈춘다(α ≤ 1). 구간 잇기는 실제 시각 now 기준으로만 한다: 다음 목표를 모른 채
+    이어 간 구간으로 앞서 쓰면 새 목표 수신 때 명령이 되돌아가 쓰기 반전·떨림이 생긴다(W8 스모크: adz_rev_db 0.8 → 6.9).
+    """
+    t_eval = float(now) + float(lead_s)
+    seg = _segment_roll(seg, now, vel, ramp_mode, uniform_idx)
+    cmd = _segment_eval(seg, t_eval)
+    done = t_eval >= seg.t0 + seg.period_s and all(
+        abs(g - t) <= 1.0e-9 for g, t in zip(seg.goal, seg.target))
+    if done:
+        cmd = list(seg.target)
+    return cmd, done, seg
+
+
+# ---------------------------------------------------------------------------------------------
+# 틱 소요 시간 통계 (W8, docs/26 A2a / D4). arm_io 가 콜백 시간을 재서 주기적으로 로그한다(동작 불변).
+#   busy  = 한 제어 틱 동안 버스를 잡은 시간 = 제어 콜백(쓰기) + 그 사이에 돈 읽기 콜백(단일 스레드 실행기에서 직렬).
+#   overrun = busy > 틱 주기. late = 제어 틱 시작 간격 > 1.5 × 주기 (틱을 놓침).
+# ---------------------------------------------------------------------------------------------
+def _percentile(sorted_vals: Sequence[float], q: float) -> float:
+    if not sorted_vals:
+        return float("nan")
+    k = (len(sorted_vals) - 1) * q
+    lo = int(math.floor(k))
+    hi = min(lo + 1, len(sorted_vals) - 1)
+    return sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (k - lo)
+
+
+def summarize_tick_times(
+    busy_s: Sequence[float],
+    intervals_s: Sequence[float],
+    period_s: float,
+    read_s: Sequence[float] = (),
+) -> Dict[str, float]:
+    """틱 통계 요약 (순수 함수). 단위 ms. overrun_frac = busy > period 비율 (D4 관문: < 1 %)."""
+    b = sorted(float(v) for v in busy_s)
+    iv = sorted(float(v) for v in intervals_s)
+    r = sorted(float(v) for v in read_s)
+    n = len(b)
+    over = sum(1 for v in b if v > period_s)
+    late = sum(1 for v in iv if v > 1.5 * period_s)
+    return {
+        "n": float(n),
+        "busy_mean_ms": 1000.0 * (sum(b) / n) if n else float("nan"),
+        "busy_p99_ms": 1000.0 * _percentile(b, 0.99),
+        "busy_max_ms": 1000.0 * b[-1] if b else float("nan"),
+        "read_mean_ms": 1000.0 * (sum(r) / len(r)) if r else float("nan"),
+        "read_p99_ms": 1000.0 * _percentile(r, 0.99),
+        "interval_p99_ms": 1000.0 * _percentile(iv, 0.99),
+        "overruns": float(over),
+        "overrun_frac": (over / n) if n else 0.0,
+        "late_ticks": float(late),
+        "period_ms": 1000.0 * period_s,
+    }
+
+
+def format_tick_stats(s: Dict[str, float]) -> str:
+    return (f"tick stats n={int(s['n'])} period={s['period_ms']:.1f}ms "
+            f"busy mean={s['busy_mean_ms']:.2f} p99={s['busy_p99_ms']:.2f} max={s['busy_max_ms']:.2f}ms "
+            f"read mean={s['read_mean_ms']:.2f} p99={s['read_p99_ms']:.2f}ms "
+            f"interval p99={s['interval_p99_ms']:.2f}ms overruns={int(s['overruns'])} "
+            f"({100.0 * s['overrun_frac']:.2f}%) late={int(s['late_ticks'])}")
+
+
+# ---------------------------------------------------------------------------------------------
+# 버스 예산 추정 (W8 A2a). Feetech STS(SCS 프로토콜, Dynamixel 1.0 형식) 패킷 길이 × 바이트 시간 + 응답 대기.
+#   패킷: FF FF ID LEN INSTR PARAM... CHK. 1 바이트 = 10 bit (8N1).
+#   sync write(0x83): 8 + N·(1 + L) 바이트, 응답 없음. L = 7 (WritePosEx: 가속 1 + 위치 2 + 시간 2 + 속도 2).
+#   sync read(0x82): 요청 8 + N, 응답 N × (6 + 2).  개별 write(0x03) + 상태 6, 개별 read(0x02) 8 + 응답 8.
+#   rtt_s: 응답을 기다리는 거래 1회당 USB-직렬 왕복 지연(가정 값), return_delay_s: 서보 응답 지연 레지스터(가정 값).
+# ---------------------------------------------------------------------------------------------
+def estimate_bus_time_s(
+    n: int = 6,
+    baud: int = 1_000_000,
+    write: str = "sync",
+    read: str = "sync",
+    data_len: int = 7,
+    rtt_s: float = 0.001,
+    return_delay_s: float = 0.0,
+    torque_write_each: bool = False,
+) -> Dict[str, float]:
+    """한 번의 6축 쓰기 / 6축 위치 읽기 소요 시간 추정 [s] (순수 함수)."""
+    byte_s = 10.0 / float(baud)
+    if write == "sync":
+        w_bytes = 8 + n * (1 + data_len)
+        w_s = w_bytes * byte_s
+    else:   # 개별 write + 상태 응답, 거래마다 왕복 지연
+        w_bytes = n * ((7 + data_len) + 6)
+        w_s = w_bytes * byte_s + n * (rtt_s + return_delay_s)
+    if torque_write_each:   # SDK write_position 이 매번 토크 ON(1 바이트 write + 응답)을 보내는 경우
+        w_bytes += n * (8 + 6)
+        w_s += n * ((8 + 6) * byte_s + rtt_s + return_delay_s)
+    if read == "sync":
+        r_bytes = (8 + n) + n * 8
+        r_s = r_bytes * byte_s + rtt_s + n * return_delay_s
+    else:
+        r_bytes = n * (8 + 8)
+        r_s = r_bytes * byte_s + n * (rtt_s + return_delay_s)
+    return {"write_bytes": float(w_bytes), "write_s": w_s, "read_bytes": float(r_bytes), "read_s": r_s}
 
 
 class FeetechBus:

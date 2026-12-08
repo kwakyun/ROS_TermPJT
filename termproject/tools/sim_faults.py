@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from pickplace.controller import PolicyCore, ready_pose  # noqa: E402
-from pickplace.env import DEFAULT_MODEL, PickPlaceEnv, deep_update, rate_limited_delta  # noqa: E402
+from pickplace.env import ARM_RATE_JOINTS, DEFAULT_MODEL, PickPlaceEnv, deep_update, rate_limited_delta  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
 from pickplace.geometry import (StepFacts, bottom_corners, fold_quarter,  # noqa: E402
                                 region_margin)
@@ -168,6 +168,23 @@ class JetsonModel:
         spec = {} if spec in (None, True, "joints_yaml", "tick") else dict(spec)
         self.control_hz = float(spec.get("control_hz", jc.control_hz))
         self.publish_hz = float(spec.get("publish_hz", jc.publish_hz))
+        # 틱 동기 (W8): joints.yaml tick_sync / tick_sync_period_s 가 단일 소유자, spec 은 실험용 덮어쓰기만
+        self.tick_sync = str(spec.get("tick_sync", jc.tick_sync))
+        if self.tick_sync not in hw.TICK_SYNC_MODES:
+            raise ValueError(f"jetson tick_sync must be one of {hw.TICK_SYNC_MODES}, got {self.tick_sync!r}")
+        if "tick_sync_period_s" in spec:
+            self.tick_sync_period_s = float(spec["tick_sync_period_s"])
+        elif jc.tick_sync_period_s is not None:
+            self.tick_sync_period_s = float(jc.tick_sync_period_s)
+        else:
+            self.tick_sync_period_s = 1.0 / self.publish_hz   # hw.tick_sync_period 와 같은 규칙(publish_hz 덮어쓰기 반영)
+        self.tick_sync_lead_ticks = float(spec.get("tick_sync_lead_ticks", jc.tick_sync_lead_ticks))
+        # 서보 모델의 틱당 이동 한계 (W8 민감도). 'ramp'(기본, W6 와 같음) = 정책 램프 속도 vmax × 틱 dt
+        # | 'write_speed' = joints.yaml feetech.write_speed [tick/s] 를 rad/s 로 (실물 서보 내부 속도 제한, 그리퍼 제외)
+        self.servo_speed = str(spec.get("servo_speed", "ramp"))
+        if self.servo_speed not in ("ramp", "write_speed"):
+            raise ValueError(f"jetson servo_speed must be ramp|write_speed, got {self.servo_speed!r}")
+        self.write_speed_rad_s = float(jc.write_speed) * 2.0 * np.pi / float(jc.ticks_per_rev)
         self.limits = [jc.limit_rad[n] for n in jc.joint_names]
         comp = jc.deadband_comp
         c = spec.get("deadband_comp")
@@ -196,6 +213,7 @@ class JetsonModel:
         self.meas = q0.copy()
         self.fresh = True
         self.phys = 0
+        self.seg = None              # tick_sync=time_interp 의 현재 구간 (hardware_interface.TickSyncSegment)
         self.last_write: Optional[np.ndarray] = None
         self.n_ticks = 0
         self.write_tv = 0.0          # 팔 관절(0..4) 쓰기 값 총변화 [rad] — 서보 마모·버징 대리 지표
@@ -250,7 +268,8 @@ class JetsonModel:
 
 def build_jetson_model(faults: Optional[dict[str, Any]]) -> Optional[JetsonModel]:
     """faults['jetson']: None(기본, PC 주기 경로) | 'tick'(Jetson 틱, 보상 off) | 'joints_yaml'(joints.yaml 그대로)
-    | dict(control_hz, publish_hz, deadband_comp={mode, db_rad, db_scale, eps_rad, release_rad})."""
+    | dict(control_hz, publish_hz, tick_sync(off|time_interp), tick_sync_period_s,
+           deadband_comp={mode, db_rad, db_scale, eps_rad, release_rad}). 없는 키는 joints.yaml 값(W8)."""
     spec = (faults or {}).get("jetson")
     if spec is None or spec is False:
         return None
@@ -493,7 +512,19 @@ class RealisticSimRobot(PickPlaceEnv):
         tick_n = max(1, int(round(1.0 / (J.control_hz * ts))))
         pub_n = max(1, int(round(1.0 / (J.publish_hz * ts))))
         lim = vmax * (tick_n * ts)
+        servo_lim = lim
+        if J.servo_speed == "write_speed":
+            servo_lim = lim.copy()
+            servo_lim[:GRIPPER_INDEX] = J.write_speed_rad_s * (tick_n * ts)
         n = int(self.cfg["control"]["frame_skip"])
+        interp = J.tick_sync == "time_interp"
+        if interp:
+            # 목표 수신(PC 주기 시작) → Jetson 과 같은 함수로 새 보간 구간. 램프 계약(속도·uniform)은 정책 run_config.
+            hw = J.hw
+            grp = tuple(range(ARM_RATE_JOINTS)) if self.rate_limit_mode == "uniform" else ()
+            vel = [float(v) for v in vmax]
+            J.seg = hw.tick_sync_begin(J.seg, list(self.cmd), list(self.policy_target), J.phys * ts,
+                                       J.tick_sync_period_s, vel, self.rate_limit_mode, grp)
         done = 0
         while done < n:
             c = J.phys
@@ -501,9 +532,14 @@ class RealisticSimRobot(PickPlaceEnv):
                 J.meas = self.joint_q().copy()
                 J.fresh = True
             if c % tick_n == 0:
-                self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, lim, self.rate_limit_mode)
+                if interp:
+                    q, _, J.seg = hw.tick_sync_step(J.seg, c * ts, vel, self.rate_limit_mode, grp,
+                                                    lead_s=J.tick_sync_lead_ticks / J.control_hz)
+                    self.cmd = np.asarray(q, dtype=float)
+                else:
+                    self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, lim, self.rate_limit_mode)
                 w = J.tick(self.cmd)
-                self.data.ctrl[self.act] = self.servo.apply(w, step_lim=lim)
+                self.data.ctrl[self.act] = self.servo.apply(w, step_lim=servo_lim)
             chunk = min(tick_n - c % tick_n, pub_n - c % pub_n, n - done)
             mujoco.mj_step(self.model, self.data, nstep=chunk)
             done += chunk
@@ -678,18 +714,34 @@ def load_run_bundle(run: str | Path = "A_sym_v8", which: str = "best") -> tuple[
     return copy.deepcopy(cfg), model
 
 
-def build_fault_components(faults: Optional[dict[str, Any]] = None
+def build_servo_preset(faults: dict[str, Any], call_hz: float):
+    """faults['servo_preset'] → 실물 동정 서보 모델 (W7 tools/servo_models.py, 수치 단일 출처 real/config/servo_fit.yaml).
+    call_hz: apply 호출 주기 (PC 경로 = 1/dt, Jetson 틱 경로 = control_hz). 키가 없으면 None (기존 ServoModel 경로)."""
+    if not faults.get("servo_preset"):
+        return None
+    from tools.servo_models import make_servo_model
+    return make_servo_model(str(faults["servo_preset"]), n=len(JOINT_NAMES), call_hz=float(call_hz),
+                            dynamics=bool(faults.get("servo_dynamics", True)))
+
+
+def build_fault_components(faults: Optional[dict[str, Any]] = None, servo_call_hz: Optional[float] = None
                            ) -> tuple[ServoModel, GripperModel, CameraModel]:
+    """servo_call_hz 를 주면 servo_preset 을 그 주기로 만든다. 없으면(기본) 기존 ServoModel (run_episode 는 로봇 dt 를
+    안 뒤 build_servo_preset 으로 교체한다)."""
     f = copy.deepcopy(PRESETS["ideal"])
     if faults:
         f.update(faults)
-    servo = ServoModel(
-        deadband_rad=f.get("deadband_rad", 0.0),
-        gravity_sag_rad=f.get("gravity_sag_rad", 0.0),
-        lag_steps=int(f.get("lag_steps", 0)),
-        joint_delay_steps=int(f.get("joint_delay_steps", 0)),
-        joint_quantization_rad=float(f.get("joint_quantization_rad", 0.0)),
-    )
+    preset_servo = build_servo_preset(f, servo_call_hz) if servo_call_hz is not None else None
+    if preset_servo is not None:
+        servo = preset_servo
+    else:
+        servo = ServoModel(
+            deadband_rad=f.get("deadband_rad", 0.0),
+            gravity_sag_rad=f.get("gravity_sag_rad", 0.0),
+            lag_steps=int(f.get("lag_steps", 0)),
+            joint_delay_steps=int(f.get("joint_delay_steps", 0)),
+            joint_quantization_rad=float(f.get("joint_quantization_rad", 0.0)),
+        )
     gripper = GripperModel(
         close_time_s=f.get("close_time_s", None),
         offset_rad=float(f.get("gripper_offset_rad", 0.0)),
@@ -788,6 +840,10 @@ def run_episode(
     rn_cfg = build_adapter_cfg(f_dict, adapter_cfg, run_cfg=cfg)
 
     robot = RealisticSimRobot(config=cfg, servo=servo, gripper=gripper, camera=camera, jetson=jetson)
+    # W7 실물 동정 서보 (servo_preset 키가 있을 때만): 호출 주기 = Jetson 틱 또는 PC 주기(로봇 dt)
+    preset_servo = build_servo_preset(f_dict, jetson.control_hz if jetson is not None else 1.0 / robot.dt)
+    if preset_servo is not None:
+        robot.servo = preset_servo
     options = None
     if start is not None:
         sx, sy = float(start[0]), float(start[1])

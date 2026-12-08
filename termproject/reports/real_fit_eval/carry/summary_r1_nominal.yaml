@@ -1,0 +1,139 @@
+A_front_v1_r1:final@raw+chc+freeze+trim_mode=carry+trim_carry_bound_rad=0.12#tick,hz=100:
+  ideal:
+    n: 10
+    successes: 9
+    phase:
+      carry: 1
+    end_reasons:
+      success: 9
+      dropped: 1
+    drops: 1
+    t_grasp_mean: 5.1
+    dwell_grasped_mean: 1.48
+    adz_grasped_mean: 0.135
+    err_lift_app: 57.74
+    err_elbow_app: 18.8
+    err_pan_app: 5.93
+    err_lift_g1_signed: 3.1
+    err_elbow_g1_signed: 0.58
+    err_pan_g1: 0.32
+    trim_lift_max_mean: 0.1178
+    trim_elbow_max_mean: 0.1175
+    max_stall_mean: 0.64
+    failed:
+    - - 1
+      - null
+      - dropped
+      - carry
+  ideal_boundary:
+    n: 27
+    successes: 19
+    phase:
+      carry: 7
+      place: 1
+    end_reasons:
+      success: 19
+      dropped: 7
+      outside_goal: 1
+    drops: 7
+    t_grasp_mean: 5.21
+    dwell_grasped_mean: 1.66
+    adz_grasped_mean: 0.133
+    err_lift_app: 44.63
+    err_elbow_app: 15.08
+    err_pan_app: 5.56
+    err_lift_g1_signed: 3.21
+    err_elbow_g1_signed: 0.61
+    err_pan_g1: 0.26
+    trim_lift_max_mean: 0.1184
+    trim_elbow_max_mean: 0.106
+    max_stall_mean: 0.81
+    failed:
+    - - 0
+      - - 0.27
+        - -0.06
+        - 0.3927
+      - dropped
+      - carry
+    - - 0
+      - - 0.27
+        - 0.0
+        - 0.7854
+      - outside_goal
+      - place
+    - - 0
+      - - 0.27
+        - 0.06
+        - 0.0
+      - dropped
+      - carry
+    - - 0
+      - - 0.3
+        - -0.06
+        - 0.3927
+      - dropped
+      - carry
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.0
+      - dropped
+      - carry
+    - - 0
+      - - 0.3
+        - 0.0
+        - 0.7854
+      - dropped
+      - carry
+    - - 0
+      - - 0.33
+        - -0.06
+        - 0.3927
+      - dropped
+      - carry
+    - - 0
+      - - 0.33
+        - 0.06
+        - 0.7854
+      - dropped
+      - carry
+  occ_real:
+    n: 10
+    successes: 6
+    phase:
+      carry: 3
+      place: 1
+    end_reasons:
+      success: 6
+      dropped: 3
+      outside_goal: 1
+    drops: 3
+    t_grasp_mean: 5.17
+    dwell_grasped_mean: 0.95
+    adz_grasped_mean: 0.161
+    err_lift_app: 47.85
+    err_elbow_app: 15.41
+    err_pan_app: 4.68
+    err_lift_g1_signed: 1.26
+    err_elbow_g1_signed: 0.62
+    err_pan_g1: 0.33
+    trim_lift_max_mean: 0.1173
+    trim_elbow_max_mean: 0.118
+    max_stall_mean: 0.25
+    failed:
+    - - 1
+      - null
+      - dropped
+      - carry
+    - - 2
+      - null
+      - dropped
+      - carry
+    - - 3
+      - null
+      - outside_goal
+      - place
+    - - 8
+      - null
+      - dropped
+      - carry

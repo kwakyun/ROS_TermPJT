@@ -61,10 +61,22 @@ for _k in (0.5, 1.5):   # W6 불감대 크기 스윕 (day2 × k)
                                       "starts": [None], "seeds": list(range(10))}
 
 
+# W7 실물 동정 서보 프리셋 (tools/servo_models.py, real/config/servo_fit.yaml). 카메라 결함은 _REAL 과 같게 둔다.
+#   real_fit*        : 띠 + 지연 + 1차 응답 (dynamics=True)
+#   real_fit*_db     : 띠(불감대)만 (dynamics=False) — 불감대 효과 분리
+for _p in ("real_fit", "real_fit_pan0", "real_fit_pan_hi"):
+    SUITES[_p] = {"faults": {"name": _p, "plan_a": True, "servo_preset": _p, **_REAL},
+                  "starts": [None], "seeds": list(range(10))}
+    SUITES[f"{_p}_db"] = {"faults": {"name": f"{_p}_db", "plan_a": True, "servo_preset": _p,
+                                     "servo_dynamics": False, **_REAL},
+                          "starts": [None], "seeds": list(range(10))}
+
+
 def jetson_spec(spec: str):
     """W6 Jetson 모델 지정. 'pc' = 기존 PC 주기 서보 경로(jetson 없음, W5 와 같음) | 'tick' = Jetson 50 Hz 틱, 보상 off
     | '<mode>[,eps=..][,rel=..][,dbs=..][,mv=..][,ns=..][,mx=..][,hz=..]' = 보상 mode(inverse|dither|directional|stall),
-      보상 db = joints.yaml db_rad × dbs, hz = Jetson control_hz (기본 joints.yaml 50)."""
+      보상 db = joints.yaml db_rad × dbs, hz = Jetson control_hz (기본 joints.yaml 50),
+      sync = 틱 동기 off|time_interp (W8, 기본 joints.yaml tick_sync). 예: tick,sync=time_interp"""
     if spec == "pc":
         return None
     parts = spec.split(",")
@@ -74,6 +86,15 @@ def jetson_spec(spec: str):
         k, v = kv.split("=", 1)
         if k == "hz":                     # Jetson control_hz 덮어쓰기 (20 = PC 주기와 같음 → 기존 경로와 같은 물리)
             out["control_hz"] = float(v)
+            continue
+        if k == "sync":                   # W8 틱 동기 덮어쓰기: off | time_interp (기본 joints.yaml tick_sync)
+            out["tick_sync"] = v
+            continue
+        if k == "servo":                  # W8 서보 모델 틱당 한계: ramp(기본, W6) | write_speed(joints.yaml 실물 서보 속도)
+            out["servo_speed"] = v
+            continue
+        if k == "lead":                   # W8 time_interp 표본 앞섬 [틱] (기본 joints.yaml tick_sync_lead_ticks)
+            out["tick_sync_lead_ticks"] = float(v)
             continue
         key = {"eps": "eps_rad", "rel": "release_rad", "dbs": "db_scale", "mv": "move_eps_rad",
                "ns": "stall_samples", "mx": "max_blocked_samples",

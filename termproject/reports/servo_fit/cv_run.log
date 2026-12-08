@@ -1,0 +1,39 @@
+[cv] 20261130_214814_trial1.csv done
+[cv] 20261130_215457_trial2.csv done
+[cv] 20261207_211051_trial1.csv done
+[cv] 20261207_211216_trial2.csv done
+[cv] 20261207_211449_trial1.csv done
+[cv] 20261207_212325_trial1.csv done
+[cv] 20261207_213600_trial1.csv done
+{
+ "ideal": {
+  "shoulder_lift": 16.284,
+  "elbow_flex": 31.645
+ },
+ "day2": {
+  "shoulder_lift": 27.65,
+  "elbow_flex": 14.825
+ },
+ "M1": {
+  "shoulder_lift": 5.991,
+  "elbow_flex": 7.04
+ },
+ "M2": {
+  "shoulder_lift": 10.661,
+  "elbow_flex": 7.016
+ },
+ "n_samples": {
+  "shoulder_lift": 1231,
+  "elbow_flex": 1231
+ },
+ "left_out_logs": [
+  "20261130_214814_trial1.csv",
+  "20261130_215457_trial2.csv",
+  "20261207_211051_trial1.csv",
+  "20261207_211216_trial2.csv",
+  "20261207_211449_trial1.csv",
+  "20261207_212325_trial1.csv",
+  "20261207_213600_trial1.csv"
+ ]
+}
+CV_EXIT 0 elapsed 210

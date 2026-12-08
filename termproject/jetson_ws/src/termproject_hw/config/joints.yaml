@@ -59,6 +59,19 @@ control_hz: 50.0
 # 목표 도달 후에도 마지막 목표를 서보에 다시 보내는 주기입니다.
 heartbeat_hz: 10.0
 
+# 틱 동기 (W8, docs/26 A2 P2, agent/plan24/results/W8.md). PC 20 Hz / Jetson 50 Hz 비정수비(PC 주기당 틱 2/3 교대) 해소.
+#   off         : 틱마다 속도 제한 램프 (기존 동작, 비트 동일).
+#   time_interp : 목표 수신 시각부터 tick_sync_period_s(없으면 1/publish_hz = PC 주기) 동안 선형 보간.
+#                 틱 수와 무관하게 PC 주기당 이동량 = 시뮬 램프 한 걸음. 버스 부하 변화 없음.
+#   기본 off 유지 — 실물 검증(docs/25) 전에는 바꾸지 않는다. 계산: hardware_interface.tick_sync_begin/tick_sync_step.
+tick_sync: "off"
+tick_sync_period_s: null
+# time_interp 에서 틱마다 쓰는 값 = 보간 궤적의 (현재 + tick_sync_lead_ticks 틱) 시각 위치. 1 = 기존 램프와 같은 의미
+# (틱이 "다음 틱까지 갈 위치"를 씀). 0 이면 수신 직후 틱이 한 틱을 버려 늦다.
+tick_sync_lead_ticks: 1.0
+# 틱 소요 시간 통계 로그 주기 [s] (0 = 끔). 평균·p99·주기 초과 횟수를 로그만 한다(제어 동작 불변, docs/26 D4).
+tick_stats_log_s: 10.0
+
 feetech:
   model: STS3215
   ticks_per_rev: 4096

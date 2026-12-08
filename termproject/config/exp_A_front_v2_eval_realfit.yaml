@@ -1,0 +1,8 @@
+# A_front_v2 평가용 env 덮어쓰기: real_fit 고정(DR 없음, 강도 1, 100 Hz 틱) — env 경로 실물형 서보 점검.
+# 관문 판정은 러너 경로(reports/jitter_fix/eval_faults.py --suites real_fit --jetson tick,hz=100)로 한다.
+# python -m pickplace.evaluate --run A_front_v2 --env-exp config/exp_A_front_v2_eval_realfit.yaml --tag env_realfit
+sim:
+  servo_preset: real_fit
+  jetson_tick: 100
+randomization:
+  servo_fit_scale: null

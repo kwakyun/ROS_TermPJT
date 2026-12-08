@@ -1,0 +1,69 @@
+[fit] shoulder_pan  ideal cost 2.140e-05 D=0 tau=0.32
+[fit] shoulder_pan  day2  cost 3.362e-06 D=0 tau=0.01
+[fit] shoulder_pan  M1    cost 3.362e-06 D=0 tau=0.01 lo=-0.055 hi=0.01
+[fit] shoulder_pan  M2    cost 3.362e-06 D=0 tau=0.01 k=0 lo=-0.01 hi=0.01
+[fit] shoulder_lift ideal cost 1.004e-03 D=0.0125 tau=0.32
+[fit] shoulder_lift day2  cost 1.341e-03 D=0.0125 tau=0.1
+[fit] shoulder_lift M1    cost 6.651e-05 D=0.05 tau=0.16 lo=0.005 hi=0.08
+[fit] shoulder_lift M2    cost 9.388e-05 D=0.05 tau=0.13 k=0.06 lo=-0.035 hi=0.035
+[fit] elbow_flex    ideal cost 6.484e-04 D=0.05 tau=0.32
+[fit] elbow_flex    day2  cost 3.560e-04 D=0.15 tau=0.03
+[fit] elbow_flex    M1    cost 3.893e-05 D=0.05 tau=0.12 lo=0 hi=0.04
+[fit] elbow_flex    M2    cost 3.826e-05 D=0.05 tau=0.12 k=0.06 lo=-0.02 hi=0.02
+[fit] wrist_flex    ideal cost 5.044e-05 D=0.0875 tau=0.1
+[fit] wrist_flex    day2  cost 2.461e-05 D=0.0625 tau=0.09
+[fit] wrist_flex    M1    cost 1.546e-05 D=0.075 tau=0.07 lo=-0.01 hi=0.005
+[fit] wrist_flex    M2    cost 1.768e-05 D=0.075 tau=0.06 k=0 lo=-0.00875 hi=0.00875
+[fit] wrist_roll    ideal cost 9.323e-05 D=0.35 tau=0.32
+[fit] wrist_roll    day2  cost 5.162e-05 D=0.25 tau=0.32
+[fit] wrist_roll    M1    cost 3.425e-05 D=0.35 tau=0.15 lo=-0.01 hi=0.0125
+[fit] wrist_roll    M2    cost 3.446e-05 D=0.35 tau=0.15 k=0 lo=-0.01125 hi=0.01125
+[adopt] 피팅 구간 정규화 비용 합 M1 0.957 / M2 1.030 → M1
+{
+ "gate": {
+  "shoulder_lift": {
+   "day2_rmse": 0.03021,
+   "adopted_rmse": 0.00264,
+   "reduction": 0.9127
+  },
+  "elbow_flex": {
+   "day2_rmse": 0.01596,
+   "adopted_rmse": 0.00158,
+   "reduction": 0.90097
+  },
+  "r1a1_stop_err_mm": -0.03,
+  "pass_rmse": true,
+  "pass_r1a1": true
+ },
+ "r1a1_stop": {
+  "ideal": {
+   "meas_mm": 38.21,
+   "pred_mm": 44.22,
+   "cmd_mm": 44.22,
+   "err_mm": 6.01
+  },
+  "day2": {
+   "meas_mm": 38.21,
+   "pred_mm": 46.42,
+   "cmd_mm": 44.22,
+   "err_mm": 8.21
+  },
+  "M1": {
+   "meas_mm": 38.21,
+   "pred_mm": 38.19,
+   "cmd_mm": 44.22,
+   "err_mm": -0.03
+  },
+  "M2": {
+   "meas_mm": 38.21,
+   "pred_mm": 40.19,
+   "cmd_mm": 44.22,
+   "err_mm": 1.98
+  }
+ }
+}
+[rmse mrad] ideal fit:shoul 4.6 | fit:shoul 22.5 | fit:elbow 24.1 | fit:wrist 7.1 | fit:wrist 15.8 | hold:shoul 3.9 | hold:shoul 7.9 | hold:elbow 36.0 | hold:wrist 7.1 | hold:wrist 13.1
+[rmse mrad] day2  fit:shoul 1.8 | fit:shoul 20.7 | fit:elbow 13.1 | fit:wrist 5.0 | fit:wrist 11.7 | hold:shoul 0.5 | hold:shoul 30.2 | hold:elbow 16.0 | hold:wrist 3.8 | hold:wrist 10.5
+[rmse mrad] M1    fit:shoul 1.8 | fit:shoul 7.6 | fit:elbow 6.8 | fit:wrist 3.9 | fit:wrist 11.4 | hold:shoul 0.5 | hold:shoul 2.6 | hold:elbow 1.6 | hold:wrist 2.1 | hold:wrist 9.2
+[rmse mrad] M2    fit:shoul 1.8 | fit:shoul 10.4 | fit:elbow 6.8 | fit:wrist 4.2 | fit:wrist 11.7 | hold:shoul 0.5 | hold:shoul 9.7 | hold:elbow 1.8 | hold:wrist 2.1 | hold:wrist 9.2
+FIT_EXIT 0

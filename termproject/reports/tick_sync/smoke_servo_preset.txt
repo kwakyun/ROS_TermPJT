@@ -1,0 +1,4 @@
+default ('94f61fb7ed9b6b35', 'success') servo_preset=ideal ('94f61fb7ed9b6b35', 'success') SAME
+jetson100 default ('4a13839e0df64e0e', 'success') ideal ('4a13839e0df64e0e', 'success') SAME
+real_fit pc ('b027f1ffc3354fcd', 'grasp_fail') jetson100 ('5255dfb4d7d31985', 'grasp_fail')
+real_fit_db pc ('09857e613c6881d3', 'grasp_fail') jetson100 ('d4b5b8fbcb8a9b44', 'grasp_fail')

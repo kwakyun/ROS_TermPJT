@@ -1,0 +1,1139 @@
+A_sym_horiz_p90:final@raw+close_hold+trim+freeze:
+  real_fit:
+    n: 10
+    successes: 0
+    phase:
+      carry: 5
+      place: 5
+    end_reasons:
+      dropped: 1
+      timeout_carrying: 4
+      lift_fail: 2
+      outside_goal: 2
+      timeout_not_released: 1
+    drops: 5
+    t_grasp_mean: 4.01
+    dwell_grasped_mean: 6.46
+    adz_grasped_mean: 0.396
+    err_lift_app: 47.06
+    err_elbow_app: 58.77
+    err_pan_app: 13.82
+    err_lift_g1_signed: -34.12
+    err_elbow_g1_signed: -7.0
+    err_pan_g1: 13.81
+    trim_lift_max_mean: 0.1188
+    trim_elbow_max_mean: 0.0626
+    max_stall_mean: 6.51
+    failed:
+    - - 0
+      - null
+      - dropped
+      - carry
+    - - 1
+      - null
+      - timeout_carrying
+      - place
+    - - 2
+      - null
+      - lift_fail
+      - carry
+    - - 3
+      - null
+      - outside_goal
+      - place
+    - - 4
+      - null
+      - timeout_carrying
+      - carry
+    - - 5
+      - null
+      - timeout_carrying
+      - carry
+    - - 6
+      - null
+      - outside_goal
+      - place
+    - - 7
+      - null
+      - timeout_not_released
+      - place
+    - - 8
+      - null
+      - lift_fail
+      - place
+    - - 9
+      - null
+      - timeout_carrying
+      - carry
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    phase:
+      carry: 7
+      place: 2
+      approach: 1
+    end_reasons:
+      lift_fail: 2
+      outside_goal: 1
+      dropped: 5
+      timeout_carrying: 1
+      grasp_fail: 1
+    drops: 11
+    t_grasp_mean: 3.43
+    dwell_grasped_mean: 8.29
+    adz_grasped_mean: 0.349
+    err_lift_app: 52.65
+    err_elbow_app: 47.26
+    err_pan_app: 7.35
+    err_lift_g1_signed: -47.66
+    err_elbow_g1_signed: -11.88
+    err_pan_g1: 11.07
+    trim_lift_max_mean: 0.1134
+    trim_elbow_max_mean: 0.0636
+    max_stall_mean: 5.26
+    failed:
+    - - 0
+      - null
+      - lift_fail
+      - carry
+    - - 1
+      - null
+      - outside_goal
+      - place
+    - - 2
+      - null
+      - dropped
+      - carry
+    - - 3
+      - null
+      - dropped
+      - carry
+    - - 4
+      - null
+      - dropped
+      - carry
+    - - 5
+      - null
+      - lift_fail
+      - carry
+    - - 6
+      - null
+      - dropped
+      - carry
+    - - 7
+      - null
+      - timeout_carrying
+      - place
+    - - 8
+      - null
+      - dropped
+      - carry
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    phase:
+      place: 6
+      carry: 4
+    end_reasons:
+      dropped: 4
+      outside_goal: 2
+      timeout_carrying: 2
+      timeout_not_released: 1
+      lift_fail: 1
+    drops: 6
+    t_grasp_mean: 4.13
+    dwell_grasped_mean: 3.72
+    adz_grasped_mean: 0.465
+    err_lift_app: 45.77
+    err_elbow_app: 59.9
+    err_pan_app: 16.84
+    err_lift_g1_signed: -47.42
+    err_elbow_g1_signed: -6.74
+    err_pan_g1: 19.41
+    trim_lift_max_mean: 0.1211
+    trim_elbow_max_mean: 0.0622
+    max_stall_mean: 3.9
+    failed:
+    - - 0
+      - null
+      - dropped
+      - place
+    - - 1
+      - null
+      - dropped
+      - place
+    - - 2
+      - null
+      - outside_goal
+      - place
+    - - 3
+      - null
+      - dropped
+      - carry
+    - - 4
+      - null
+      - timeout_carrying
+      - carry
+    - - 5
+      - null
+      - timeout_carrying
+      - carry
+    - - 6
+      - null
+      - outside_goal
+      - place
+    - - 7
+      - null
+      - timeout_not_released
+      - place
+    - - 8
+      - null
+      - lift_fail
+      - place
+    - - 9
+      - null
+      - dropped
+      - carry
+A_sym_horiz_p90:final@raw+close_hold+trim+freeze#tick,hz=100:
+  real_fit:
+    n: 10
+    successes: 1
+    phase:
+      place: 5
+      carry: 4
+    end_reasons:
+      timeout_carrying: 4
+      outside_goal: 1
+      timeout_not_released: 2
+      dropped: 2
+      success: 1
+    drops: 5
+    t_grasp_mean: 4.0
+    dwell_grasped_mean: 3.63
+    adz_grasped_mean: 0.514
+    err_lift_app: 49.66
+    err_elbow_app: 65.11
+    err_pan_app: 13.11
+    err_lift_g1_signed: -50.39
+    err_elbow_g1_signed: -10.35
+    err_pan_g1: 14.76
+    trim_lift_max_mean: 0.1235
+    trim_elbow_max_mean: 0.0655
+    max_stall_mean: 4.25
+    failed:
+    - - 0
+      - null
+      - timeout_carrying
+      - place
+    - - 1
+      - null
+      - outside_goal
+      - place
+    - - 2
+      - null
+      - timeout_not_released
+      - place
+    - - 3
+      - null
+      - dropped
+      - carry
+    - - 4
+      - null
+      - timeout_carrying
+      - carry
+    - - 5
+      - null
+      - timeout_carrying
+      - place
+    - - 7
+      - null
+      - timeout_carrying
+      - carry
+    - - 8
+      - null
+      - timeout_not_released
+      - place
+    - - 9
+      - null
+      - dropped
+      - carry
+  real_fit_pan0:
+    n: 10
+    successes: 3
+    phase:
+      place: 6
+      carry: 1
+    end_reasons:
+      success: 3
+      timeout_not_released: 1
+      timeout_carrying: 1
+      outside_goal: 4
+      dropped: 1
+    drops: 2
+    t_grasp_mean: 3.91
+    dwell_grasped_mean: 3.39
+    adz_grasped_mean: 0.49
+    err_lift_app: 57.01
+    err_elbow_app: 69.08
+    err_pan_app: 10.05
+    err_lift_g1_signed: -51.19
+    err_elbow_g1_signed: -2.65
+    err_pan_g1: 13.88
+    trim_lift_max_mean: 0.1296
+    trim_elbow_max_mean: 0.0713
+    max_stall_mean: 2.7
+    failed:
+    - - 2
+      - null
+      - timeout_not_released
+      - place
+    - - 3
+      - null
+      - timeout_carrying
+      - carry
+    - - 4
+      - null
+      - outside_goal
+      - place
+    - - 5
+      - null
+      - outside_goal
+      - place
+    - - 7
+      - null
+      - outside_goal
+      - place
+    - - 8
+      - null
+      - outside_goal
+      - place
+    - - 9
+      - null
+      - dropped
+      - place
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    phase:
+      place: 6
+      carry: 2
+      lift: 2
+    end_reasons:
+      timeout_carrying: 3
+      dropped: 3
+      outside_goal: 1
+      grasp_fail: 2
+      timeout_not_released: 1
+    drops: 4
+    t_grasp_mean: 4.04
+    dwell_grasped_mean: 3.32
+    adz_grasped_mean: 0.428
+    err_lift_app: 48.75
+    err_elbow_app: 61.65
+    err_pan_app: 17.73
+    err_lift_g1_signed: -34.37
+    err_elbow_g1_signed: -12.87
+    err_pan_g1: 22.73
+    trim_lift_max_mean: 0.1213
+    trim_elbow_max_mean: 0.0649
+    max_stall_mean: 4.36
+    failed:
+    - - 0
+      - null
+      - timeout_carrying
+      - place
+    - - 1
+      - null
+      - dropped
+      - place
+    - - 2
+      - null
+      - dropped
+      - place
+    - - 3
+      - null
+      - outside_goal
+      - place
+    - - 4
+      - null
+      - timeout_carrying
+      - carry
+    - - 5
+      - null
+      - timeout_carrying
+      - carry
+    - - 6
+      - null
+      - grasp_fail
+      - lift
+    - - 7
+      - null
+      - timeout_not_released
+      - place
+    - - 8
+      - null
+      - dropped
+      - place
+    - - 9
+      - null
+      - grasp_fail
+      - lift
+A_sym_horiz_p90:final@raw+close_hold+freeze:
+  real_fit:
+    n: 10
+    successes: 0
+    phase:
+      approach: 9
+      lift: 1
+    end_reasons:
+      grasp_fail: 10
+    drops: 0
+    t_grasp_mean: 6.8
+    dwell_grasped_mean: 0.57
+    adz_grasped_mean: 0.765
+    err_lift_app: 9.62
+    err_elbow_app: 31.82
+    err_pan_app: 4.58
+    err_lift_g1_signed: -46.32
+    err_elbow_g1_signed: 29.87
+    err_pan_g1: 9.53
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 24.74
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - grasp_fail
+      - approach
+    - - 2
+      - null
+      - grasp_fail
+      - approach
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - approach
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    phase:
+      approach: 6
+      lift: 4
+    end_reasons:
+      grasp_fail: 10
+    drops: 0
+    t_grasp_mean: 7.74
+    dwell_grasped_mean: 3.59
+    adz_grasped_mean: 0.623
+    err_lift_app: 12.62
+    err_elbow_app: 31.97
+    err_pan_app: 1.95
+    err_lift_g1_signed: -31.09
+    err_elbow_g1_signed: 20.4
+    err_pan_g1: 6.95
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 18.41
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - grasp_fail
+      - lift
+    - - 2
+      - null
+      - grasp_fail
+      - approach
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - lift
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    phase:
+      approach: 10
+    end_reasons:
+      grasp_fail: 10
+    drops: 0
+    t_grasp_mean: null
+    dwell_grasped_mean: 0.0
+    adz_grasped_mean: null
+    err_lift_app: 7.26
+    err_elbow_app: 29.06
+    err_pan_app: 7.25
+    err_lift_g1_signed: null
+    err_elbow_g1_signed: null
+    err_pan_g1: null
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 22.91
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - grasp_fail
+      - approach
+    - - 2
+      - null
+      - grasp_fail
+      - approach
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - approach
+    - - 8
+      - null
+      - grasp_fail
+      - approach
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+A_sym_horiz_p90:final@raw+close_hold+freeze#tick,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    phase:
+      approach: 9
+      lift: 1
+    end_reasons:
+      grasp_fail: 10
+    drops: 0
+    t_grasp_mean: 6.9
+    dwell_grasped_mean: 0.66
+    adz_grasped_mean: 0.858
+    err_lift_app: 9.01
+    err_elbow_app: 32.25
+    err_pan_app: 4.53
+    err_lift_g1_signed: -48.24
+    err_elbow_g1_signed: 28.95
+    err_pan_g1: 10.22
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 24.57
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - grasp_fail
+      - approach
+    - - 2
+      - null
+      - grasp_fail
+      - approach
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - approach
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    phase:
+      approach: 6
+      lift: 4
+    end_reasons:
+      grasp_fail: 9
+      lift_fail: 1
+    drops: 0
+    t_grasp_mean: 14.81
+    dwell_grasped_mean: 3.37
+    adz_grasped_mean: 0.455
+    err_lift_app: 10.51
+    err_elbow_app: 33.73
+    err_pan_app: 1.98
+    err_lift_g1_signed: -21.72
+    err_elbow_g1_signed: 12.91
+    err_pan_g1: 6.87
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 17.08
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - grasp_fail
+      - lift
+    - - 2
+      - null
+      - grasp_fail
+      - approach
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - lift_fail
+      - lift
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    phase:
+      approach: 10
+    end_reasons:
+      grasp_fail: 10
+    drops: 0
+    t_grasp_mean: null
+    dwell_grasped_mean: 0.0
+    adz_grasped_mean: null
+    err_lift_app: 7.38
+    err_elbow_app: 29.04
+    err_pan_app: 7.16
+    err_lift_g1_signed: null
+    err_elbow_g1_signed: null
+    err_pan_g1: null
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 22.84
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - grasp_fail
+      - approach
+    - - 2
+      - null
+      - grasp_fail
+      - approach
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - approach
+    - - 8
+      - null
+      - grasp_fail
+      - approach
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+A_sym_horiz_p90:final@full-trim:
+  real_fit:
+    n: 10
+    successes: 0
+    phase:
+      lift: 8
+      carry: 1
+      approach: 1
+    end_reasons:
+      lift_fail: 3
+      dropped: 1
+      grasp_fail: 6
+    drops: 1
+    t_grasp_mean: 12.71
+    dwell_grasped_mean: 6.05
+    adz_grasped_mean: 0.791
+    err_lift_app: 30.88
+    err_elbow_app: 38.39
+    err_pan_app: 6.61
+    err_lift_g1_signed: -40.53
+    err_elbow_g1_signed: 18.12
+    err_pan_g1: 6.13
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 3.21
+    failed:
+    - - 0
+      - null
+      - lift_fail
+      - lift
+    - - 1
+      - null
+      - lift_fail
+      - lift
+    - - 2
+      - null
+      - dropped
+      - carry
+    - - 3
+      - null
+      - grasp_fail
+      - lift
+    - - 4
+      - null
+      - grasp_fail
+      - lift
+    - - 5
+      - null
+      - lift_fail
+      - lift
+    - - 6
+      - null
+      - grasp_fail
+      - lift
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    phase:
+      approach: 4
+      lift: 6
+    end_reasons:
+      grasp_fail: 8
+      lift_fail: 2
+    drops: 0
+    t_grasp_mean: 8.98
+    dwell_grasped_mean: 6.54
+    adz_grasped_mean: 0.839
+    err_lift_app: 32.42
+    err_elbow_app: 35.57
+    err_pan_app: 4.27
+    err_lift_g1_signed: -46.28
+    err_elbow_g1_signed: 21.09
+    err_pan_g1: 2.62
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 5.38
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - lift_fail
+      - lift
+    - - 2
+      - null
+      - grasp_fail
+      - lift
+    - - 3
+      - null
+      - grasp_fail
+      - lift
+    - - 4
+      - null
+      - grasp_fail
+      - lift
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - lift_fail
+      - lift
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - approach
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    phase:
+      approach: 6
+      lift: 4
+    end_reasons:
+      grasp_fail: 9
+      lift_fail: 1
+    drops: 0
+    t_grasp_mean: 6.39
+    dwell_grasped_mean: 4.13
+    adz_grasped_mean: 0.96
+    err_lift_app: 30.96
+    err_elbow_app: 36.58
+    err_pan_app: 11.58
+    err_lift_g1_signed: -56.1
+    err_elbow_g1_signed: 32.18
+    err_pan_g1: 7.12
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 4.88
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - lift_fail
+      - lift
+    - - 2
+      - null
+      - grasp_fail
+      - lift
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+A_sym_horiz_p90:final@full-trim#tick,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    phase:
+      lift: 9
+      approach: 1
+    end_reasons:
+      lift_fail: 4
+      grasp_fail: 6
+    drops: 0
+    t_grasp_mean: 12.96
+    dwell_grasped_mean: 6.96
+    adz_grasped_mean: 0.758
+    err_lift_app: 30.29
+    err_elbow_app: 39.27
+    err_pan_app: 7.26
+    err_lift_g1_signed: -35.67
+    err_elbow_g1_signed: 12.46
+    err_pan_g1: 6.06
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 2.5
+    failed:
+    - - 0
+      - null
+      - lift_fail
+      - lift
+    - - 1
+      - null
+      - lift_fail
+      - lift
+    - - 2
+      - null
+      - lift_fail
+      - lift
+    - - 3
+      - null
+      - grasp_fail
+      - lift
+    - - 4
+      - null
+      - grasp_fail
+      - lift
+    - - 5
+      - null
+      - lift_fail
+      - lift
+    - - 6
+      - null
+      - grasp_fail
+      - lift
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    phase:
+      approach: 4
+      lift: 6
+    end_reasons:
+      grasp_fail: 8
+      lift_fail: 2
+    drops: 0
+    t_grasp_mean: 9.23
+    dwell_grasped_mean: 5.76
+    adz_grasped_mean: 0.838
+    err_lift_app: 26.93
+    err_elbow_app: 40.7
+    err_pan_app: 4.88
+    err_lift_g1_signed: -42.43
+    err_elbow_g1_signed: 16.65
+    err_pan_g1: 2.74
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 1.84
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - lift_fail
+      - lift
+    - - 2
+      - null
+      - grasp_fail
+      - lift
+    - - 3
+      - null
+      - grasp_fail
+      - lift
+    - - 4
+      - null
+      - lift_fail
+      - lift
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - lift
+    - - 7
+      - null
+      - grasp_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - approach
+    - - 9
+      - null
+      - grasp_fail
+      - approach
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    phase:
+      approach: 6
+      lift: 4
+    end_reasons:
+      grasp_fail: 8
+      lift_fail: 2
+    drops: 0
+    t_grasp_mean: 6.56
+    dwell_grasped_mean: 4.42
+    adz_grasped_mean: 0.837
+    err_lift_app: 33.56
+    err_elbow_app: 39.8
+    err_pan_app: 10.62
+    err_lift_g1_signed: -46.59
+    err_elbow_g1_signed: 27.56
+    err_pan_g1: 7.98
+    trim_lift_max_mean: 0.0
+    trim_elbow_max_mean: 0.0
+    max_stall_mean: 3.68
+    failed:
+    - - 0
+      - null
+      - grasp_fail
+      - approach
+    - - 1
+      - null
+      - lift_fail
+      - lift
+    - - 2
+      - null
+      - grasp_fail
+      - lift
+    - - 3
+      - null
+      - grasp_fail
+      - approach
+    - - 4
+      - null
+      - grasp_fail
+      - approach
+    - - 5
+      - null
+      - grasp_fail
+      - approach
+    - - 6
+      - null
+      - grasp_fail
+      - approach
+    - - 7
+      - null
+      - lift_fail
+      - lift
+    - - 8
+      - null
+      - grasp_fail
+      - lift
+    - - 9
+      - null
+      - grasp_fail
+      - approach

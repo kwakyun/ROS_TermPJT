@@ -1,0 +1,601 @@
+R1-A#1:
+  REAL:
+    class: no_close
+    z_close_mm: null
+    stall_z_mm: 38.2
+    gz_pre_min_mm: 38.2
+    grasped: false
+    lift_mm: 0.0
+    carry_x_mm: null
+    push_vis_mm: 0.9
+    recoveries: 0
+    t_close: null
+  real_fit:
+    class:
+      no_close: 5
+    class_match: 5
+    stall_z_mm_med: 26.5
+    gz_pre_min_mm_med: 26.4
+    grasped: 0
+    lift_mm_med: 0.0
+    push_vis_mm_med: 6.0
+    push_true_mm_med: 5.7
+    t_close_med: null
+    z_close_mm_med: null
+    end:
+      grasp_fail: 5
+  real_fit_db:
+    class:
+      grasp_no_lift: 5
+    class_match: 0
+    stall_z_mm_med: 59.0
+    gz_pre_min_mm_med: 16.0
+    grasped: 5
+    lift_mm_med: 0.0
+    push_vis_mm_med: 7.8
+    push_true_mm_med: 11.4
+    t_close_med: 2.2
+    z_close_mm_med: 10.2
+    end:
+      lift_fail: 5
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 57.0
+    gz_pre_min_mm_med: 15.4
+    grasped: 5
+    lift_mm_med: 29.1
+    push_vis_mm_med: 8.5
+    push_true_mm_med: 14.3
+    t_close_med: 2.5
+    z_close_mm_med: 11.5
+    end:
+      success: 3
+      outside_goal: 2
+  joint_db_day2:
+    class:
+      no_close: 5
+    class_match: 5
+    stall_z_mm_med: 30.2
+    gz_pre_min_mm_med: 29.6
+    grasped: 0
+    lift_mm_med: 0.0
+    push_vis_mm_med: 8.3
+    push_true_mm_med: 0.2
+    t_close_med: null
+    z_close_mm_med: null
+    end:
+      grasp_fail: 5
+R1-A#2:
+  REAL:
+    class: empty_close
+    z_close_mm: 14.0
+    stall_z_mm: 20.9
+    gz_pre_min_mm: 16.1
+    grasped: false
+    lift_mm: 0.2
+    carry_x_mm: 347.8
+    push_vis_mm: 42.2
+    recoveries: 0
+    t_close: 8.55
+  real_fit:
+    class:
+      no_close: 5
+    class_match: 0
+    stall_z_mm_med: 26.5
+    gz_pre_min_mm_med: 26.4
+    grasped: 0
+    lift_mm_med: 0.0
+    push_vis_mm_med: 6.1
+    push_true_mm_med: 5.7
+    t_close_med: null
+    z_close_mm_med: null
+    end:
+      grasp_fail: 5
+  real_fit_db:
+    class:
+      grasp_no_lift: 5
+    class_match: 0
+    stall_z_mm_med: 57.7
+    gz_pre_min_mm_med: 15.9
+    grasped: 5
+    lift_mm_med: 0.0
+    push_vis_mm_med: 9.1
+    push_true_mm_med: 12.9
+    t_close_med: 2.2
+    z_close_mm_med: 10.5
+    end:
+      lift_fail: 5
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 57.0
+    gz_pre_min_mm_med: 15.5
+    grasped: 5
+    lift_mm_med: 29.0
+    push_vis_mm_med: 8.4
+    push_true_mm_med: 14.2
+    t_close_med: 2.5
+    z_close_mm_med: 11.7
+    end:
+      success: 3
+      outside_goal: 2
+  joint_db_day2:
+    class:
+      no_close: 5
+    class_match: 0
+    stall_z_mm_med: 30.2
+    gz_pre_min_mm_med: 29.6
+    grasped: 0
+    lift_mm_med: 0.0
+    push_vis_mm_med: 8.2
+    push_true_mm_med: 0.1
+    t_close_med: null
+    z_close_mm_med: null
+    end:
+      grasp_fail: 5
+R1-B#1:
+  REAL:
+    class: empty_close
+    z_close_mm: 13.7
+    stall_z_mm: 41.2
+    gz_pre_min_mm: 16.1
+    grasped: false
+    lift_mm: 1.7
+    carry_x_mm: 302.9
+    push_vis_mm: 17.8
+    recoveries: 0
+    t_close: 3.7
+  real_fit:
+    class:
+      carry_to_goal: 3
+      lift: 2
+    class_match: 0
+    stall_z_mm_med: 48.9
+    gz_pre_min_mm_med: 14.1
+    grasped: 5
+    lift_mm_med: 102.7
+    push_vis_mm_med: 8.7
+    push_true_mm_med: 14.9
+    t_close_med: 3.2
+    z_close_mm_med: 12.4
+    end:
+      dropped: 4
+      outside_goal: 1
+  real_fit_db:
+    class:
+      carry_to_goal: 2
+      lift: 3
+    class_match: 0
+    stall_z_mm_med: 57.0
+    gz_pre_min_mm_med: 15.9
+    grasped: 5
+    lift_mm_med: 92.3
+    push_vis_mm_med: 8.1
+    push_true_mm_med: 8.4
+    t_close_med: 2.3
+    z_close_mm_med: 11.8
+    end:
+      dropped: 3
+      out_of_area: 1
+      timeout_not_released: 1
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 57.0
+    gz_pre_min_mm_med: 14.2
+    grasped: 5
+    lift_mm_med: 30.2
+    push_vis_mm_med: 9.0
+    push_true_mm_med: 12.9
+    t_close_med: 2.5
+    z_close_mm_med: 10.7
+    end:
+      success: 4
+      outside_goal: 1
+  joint_db_day2:
+    class:
+      lift: 4
+      carry_to_goal: 1
+    class_match: 0
+    stall_z_mm_med: 52.8
+    gz_pre_min_mm_med: 14.4
+    grasped: 5
+    lift_mm_med: 40.3
+    push_vis_mm_med: 8.5
+    push_true_mm_med: 14.2
+    t_close_med: 2.8
+    z_close_mm_med: 9.8
+    end:
+      dropped: 3
+      grasp_fail: 1
+      timeout_carrying: 1
+R1-B#2:
+  REAL:
+    class: empty_close
+    z_close_mm: 13.6
+    stall_z_mm: 42.7
+    gz_pre_min_mm: 15.0
+    grasped: false
+    lift_mm: 2.4
+    carry_x_mm: 303.5
+    push_vis_mm: 21.2
+    recoveries: 0
+    t_close: 4.44
+  real_fit:
+    class:
+      grasp_no_lift: 1
+      lift: 4
+    class_match: 0
+    stall_z_mm_med: 50.1
+    gz_pre_min_mm_med: 13.5
+    grasped: 5
+    lift_mm_med: 26.3
+    push_vis_mm_med: 8.6
+    push_true_mm_med: 17.0
+    t_close_med: 3.4
+    z_close_mm_med: 12.1
+    end:
+      grasp_fail: 1
+      lift_fail: 1
+      dropped: 1
+      timeout_not_released: 2
+  real_fit_db:
+    class:
+      lift: 3
+      grasp_no_lift: 2
+    class_match: 0
+    stall_z_mm_med: 54.2
+    gz_pre_min_mm_med: 13.9
+    grasped: 5
+    lift_mm_med: 21.9
+    push_vis_mm_med: 8.3
+    push_true_mm_med: 11.5
+    t_close_med: 2.4
+    z_close_mm_med: 11.7
+    end:
+      outside_goal: 1
+      lift_fail: 2
+      dropped: 1
+      timeout_carrying: 1
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 54.1
+    gz_pre_min_mm_med: 17.1
+    grasped: 5
+    lift_mm_med: 27.5
+    push_vis_mm_med: 8.0
+    push_true_mm_med: 11.0
+    t_close_med: 2.6
+    z_close_mm_med: 13.0
+    end:
+      success: 5
+  joint_db_day2:
+    class:
+      lift: 4
+      carry_to_goal: 1
+    class_match: 0
+    stall_z_mm_med: 49.9
+    gz_pre_min_mm_med: 18.9
+    grasped: 5
+    lift_mm_med: 35.3
+    push_vis_mm_med: 8.8
+    push_true_mm_med: 14.3
+    t_close_med: 3.0
+    z_close_mm_med: 10.5
+    end:
+      outside_goal: 1
+      dropped: 3
+      grasp_fail: 1
+R1-C#1:
+  REAL:
+    class: empty_close
+    z_close_mm: 12.0
+    stall_z_mm: 41.5
+    gz_pre_min_mm: 13.8
+    grasped: false
+    lift_mm: 0.0
+    carry_x_mm: 302.1
+    push_vis_mm: 22.0
+    recoveries: 3
+    t_close: 4.15
+  real_fit:
+    class:
+      carry_to_goal: 3
+      lift: 2
+    class_match: 0
+    stall_z_mm_med: 49.3
+    gz_pre_min_mm_med: 13.5
+    grasped: 5
+    lift_mm_med: 87.5
+    push_vis_mm_med: 8.4
+    push_true_mm_med: 18.5
+    t_close_med: 3.4
+    z_close_mm_med: 12.2
+    end:
+      outside_goal: 1
+      dropped: 3
+      timeout_carrying: 1
+  real_fit_db:
+    class:
+      lift: 3
+      carry_to_goal: 2
+    class_match: 0
+    stall_z_mm_med: 55.6
+    gz_pre_min_mm_med: 14.9
+    grasped: 5
+    lift_mm_med: 94.8
+    push_vis_mm_med: 8.1
+    push_true_mm_med: 10.7
+    t_close_med: 2.4
+    z_close_mm_med: 12.5
+    end:
+      dropped: 4
+      timeout_carrying: 1
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 57.0
+    gz_pre_min_mm_med: 16.7
+    grasped: 5
+    lift_mm_med: 27.7
+    push_vis_mm_med: 7.7
+    push_true_mm_med: 10.2
+    t_close_med: 2.5
+    z_close_mm_med: 13.1
+    end:
+      outside_goal: 4
+      success: 1
+  joint_db_day2:
+    class:
+      carry_to_goal: 2
+      lift: 1
+      empty_close: 2
+    class_match: 2
+    stall_z_mm_med: 32.1
+    gz_pre_min_mm_med: 14.5
+    grasped: 3
+    lift_mm_med: 21.5
+    push_vis_mm_med: 8.5
+    push_true_mm_med: 15.2
+    t_close_med: 3.7
+    z_close_mm_med: 12.1
+    end:
+      dropped: 2
+      grasp_fail: 2
+      lift_fail: 1
+R1-C#2:
+  REAL:
+    class: grasp_no_lift
+    z_close_mm: 12.5
+    stall_z_mm: 46.3
+    gz_pre_min_mm: 13.9
+    grasped: true
+    lift_mm: 0.0
+    carry_x_mm: 303.1
+    push_vis_mm: 0.6
+    recoveries: 0
+    t_close: 3.95
+  real_fit:
+    class:
+      carry_to_goal: 3
+      lift: 2
+    class_match: 0
+    stall_z_mm_med: 49.7
+    gz_pre_min_mm_med: 14.4
+    grasped: 5
+    lift_mm_med: 74.8
+    push_vis_mm_med: 9.0
+    push_true_mm_med: 10.6
+    t_close_med: 3.4
+    z_close_mm_med: 12.0
+    end:
+      timeout_carrying: 1
+      dropped: 4
+  real_fit_db:
+    class:
+      carry_to_goal: 1
+      grasp_no_lift: 1
+      lift: 3
+    class_match: 1
+    stall_z_mm_med: 48.5
+    gz_pre_min_mm_med: 14.8
+    grasped: 5
+    lift_mm_med: 95.1
+    push_vis_mm_med: 8.0
+    push_true_mm_med: 12.0
+    t_close_med: 2.8
+    z_close_mm_med: 12.1
+    end:
+      success: 1
+      lift_fail: 1
+      timeout_carrying: 1
+      grasp_fail: 1
+      dropped: 1
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 51.2
+    gz_pre_min_mm_med: 14.9
+    grasped: 5
+    lift_mm_med: 28.1
+    push_vis_mm_med: 9.0
+    push_true_mm_med: 13.0
+    t_close_med: 2.8
+    z_close_mm_med: 12.6
+    end:
+      success: 5
+  joint_db_day2:
+    class:
+      lift: 3
+      carry_to_goal: 2
+    class_match: 0
+    stall_z_mm_med: 46.4
+    gz_pre_min_mm_med: 14.2
+    grasped: 5
+    lift_mm_med: 29.1
+    push_vis_mm_med: 8.5
+    push_true_mm_med: 16.8
+    t_close_med: 3.1
+    z_close_mm_med: 11.7
+    end:
+      grasp_fail: 2
+      dropped: 2
+      success: 1
+R1-C#3:
+  REAL:
+    class: lift
+    z_close_mm: 12.7
+    stall_z_mm: 44.6
+    gz_pre_min_mm: 14.2
+    grasped: true
+    lift_mm: 29.5
+    carry_x_mm: 308.9
+    push_vis_mm: 0.9
+    recoveries: 0
+    t_close: 4.7
+  real_fit:
+    class:
+      lift: 1
+      carry_to_goal: 4
+    class_match: 1
+    stall_z_mm_med: 49.8
+    gz_pre_min_mm_med: 15.5
+    grasped: 5
+    lift_mm_med: 77.9
+    push_vis_mm_med: 9.1
+    push_true_mm_med: 11.5
+    t_close_med: 3.3
+    z_close_mm_med: 13.2
+    end:
+      dropped: 1
+      success: 2
+      outside_goal: 2
+  real_fit_db:
+    class:
+      lift: 5
+    class_match: 5
+    stall_z_mm_med: 48.8
+    gz_pre_min_mm_med: 16.4
+    grasped: 5
+    lift_mm_med: 98.4
+    push_vis_mm_med: 7.8
+    push_true_mm_med: 10.2
+    t_close_med: 2.6
+    z_close_mm_med: 12.9
+    end:
+      dropped: 4
+      timeout_carrying: 1
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 0
+    stall_z_mm_med: 53.0
+    gz_pre_min_mm_med: 15.4
+    grasped: 5
+    lift_mm_med: 28.4
+    push_vis_mm_med: 8.7
+    push_true_mm_med: 12.1
+    t_close_med: 2.6
+    z_close_mm_med: 12.6
+    end:
+      dropped: 2
+      success: 3
+  joint_db_day2:
+    class:
+      lift: 5
+    class_match: 5
+    stall_z_mm_med: 40.7
+    gz_pre_min_mm_med: 14.9
+    grasped: 5
+    lift_mm_med: 17.4
+    push_vis_mm_med: 8.2
+    push_true_mm_med: 14.4
+    t_close_med: 3.2
+    z_close_mm_med: 12.0
+    end:
+      grasp_fail: 4
+      outside_goal: 1
+R1-C#4:
+  REAL:
+    class: carry_to_goal
+    z_close_mm: 12.9
+    stall_z_mm: 41.0
+    gz_pre_min_mm: 13.8
+    grasped: true
+    lift_mm: 109.9
+    carry_x_mm: 391.5
+    push_vis_mm: 1.3
+    recoveries: 0
+    t_close: 4.25
+  real_fit:
+    class:
+      carry_to_goal: 5
+    class_match: 5
+    stall_z_mm_med: 49.5
+    gz_pre_min_mm_med: 14.4
+    grasped: 5
+    lift_mm_med: 110.5
+    push_vis_mm_med: 8.6
+    push_true_mm_med: 9.8
+    t_close_med: 3.4
+    z_close_mm_med: 12.0
+    end:
+      timeout_carrying: 2
+      outside_goal: 2
+      success: 1
+  real_fit_db:
+    class:
+      carry_to_goal: 3
+      lift: 2
+    class_match: 3
+    stall_z_mm_med: 48.3
+    gz_pre_min_mm_med: 15.7
+    grasped: 5
+    lift_mm_med: 98.8
+    push_vis_mm_med: 8.3
+    push_true_mm_med: 11.8
+    t_close_med: 2.8
+    z_close_mm_med: 12.8
+    end:
+      timeout_carrying: 3
+      dropped: 2
+  occ_real:
+    class:
+      carry_to_goal: 5
+    class_match: 5
+    stall_z_mm_med: 51.2
+    gz_pre_min_mm_med: 13.9
+    grasped: 5
+    lift_mm_med: 28.7
+    push_vis_mm_med: 7.9
+    push_true_mm_med: 12.3
+    t_close_med: 2.8
+    z_close_mm_med: 12.2
+    end:
+      dropped: 2
+      success: 3
+  joint_db_day2:
+    class:
+      lift: 4
+      carry_to_goal: 1
+    class_match: 1
+    stall_z_mm_med: 48.3
+    gz_pre_min_mm_med: 13.5
+    grasped: 5
+    lift_mm_med: 20.2
+    push_vis_mm_med: 8.7
+    push_true_mm_med: 15.9
+    t_close_med: 3.1
+    z_close_mm_med: 10.9
+    end:
+      grasp_fail: 3
+      dropped: 1
+      outside_goal: 1

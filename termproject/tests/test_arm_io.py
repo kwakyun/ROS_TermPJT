@@ -26,11 +26,20 @@ from termproject_hw.hardware_interface import (  # noqa: E402
     DeadbandCompConfig,
     JointConfig,
     compute_deadband_comp,
+    TICK_SYNC_MODES,
     compute_ramp_step,
     deadband_comp_active,
+    estimate_bus_time_s,
     load_deadband_comp,
     load_joint_config,
     new_deadband_comp_state,
+    ramp_limits,
+    rate_limited_step,
+    summarize_tick_times,
+    tick_sync_begin,
+    tick_sync_lead,
+    tick_sync_period,
+    tick_sync_step,
     validate_target,
 )
 
@@ -339,6 +348,169 @@ def test_deadband_comp_closed_loop() -> None:
     assert math.isclose(writes[-1][0], 0.05), writes[-1]
 
 
+# ------------------------------------------------------------------ W8 틱 동기 (time_interp) · 틱 통계 · 버스 예산
+def test_tick_sync_config() -> None:
+    cfg = load_joint_config(str(JOINTS_YAML_PATH))
+    assert cfg.tick_sync == "off", "joints.yaml default must stay off until real-arm validation"
+    assert cfg.tick_sync_period_s is None
+    assert math.isclose(tick_sync_period(cfg), 1.0 / cfg.publish_hz)
+    assert cfg.tick_stats_log_s == 10.0
+    assert cfg.tick_sync_lead_ticks == 1.0
+    assert math.isclose(tick_sync_lead(cfg), 1.0 / cfg.control_hz)
+    assert TICK_SYNC_MODES == ("off", "time_interp")
+    raw = yaml.safe_load(JOINTS_YAML_PATH.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as tmp:
+        for k in ("tick_sync", "tick_sync_period_s", "tick_stats_log_s"):   # 키 없음 = 기존 동작
+            raw.pop(k, None)
+        c0 = load_joint_config(_write_temp_yaml(raw, tmp))
+        assert c0.tick_sync == "off" and c0.tick_sync_period_s is None and c0.tick_stats_log_s == 10.0
+        raw["tick_sync"] = False           # YAML 따옴표 없는 off
+        assert load_joint_config(_write_temp_yaml(raw, tmp)).tick_sync == "off"
+        raw["tick_sync"] = "time_interp"
+        raw["tick_sync_period_s"] = 0.04
+        raw["tick_stats_log_s"] = 0
+        c1 = load_joint_config(_write_temp_yaml(raw, tmp))
+        assert c1.tick_sync == "time_interp" and math.isclose(tick_sync_period(c1), 0.04)
+        assert c1.tick_stats_log_s == 0.0
+        raw["tick_sync"] = "bogus"
+        try:
+            load_joint_config(_write_temp_yaml(raw, tmp))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid tick_sync must raise")
+
+
+def test_rate_limited_step_matches_ramp() -> None:
+    cfg = load_joint_config(str(JOINTS_YAML_PATH))
+    vel, mode, grp = ramp_limits(cfg)
+    assert mode == "per_joint" and grp == ()
+    start = [0.01, -0.02, 0.03, 0.0, 0.1, 0.2]
+    target = [0.5, -0.004, -0.3, 0.003, -0.7, 0.9]
+    a, ra = compute_ramp_step(start, target, cfg)
+    b, rb = rate_limited_step(start, target, [v / cfg.control_hz for v in vel], mode, grp)
+    assert a == b and ra == rb
+    uni = copy.deepcopy(cfg)
+    uni.ramp_mode = "uniform"
+    vel_u, mode_u, grp_u = ramp_limits(uni)
+    assert mode_u == "uniform" and grp_u == (0, 1, 2, 3)
+    a, _ = compute_ramp_step(start, target, uni)
+    b, _ = rate_limited_step(start, target, [v / uni.control_hz for v in vel_u], mode_u, grp_u)
+    assert a == b
+
+
+def _drive(mode, control_hz, phase_s, target, n_periods, vel, period=0.05, ramp_mode="per_joint", grp=(), lead=0.0):
+    """PC 목표를 period 마다(위상 phase_s 의 Jetson 틱 대비) 보내고 틱 명령 이력을 돌려준다.
+    mode: 'off' = 틱마다 rate_limited_step(틱 dt), 'interp' = tick_sync_begin/step. 반환: [(t, cmd)], [수신 시 구간 시작점]."""
+    n = len(target)
+    cmd = [0.0] * n
+    seg = None
+    dt = 1.0 / control_hz
+    events = sorted([(round(k * period, 9), 0) for k in range(n_periods)] + [(round(phase_s + i * dt, 9), 1)
+                    for i in range(int(n_periods * period / dt) + 1)])
+    ticks, starts = [], []
+    for t, kind in events:
+        if t > n_periods * period:
+            break
+        if kind == 0:
+            if mode == "interp":
+                seg = tick_sync_begin(seg, cmd, target, t, period, vel, ramp_mode, grp)
+                starts.append(list(seg.start))
+            continue
+        if mode == "interp":
+            if seg is None:
+                continue
+            cmd, _, seg = tick_sync_step(seg, t, vel, ramp_mode, grp, lead_s=lead)
+        else:
+            cmd, _ = rate_limited_step(cmd, target, [v * dt for v in vel], ramp_mode, grp)
+        ticks.append((t, list(cmd)))
+    return ticks, starts
+
+
+def test_tick_sync_time_interp_uniform_motion() -> None:
+    vel = [0.35, 0.35, 0.35, 0.45, 0.55, 0.60]
+    far = [5.0] * 6
+    D = 0.35 * 0.05
+    for phase in (0.0, 0.003, 0.011, 0.0179):
+        # 1) time_interp: 수신 시점 연속 궤적 위치가 PC 주기마다 정확히 vmax·T 씩 진행 (틱 2/3 교대와 무관)
+        ticks, starts = _drive("interp", 50.0, phase, far, 20, vel)
+        steps = [b[0] - a[0] for a, b in zip(starts, starts[1:])]
+        assert all(math.isclose(d, D, abs_tol=1e-12) for d in steps), (phase, steps)
+        # 틱 사이 이동량도 일정 (= vmax · 틱 dt): 속도 제한 위반·급변 없음
+        dq = [b[1][0] - a[1][0] for a, b in zip(ticks[1:], ticks[2:])]
+        assert all(math.isclose(d, 0.35 * 0.02, abs_tol=1e-9) for d in dq), (phase, dq)
+        # 2) off(기존): PC 주기 안 틱 수가 2/3 으로 갈려 주기당 이동량이 0.4·D/0.6·D 로 흔들림 (W6 원인 재현)
+        ticks_off, _ = _drive("off", 50.0, phase, far, 20, vel)
+        per = []
+        for k in range(1, 19):
+            inside = [c for t, c in ticks_off if k * 0.05 <= t < (k + 1) * 0.05]
+            per.append(len(inside))
+        assert set(per) == {2, 3}, per
+    # 2b) lead = 틱 dt: 정수비(100 Hz)·위상 0 이면 기존 틱 램프와 같은 명령 (같은 의미), 50 Hz 에서도 PC 주기당 진행 일정
+    t_on, _ = _drive("interp", 100.0, 0.0, far, 10, vel, lead=0.01)
+    t_off, _ = _drive("off", 100.0, 0.0, far, 10, vel)
+    assert len(t_on) == len(t_off)
+    assert all(math.isclose(a[1][0], b[1][0], abs_tol=1e-12) for a, b in zip(t_on, t_off))
+    t_l, s_l = _drive("interp", 50.0, 0.007, far, 20, vel, lead=0.02)
+    assert all(math.isclose(b[0] - a[0], D, abs_tol=1e-12) for a, b in zip(s_l, s_l[1:]))
+    # 앞섬은 구간 끝에서 멈추므로(되돌림 없음) 틱 이동은 단조, 크기 ≤ vmax · (틱 dt + 앞섬)
+    assert all(-1e-12 <= b[1][0] - a[1][0] <= 0.35 * 0.04 + 1e-12 for a, b in zip(t_l, t_l[1:]))
+    # 3) 100 Hz 에서도 같은 궤적 (틱 수 무관)
+    ticks100, starts100 = _drive("interp", 100.0, 0.004, far, 20, vel)
+    assert all(math.isclose(b[0] - a[0], D, abs_tol=1e-12) for a, b in zip(starts100, starts100[1:]))
+
+
+def test_tick_sync_time_interp_convergence_and_late_target() -> None:
+    vel = [0.35, 0.35, 0.35, 0.45, 0.55, 0.60]
+    tgt = [0.03, -0.02, 0.012, 0.0, 0.05, -0.1]
+    seg = tick_sync_begin(None, [0.0] * 6, tgt, 1.0, 0.05, vel)
+    # 한 주기 안: 선형 보간, 속도 한계 이하
+    q_half, done, seg = tick_sync_step(seg, 1.025, vel)
+    assert not done
+    for j in range(6):
+        assert abs(q_half[j]) <= vel[j] * 0.025 + 1e-12
+    # 목표가 다시 오지 않아도(늦음) 같은 목표로 PC 주기 구간을 이어 가 정확히 도달 (멈추지 않음)
+    t, reached, q = 1.025, False, q_half
+    while not reached and t < 2.0:
+        t += 0.02
+        q, reached, seg = tick_sync_step(seg, t, vel)
+    assert reached and q == tgt, (t, q)
+    assert t <= 1.0 + 0.1 / 0.6 * 1.0 + 0.2, t     # 가장 먼 관절(그리퍼 0.1 rad @0.6 rad/s ≈ 0.17 s) 근처
+    # 이미 목표 = 시작이면 즉시 도달
+    seg0 = tick_sync_begin(None, tgt, tgt, 0.0, 0.05, vel)
+    q0, r0, _ = tick_sync_step(seg0, 0.05, vel)
+    assert r0 and q0 == tgt
+    # 중간에 새 목표: 시작점은 직전 구간의 연속 궤적 값 (마지막 틱 값이 아님) → 위치 연속
+    seg = tick_sync_begin(None, [0.0] * 6, [1.0] * 6, 0.0, 0.05, vel)
+    seg2 = tick_sync_begin(seg, [123.0] * 6, [-1.0] * 6, 0.03, 0.05, vel)
+    assert math.isclose(seg2.start[0], 0.35 * 0.03, abs_tol=1e-12)
+    # uniform: 구간 목표에서 방향 보존 (속도 제한이 구간 목표 한 번에서만 적용)
+    seg_u = tick_sync_begin(None, [0.0] * 6, [0.002, 0.020, -0.004, 0.003, 0.5, -0.5], 0.0, 0.02, vel,
+                            "uniform", (0, 1, 2, 3))
+    s = 0.020 / (0.35 * 0.02)
+    assert math.isclose(seg_u.goal[0], 0.002 / s, abs_tol=1e-12) and math.isclose(seg_u.goal[1], 0.007, abs_tol=1e-12)
+
+
+def test_tick_stats_and_bus_budget() -> None:
+    busy = [0.002] * 98 + [0.025, 0.030]
+    iv = [0.02] * 99 + [0.045]
+    st = summarize_tick_times(busy, iv, 0.02, read_s=[0.004, 0.006])
+    assert st["n"] == 100 and st["overruns"] == 2 and math.isclose(st["overrun_frac"], 0.02)
+    assert st["late_ticks"] == 1
+    assert math.isclose(st["busy_mean_ms"], 1000 * (0.002 * 98 + 0.055) / 100)
+    assert 25.0 <= st["busy_p99_ms"] <= 30.0 and math.isclose(st["busy_max_ms"], 30.0)
+    assert math.isclose(st["read_mean_ms"], 5.0)
+    empty = summarize_tick_times([], [], 0.01)
+    assert empty["n"] == 0 and empty["overrun_frac"] == 0.0
+    # 버스 예산: sync write 6축(L=7) = 8 + 6·8 = 56 B = 0.56 ms @1 Mbps, sync read = 14 + 48 B + 왕복 1 ms
+    b = estimate_bus_time_s()
+    assert b["write_bytes"] == 56 and math.isclose(b["write_s"], 56e-5)
+    assert b["read_bytes"] == 62 and math.isclose(b["read_s"], 62e-5 + 0.001)
+    w = estimate_bus_time_s(write="each", read="each")
+    assert w["write_bytes"] == 6 * 20 and math.isclose(w["write_s"], 120e-5 + 0.006)
+    assert w["read_bytes"] == 96 and math.isclose(w["read_s"], 96e-5 + 0.006)
+
+
 def test_py_compile() -> None:
     py_compile.compile(str(HARDWARE_IFACE_PATH), doraise=True)
     py_compile.compile(str(ARM_IO_PATH), doraise=True)
@@ -354,6 +526,11 @@ def main() -> int:
         test_deadband_comp_off_and_config,
         test_deadband_comp_inverse_dither_units,
         test_deadband_comp_closed_loop,
+        test_tick_sync_config,
+        test_rate_limited_step_matches_ramp,
+        test_tick_sync_time_interp_uniform_motion,
+        test_tick_sync_time_interp_convergence_and_late_target,
+        test_tick_stats_and_bus_budget,
         test_py_compile,
     ]
     for fn in tests:

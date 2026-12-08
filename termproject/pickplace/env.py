@@ -12,9 +12,17 @@
   sim.scene                (장면 파일, models/ 기준. 기본 pickplace_scene.xml)
   control.approach         (down | front_tilt) + front_pitch_deg / front_pitch_table / front_branch / front_phi_max_deg
   control.grasp_offset_local, robot.ready_ctrl_point_xyz / ready_pitch_deg  (controller.py)
-  sim.joint_deadband_rad   (서보 불감대 [rad], 스칼라 또는 6관절. tools/sim_faults.ServoModel 과 같은 계산. 기본 없음)
+  sim.joint_deadband_rad   (서보 불감대 [rad], 스칼라 또는 6관절. tools.servo_models.ServoModelV2 snap = sim_faults.ServoModel 과 같은 계산. 기본 없음)
   randomization.joint_deadband_range  ([[lo×6], [hi×6]] 회차마다 관절별 균등 추출 — randomization.enabled 와 무관하게 키가 있으면 사용)
   control.close_hold       (닫는 동안 팔 정지 — 실물 policy_runner close_hold 와 같은 조건, W3 CloseHoldMixin 과 같은 계산)
+- docs/26 단계 C (W10, 모든 키의 기본값 = 기존 동작 비트 동일):
+  sim.servo_preset         (tools.servo_models 프리셋: ideal | real_fit | real_fit_pan0 | real_fit_pan_hi. 기본 없음 = 위 불감대 경로.
+                            수치는 real/config/servo_fit.yaml 에서만 읽는다. joint_deadband_* 와 동시 사용 금지)
+  sim.servo_dynamics       (기본 true. false 면 띠만, 전달 지연·1차 응답 끔 — sim_faults servo_dynamics 와 같은 뜻)
+  sim.jetson_tick          (off(기본) | 50 | 100 | time_interp | dict → tools.sim_faults.JetsonModel 틱 경로, 보상기 off)
+  randomization.servo_fit_scale          ([lo, hi] 회차마다 측정 관절 servo_fit 파라미터(띠·k·τ) 관절별 배율)
+  randomization.servo_unmeasured_range   ([lo, hi] 미측정 관절(pan·wrist_flex) 반폭 = u × 기준 반폭, 기본 = 프리셋 감도 전체 범위)
+  set_servo_strength(s)    (커리큘럼 강도 0..1: 서보 결함(띠·k·τ·지연)에 곱함, 다음 reset 부터. 기본 1. train curriculum.servo_ramp_frac)
 """
 from __future__ import annotations
 
@@ -177,6 +185,7 @@ class PickPlaceEnv(gym.Env):
         dbr = (self.cfg.get("randomization") or {}).get("joint_deadband_range")
         self.deadband_range = None if dbr is None else np.asarray(dbr, float).reshape(2, len(JOINT_NAMES))
         self.deadband = None
+        self._init_servo_model(sim)
         self.obs_variant = self.cfg["observation"]["variant"]
         self.include_goal_margin = bool(self.cfg["observation"].get("include_goal_margin", False))
         self.rew_variant = self.cfg["reward"]["variant"]
@@ -189,6 +198,147 @@ class PickPlaceEnv(gym.Env):
         self.curriculum_scale = 1.0
         self._renderer = None
         self._ready_q = None
+
+    # ================================================================ 실물형 서보 (docs/26 C1)
+    def _init_servo_model(self, sim: dict) -> None:
+        """sim.servo_preset / sim.jetson_tick / randomization.servo_* (기본 없음 → 아무것도 바꾸지 않음)."""
+        self.servo_strength = 1.0
+        self.servo_model = None
+        self.servo_preset = sim.get("servo_preset")
+        self._jet = self._make_jetson(sim.get("jetson_tick", "off"))
+        rnd = self.cfg.get("randomization") or {}
+        self.servo_fit_scale = rnd.get("servo_fit_scale")
+        if not self.servo_preset:
+            if self.servo_fit_scale is not None or rnd.get("servo_unmeasured_range") is not None:
+                raise ValueError("randomization.servo_fit_scale/servo_unmeasured_range need sim.servo_preset")
+            return
+        if self.deadband_fixed is not None or self.deadband_range is not None:
+            raise ValueError("sim.servo_preset and sim.joint_deadband_rad / randomization.joint_deadband_range "
+                             "are exclusive (single servo owner)")
+        # 의존 방향: pickplace → tools.servo_models (servo_models 는 pickplace 를 import 하지 않음, 지연 import)
+        from tools import servo_models as sm
+        n = len(JOINT_NAMES)
+        self._servo_call_hz = float(self._jet.control_hz) if self._jet is not None else 1.0 / self.dt
+        self._servo_dynamics = bool(sim.get("servo_dynamics", True))
+        self._sm = sm
+        if self.servo_preset == "ideal":
+            self._servo_base = None
+        else:
+            p = sm.preset_params(str(self.servo_preset), n=n)
+            fit = sm.load_servo_fit()
+            if list(fit["joints"]) != list(JOINT_NAMES):
+                raise ValueError(f"servo_fit joints {fit['joints']} != env joints {list(JOINT_NAMES)}")
+            unmeas = np.array([(not m) and name != "gripper" for m, name in zip(fit["measured"], fit["joints"])])
+            # 미측정 관절 단위 반폭(= 기준 관절 반폭): 감도 최대 프리셋의 띠 / 그 배율 (수치 복사 없이 servo_models 규칙으로)
+            top = max(sm.PRESET_UNMEASURED_SCALE, key=sm.PRESET_UNMEASURED_SCALE.get)
+            top_s = float(sm.PRESET_UNMEASURED_SCALE[top])
+            pt = sm.preset_params(top, n=n)
+            unit_w = (0.5 * (np.asarray(pt["band_hi_rad"]) - np.asarray(pt["band_lo_rad"])) / top_s
+                      if top_s > 0 else np.zeros(n))
+            sc = sorted(float(v) for v in sm.PRESET_UNMEASURED_SCALE.values())
+            self._servo_base = {
+                "lo": np.asarray(p["band_lo_rad"], float), "hi": np.asarray(p["band_hi_rad"], float),
+                "k": np.asarray(p["grav_k_rad_per_nm"], float), "tau": np.asarray(p["resp_tau_s"], float),
+                "lag_s": float(p["lag_s"]), "unmeas": unmeas, "unit_w": unit_w,
+                "shared_k": float(fit["models"][fit["adopted"]].get("shared_k_rad_per_nm", 0.0)),
+                "unmeas_range": np.asarray(rnd.get("servo_unmeasured_range", [sc[0], sc[-1]]), float).reshape(2),
+            }
+        jnt = [mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, nm) for nm in JOINT_NAMES]
+        self._servo_dof = np.asarray(self.model.jnt_dofadr[jnt], int)
+
+    def _make_jetson(self, spec):
+        """sim.jetson_tick → tools.sim_faults.JetsonModel (W8 소유, 재사용). off/None/False → None (PC 주기 경로)."""
+        if spec in (None, False, "off", 0):
+            return None
+        if isinstance(spec, dict):
+            js = dict(spec)
+        elif spec == "time_interp":
+            js = {"tick_sync": "time_interp"}
+        elif str(spec) in ("50", "100"):
+            js = {"control_hz": float(spec), "tick_sync": "off"}
+        else:
+            raise ValueError(f"sim.jetson_tick must be off|50|100|time_interp|dict, got {spec!r}")
+        from tools.sim_faults import JetsonModel   # 지연 import (sim_faults 는 pickplace.env 를 import 한다)
+        return JetsonModel(js)
+
+    def set_servo_strength(self, s: float) -> None:
+        """서보 결함 커리큘럼 강도 0..1 (다음 reset 에서 반영)."""
+        self.servo_strength = float(np.clip(s, 0.0, 1.0))
+
+    def _sample_servo_model(self):
+        """회차마다 ServoModelV2 생성: 프리셋 → (DR 배율) → (커리큘럼 강도). 강도 0 = ideal 과 같은 계산."""
+        sm, n = self._sm, len(JOINT_NAMES)
+        b = self._servo_base
+        if b is None:                       # ideal
+            return sm.ServoModelV2(name="ideal")
+        lo, hi, k, tau = b["lo"].copy(), b["hi"].copy(), b["k"].copy(), b["tau"].copy()
+        if self.servo_fit_scale is not None:
+            f = self.np_random.uniform(*self.servo_fit_scale, size=n)
+            m = ~b["unmeas"]
+            lo[m] *= f[m]; hi[m] *= f[m]; k[m] *= f[m]; tau[m] *= f[m]
+        if self.servo_fit_scale is not None or "servo_unmeasured_range" in (self.cfg.get("randomization") or {}):
+            u = self.np_random.uniform(*b["unmeas_range"], size=n)
+            um = b["unmeas"]
+            lo[um], hi[um] = -u[um] * b["unit_w"][um], u[um] * b["unit_w"][um]
+            k[um] = np.where(u[um] > 0.0, b["shared_k"], 0.0)
+        s = self.servo_strength
+        lag = int(round(s * b["lag_s"] * self._servo_call_hz)) if self._servo_dynamics else 0
+        tau = s * tau if self._servo_dynamics else np.zeros(n)
+        return sm.ServoModelV2(mode="play", band_lo_rad=(s * lo).tolist(), band_hi_rad=(s * hi).tolist(),
+                               grav_k_rad_per_nm=(s * k).tolist(), lag_steps=lag, resp_tau_s=tau.tolist(),
+                               call_dt_s=1.0 / self._servo_call_hz, name=str(self.servo_preset))
+
+    def _gravity_torque(self) -> np.ndarray:
+        """관절 중력 일반화력 τg [N·m] = −qfrc_bias (env MuJoCo 데이터, servo_models.GravityModel 과 같은 부호).
+        qfrc_bias 에는 코리올리 항도 들어 있으나 서보 속도에서 무시할 만하다(정지 가정)."""
+        return -self.data.qfrc_bias[self._servo_dof].copy()
+
+    def _servo_ctrl_from(self, cmd: np.ndarray, step_lim: np.ndarray) -> np.ndarray:
+        """τg 는 처짐 계수 k ≠ 0 인 모델(M2 계열)에서만 계산한다 (채택 M1 은 k = 0)."""
+        sv = self.servo_model
+        need = sv.mode == "play" and np.any(np.asarray(sv.grav_k_rad_per_nm, float) != 0.0)
+        return sv.apply(cmd, step_lim=step_lim, tau_g=self._gravity_torque() if need else None)
+
+    def _tick_physics(self, vmax: np.ndarray) -> None:
+        """PC 1 주기를 Jetson 틱(control_hz)·측정 갱신(publish_hz) 경계로 나눠 진행.
+        tools/sim_faults.RealisticSimRobot._jetson_physics 와 같은 순서·계산 (W8 이 이 seam 으로 위임 가능).
+        서보는 self.servo_model (없으면 이상 서보 = 보상기 출력 그대로)."""
+        J = self._jet
+        ts = float(self.model.opt.timestep)
+        tick_n = max(1, int(round(1.0 / (J.control_hz * ts))))
+        pub_n = max(1, int(round(1.0 / (J.publish_hz * ts))))
+        lim = vmax * (tick_n * ts)
+        servo_lim = lim
+        if J.servo_speed == "write_speed":          # 서보 내부 속도 제한 (sim_faults 와 같은 규칙, 그리퍼 제외)
+            servo_lim = lim.copy()
+            servo_lim[:GRIPPER_INDEX] = J.write_speed_rad_s * (tick_n * ts)
+        n = int(self.cfg["control"]["frame_skip"])
+        interp = J.tick_sync == "time_interp"
+        if interp:
+            hw = J.hw
+            grp = tuple(range(ARM_RATE_JOINTS)) if self.rate_limit_mode == "uniform" else ()
+            vel = [float(v) for v in vmax]
+            J.seg = hw.tick_sync_begin(J.seg, list(self.cmd), list(self.policy_target), J.phys * ts,
+                                       J.tick_sync_period_s, vel, self.rate_limit_mode, grp)
+        done = 0
+        while done < n:
+            c = J.phys
+            if c % pub_n == 0:
+                J.meas = self.joint_q().copy()
+                J.fresh = True
+            if c % tick_n == 0:
+                if interp:
+                    q, _, J.seg = hw.tick_sync_step(J.seg, c * ts, vel, self.rate_limit_mode, grp,
+                                                    lead_s=J.tick_sync_lead_ticks / J.control_hz)
+                    self.cmd = np.asarray(q, dtype=float)
+                else:
+                    self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, lim, self.rate_limit_mode)
+                w = J.tick(self.cmd)
+                self.data.ctrl[self.act] = w if self.servo_model is None else self._servo_ctrl_from(w, servo_lim)
+            chunk = min(tick_n - c % tick_n, pub_n - c % pub_n, n - done)
+            mujoco.mj_step(self.model, self.data, nstep=chunk)
+            done += chunk
+            J.phys += chunk
 
     @staticmethod
     def _is_descendant_static(m, body, root):
@@ -280,7 +430,16 @@ class PickPlaceEnv(gym.Env):
             self.deadband = self.np_random.uniform(self.deadband_range[0], self.deadband_range[1])
         else:
             self.deadband = self.deadband_fixed
-        self._servo_ctrl = q_ready.copy()    # 불감대 모델의 서보 유지 명령
+        if self.servo_preset:
+            self.servo_model = self._sample_servo_model()
+        elif self.deadband is not None:
+            # 기존 대칭 불감대 키 → ServoModelV2 snap (같은 계산, 비트 동일: tests/test_env_servo S1, test_servo_model S1)
+            from tools.servo_models import ServoModelV2
+            self.servo_model = ServoModelV2(mode="snap", deadband_rad=self.deadband.tolist())
+        if self.servo_model is not None:
+            self.servo_model.reset(q_ready)
+        if self._jet is not None:
+            self._jet.reset(self.joint_q())
         self.cmd = q_ready.copy()            # arm_io 램프 상태(실제로 서보에 보내는 목표)
         self.policy_target = q_ready.copy()  # 정책이 요청한 목표
         self.grip_closed_cmd = False
@@ -409,17 +568,13 @@ class PickPlaceEnv(gym.Env):
             self.policy_target = self._apply_close_hold(self.policy_target, action, q_meas)
         self.grip_closed_cmd = bool(action[4] > 0)
         step_lim = self.vmax * self.dt
-        self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, step_lim, self.rate_limit_mode)
-        if self.deadband is None:
-            self.data.ctrl[self.act] = self.cmd
+        if self._jet is not None:
+            self._tick_physics(self.vmax)     # Jetson 틱 경로: 램프·서보·물리 스텝을 틱 단위로 진행
         else:
-            # 서보 불감대 (tools/sim_faults.ServoModel.apply 와 같은 계산, 지연 없음):
-            # |목표 − 유지 명령| < deadband 이면 이전 명령 유지, 넘으면 step_lim 안에서 따라간다
-            delta = self.cmd - self._servo_ctrl
-            moved = np.abs(delta) >= self.deadband
-            self._servo_ctrl = np.where(moved, self._servo_ctrl + np.clip(delta, -step_lim, step_lim), self._servo_ctrl)
-            self.data.ctrl[self.act] = self._servo_ctrl
-        mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
+            self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, step_lim, self.rate_limit_mode)
+            # 서보: 없으면 이상 서보(램프 명령 그대로), 있으면 ServoModelV2 (snap 불감대 | play 유격 띠)
+            self.data.ctrl[self.act] = self.cmd if self.servo_model is None else self._servo_ctrl_from(self.cmd, step_lim)
+            mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
         self.steps += 1
 
         # ---- 판정용 사실(시뮬레이션 참값)

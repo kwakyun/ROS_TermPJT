@@ -4,6 +4,11 @@
     python -m pickplace.train --exp config/exp_A_sym.yaml  --run A_sym_v4
     python -m pickplace.train --exp config/exp_B_dr.yaml   --run B_dr_v4
     빠른 동작 확인: --steps 16384
+    미세조정(docs/26 C): --init-from runs/A_front_v1_r1/policy_best.zip  (가중치 이어받기, 정규화는 1층에 접혀 있음)
+
+새 키 (W10, 기본값 = 기존 동작):
+  training.bc_decay_frac       BC 앵커 계수를 bc_anchor_start → 0 으로 전체 스텝의 앞 비율 동안 선형 감쇠 (0/없음 = 기존 start→end)
+  curriculum.servo_ramp_frac   서보 결함 강도 0 → 1 을 전체 스텝의 앞 비율 동안 선형 (env.set_servo_strength). 없음 = 항상 1
 
 산출물 runs/<run>/ : run_config.yaml, policy_final.zip, policy_best.zip, checkpoints/,
                     monitor/*.csv(학습 곡선), eval_history.csv, tensorboard/
@@ -309,6 +314,10 @@ def collect_demo_transitions(
     # 불감대 대응(큰 증분)은 RL 단계에서 DR 로 배운다. 키가 없으면 아무것도 바뀌지 않는다.
     demo_cfg.get("randomization", {}).pop("joint_deadband_range", None)
     demo_cfg.get("sim", {}).pop("joint_deadband_rad", None)
+    # 실물형 서보(sim.servo_preset)와 그 DR 도 같은 이유로 뺀다 (Jetson 틱 주기 모델은 결함이 아니라 유지)
+    for sec, key in (("sim", "servo_preset"), ("randomization", "servo_fit_scale"),
+                     ("randomization", "servo_unmeasured_range")):
+        demo_cfg.get(sec, {}).pop(key, None)
     env = PickPlaceEnv(config=demo_cfg)
     env.set_curriculum(1.0)
     expert_fn, expert_init = demo_expert(env)
@@ -445,6 +454,18 @@ def save_folded_ppo(model, vec_norm, path: Path) -> None:
         model.policy.load_state_dict(orig_state)
 
 
+def bc_decay_coef(t: int, total: int, start: float, frac: float) -> float:
+    """training.bc_decay_frac: BC 앵커 계수 start → 0 을 앞 frac×total 스텝 동안 선형, 이후 0."""
+    return float(start) * max(0.0, 1.0 - float(t) / max(1.0, float(frac) * float(total)))
+
+
+def servo_ramp_strength(t: int, total: int, frac) -> float:
+    """curriculum.servo_ramp_frac: 서보 결함 강도 0 → 1 을 앞 frac×total 스텝 동안 선형. frac 없음/0 → 1."""
+    if not frac:
+        return 1.0
+    return float(min(1.0, float(t) / max(1.0, float(frac) * float(total))))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--exp", nargs="*", default=[], help="덮어쓸 실험 설정 yaml (순서대로)")
@@ -455,7 +476,11 @@ def main() -> None:
     ap.add_argument("--demo-episodes", type=int, default=None, help="시연 워밍업/버퍼용 성공 시연 수")
     ap.add_argument("--drop-penalty", type=float, default=None, help="운반 중 낙하 1회당 감점 덮어쓰기")
     ap.add_argument("--resume", default=None, help="이어 학습할 policy zip")
+    ap.add_argument("--init-from", default=None,
+                    help="미세조정 시작 가중치 policy zip (PPO, save_folded_ppo 형식). 새 run·새 하이퍼파라미터·BC 사전학습 생략")
     args = ap.parse_args()
+    if args.init_from and args.resume:
+        raise ValueError("--init-from 과 --resume 은 함께 쓸 수 없습니다")
 
     import torch
     from stable_baselines3.common.callbacks import BaseCallback, CallbackList, CheckpointCallback
@@ -480,6 +505,8 @@ def main() -> None:
     (run_dir / "monitor").mkdir(parents=True, exist_ok=True)
     (run_dir / "checkpoints").mkdir(exist_ok=True)
     cfg["_effective"] = {"steps": steps, "seed": seed, "n_envs": n_envs, "demo_episodes": demo_episodes, "exp": args.exp}
+    if args.init_from:
+        cfg["_effective"]["init_from"] = str(args.init_from)
     (run_dir / "run_config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False),
                                               encoding="utf-8")
 
@@ -514,8 +541,9 @@ def main() -> None:
                       flush=True)
     elif algo == "ppo":
         p = tr["ppo"]
+        # 저장 정책은 관측 정규화를 1층에 접어 두었으므로(save_folded_ppo) 이어받을 때는 관측 정규화를 끈다
         vec_norm = VecNormalize(
-            base_venv, norm_obs=not bool(args.resume), norm_reward=True,
+            base_venv, norm_obs=not bool(args.resume or args.init_from), norm_reward=True,
             clip_obs=100.0, clip_reward=10.0, gamma=float(tr["gamma"]),
         )
         train_env = vec_norm
@@ -535,7 +563,34 @@ def main() -> None:
                 policy_kwargs=policy_kwargs, seed=seed, device=tr["device"],
                 tensorboard_log=str(run_dir / "tensorboard"), verbose=1,
             )
-            if demo_episodes > 0:
+            if args.init_from:
+                # 가중치(정책·가치·log_std)만 이어받는다. 옵티마이저 상태는 새로 시작(새 lr 스케줄)
+                init_path = Path(args.init_from)
+                init_path = init_path if init_path.is_absolute() else ROOT / init_path
+                ref = AnchoredPPO.load(str(init_path), device=tr["device"])
+                if ref.observation_space.shape != train_env.observation_space.shape:
+                    raise ValueError(f"--init-from obs shape {ref.observation_space.shape} != env "
+                                     f"{train_env.observation_space.shape}")
+                model.policy.load_state_dict(ref.policy.state_dict())
+                del ref
+                print(f"[init] weights from {init_path}", flush=True)
+                if demo_episodes > 0:
+                    # BC 앵커 데이터만 (사전학습 없음). 정책 입력 = 원시 관측 (정규화 접힘)
+                    d_obs, _, d_act, _, _, d_ret, ok_eps, _ = collect_demo_transitions(
+                        cfg, demo_episodes, markov=True,
+                        recovery_episodes=int(tr.get("recovery_demo_episodes", 0)),
+                    )
+                    vec_norm.ret_rms.mean = float(d_ret.mean())        # 원 학습과 같은 보상 정규화 출발점
+                    vec_norm.ret_rms.var = max(float(d_ret.var()), 1.0)
+                    vec_norm.ret_rms.count = float(len(d_ret))
+                    model.set_bc_anchor(
+                        torch.as_tensor(d_obs, dtype=torch.float32, device=model.device),
+                        torch.as_tensor(d_act, dtype=torch.float32, device=model.device),
+                        coef_start=float(p.get("bc_anchor_start", 0.35)),
+                        coef_end=float(p.get("bc_anchor_end", 0.05)),
+                    )
+                    print(f"[init] bc anchor {len(d_obs)} transitions ({ok_eps} eps)", flush=True)
+            elif demo_episodes > 0:
                 d_obs, _, d_act, _, _, d_ret, ok_eps, _ = collect_demo_transitions(
                     cfg, demo_episodes, markov=True,
                     recovery_episodes=int(tr.get("recovery_demo_episodes", 0)),
@@ -673,6 +728,8 @@ def main() -> None:
 
     cur = cfg["curriculum"]
     vf_warmup_iters = int(tr.get("vf_warmup_iters", 0)) if (algo == "ppo" and not args.resume and demo_episodes > 0) else 0
+    bc_decay_frac = float(tr.get("bc_decay_frac", 0.0) or 0.0)
+    servo_ramp_frac = cur.get("servo_ramp_frac")
 
     class CurriculumAndEval(BaseCallback):
         """커리큘럼 + Critic 워밍업 + 주기적 검증·최고 정책 저장."""
@@ -727,7 +784,20 @@ def main() -> None:
                 self.best_score = score
                 self._save_policy(run_dir / "policy_best")
 
+        def _bc_decay(self) -> None:
+            """bc_decay_frac > 0: AnchoredPPO 의 선형식(end + (start-end)·progress)이 원하는 값을 내도록 start=end=coef."""
+            if bc_decay_frac <= 0.0 or not hasattr(self.model, "bc_anchor_start"):
+                return
+            c = bc_decay_coef(self.num_timesteps, steps, float(tr.get("ppo", {}).get("bc_anchor_start", 0.35)), bc_decay_frac)
+            self.model.bc_anchor_start = self.model.bc_anchor_end = c
+
+        def _servo_ramp(self) -> None:
+            if servo_ramp_frac:
+                base_venv.env_method("set_servo_strength", servo_ramp_strength(self.num_timesteps, steps, servo_ramp_frac))
+
         def _on_training_start(self) -> None:
+            self._servo_ramp()
+            self._bc_decay()
             base_venv.env_method("set_curriculum", self._scale())
             rb = getattr(self.model, "replay_buffer", None)
             if rb is not None and hasattr(rb, "set_demo_ratio"):
@@ -742,9 +812,11 @@ def main() -> None:
                     self.set_actor_grad(True)
                     print(f"[ppo] critic warmup done (iter={self.n_rollouts}), unfreezing actor", flush=True)
             self.n_rollouts += 1
+            self._bc_decay()                 # 직후 model.train() 이 이 계수를 쓴다
 
         def _on_step(self) -> bool:
             if self.n_calls % 1000 == 0:
+                self._servo_ramp()
                 base_venv.env_method("set_curriculum", self._scale())
                 rb = getattr(self.model, "replay_buffer", None)
                 if rb is not None and hasattr(rb, "set_demo_ratio"):
