@@ -1,11 +1,16 @@
 # PC(WSL2 Ubuntu 22.04) 학습·평가 — 11주차와 같은 버전 기준
-# torch 는 먼저 CPU 버전으로 설치: pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+# torch·torchvision 은 먼저 CPU 버전으로 설치(PyPI 의 torchvision 은 CUDA 빌드라 CPU torch 와 섞지 않는다):
+#   pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
+# numpy 는 1.x 고정: ultralytics 가 2.x 로 올리면 ROS cv_bridge 가 깨질 수 있다(docs/28 §6).
+# 오프라인 설치(실습실 네트워크 불가 시)는 real/models/README.md.
 numpy==1.26.4
 gymnasium==1.3.0
 mujoco==3.11.0
 PyYAML==6.0.3
 stable-baselines3==2.9.2
 torch==2.9.1
+torchvision==0.24.1
 tensorboard==2.20.0
 opencv-python==4.11.0.86
 matplotlib>=3.7
+ultralytics==8.4.231               # 큐브 탐지 YOLOv8n-OBB (docs/28)

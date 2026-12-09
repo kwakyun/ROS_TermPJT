@@ -48,7 +48,7 @@ from tools.sim_faults import PRESETS, load_real_config, load_run_bundle, run_epi
 REAL_DIR = ROOT / "real"
 if str(REAL_DIR) not in sys.path:
     sys.path.insert(0, str(REAL_DIR))
-from vision import color_mask, detect_cube, load_homography  # noqa: E402
+from vision import color_mask, detect_cube_hsv, load_homography  # noqa: E402
 
 
 ANGLES: list[tuple[str, float]] = [
@@ -455,8 +455,8 @@ def _measure_occlusion_grid(
             px_total = int(cv2.countNonZero(mask))
             vis_total_pct = 100.0 * px_total / max(base_px_total, 1)
 
-            det_raw, _ = detect_cube(bgr, raw_det_cfg, calib_sim)
-            det_filt, _ = detect_cube(bgr, filt_det_cfg, calib_sim)
+            det_raw, _ = detect_cube_hsv(bgr, raw_det_cfg, calib_sim)
+            det_filt, _ = detect_cube_hsv(bgr, filt_det_cfg, calib_sim)
 
             if det_raw is not None:
                 vis_largest_pct = 100.0 * float(det_raw.area_px) / max(base_area_px, 1.0)
@@ -564,10 +564,10 @@ def run_occlusion_comparison(run: str, out_dir: Path) -> dict[str, Any]:
         }
         filt_det_cfg = {
             "hsv_ranges": SIM_HSV_RANGES,
-            "min_area_px": float(det_r["min_area_px"]) * area_scale,
-            "max_area_px": float(det_r["max_area_px"]) * area_scale,
-            "max_aspect_ratio": float(det_r["max_aspect_ratio"]),
-            "min_fill_ratio": float(det_r["min_fill_ratio"]),
+            "min_area_px": float(det_r["label_assist"]["min_area_px"]) * area_scale,
+            "max_area_px": float(det_r["label_assist"]["max_area_px"]) * area_scale,
+            "max_aspect_ratio": float(det_r["label_assist"]["max_aspect_ratio"]),
+            "min_fill_ratio": float(det_r["label_assist"]["min_fill_ratio"]),
             "cube_top_height_m": float(det_r["cube_top_height_m"]),
         }
 
@@ -578,7 +578,7 @@ def run_occlusion_comparison(run: str, out_dir: Path) -> dict[str, Any]:
         base_bgr = cv2.cvtColor(base_rgb, cv2.COLOR_RGB2BGR)
         base_mask = color_mask(base_bgr, SIM_HSV_RANGES)
         base_px_total = int(cv2.countNonZero(base_mask))
-        det_base, _ = detect_cube(base_bgr, raw_det_cfg, calib_sim)
+        det_base, _ = detect_cube_hsv(base_bgr, raw_det_cfg, calib_sim)
         if det_base is None:
             raise RuntimeError("Failed to detect unobstructed baseline cube in top_view")
         base_area_px = float(det_base.area_px)

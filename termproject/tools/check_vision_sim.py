@@ -1,7 +1,7 @@
 """[검증] 실물용 색 검출·호모그래피·시차 보정 코드를 시뮬레이션 top_view 이미지로 시험한다.
 
 시뮬레이션 카메라로 찍은 640x480 이미지에서 체커 꼭짓점 픽셀을 카메라 모델로 계산해 호모그래피를 만들고,
-real/vision.py 의 detect_cube 결과를 큐브 참값과 비교한다 (위치 오차 mm, yaw 오차 deg).
+real/vision.py 의 detect_cube_hsv(HSV) 결과를 큐브 참값과 비교한다 (위치 오차 mm, yaw 오차 deg).
 실행: MUJOCO_GL=egl python -m tools.check_vision_sim --n 30
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pickplace.env import ROOT, PickPlaceEnv
 from pickplace.geometry import fold_quarter
 
 sys.path.insert(0, str(ROOT / "real"))
-from vision import detect_cube  # noqa: E402
+from vision import detect_cube_hsv  # noqa: E402
 
 W, H = 640, 480
 
@@ -56,7 +56,7 @@ def main() -> None:
         img = cv2.cvtColor(env.render("top_view"), cv2.COLOR_RGB2BGR)
         truth = env.cube_pos()[:2]
         for name, cal in (("plain", calib_plain), ("parallax", calib_par)):
-            det, _ = detect_cube(img, cfg, cal)
+            det, _ = detect_cube_hsv(img, cfg, cal)
             if det is None:
                 continue
             errs[name].append(np.linalg.norm(det.xy - truth) * 1000)

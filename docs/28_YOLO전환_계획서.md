@@ -140,14 +140,17 @@ L0 (병렬 4)                L1 (병렬 2)              L2            L3 실습 
 
 ## 11. 인수인계
 
-### 11.1 지금 상태 (2026-12-09)
-- 마지막 커밋 `3ccde6c`. 이 문서와 `docs/00` 갱신분은 아직 커밋 전.
-- **YOLO 전환**: 계획만 있음(이 문서). 코드 작업 0. 다음 할 일 = §7 L0 네 작업.
+### 11.1 지금 상태 (2026-12-10 새벽, 실습 2주차 당일)
+- 마지막 커밋 `30c6cfa`. 아래 YOLO 작업은 커밋 전(사용자 승인 대기).
+- **YOLO 전환**: L0(Y1·Y2·Y3·Y6) 완료, L1 도구(Y7 라벨·평가, Y4 학습 스크립트) 완료. 합성 모델 학습(Y4) 진행 기록은 §11.5. R0(가짜 `/top_cam` 으로 `cube_detector` 관통)은 미실시.
+- **실행 경로는 이제 YOLO 전용이다.** `cube_detector` 는 `detector.model` 가중치가 없으면 시작하지 않는다(HSV 대체 경로 없음). 실습에서는 수집 → 라벨 → 미세조정을 정책 회차보다 먼저 한다(docs/25 §8).
+- 사용자 원칙(12/09): 성능 우선, 단 과제 규정·조교 공지와 충돌하면 규정 우선. 해석이 애매하면(§9-1, §9-2) 조교 확인 전까지는 불허로 본다. YOLO 박스 안 OpenCV 모서리 보정은 구현하지 않았다.
 - **정책**: 사용자는 **A_front_v2b** 에 집중하기로 했다. 명목 공식 10/10, 110 회 106/110, 시뮬 영상 `termproject/videos/A_front_v2b_best_10trials.mp4` (gitignore). 단 `termproject/real/config/real.yaml` 의 `runner.run` 은 **아직 `A_sym_horiz_p90` (final)** 이다. v2b 전환(`run: A_front_v2b_view`, `which: best`)은 사용자 승인 대기.
 - **서보 정합 트랙(docs/26 W13)**: 실습 측정 묶음(D4·D1·D2·D5·D6, 약 27분, `termproject/real/lab/`)과 현장 판정 스크립트(`tools/lab_decide.py`) 준비 완료. 실물 지배 결함은 pan·wrist_flex 미측정 띠. Jetson band 보상은 실측·공중 점검(`reports/band_comp/SAFETY.md`) 통과 전에는 켜지 않는다. 실물 기본안은 p90 + 보상 끔, v2b 는 조건부 1순위(`reports/w13_sim/README.md`).
 - 12/08 서보 모델 τ 는 계단 도구 큐 적체로 부풀었다(도구 수정 완료, 12/09 이전 계단 로그는 적체 포함). 보정 모델 `reports/band_comp/refit_1207/steppd_0.18/servo_fit.yaml`.
 
 ### 11.2 반드시 읽을 문서 (순서대로)
+0. **12/10 실습일이면 `docs/29_실습인수인계_YOLO_1210.md` 부터 읽는다**(당일 순서·명령·판정 기준이 한 문서에 있다).
 1. `AGENTS.md` (저장소 루트) — 행동 규칙: 근본 해결 우선, 단일 출처·단일 소유자, 실측 없는 주장 금지, **사용자 요청 없이 commit/push 금지**.
 2. `docs/TERM_PROJECT.pdf` — 과제 규정(텍스트 추출이 필요하면 pypdf). 특히 §1.3 성공 조건, §1.4 영상·실물 규정, §2.2 실물 채점, §3 제출물.
 3. **이 문서 (`docs/28`)** — §0·§2·§7·§11.
@@ -161,7 +164,8 @@ L0 (병렬 4)                L1 (병렬 2)              L2            L3 실습 
 - 개발 머신: Windows + WSL. 저장소 WSL 경로 `/mnt/c/WorkSpace/ROS_TermPJT/termproject`.
 - 시뮬·시험: `cd /mnt/c/WorkSpace/ROS_TermPJT/termproject && export PYTHONPATH=$PWD OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MUJOCO_GL=glfw`, 파이썬 `~/termproject/.venv/bin/python` (numpy 1.26.4, torch 2.9.1 CPU, opencv 4.11). pytest 없음 → `python tests/<name>.py` 직접 실행.
 - 개발 WSL 의 ROS 는 **jazzy**, 실습 PC 는 `termproject/pc_env.sh` 기준 **Humble + `~/.venvs/termproject`**(개발 WSL 에는 이 venv 없음). Y6 는 두 환경 모두의 설치 절차를 남긴다.
-- 회귀 시험 묶음: `tests/test_arm_io.py test_adapter.py test_runner_front.py test_recovery.py test_detector.py test_estimator.py test_success_rules.py test_make_band_comp.py test_servo_model.py`. 셀프테스트: `python -m tools.calibrate_fk_offset --selftest`, `tools.lab_occlusion_map`, `tools.servo_step_test`, `tools.gripper_timing`, `tools.servo_identify`.
+- 회귀 시험 묶음: `tests/test_arm_io.py test_adapter.py test_runner_front.py test_recovery.py test_detector.py test_estimator.py test_success_rules.py test_make_band_comp.py test_servo_model.py test_vision_yolo.py`. YOLO 도구 셀프테스트: `python -m tools.yolo_data`, `python real/lab/capture_frames.py --selftest`.
+- R0 리허설(개발 WSL): jazzy 에 cv_bridge 가 없어 시험용 대체 모듈을 PYTHONPATH 에 넣고, `capture_frames.py fake-pub` → `cube_detector.py --model ...` → `/cube_obs` 발행을 확인했다(12/10, 약 10 Hz, 생성 작업과 CPU 공유). 큰 영상은 `FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` 가 있어야 3.5 Hz 이상 나온다(개발 PC 한정). 셀프테스트: `python -m tools.calibrate_fk_offset --selftest`, `tools.lab_occlusion_map`, `tools.servo_step_test`, `tools.gripper_timing`, `tools.servo_identify`.
 - 메모리: WSL 약 11 GB. 시뮬 평가는 `--workers 4` 이하, 학습은 한 번에 하나.
 - 위생: 커밋 파일에 개인 사용자명·홈 절대경로 금지(`~/` 사용). `videos/*.mp4`, `logs/yolo/` 는 커밋하지 않는다.
 
@@ -176,3 +180,11 @@ L0 (병렬 4)                L1 (병렬 2)              L2            L3 실습 
 | 날짜 | 노드 | 결과·증거 | 커밋 |
 |---|---|---|---|
 | 12/09 | 계획 | 이 문서 작성 | (미커밋) |
+| 12/10 | Y6 | ultralytics 8.4.231 + torchvision 0.24.1(CPU) 설치. numpy 1.26.4·torch 2.9.1·opencv 4.11 그대로(제약 파일). 실습 PC용 Python 3.10 오프라인 묶음 35개(343 MB, `real/models/offline_wheels/`, gitignore)를 네트워크 없는 새 3.10 venv 에 설치해 `YOLO("yolov8n-obb.pt")` 로드까지 확인. `pip download` 가 실행 파이썬(3.12) 기준으로 의존 조건을 평가해 3.11 전용 패키지를 끌어오는 문제 → uv 로 3.10 목록 고정(`requirements-yolo-py310.lock`) | (미커밋) |
+| 12/10 | Y3 | `real/lab/capture_frames.py`: PNG + `index.csv`(관절 6·`/cube_obs`·나이), 키 입력 태그/일시정지, `--selftest` PASS. WSL jazzy 가짜 발행자 관통 확인. 저장 비용 1.6 ms/장. 개발 WSL 에서 921 KB 영상이 3.5 Hz 로 떨어지는 것은 DDS 단편화(27 §1.2 A3, `ros2 topic hz` 도 동일)이고 실습실은 `fastdds_lan.xml` 로 20 Hz(12/07). 수집 목록·절차 docs/25 §8 | (미커밋) |
+| 12/10 | Y1 | `corners_to_detection` 분리(두 탐지기 공용), `vision_yolo.py`(전처리 = ROI + 가로 ×1.3333, 결과 복원, 라벨 규약), `cube_detector` YOLO 전용 + `--model`/`--conf`, `detect_cube_hsv` 개명·호출처 3곳 갱신, `real.yaml` HSV 키 → `detector.label_assist`, `r1/*.yaml` 재생성. **HSV 결과 30장 리팩터 전후 비트 동일**, 꼭짓점 주입 시 HSV 와 비트 동일(unsquash 1) / 1e-12 m(1.3333). `tests/test_vision_yolo.py` 8/8. 회귀 10묶음 rc 0, 셀프테스트 5종 PASS, `check_vision_sim` 수치 동일, PARITY OK | (미커밋) |
+| 12/10 | 근거 | 작업판 호모그래피에 직하점·높이 고정 아핀 카메라 적합: fx/fy = **0.7494**(비등방 축소 기대값 0.75), 아핀 잔차 0.14 px → `unsquash_x 1.3333` 실측 근거 | — |
+| 12/10 | Y2 | `tools/yolo_sim_data.py`: 실물 정합 카메라(작업판 재투영 0.32 px rms, 최대 0.76), 16:9 렌더 → INTER_AREA 640x480(Jetson 과 같음), 가시율 분할 렌더로 양성(≥0.6)/음성(<0.25)/ignore. 조명 과노출(헤드라이트 기본값)로 주황이 노랑으로 포화되던 것을 고침: 큐브 픽셀 중 실물 HSV 범위 비율 중앙값 0.00 → 1.00 | (미커밋) |
+| 12/10 | Y7 | `tools/yolo_data.py`(프레임 라벨 CSV ↔ YOLO-OBB 데이터셋, 세션 단위 분할, selftest PASS), `tools/yolo_label_assist.py`(HSV 초안·근접 팔 ignore·모델 초안·대조 시트·사람 수정), `tools/train_yolo.py`, `tools/eval_yolo_cube.py`(실행 경로 탐지기로 G2~G6 + 같은 프레임 HSV). 합성 프레임으로 HSV 초안 대 참값: 존재 일치 68/68, 중심 오차 중앙값 0.20 px·p95 0.58 px. 2 epoch 관통 시험 통과 | (미커밋) |
+| 12/10 | Y4 | `real/models/cube_obb_sim.pt`: 합성 3,000장(양성 2,209·음성 610·ignore 181), 세션 분할 train 1,501 / val 376 / test 942, 30 epoch(CPU 약 4 분/epoch). 첫 시도는 세션 16개 해시 분할에서 검증셋이 0장이라 학습 전 중단(가드 동작) → 세션 이름에 샤드 접두어를 붙이고 검증·시험 세션을 지정. **시험 942장(실행 경로 탐지기)**: 재현율 99.2 %, 위치 오차 중앙값 0.67 mm·p95 1.67 mm, yaw 1.35°·6.7°, 틀린 위치(>10 mm)·오검출 0. 같은 프레임 HSV: 재현율 72.0 %(가림 `hover` 57.6 %), 오차 0.24·0.94 mm, yaw 2.97°·13.9°. 결과 `reports/yolo/sim_v1_test.yaml`. **합성 수치일 뿐 실물 성능 근거가 아니다**(실물은 Y5c) | (미커밋) |
+| 12/10 | G6 | 개발 WSL CPU 추론 지연(예열 후 200장, `detect` 전체): threads 2 = p50 45.1·p95 101.6 ms, **threads 4 = 39.5·57.5 ms**, threads 8 = 43.4·70.4 ms → `real.yaml threads: 4`. p95 가 목표 50 ms 보다 조금 크다. 실습 PC 에서 `cube_detector` 로그 `infer p95` 로 다시 판정하고, 넘으면 imgsz 352·ONNX 를 비교한다 | — |

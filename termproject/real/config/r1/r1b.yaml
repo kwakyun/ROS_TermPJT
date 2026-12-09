@@ -9,19 +9,16 @@ ros:
   debug_image_topic: /cube_debug
 detector:
   homography: real/config/homography.yaml
-  hsv_ranges:
-  - low:
-    - 3
-    - 100
-    - 110
-    high:
-    - 15
-    - 255
-    - 255
-  min_area_px: 260
-  max_area_px: 3000
-  max_aspect_ratio: 1.65
-  min_fill_ratio: 0.65
+  model: real/models/cube_obb.pt
+  imgsz: 416
+  conf: 0.5
+  iou: 0.5
+  unsquash_x: 1.3333
+  box_area_px:
+  - 250
+  - 1200
+  device: cpu
+  threads: 4
   roi_px:
   - 150
   - 60
@@ -41,6 +38,20 @@ detector:
   smoothing_alpha: 0.6
   max_jump_m: 0.03
   max_jump_reset_frames: 4
+  label_assist:
+    hsv_ranges:
+    - low:
+      - 3
+      - 100
+      - 110
+      high:
+      - 15
+      - 255
+      - 255
+    min_area_px: 260
+    max_area_px: 3000
+    max_aspect_ratio: 1.65
+    min_fill_ratio: 0.65
 runner:
   run: A_sym_horiz_p90
   which: final

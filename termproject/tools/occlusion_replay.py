@@ -1,7 +1,7 @@
 """1일차 실물 궤적 및 추가 시작 자세의 MuJoCo top_view 재렌더링 기반 가림(occlusion) 분석.
 
 1) 실물 로그(logs/real/*.csv)의 첫 1 s 검출 평균을 큐브 참값으로 고정하고(물리 스텝 없이 qpos+mj_forward),
-   매 행의 관절각을 재현해 top_view 렌더링 → real/vision.py detect_cube 실행.
+   매 행의 관절각을 재현해 top_view 렌더링 → real/vision.py detect_cube_hsv 실행.
 2) 실물 real.yaml 필터(min_area_px, max_area_px, max_aspect_ratio, min_fill_ratio)를
    시뮬레이션 카메라 해상도/배율에 맞게 비례 환산해 적용하고, 무필터(raw contour) 결과도 병행 기록.
 3) 추가 시작 위치 3곳 × yaw 2종(0°, 45°)에 대한 정책(A_sym_v8) 시뮬 접근 궤적에도 동일 평가 수행.
@@ -33,7 +33,7 @@ from pickplace.evaluate import load_policy
 from pickplace.kinematics import JOINT_NAMES
 
 sys.path.insert(0, str(ROOT / "real"))
-from vision import color_mask, detect_cube, load_homography  # noqa: E402
+from vision import color_mask, detect_cube_hsv, load_homography  # noqa: E402
 
 W, H = 640, 480
 SIM_HSV_RANGES = [{"low": [40, 80, 60], "high": [85, 255, 255]}]
@@ -99,7 +99,7 @@ def measure_unoccluded_sim_area(env: PickPlaceEnv, calib_sim: dict,
         "max_area_px": 5000,
         "cube_top_height_m": 0.025,
     }
-    det, _ = detect_cube(img, cfg_raw, calib_sim)
+    det, _ = detect_cube_hsv(img, cfg_raw, calib_sim)
     return float(det.area_px) if det is not None else 234.0
 
 
@@ -114,10 +114,10 @@ def build_sim_detector_configs(real_cfg: dict, real_calib: dict, sim_calib: dict
 
     filtered_cfg = {
         "hsv_ranges": SIM_HSV_RANGES,
-        "min_area_px": float(det_r["min_area_px"]) * area_scale,
-        "max_area_px": float(det_r["max_area_px"]) * area_scale,
-        "max_aspect_ratio": float(det_r["max_aspect_ratio"]),
-        "min_fill_ratio": float(det_r["min_fill_ratio"]),
+        "min_area_px": float(det_r["label_assist"]["min_area_px"]) * area_scale,
+        "max_area_px": float(det_r["label_assist"]["max_area_px"]) * area_scale,
+        "max_aspect_ratio": float(det_r["label_assist"]["max_aspect_ratio"]),
+        "min_fill_ratio": float(det_r["label_assist"]["min_fill_ratio"]),
         "cube_top_height_m": cube_h,
     }
     raw_cfg = {
@@ -130,11 +130,11 @@ def build_sim_detector_configs(real_cfg: dict, real_calib: dict, sim_calib: dict
         "rho_real_px_per_m2": round(rho_real, 1),
         "rho_sim_px_per_m2": round(rho_sim, 1),
         "area_scale": round(area_scale, 4),
-        "real_min_area_px": float(det_r["min_area_px"]),
+        "real_min_area_px": float(det_r["label_assist"]["min_area_px"]),
         "sim_min_area_px": round(filtered_cfg["min_area_px"], 2),
         "sim_intact_cube_area_px": round(intact_sim_area, 1),
-        "max_aspect_ratio": float(det_r["max_aspect_ratio"]),
-        "min_fill_ratio": float(det_r["min_fill_ratio"]),
+        "max_aspect_ratio": float(det_r["label_assist"]["max_aspect_ratio"]),
+        "min_fill_ratio": float(det_r["label_assist"]["min_fill_ratio"]),
     }
     return filtered_cfg, raw_cfg, scaling_info
 
@@ -155,8 +155,8 @@ def contour_shape(img_bgr: np.ndarray) -> tuple[float, float]:
 def detect_both(env: PickPlaceEnv, filtered_cfg: dict, raw_cfg: dict,
                 sim_calib: dict, true_xy: np.ndarray) -> dict:
     img = cv2.cvtColor(env.render("top_view"), cv2.COLOR_RGB2BGR)
-    det_f, _ = detect_cube(img, filtered_cfg, sim_calib)
-    det_r, _ = detect_cube(img, raw_cfg, sim_calib)
+    det_f, _ = detect_cube_hsv(img, filtered_cfg, sim_calib)
+    det_r, _ = detect_cube_hsv(img, raw_cfg, sim_calib)
     asp, fill = contour_shape(img)
     return {
         "sim_vis": int(det_f is not None),

@@ -1,4 +1,6 @@
-"""ROS 2 노드: /top_cam 이미지 → 큐브 base_link (x, y, yaw) → /cube_obs
+"""ROS 2 노드: /top_cam 이미지 → YOLOv8-OBB 탐지 → 큐브 base_link (x, y, yaw) → /cube_obs
+
+탐지는 YOLO 하나다(vision_yolo.YoloCubeDetector, docs/28). HSV 대체 경로는 두지 않는다(조교 공지 12/09).
 
 실행(PC, ROS 2 Humble + venv):  python3 real/cube_detector.py [--config real/config/real.yaml]
 발행: /cube_obs  std_msgs/Float64MultiArray  data = [x, y, yaw, valid(0/1), stamp_sec]
@@ -15,10 +17,10 @@ import numpy as np
 import yaml
 
 try:
-    from .vision import CubeDetection, detect_cube, draw_detection, load_homography
+    from .vision import CubeDetection, draw_detection, load_homography
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from vision import CubeDetection, detect_cube, draw_detection, load_homography  # noqa: E402
+    from vision import CubeDetection, draw_detection, load_homography  # noqa: E402
 
 
 class CubeTrackFilter:
@@ -107,8 +109,14 @@ class CubeTrackFilter:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="real/config/real.yaml")
+    ap.add_argument("--model", default=None, help="detector.model 덮어쓰기 (예: real/models/cube_obb_sim.pt)")
+    ap.add_argument("--conf", type=float, default=None, help="detector.conf 덮어쓰기")
     args, ros_args = ap.parse_known_args()
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
+    if args.model:
+        cfg["detector"]["model"] = args.model
+    if args.conf is not None:
+        cfg["detector"]["conf"] = args.conf
     import rclpy
     from cv_bridge import CvBridge
     from rclpy.node import Node
@@ -121,17 +129,24 @@ def main() -> None:
             super().__init__("cube_detector")
             self.det_cfg = cfg["detector"]
             self.calib = load_homography(self.det_cfg["homography"])
+            try:
+                from .vision_yolo import YoloCubeDetector
+            except ImportError:
+                from vision_yolo import YoloCubeDetector
+            self.detector = YoloCubeDetector(self.det_cfg)
             self.track_filter = CubeTrackFilter(self.det_cfg)
             self.bridge = CvBridge()
             self.pub = self.create_publisher(Float64MultiArray, cfg["ros"]["cube_topic"], 10)
             self.dbg = self.create_publisher(Image, cfg["ros"]["debug_image_topic"], 2)
             self.create_subscription(Image, cfg["ros"]["image_topic"], self.on_image, qos_profile_sensor_data)
             self.n = self.miss = 0
+            self.infer_ms: list[float] = []
             self.get_logger().info(f"cube_detector: {cfg['ros']['image_topic']} -> {cfg['ros']['cube_topic']}")
 
         def on_image(self, msg: Image) -> None:
             img = self.bridge.imgmsg_to_cv2(msg, "bgr8")
-            det_raw, _ = detect_cube(img, self.det_cfg, self.calib)
+            det_raw, dbg = self.detector.detect(img, self.calib)
+            self.infer_ms.append(dbg["infer_ms"])
             stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
             out = Float64MultiArray()
             self.n += 1
@@ -145,16 +160,25 @@ def main() -> None:
             self.pub.publish(out)
             if self.n % 2 == 0:
                 self.dbg.publish(
-                    self.bridge.cv2_to_imgmsg(draw_detection(img, det_raw, reject_reason=reason), "bgr8")
+                    self.bridge.cv2_to_imgmsg(
+                        draw_detection(img, det_raw, reject_reason=reason or dbg["reason"], conf=dbg["conf"]), "bgr8"
+                    )
                 )
             if self.n % 200 == 0:
-                self.get_logger().info(f"detection rate {(1 - self.miss / self.n) * 100:.1f}%")
+                ms = np.asarray(self.infer_ms[-200:])
+                self.get_logger().info(
+                    f"detection rate {(1 - self.miss / self.n) * 100:.1f}%  "
+                    f"infer p50 {np.percentile(ms, 50):.1f} ms  p95 {np.percentile(ms, 95):.1f} ms"
+                )
+                self.infer_ms = self.infer_ms[-200:]
 
     rclpy.init(args=ros_args)
     node = CubeDetector()
+    from rclpy.executors import ExternalShutdownException
+
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

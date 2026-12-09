@@ -1,0 +1,37 @@
+name: cube_obb_sim
+created: '2026-12-10 02:06:35'
+train_s: 5725
+base: real/models/yolov8n-obb.pt
+frames:
+- logs/yolo/sim/v1a
+- logs/yolo/sim/v1b
+split_override:
+  v1a_006: val
+  v1b_006: val
+  v1a_005: test
+  v1a_007: test
+  v1b_007: test
+dataset_stats:
+  ignored: 181
+  train_pos: 1191
+  train_neg: 310
+  test_pos: 735
+  test_neg: 207
+  val_pos: 283
+  val_neg: 93
+imgsz: 416
+epochs: 30
+seed: 0
+ultralytics: 8.4.231
+preprocess:
+  roi_px:
+  - 150
+  - 60
+  - 460
+  - 420
+  unsquash_x: 1.3333
+val_metrics:
+  metrics/precision(B): 0.9996
+  metrics/recall(B): 0.9965
+  metrics/mAP50(B): 0.9995
+  metrics/mAP50-95(B): 0.8557

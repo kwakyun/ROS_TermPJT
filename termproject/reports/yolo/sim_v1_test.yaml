@@ -1,0 +1,91 @@
+model: real/models/cube_obb_sim.pt
+frames:
+- logs/yolo/sim/v1a
+- logs/yolo/sim/v1b
+split: test
+n_frames: 942
+latency_ms:
+  p50: 43.7
+  p95: 128.6
+yolo:
+  all:
+    n_pos: 735
+    n_neg: 207
+    recall: 0.9918
+    err_mm_med: 0.67
+    err_mm_p95: 1.67
+    yaw_deg_med: 1.35
+    yaw_deg_p95: 6.7
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  away:
+    n_pos: 183
+    n_neg: 28
+    recall: 1.0
+    err_mm_med: 0.64
+    err_mm_p95: 1.28
+    yaw_deg_med: 1.17
+    yaw_deg_p95: 4.7
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  hover:
+    n_pos: 323
+    n_neg: 143
+    recall: 0.9814
+    err_mm_med: 0.72
+    err_mm_p95: 2.08
+    yaw_deg_med: 1.49
+    yaw_deg_p95: 8.84
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  random:
+    n_pos: 229
+    n_neg: 36
+    recall: 1.0
+    err_mm_med: 0.63
+    err_mm_p95: 1.32
+    yaw_deg_med: 1.27
+    yaw_deg_p95: 5.79
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+hsv:
+  all:
+    n_pos: 735
+    n_neg: 207
+    recall: 0.7197
+    err_mm_med: 0.24
+    err_mm_p95: 0.94
+    yaw_deg_med: 2.97
+    yaw_deg_p95: 13.87
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  away:
+    n_pos: 183
+    n_neg: 28
+    recall: 0.847
+    err_mm_med: 0.22
+    err_mm_p95: 0.67
+    yaw_deg_med: 3.95
+    yaw_deg_p95: 14.24
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  hover:
+    n_pos: 323
+    n_neg: 143
+    recall: 0.5759
+    err_mm_med: 0.3
+    err_mm_p95: 1.31
+    yaw_deg_med: 3.11
+    yaw_deg_p95: 13.77
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  random:
+    n_pos: 229
+    n_neg: 36
+    recall: 0.821
+    err_mm_med: 0.22
+    err_mm_p95: 0.66
+    yaw_deg_med: 2.24
+    yaw_deg_p95: 13.69
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
