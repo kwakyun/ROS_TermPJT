@@ -221,6 +221,13 @@ class JetsonModel:
         if self.servo_speed not in ("ramp", "write_speed"):
             raise ValueError(f"jetson servo_speed must be ramp|write_speed, got {self.servo_speed!r}")
         self.write_speed_rad_s = float(jc.write_speed) * 2.0 * np.pi / float(jc.ticks_per_rev)
+        # W13 T3: Jetson 틱 램프 최고 속도 배율 (팔 관절 0..4 만, 그리퍼 제외). 실물 단일 소유자 = joints.yaml
+        # max_vel_rad_s (arm_io → hardware_interface.ramp_limits). 시뮬 램프 기준값은 정책 run_config
+        # robot.max_joint_vel_rad_s(현재 joints.yaml 과 같은 값)이고 이 배율은 실험용 덮어쓰기다. 서보 자체
+        # 속도 한계(servo_lim)는 바꾸지 않는다. 1.0(기본) = 기존 경로 비트 동일.
+        self.vel_scale = float(spec.get("vel_scale", 1.0))
+        if not self.vel_scale > 0.0:
+            raise ValueError(f"jetson vel_scale must be > 0, got {self.vel_scale!r}")
         self.limits = [jc.limit_rad[n] for n in jc.joint_names]
         comp = jc.deadband_comp
         c = spec.get("deadband_comp")
@@ -561,6 +568,10 @@ class RealisticSimRobot(PickPlaceEnv):
         pub_n = max(1, int(round(1.0 / (J.publish_hz * ts))))
         lim = vmax * (tick_n * ts)
         servo_lim = lim
+        if J.vel_scale != 1.0:               # W13 T3: 램프만 느리게, 서보 한계(ramp 모드 = 원래 램프 속도)는 그대로
+            vmax = vmax.copy()
+            vmax[:GRIPPER_INDEX] *= J.vel_scale
+            lim = vmax * (tick_n * ts)
         if J.servo_speed == "write_speed":
             servo_lim = lim.copy()
             servo_lim[:GRIPPER_INDEX] = J.write_speed_rad_s * (tick_n * ts)

@@ -76,7 +76,8 @@ def jetson_spec(spec: str):
     """W6 Jetson 모델 지정. 'pc' = 기존 PC 주기 서보 경로(jetson 없음, W5 와 같음) | 'tick' = Jetson 50 Hz 틱, 보상 off
     | '<mode>[,eps=..][,rel=..][,dbs=..][,mv=..][,ns=..][,mx=..][,hz=..]' = 보상 mode(inverse|dither|directional|stall),
       보상 db = joints.yaml db_rad × dbs, hz = Jetson control_hz (기본 joints.yaml 50),
-      sync = 틱 동기 off|time_interp (W8, 기본 joints.yaml tick_sync). 예: tick,sync=time_interp"""
+      sync = 틱 동기 off|time_interp (W8, 기본 joints.yaml tick_sync). 예: tick,sync=time_interp
+      vs = 램프 최고 속도 배율 (W13, 팔 관절만; 실물 단일 소유자 joints.yaml max_vel_rad_s). 예: tick,hz=100,vs=0.5"""
     if spec == "pc":
         return None
     parts = spec.split(",")
@@ -92,6 +93,9 @@ def jetson_spec(spec: str):
             continue
         if k == "servo":                  # W8 서보 모델 틱당 한계: ramp(기본, W6) | write_speed(joints.yaml 실물 서보 속도)
             out["servo_speed"] = v
+            continue
+        if k == "vs":                     # W13 T3: Jetson 틱 램프 최고 속도 배율 (팔 관절만, 서보 한계 불변)
+            out["vel_scale"] = float(v)
             continue
         if k == "lead":                   # W8 time_interp 표본 앞섬 [틱] (기본 joints.yaml tick_sync_lead_ticks)
             out["tick_sync_lead_ticks"] = float(v)
@@ -148,6 +152,18 @@ def preset_cfg(spec: str):
                 cfg[k] = _OFF[k]
         return cfg
     raise ValueError(spec)
+
+
+# W13 T4a 단계 도달 (pickplace.geometry.STAGE_NAMES 순서: 0 approach 1 grasped 2 lifted 3 placed 4 released 5 success)
+from pickplace.geometry import STAGE_NAMES  # noqa: E402
+STAGE_REACH = {name: i for i, name in enumerate(STAGE_NAMES) if i > 0}
+
+
+def stage_reach(rs):
+    """단계별 도달 횟수 (max_stage ≥ i) + 끝 시점 밑면 4꼭짓점이 목표 안(in_goal_end, 놓기 정밀도)."""
+    out = {name: sum(int(r["max_stage"]) >= i for r in rs) for name, i in STAGE_REACH.items()}
+    out["in_goal_end"] = sum(1 for r in rs if r.get("final_margin_mm") is not None and float(r["final_margin_mm"]) >= 0.0)
+    return out
 
 
 ARM = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex")
@@ -210,6 +226,7 @@ def _run_one(task):
             "max_dtgt_arm": round(float(np.max(dtgt)), 4),
             "a10_mm": round(a10_mm, 3), "adz_rev_db": round(adz_rev_db, 2),
             "max_stall_s": res.get("max_stall_s"),
+            "max_stage": int(res["max_stage"]), "final_margin_mm": res.get("final_margin_mm"),
             **{k: v for k, v in res.items() if k.startswith("jet_")}}
 
 
@@ -226,21 +243,27 @@ def main():
     a = ap.parse_args()
     if a.force_rate_limit:
         _patch_rate_limit(a.force_rate_limit)
+    def _split(rw):   # 'run:which' 또는 'run:which@p1,p2' (W13: 정책별 preset 덮어쓰기)
+        if "@" in rw:
+            base, ps = rw.split("@", 1)
+            return base, ps.split(",")
+        return rw, list(a.presets)
     tasks = []
-    for rw in a.runs:
+    for rw0 in a.runs:
+        rw, presets = _split(rw0)
         run_name, which = rw.split(":")
         for sn in a.suites:
             sd = SUITES[sn]
             for st in sd["starts"]:
                 for seed in sd["seeds"]:
-                    for pr in a.presets:
+                    for pr in presets:
                         for js in a.jetson:
                             tasks.append((run_name, which, sn, dict(sd["faults"]), st, seed, pr, js))
     with concurrent.futures.ProcessPoolExecutor(max_workers=a.workers) as ex:
         results = list(ex.map(_run_one, tasks))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    tag = "__".join(r.replace(":", "_") for r in a.runs) + (f"__force_{a.force_rate_limit}" if a.force_rate_limit else "")
+    tag = "__".join(r.replace(":", "_").replace("@", "_").replace(",", "_").replace("+", "p") for r in a.runs) + (f"__force_{a.force_rate_limit}" if a.force_rate_limit else "")
     if a.presets != ["none"]:
         tag += "__" + "_".join(p.replace("+", "p").replace("-", "m") for p in a.presets)[:120]
     if a.tag:
@@ -251,7 +274,7 @@ def main():
         w.writerows(results)
     summary: dict[str, Any] = {}
     labels = [rw + ("" if pr == "none" else f"@{pr}") + ("" if js == "pc" else f"#{js}")
-              for rw in a.runs for pr in a.presets for js in a.jetson]
+              for rw, prs in map(_split, a.runs) for pr in prs for js in a.jetson]
     for lab in labels:
         summary[lab] = {}
         for sn in a.suites:
@@ -275,6 +298,7 @@ def main():
                 **({"jet_db_hat_max_mean": [round(float(v), 4) for v in
                                             np.mean([r["jet_db_hat_max"] for r in rs], axis=0)]}
                    if "jet_db_hat_max" in rs[0] else {}),
+                "stage_reach": stage_reach(rs),
                 "end_reasons": dict(Counter(r["end_reason"] for r in rs)),
                 "failed_seeds": [(r["seed"], r["start"], r["end_reason"]) for r in rs if not r["success"]],
             }
@@ -284,7 +308,7 @@ def main():
                   f"a10 {s['a10_mm_mean']}  adz_rev_db {s['adz_rev_db_mean']}  "
                   f"tv {s.get('jet_write_tv_rad_s_mean')}  rev {s.get('jet_write_rev_s_mean')}  "
                   f"ov {s.get('jet_overshoot_rad_max')}  te {s.get('jet_track_err_mrad_mean')}  "
-                  f"dbh {s.get('jet_db_hat_max_mean')}  {s['end_reasons']}",
+                  f"dbh {s.get('jet_db_hat_max_mean')}  stages {list(s['stage_reach'].values())}  {s['end_reasons']}",
                   flush=True)
     (out / f"summary_{tag}.yaml").write_text(yaml.safe_dump(summary, allow_unicode=True, sort_keys=False),
                                               encoding="utf-8")
