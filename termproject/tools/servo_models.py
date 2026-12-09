@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import copy
+import os
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -31,7 +32,17 @@ import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVO_FIT_PATH = ROOT / "real" / "config" / "servo_fit.yaml"
+SERVO_FIT_DEFAULT_PATH = ROOT / "real" / "config" / "servo_fit.yaml"
+SERVO_FIT_ENV = "SERVO_FIT_PATH"   # 경로 seam: 설정되면 기본 servo_fit.yaml 대신 이 파일 (현장 재피팅 평가, tools/lab_decide)
+
+
+def servo_fit_path() -> Path:
+    """기본 servo_fit 경로 (호출 시점 해석): 환경변수 SERVO_FIT_PATH 가 있으면 그 경로, 없으면 real/config/servo_fit.yaml."""
+    env = os.environ.get(SERVO_FIT_ENV)
+    return Path(env) if env else SERVO_FIT_DEFAULT_PATH
+
+
+SERVO_FIT_PATH = servo_fit_path()   # import 시점 값 (하위 호환; 경로 판단은 servo_fit_path() 를 쓸 것)
 ROBOT_XML_PATH = ROOT / "models" / "robot.xml"
 
 # 미측정 관절(pan, wrist_flex) 감도 프리셋: wrist_roll 반폭의 배수 (docs/26 §2 관문)
@@ -171,7 +182,7 @@ class ServoModelV2:
 
 # ========================================================================= 피팅값 → 프리셋
 def load_servo_fit(path: str | Path | None = None) -> dict[str, Any]:
-    p = Path(path) if path is not None else SERVO_FIT_PATH
+    p = Path(path) if path is not None else servo_fit_path()
     with open(p, encoding="utf-8") as f:
         return yaml.safe_load(f)
 

@@ -1,0 +1,1142 @@
+A_front_v2_r1cmd:best@raw+chc+freeze#tick,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 9
+    drops: 0
+    push_mm_mean: 16.15
+    time_success_mean_s: null
+    carry_est_mean_s: 13.68
+    adz_rev_carry_mean: 6.71
+    a10_mm_mean: 0.222
+    adz_rev_db_mean: 1.04
+    jet_write_tv_rad_s_mean: 0.6224
+    jet_write_rev_s_mean: 14.0266
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 22.4197
+    jet_overshoot_rad_max: 0.0994
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 9
+      lifted: 6
+      placed: 3
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 3
+      timeout_carrying: 4
+      lift_fail: 1
+      timeout_not_released: 2
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - lift_fail
+    - - 4
+      - null
+      - timeout_not_released
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_not_released
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 5.72
+    time_success_mean_s: null
+    carry_est_mean_s: 14.13
+    adz_rev_carry_mean: 6.81
+    a10_mm_mean: 0.157
+    adz_rev_db_mean: 1.09
+    jet_write_tv_rad_s_mean: 0.592
+    jet_write_rev_s_mean: 8.8534
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 21.7329
+    jet_overshoot_rad_max: 0.1096
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 6
+      placed: 1
+      released: 0
+      success: 0
+      in_goal_end: 1
+    end_reasons:
+      grasp_fail: 4
+      timeout_carrying: 6
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    first_grasp: 9
+    drops: 0
+    push_mm_mean: 15.54
+    time_success_mean_s: null
+    carry_est_mean_s: 14.06
+    adz_rev_carry_mean: 6.48
+    a10_mm_mean: 0.214
+    adz_rev_db_mean: 1.07
+    jet_write_tv_rad_s_mean: 0.6339
+    jet_write_rev_s_mean: 13.8932
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 22.7259
+    jet_overshoot_rad_max: 0.1027
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 9
+      lifted: 6
+      placed: 2
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 2
+      timeout_carrying: 5
+      lift_fail: 2
+      timeout_not_released: 1
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - lift_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_not_released
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - lift_fail
+A_front_v2_r1cmd:best@raw+chc+freeze#band,band=servo_fit,ff=servo_fit:tau,rev=0.005,hz=100,servo=write_speed:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 6.08
+    time_success_mean_s: null
+    carry_est_mean_s: 18.4
+    adz_rev_carry_mean: 6.76
+    a10_mm_mean: 0.569
+    adz_rev_db_mean: 3.1
+    jet_write_tv_rad_s_mean: 1.4325
+    jet_write_rev_s_mean: 50.5917
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 11.6122
+    jet_overshoot_rad_max: 0.0588
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 7
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      out_of_area: 1
+      timeout_carrying: 6
+      grasp_fail: 3
+    failed_seeds:
+    - - 0
+      - null
+      - out_of_area
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 2.92
+    time_success_mean_s: null
+    carry_est_mean_s: 22.92
+    adz_rev_carry_mean: 6.41
+    a10_mm_mean: 0.535
+    adz_rev_db_mean: 3.61
+    jet_write_tv_rad_s_mean: 1.3868
+    jet_write_rev_s_mean: 48.1466
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 11.077
+    jet_overshoot_rad_max: 0.0613
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 9
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      timeout_carrying: 9
+      grasp_fail: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - timeout_carrying
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 10.74
+    time_success_mean_s: null
+    carry_est_mean_s: 16.7
+    adz_rev_carry_mean: 6.98
+    a10_mm_mean: 0.566
+    adz_rev_db_mean: 3.01
+    jet_write_tv_rad_s_mean: 1.494
+    jet_write_rev_s_mean: 49.3
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 13.0305
+    jet_overshoot_rad_max: 0.0572
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 8
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      timeout_carrying: 7
+      dropped: 1
+      grasp_fail: 2
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - dropped
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - grasp_fail
+A_front_v2b_view:best@raw+chc+freeze#tick,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 9
+    drops: 0
+    push_mm_mean: 15.78
+    time_success_mean_s: null
+    carry_est_mean_s: 13.31
+    adz_rev_carry_mean: 6.13
+    a10_mm_mean: 0.096
+    adz_rev_db_mean: 1.01
+    jet_write_tv_rad_s_mean: 0.5818
+    jet_write_rev_s_mean: 11.7199
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 21.7975
+    jet_overshoot_rad_max: 0.1001
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 9
+      lifted: 6
+      placed: 4
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      lift_fail: 2
+      timeout_carrying: 5
+      grasp_fail: 2
+      timeout_not_released: 1
+    failed_seeds:
+    - - 0
+      - null
+      - lift_fail
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - lift_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_not_released
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan0:
+    n: 10
+    successes: 1
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 4.32
+    time_success_mean_s: 22.95
+    carry_est_mean_s: 13.86
+    adz_rev_carry_mean: 5.48
+    a10_mm_mean: 0.124
+    adz_rev_db_mean: 0.96
+    jet_write_tv_rad_s_mean: 0.5606
+    jet_write_rev_s_mean: 7.3519
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 21.388
+    jet_overshoot_rad_max: 0.1024
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 6
+      placed: 3
+      released: 1
+      success: 1
+      in_goal_end: 1
+    end_reasons:
+      grasp_fail: 2
+      timeout_not_released: 1
+      timeout_carrying: 4
+      lift_fail: 2
+      success: 1
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - timeout_not_released
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - lift_fail
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - lift_fail
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - timeout_carrying
+  real_fit_pan_hi:
+    n: 10
+    successes: 1
+    first_grasp: 8
+    drops: 0
+    push_mm_mean: 9.94
+    time_success_mean_s: 17.45
+    carry_est_mean_s: 14.33
+    adz_rev_carry_mean: 5.36
+    a10_mm_mean: 0.137
+    adz_rev_db_mean: 1.1
+    jet_write_tv_rad_s_mean: 0.6093
+    jet_write_rev_s_mean: 13.6805
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 23.1887
+    jet_overshoot_rad_max: 0.1062
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 8
+      lifted: 7
+      placed: 3
+      released: 1
+      success: 1
+      in_goal_end: 1
+    end_reasons:
+      timeout_carrying: 4
+      timeout_not_released: 2
+      grasp_fail: 3
+      success: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - timeout_not_released
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_not_released
+    - - 9
+      - null
+      - grasp_fail
+A_front_v2b_view:best@raw+chc+freeze#band,band=servo_fit,ff=servo_fit:tau,rev=0.005,hz=100,servo=write_speed:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 1
+    push_mm_mean: 6.29
+    time_success_mean_s: null
+    carry_est_mean_s: 18.65
+    adz_rev_carry_mean: 6.19
+    a10_mm_mean: 0.51
+    adz_rev_db_mean: 2.86
+    jet_write_tv_rad_s_mean: 1.4163
+    jet_write_rev_s_mean: 50.4567
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 11.5221
+    jet_overshoot_rad_max: 0.0627
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 8
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      timeout_carrying: 7
+      grasp_fail: 2
+      dropped: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - dropped
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - timeout_carrying
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan0:
+    n: 10
+    successes: 2
+    first_grasp: 10
+    drops: 2
+    push_mm_mean: 4.1
+    time_success_mean_s: 13.18
+    carry_est_mean_s: 17.34
+    adz_rev_carry_mean: 6.83
+    a10_mm_mean: 0.397
+    adz_rev_db_mean: 2.68
+    jet_write_tv_rad_s_mean: 1.3294
+    jet_write_rev_s_mean: 43.439
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 11.1994
+    jet_overshoot_rad_max: 0.0641
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 10
+      placed: 2
+      released: 2
+      success: 2
+      in_goal_end: 4
+    end_reasons:
+      timeout_carrying: 6
+      success: 2
+      dropped: 2
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - timeout_carrying
+    - - 4
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - dropped
+    - - 8
+      - null
+      - dropped
+    - - 9
+      - null
+      - timeout_carrying
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 12.39
+    time_success_mean_s: null
+    carry_est_mean_s: 18.09
+    adz_rev_carry_mean: 6.92
+    a10_mm_mean: 0.471
+    adz_rev_db_mean: 3.44
+    jet_write_tv_rad_s_mean: 1.4404
+    jet_write_rev_s_mean: 47.9495
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 13.227
+    jet_overshoot_rad_max: 0.0571
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 10
+      lifted: 8
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      out_of_area: 1
+      timeout_carrying: 7
+      grasp_fail: 2
+    failed_seeds:
+    - - 0
+      - null
+      - out_of_area
+    - - 1
+      - null
+      - timeout_carrying
+    - - 2
+      - null
+      - timeout_carrying
+    - - 3
+      - null
+      - timeout_carrying
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - timeout_carrying
+    - - 9
+      - null
+      - grasp_fail
+A_front_v1_r1:best@raw+chc+freeze#tick,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 0
+    drops: 0
+    push_mm_mean: 0.0
+    time_success_mean_s: null
+    carry_est_mean_s: 1.09
+    adz_rev_carry_mean: 4.33
+    a10_mm_mean: 0.002
+    adz_rev_db_mean: 0.17
+    jet_write_tv_rad_s_mean: 0.1261
+    jet_write_rev_s_mean: 18.4767
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 9.8746
+    jet_overshoot_rad_max: 0.0443
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 0
+      lifted: 0
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 10
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - grasp_fail
+    - - 5
+      - null
+      - grasp_fail
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - grasp_fail
+    - - 8
+      - null
+      - grasp_fail
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    first_grasp: 0
+    drops: 0
+    push_mm_mean: 0.0
+    time_success_mean_s: null
+    carry_est_mean_s: 1.13
+    adz_rev_carry_mean: 4.25
+    a10_mm_mean: 0.003
+    adz_rev_db_mean: 0.17
+    jet_write_tv_rad_s_mean: 0.1278
+    jet_write_rev_s_mean: 17.21
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 8.9147
+    jet_overshoot_rad_max: 0.0357
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 0
+      lifted: 0
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 10
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - grasp_fail
+    - - 5
+      - null
+      - grasp_fail
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - grasp_fail
+    - - 8
+      - null
+      - grasp_fail
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    first_grasp: 0
+    drops: 0
+    push_mm_mean: 0.0
+    time_success_mean_s: null
+    carry_est_mean_s: 0.81
+    adz_rev_carry_mean: 4.47
+    a10_mm_mean: 0.0
+    adz_rev_db_mean: 0.12
+    jet_write_tv_rad_s_mean: 0.121
+    jet_write_rev_s_mean: 15.9
+    jet_comp_frac_mean: 0.0
+    jet_track_err_mrad_mean: 11.5078
+    jet_overshoot_rad_max: 0.046
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 0
+      lifted: 0
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 10
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - grasp_fail
+    - - 5
+      - null
+      - grasp_fail
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - grasp_fail
+    - - 8
+      - null
+      - grasp_fail
+    - - 9
+      - null
+      - grasp_fail
+A_front_v1_r1:best@raw+chc+freeze#band,band=servo_fit,ff=servo_fit:tau,rev=0.005,hz=100,servo=write_speed:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 3
+    drops: 0
+    push_mm_mean: 18.69
+    time_success_mean_s: null
+    carry_est_mean_s: 5.99
+    adz_rev_carry_mean: 5.8
+    a10_mm_mean: 0.647
+    adz_rev_db_mean: 1.25
+    jet_write_tv_rad_s_mean: 1.0507
+    jet_write_rev_s_mean: 35.9734
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 14.7025
+    jet_overshoot_rad_max: 0.0477
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 3
+      lifted: 2
+      placed: 2
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 8
+      timeout_not_released: 1
+      timeout_carrying: 1
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - timeout_not_released
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - timeout_carrying
+    - - 5
+      - null
+      - grasp_fail
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - grasp_fail
+    - - 8
+      - null
+      - grasp_fail
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan0:
+    n: 10
+    successes: 0
+    first_grasp: 6
+    drops: 0
+    push_mm_mean: 21.21
+    time_success_mean_s: null
+    carry_est_mean_s: 6.37
+    adz_rev_carry_mean: 5.98
+    a10_mm_mean: 0.489
+    adz_rev_db_mean: 1.26
+    jet_write_tv_rad_s_mean: 1.0798
+    jet_write_rev_s_mean: 42.9965
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 11.5796
+    jet_overshoot_rad_max: 0.0435
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 6
+      lifted: 1
+      placed: 1
+      released: 0
+      success: 0
+      in_goal_end: 2
+    end_reasons:
+      grasp_fail: 8
+      lift_fail: 1
+      timeout_not_released: 1
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - lift_fail
+    - - 5
+      - null
+      - grasp_fail
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - grasp_fail
+    - - 8
+      - null
+      - timeout_not_released
+    - - 9
+      - null
+      - grasp_fail
+  real_fit_pan_hi:
+    n: 10
+    successes: 0
+    first_grasp: 1
+    drops: 0
+    push_mm_mean: 13.0
+    time_success_mean_s: null
+    carry_est_mean_s: 1.68
+    adz_rev_carry_mean: 4.43
+    a10_mm_mean: 2.492
+    adz_rev_db_mean: 1.36
+    jet_write_tv_rad_s_mean: 1.0821
+    jet_write_rev_s_mean: 34.59
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 17.5134
+    jet_overshoot_rad_max: 0.0589
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    stage_reach:
+      grasped: 4
+      lifted: 0
+      placed: 0
+      released: 0
+      success: 0
+      in_goal_end: 0
+    end_reasons:
+      grasp_fail: 10
+    failed_seeds:
+    - - 0
+      - null
+      - grasp_fail
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - grasp_fail
+    - - 5
+      - null
+      - grasp_fail
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - grasp_fail
+    - - 8
+      - null
+      - grasp_fail
+    - - 9
+      - null
+      - grasp_fail

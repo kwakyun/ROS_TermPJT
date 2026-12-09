@@ -1,0 +1,2133 @@
+comparison:
+  ideal:
+    step:
+      shoulder_pan:
+        rmse: null
+        move_agree: null
+        n: 0
+      shoulder_lift:
+        rmse: 0.03335
+        move_agree: 0.61706
+        n: 552
+      elbow_flex:
+        rmse: 0.02572
+        move_agree: 0.68784
+        n: 552
+      wrist_flex:
+        rmse: null
+        move_agree: null
+        n: 0
+      wrist_roll:
+        rmse: 0.00793
+        move_agree: 0.83303
+        n: 552
+    fit:
+      shoulder_pan:
+        rmse: 0.00463
+        move_agree: 0.96942
+        n: 562
+      shoulder_lift:
+        rmse: 0.0225
+        move_agree: 0.86151
+        n: 562
+      elbow_flex:
+        rmse: 0.02408
+        move_agree: 0.76799
+        n: 562
+      wrist_flex:
+        rmse: 0.0071
+        move_agree: 0.79676
+        n: 562
+      wrist_roll:
+        rmse: 0.01286
+        move_agree: 0.86994
+        n: 350
+    holdout:
+      shoulder_pan:
+        rmse: 0.00392
+        move_agree: 0.9955
+        n: 669
+      shoulder_lift:
+        rmse: 0.0079
+        move_agree: 0.98201
+        n: 669
+      elbow_flex:
+        rmse: 0.03597
+        move_agree: 0.96402
+        n: 669
+      wrist_flex:
+        rmse: 0.00706
+        move_agree: 0.98201
+        n: 669
+      wrist_roll:
+        rmse: 0.01152
+        move_agree: 0.94903
+        n: 669
+  day2:
+    step:
+      shoulder_pan:
+        rmse: null
+        move_agree: null
+        n: 0
+      shoulder_lift:
+        rmse: 0.03978
+        move_agree: 0.83485
+        n: 552
+      elbow_flex:
+        rmse: 0.02016
+        move_agree: 0.93285
+        n: 552
+      wrist_flex:
+        rmse: null
+        move_agree: null
+        n: 0
+      wrist_roll:
+        rmse: 0.00591
+        move_agree: 0.8294
+        n: 552
+    fit:
+      shoulder_pan:
+        rmse: 0.00183
+        move_agree: 0.96942
+        n: 562
+      shoulder_lift:
+        rmse: 0.01908
+        move_agree: 0.83993
+        n: 562
+      elbow_flex:
+        rmse: 0.01236
+        move_agree: 0.82014
+        n: 562
+      wrist_flex:
+        rmse: 0.00496
+        move_agree: 0.82554
+        n: 562
+      wrist_roll:
+        rmse: 0.00845
+        move_agree: 0.8815
+        n: 350
+    holdout:
+      shoulder_pan:
+        rmse: 0.00047
+        move_agree: 0.9955
+        n: 669
+      shoulder_lift:
+        rmse: 0.03015
+        move_agree: 0.98351
+        n: 669
+      elbow_flex:
+        rmse: 0.01583
+        move_agree: 0.98351
+        n: 669
+      wrist_flex:
+        rmse: 0.00382
+        move_agree: 0.98351
+        n: 669
+      wrist_roll:
+        rmse: 0.00874
+        move_agree: 0.93403
+        n: 669
+  M1:
+    step:
+      shoulder_pan:
+        rmse: null
+        move_agree: null
+        n: 0
+      shoulder_lift:
+        rmse: 0.00665
+        move_agree: 0.902
+        n: 552
+      elbow_flex:
+        rmse: 0.00356
+        move_agree: 0.95644
+        n: 552
+      wrist_flex:
+        rmse: null
+        move_agree: null
+        n: 0
+      wrist_roll:
+        rmse: 0.00279
+        move_agree: 0.91833
+        n: 552
+    fit:
+      shoulder_pan:
+        rmse: 0.00183
+        move_agree: 0.96942
+        n: 562
+      shoulder_lift:
+        rmse: 0.00599
+        move_agree: 0.86511
+        n: 562
+      elbow_flex:
+        rmse: 0.00555
+        move_agree: 0.85612
+        n: 562
+      wrist_flex:
+        rmse: 0.00393
+        move_agree: 0.85971
+        n: 562
+      wrist_roll:
+        rmse: 0.00998
+        move_agree: 0.88439
+        n: 350
+    holdout:
+      shoulder_pan:
+        rmse: 0.00047
+        move_agree: 0.9955
+        n: 669
+      shoulder_lift:
+        rmse: 0.00222
+        move_agree: 0.98201
+        n: 669
+      elbow_flex:
+        rmse: 0.00138
+        move_agree: 0.98651
+        n: 669
+      wrist_flex:
+        rmse: 0.00209
+        move_agree: 0.98351
+        n: 669
+      wrist_roll:
+        rmse: 0.00826
+        move_agree: 0.94903
+        n: 669
+  M2:
+    step:
+      shoulder_pan:
+        rmse: null
+        move_agree: null
+        n: 0
+      shoulder_lift:
+        rmse: 0.00771
+        move_agree: 0.88385
+        n: 552
+      elbow_flex:
+        rmse: 0.00345
+        move_agree: 0.95644
+        n: 552
+      wrist_flex:
+        rmse: null
+        move_agree: null
+        n: 0
+      wrist_roll:
+        rmse: 0.00254
+        move_agree: 0.91833
+        n: 552
+    fit:
+      shoulder_pan:
+        rmse: 0.00183
+        move_agree: 0.96942
+        n: 562
+      shoulder_lift:
+        rmse: 0.0089
+        move_agree: 0.8705
+        n: 562
+      elbow_flex:
+        rmse: 0.00551
+        move_agree: 0.85612
+        n: 562
+      wrist_flex:
+        rmse: 0.0042
+        move_agree: 0.86511
+        n: 562
+      wrist_roll:
+        rmse: 0.01027
+        move_agree: 0.88439
+        n: 350
+    holdout:
+      shoulder_pan:
+        rmse: 0.00047
+        move_agree: 0.9955
+        n: 669
+      shoulder_lift:
+        rmse: 0.00949
+        move_agree: 0.98201
+        n: 669
+      elbow_flex:
+        rmse: 0.00158
+        move_agree: 0.98651
+        n: 669
+      wrist_flex:
+        rmse: 0.00209
+        move_agree: 0.98501
+        n: 669
+      wrist_roll:
+        rmse: 0.00814
+        move_agree: 0.95052
+        n: 669
+r1a1_stop:
+  ideal:
+    meas_mm: 38.21
+    pred_mm: 44.22
+    cmd_mm: 44.22
+    err_mm: 6.01
+  day2:
+    meas_mm: 38.21
+    pred_mm: 46.42
+    cmd_mm: 44.22
+    err_mm: 8.21
+  M1:
+    meas_mm: 38.21
+    pred_mm: 38.19
+    cmd_mm: 44.22
+    err_mm: -0.03
+  M2:
+    meas_mm: 38.21
+    pred_mm: 40.19
+    cmd_mm: 44.22
+    err_mm: 1.98
+gate:
+  shoulder_lift:
+    day2_rmse: 0.03015
+    adopted_rmse: 0.00222
+    reduction: 0.92645
+  elbow_flex:
+    day2_rmse: 0.01583
+    adopted_rmse: 0.00138
+    reduction: 0.91279
+  r1a1_stop_err_mm: -0.03
+  pass_rmse: true
+  pass_r1a1: true
+mask:
+  20261130_214814_trial1.csv:
+    contact: 480
+    grasped: 23
+    blocked: 0
+    excluded: 485
+    rejected: 0
+    rows: 600
+    chunks: 1
+    chunk_rows: 115
+    role: fit
+    reject_tol: 0.0
+  20261130_215457_trial2.csv:
+    contact: 496
+    grasped: 44
+    blocked: 0
+    excluded: 503
+    rejected: 371
+    rows: 600
+    chunks: 1
+    chunk_rows: 97
+    role: fit
+    reject_tol: 0.0
+  20261207_211216_trial2.csv:
+    contact: 440
+    grasped: 24
+    blocked: 0
+    excluded: 445
+    rejected: 0
+    rows: 600
+    chunks: 1
+    chunk_rows: 155
+    role: fit
+    reject_tol: 0.0
+  20261207_211449_trial1.csv:
+    contact: 277
+    grasped: 121
+    blocked: 16
+    excluded: 464
+    rejected: 77
+    rows: 600
+    chunks: 1
+    chunk_rows: 62
+    role: fit
+    reject_tol: 0.0
+  20261207_213600_trial1.csv:
+    contact: 104
+    grasped: 27
+    blocked: 178
+    excluded: 452
+    rejected: 223
+    rows: 600
+    chunks: 2
+    chunk_rows: 133
+    role: fit
+    reject_tol: 0.0
+  20261207_214253_trial1.csv:
+    contact: 526
+    grasped: 521
+    blocked: 9
+    excluded: 589
+    rejected: 0
+    rows: 600
+    chunks: 0
+    chunk_rows: 0
+    role: fit
+    reject_tol: 0.0
+  20261207_215300_trial1.csv:
+    contact: 50
+    grasped: 506
+    blocked: 12
+    excluded: 558
+    rejected: 358
+    rows: 600
+    chunks: 0
+    chunk_rows: 0
+    role: fit
+    reject_tol: 0.0
+  20261207_211051_trial1.csv:
+    contact: 0
+    grasped: 0
+    blocked: 0
+    excluded: 0
+    rejected: 0
+    rows: 600
+    chunks: 1
+    chunk_rows: 600
+    role: holdout
+    reject_tol: 0.0
+  20261207_212325_trial1.csv:
+    contact: 297
+    grasped: 107
+    blocked: 27
+    excluded: 477
+    rejected: 90
+    rows: 601
+    chunks: 1
+    chunk_rows: 69
+    role: holdout
+    reject_tol: 0.0
+  20261207_220050_trial1.csv:
+    contact: 88
+    grasped: 515
+    blocked: 72
+    excluded: 590
+    rejected: 0
+    rows: 600
+    chunks: 0
+    chunk_rows: 0
+    role: holdout
+    reject_tol: 0.02
+fits:
+  ideal:
+    shoulder_pan:
+      params:
+        D: 0.0
+        tau: 0.32
+        j: 0
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.0
+        - 0.525
+        tau:
+        - 0.15
+        - 0.3
+    shoulder_lift:
+      params:
+        D: 0.0125
+        tau: 0.32
+        j: 1
+      cost: 0.00097
+      uncertainty:
+        D:
+        - 0.0
+        - 0.125
+        tau:
+        - 0.22
+        - 0.3
+    elbow_flex:
+      params:
+        D: 0.0375
+        tau: 0.32
+        j: 2
+      cost: 0.00064
+      uncertainty:
+        D:
+        - 0.0
+        - 0.175
+        tau:
+        - 0.22
+        - 0.3
+    wrist_flex:
+      params:
+        D: 0.0875
+        tau: 0.1
+        j: 3
+      cost: 5.0e-05
+      uncertainty:
+        D:
+        - 0.05
+        - 0.15
+        tau:
+        - 0.04
+        - 0.15
+    wrist_roll:
+      params:
+        D: 0.25
+        tau: 0.32
+        j: 4
+      cost: 8.0e-05
+      uncertainty:
+        D:
+        - 0.15
+        - 0.35
+        tau:
+        - 0.3
+        - 0.3
+  day2:
+    shoulder_pan:
+      params:
+        D: 0.0
+        tau: 0.01
+        j: 0
+      cost: 0.0
+      uncertainty:
+        D:
+        - 0.0
+        - 0.65
+        tau:
+        - 0.02
+        - 0.3
+    shoulder_lift:
+      params:
+        D: 0.0125
+        tau: 0.08
+        j: 1
+      cost: 0.00129
+      uncertainty:
+        D:
+        - 0.0
+        - 0.225
+        tau:
+        - 0.02
+        - 0.3
+    elbow_flex:
+      params:
+        D: 0.075
+        tau: 0.07
+        j: 2
+      cost: 0.00035
+      uncertainty:
+        D:
+        - 0.0
+        - 0.2
+        tau:
+        - 0.02
+        - 0.22
+    wrist_flex:
+      params:
+        D: 0.0625
+        tau: 0.09
+        j: 3
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.05
+        - 0.1
+        tau:
+        - 0.07
+        - 0.1
+    wrist_roll:
+      params:
+        D: 0.15
+        tau: 0.32
+        j: 4
+      cost: 4.0e-05
+      uncertainty:
+        D:
+        - 0.15
+        - 0.275
+        tau:
+        - 0.22
+        - 0.3
+  M1:
+    shoulder_pan:
+      params:
+        D: 0.0
+        tau: 0.01
+        lo: -0.055
+        hi: 0.01
+        j: 0
+      cost: 0.0
+      uncertainty:
+        D:
+        - 0.0
+        - 0.65
+        tau:
+        - 0.02
+        - 0.3
+        lo:
+        - -0.05
+        - -0.01
+        hi:
+        - 0.01
+        - 0.12
+    shoulder_lift:
+      params:
+        D: 0.05
+        tau: 0.14
+        lo: 0.005
+        hi: 0.0775
+        j: 1
+      cost: 4.0e-05
+      uncertainty:
+        D:
+        - 0.025
+        - 0.15
+        tau:
+        - 0.04
+        - 0.15
+        lo:
+        - 0.005
+        - 0.005
+        hi:
+        - 0.075
+        - 0.08
+    elbow_flex:
+      params:
+        D: 0.05
+        tau: 0.1
+        lo: 0.0
+        hi: 0.04
+        j: 2
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.05
+        - 0.05
+        tau:
+        - 0.1
+        - 0.1
+        lo:
+        - -0.0
+        - -0.0
+        hi:
+        - 0.04
+        - 0.04
+    wrist_flex:
+      params:
+        D: 0.075
+        tau: 0.07
+        lo: -0.01
+        hi: 0.005
+        j: 3
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.05
+        - 0.1
+        tau:
+        - 0.07
+        - 0.1
+        lo:
+        - -0.01
+        - -0.01
+        hi:
+        - 0.005
+        - 0.005
+    wrist_roll:
+      params:
+        D: 0.35
+        tau: 0.09
+        lo: -0.01
+        hi: 0.0125
+        j: 4
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.2
+        - 0.4
+        tau:
+        - 0.07
+        - 0.22
+        lo:
+        - -0.01
+        - -0.01
+        hi:
+        - 0.01
+        - 0.01
+  M2:
+    shoulder_pan:
+      params:
+        D: 0.0
+        tau: 0.01
+        k: 0.0
+        lo: -0.01
+        hi: 0.01
+        j: 0
+      cost: 0.0
+      uncertainty:
+        D:
+        - 0.0
+        - 0.65
+        tau:
+        - 0.02
+        - 0.3
+        k:
+        - 0.0
+        - 0.2
+        lo:
+        - -0.06
+        - -0.01
+        hi:
+        - 0.01
+        - 0.06
+    shoulder_lift:
+      params:
+        D: 0.05
+        tau: 0.11
+        k: 0.06
+        lo: -0.035
+        hi: 0.035
+        j: 1
+      cost: 6.0e-05
+      uncertainty:
+        D:
+        - 0.0
+        - 0.1
+        tau:
+        - 0.07
+        - 0.15
+        k:
+        - 0.06
+        - 0.06
+        lo:
+        - -0.0375
+        - -0.0325
+        hi:
+        - 0.0325
+        - 0.0375
+    elbow_flex:
+      params:
+        D: 0.05
+        tau: 0.1
+        k: 0.06
+        lo: -0.02
+        hi: 0.02
+        j: 2
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.05
+        - 0.05
+        tau:
+        - 0.1
+        - 0.1
+        k:
+        - 0.06
+        - 0.06
+        lo:
+        - -0.02
+        - -0.02
+        hi:
+        - 0.02
+        - 0.02
+    wrist_flex:
+      params:
+        D: 0.075
+        tau: 0.06
+        k: 0.0
+        lo: -0.00875
+        hi: 0.00875
+        j: 3
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.05
+        - 0.125
+        tau:
+        - 0.02
+        - 0.1
+        k:
+        - 0.0
+        - 0.2
+        lo:
+        - -0.01
+        - -0.0075
+        hi:
+        - 0.0075
+        - 0.01
+    wrist_roll:
+      params:
+        D: 0.35
+        tau: 0.09
+        k: 0.0
+        lo: -0.01125
+        hi: 0.01125
+        j: 4
+      cost: 2.0e-05
+      uncertainty:
+        D:
+        - 0.2
+        - 0.4
+        tau:
+        - 0.07
+        - 0.22
+        k:
+        - 0.0
+        - 0.2
+        lo:
+        - -0.0125
+        - -0.01
+        hi:
+        - 0.01
+        - 0.0125
+m2_k_profile:
+  shoulder_pan:
+    k:
+    - 0.0
+    - 0.01
+    - 0.02
+    - 0.03
+    - 0.04
+    - 0.05
+    - 0.06
+    - 0.07
+    - 0.08
+    - 0.09
+    - 0.1
+    - 0.11
+    - 0.12
+    - 0.13
+    - 0.14
+    - 0.15
+    - 0.16
+    - 0.17
+    - 0.18
+    - 0.19
+    - 0.2
+    cost:
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+    - 3.361637010676162e-06
+  shoulder_lift:
+    k:
+    - 0.0
+    - 0.01
+    - 0.02
+    - 0.03
+    - 0.04
+    - 0.05
+    - 0.06
+    - 0.07
+    - 0.08
+    - 0.09
+    - 0.1
+    - 0.11
+    - 0.12
+    - 0.13
+    - 0.14
+    - 0.15
+    - 0.16
+    - 0.17
+    - 0.18
+    - 0.19
+    - 0.2
+    cost:
+    - 0.0009735101951125694
+    - 0.0006896227774677053
+    - 0.00047705073912362094
+    - 0.00032037056878534277
+    - 0.00020981339170665444
+    - 0.00010267731000099618
+    - 6.460727929807134e-05
+    - 9.074209182998556e-05
+    - 0.0001769204269684788
+    - 0.00032534801122943626
+    - 0.0005170307407459581
+    - 0.0007234323494568448
+    - 0.0010034056760676953
+    - 0.0013600284561547796
+    - 0.001788593825489055
+    - 0.0022882555861997744
+    - 0.0028661829006133817
+    - 0.0035162628009204016
+    - 0.00424343341632601
+    - 0.005041979431872932
+    - 0.005916328425608698
+  elbow_flex:
+    k:
+    - 0.0
+    - 0.01
+    - 0.02
+    - 0.03
+    - 0.04
+    - 0.05
+    - 0.06
+    - 0.07
+    - 0.08
+    - 0.09
+    - 0.1
+    - 0.11
+    - 0.12
+    - 0.13
+    - 0.14
+    - 0.15
+    - 0.16
+    - 0.17
+    - 0.18
+    - 0.19
+    - 0.2
+    cost:
+    - 0.0002346865006012631
+    - 0.0001873405402805477
+    - 0.00014048908771525784
+    - 9.345325171318988e-05
+    - 5.5742548808805254e-05
+    - 2.8461163647270266e-05
+    - 1.6276832194682358e-05
+    - 2.2693512796496317e-05
+    - 4.5348681584577054e-05
+    - 8.686264442254306e-05
+    - 0.00014676071731217904
+    - 0.00022709515962407925
+    - 0.00032291483463069463
+    - 0.00043682521555733577
+    - 0.0005605246620028245
+    - 0.0006544448222022173
+    - 0.0007586633324212351
+    - 0.0008728224427343973
+    - 0.0010027930753617029
+    - 0.0011525700344401524
+    - 0.0013229303274654763
+  wrist_flex:
+    k:
+    - 0.0
+    - 0.01
+    - 0.02
+    - 0.03
+    - 0.04
+    - 0.05
+    - 0.06
+    - 0.07
+    - 0.08
+    - 0.09
+    - 0.1
+    - 0.11
+    - 0.12
+    - 0.13
+    - 0.14
+    - 0.15
+    - 0.16
+    - 0.17
+    - 0.18
+    - 0.19
+    - 0.2
+    cost:
+    - 1.903345667721783e-05
+    - 1.9110597667658618e-05
+    - 1.918997899378444e-05
+    - 1.9271600655595522e-05
+    - 1.934871133622875e-05
+    - 1.935595326246287e-05
+    - 1.9364486727814817e-05
+    - 1.9374311732284688e-05
+    - 1.9385430548705112e-05
+    - 1.9397881817814736e-05
+    - 1.9411624240259538e-05
+    - 1.9426657816039535e-05
+    - 1.944298254515461e-05
+    - 1.9460598427604427e-05
+    - 1.947950546338951e-05
+    - 1.9499703652509392e-05
+    - 1.9521192994964775e-05
+    - 1.9543973490754865e-05
+    - 1.9568045139880352e-05
+    - 1.9593407942340742e-05
+    - 1.962006189813607e-05
+  wrist_roll:
+    k:
+    - 0.0
+    - 0.01
+    - 0.02
+    - 0.03
+    - 0.04
+    - 0.05
+    - 0.06
+    - 0.07
+    - 0.08
+    - 0.09
+    - 0.1
+    - 0.11
+    - 0.12
+    - 0.13
+    - 0.14
+    - 0.15
+    - 0.16
+    - 0.17
+    - 0.18
+    - 0.19
+    - 0.2
+    cost:
+    - 2.2952373637263893e-05
+    - 2.2952496774921875e-05
+    - 2.295261992000756e-05
+    - 2.2952743072520944e-05
+    - 2.2952866232461994e-05
+    - 2.2952989399830734e-05
+    - 2.2953112574627177e-05
+    - 2.295323575685128e-05
+    - 2.2953358946503077e-05
+    - 2.295348214358256e-05
+    - 2.2953605348089704e-05
+    - 2.295372856002457e-05
+    - 2.2953851779387104e-05
+    - 2.2953975006177305e-05
+    - 2.2954098240395213e-05
+    - 2.2954221482040808e-05
+    - 2.295434473111407e-05
+    - 2.295446798761503e-05
+    - 2.295459125154366e-05
+    - 2.2954714522899995e-05
+    - 2.295483780168401e-05
+per_segment:
+  ideal:
+    servo_step_20261207_210220.csv:elbow_flex:
+      role: step
+      metrics:
+        elbow_flex:
+          rmse: 0.02572
+          sse: 0.36514
+          n: 552
+          move_agree: 0.68784
+          n_diff: 551
+    servo_step_20261207_210220.csv:shoulder_lift:
+      role: step
+      metrics:
+        shoulder_lift:
+          rmse: 0.03335
+          sse: 0.61403
+          n: 552
+          move_agree: 0.61706
+          n_diff: 551
+    servo_step_20261207_210220.csv:wrist_roll:
+      role: step
+      metrics:
+        wrist_roll:
+          rmse: 0.00793
+          sse: 0.0347
+          n: 552
+          move_agree: 0.83303
+          n_diff: 551
+    20261130_214814_trial1.csv@0.00-5.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00206
+          sse: 0.00049
+          n: 115
+          move_agree: 0.98246
+          n_diff: 114
+        shoulder_lift:
+          rmse: 0.02649
+          sse: 0.0807
+          n: 115
+          move_agree: 0.59649
+          n_diff: 114
+        elbow_flex:
+          rmse: 0.01593
+          sse: 0.02918
+          n: 115
+          move_agree: 0.59649
+          n_diff: 114
+        wrist_flex:
+          rmse: 0.00657
+          sse: 0.00496
+          n: 115
+          move_agree: 0.66667
+          n_diff: 114
+    20261130_215457_trial2.csv@0.00-4.80:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00339
+          sse: 0.00112
+          n: 97
+          move_agree: 0.875
+          n_diff: 96
+        shoulder_lift:
+          rmse: 0.03125
+          sse: 0.0947
+          n: 97
+          move_agree: 0.89583
+          n_diff: 96
+        elbow_flex:
+          rmse: 0.01814
+          sse: 0.0319
+          n: 97
+          move_agree: 0.83333
+          n_diff: 96
+        wrist_flex:
+          rmse: 0.00719
+          sse: 0.00502
+          n: 97
+          move_agree: 0.75
+          n_diff: 96
+    20261207_211216_trial2.csv@0.00-7.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00517
+          sse: 0.00415
+          n: 155
+          move_agree: 0.98701
+          n_diff: 154
+        shoulder_lift:
+          rmse: 0.02542
+          sse: 0.10013
+          n: 155
+          move_agree: 0.88312
+          n_diff: 154
+        elbow_flex:
+          rmse: 0.02316
+          sse: 0.08315
+          n: 155
+          move_agree: 0.87013
+          n_diff: 154
+        wrist_flex:
+          rmse: 0.00637
+          sse: 0.0063
+          n: 155
+          move_agree: 0.74026
+          n_diff: 154
+        wrist_roll:
+          rmse: 0.01646
+          sse: 0.04201
+          n: 155
+          move_agree: 0.74675
+          n_diff: 154
+    20261207_211449_trial1.csv@26.90-29.95:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00357
+          sse: 0.00079
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.00906
+          sse: 0.00509
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.03629
+          sse: 0.08166
+          n: 62
+          move_agree: 0.83607
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.00835
+          sse: 0.00433
+          n: 62
+          move_agree: 0.96721
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.01045
+          sse: 0.00678
+          n: 62
+          move_agree: 0.95082
+          n_diff: 61
+    20261207_213600_trial1.csv@13.85-17.35:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00578
+          sse: 0.00237
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        shoulder_lift:
+          rmse: 0.0028
+          sse: 0.00056
+          n: 71
+          move_agree: 0.98571
+          n_diff: 70
+        elbow_flex:
+          rmse: 0.02471
+          sse: 0.04335
+          n: 71
+          move_agree: 0.74286
+          n_diff: 70
+        wrist_flex:
+          rmse: 0.00743
+          sse: 0.00392
+          n: 71
+          move_agree: 0.92857
+          n_diff: 70
+        wrist_roll:
+          rmse: 0.00839
+          sse: 0.00499
+          n: 71
+          move_agree: 0.97143
+          n_diff: 70
+    20261207_213600_trial1.csv@24.25-27.30:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00709
+          sse: 0.00312
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.00746
+          sse: 0.00345
+          n: 62
+          move_agree: 0.96721
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.03021
+          sse: 0.05658
+          n: 62
+          move_agree: 0.68852
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.00786
+          sse: 0.00383
+          n: 62
+          move_agree: 0.93443
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.00811
+          sse: 0.00407
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+    20261207_211051_trial1.csv:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00318
+          sse: 0.00608
+          n: 600
+          move_agree: 0.99666
+          n_diff: 599
+        shoulder_lift:
+          rmse: 0.00816
+          sse: 0.03995
+          n: 600
+          move_agree: 0.97997
+          n_diff: 599
+        elbow_flex:
+          rmse: 0.03567
+          sse: 0.76359
+          n: 600
+          move_agree: 0.97663
+          n_diff: 599
+        wrist_flex:
+          rmse: 0.00693
+          sse: 0.0288
+          n: 600
+          move_agree: 0.98331
+          n_diff: 599
+        wrist_roll:
+          rmse: 0.01134
+          sse: 0.07718
+          n: 600
+          move_agree: 0.94658
+          n_diff: 599
+      r1a1_stop:
+        meas_mm: 38.21
+        pred_mm: 44.22
+        cmd_mm: 44.22
+        err_mm: 6.01
+    20261207_212325_trial1.csv@26.59-29.99:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00781
+          sse: 0.00421
+          n: 69
+          move_agree: 0.98529
+          n_diff: 68
+        shoulder_lift:
+          rmse: 0.00517
+          sse: 0.00185
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        elbow_flex:
+          rmse: 0.03841
+          sse: 0.10179
+          n: 69
+          move_agree: 0.85294
+          n_diff: 68
+        wrist_flex:
+          rmse: 0.00809
+          sse: 0.00451
+          n: 69
+          move_agree: 0.97059
+          n_diff: 68
+        wrist_roll:
+          rmse: 0.01293
+          sse: 0.01154
+          n: 69
+          move_agree: 0.97059
+          n_diff: 68
+  day2:
+    servo_step_20261207_210220.csv:elbow_flex:
+      role: step
+      metrics:
+        elbow_flex:
+          rmse: 0.02016
+          sse: 0.22444
+          n: 552
+          move_agree: 0.93285
+          n_diff: 551
+    servo_step_20261207_210220.csv:shoulder_lift:
+      role: step
+      metrics:
+        shoulder_lift:
+          rmse: 0.03978
+          sse: 0.87349
+          n: 552
+          move_agree: 0.83485
+          n_diff: 551
+    servo_step_20261207_210220.csv:wrist_roll:
+      role: step
+      metrics:
+        wrist_roll:
+          rmse: 0.00591
+          sse: 0.01927
+          n: 552
+          move_agree: 0.8294
+          n_diff: 551
+    20261130_214814_trial1.csv@0.00-5.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00028
+          sse: 1.0e-05
+          n: 115
+          move_agree: 0.98246
+          n_diff: 114
+        shoulder_lift:
+          rmse: 0.02411
+          sse: 0.06685
+          n: 115
+          move_agree: 0.57895
+          n_diff: 114
+        elbow_flex:
+          rmse: 0.01167
+          sse: 0.01566
+          n: 115
+          move_agree: 0.58772
+          n_diff: 114
+        wrist_flex:
+          rmse: 0.00549
+          sse: 0.00347
+          n: 115
+          move_agree: 0.7193
+          n_diff: 114
+    20261130_215457_trial2.csv@0.00-4.80:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00401
+          sse: 0.00156
+          n: 97
+          move_agree: 0.875
+          n_diff: 96
+        shoulder_lift:
+          rmse: 0.02634
+          sse: 0.06729
+          n: 97
+          move_agree: 0.82292
+          n_diff: 96
+        elbow_flex:
+          rmse: 0.01642
+          sse: 0.02616
+          n: 97
+          move_agree: 0.75
+          n_diff: 96
+        wrist_flex:
+          rmse: 0.00648
+          sse: 0.00408
+          n: 97
+          move_agree: 0.69792
+          n_diff: 96
+    20261207_211216_trial2.csv@0.00-7.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0013
+          sse: 0.00026
+          n: 155
+          move_agree: 0.98701
+          n_diff: 154
+        shoulder_lift:
+          rmse: 0.021
+          sse: 0.06833
+          n: 155
+          move_agree: 0.86364
+          n_diff: 154
+        elbow_flex:
+          rmse: 0.0125
+          sse: 0.02422
+          n: 155
+          move_agree: 0.84416
+          n_diff: 154
+        wrist_flex:
+          rmse: 0.00636
+          sse: 0.00628
+          n: 155
+          move_agree: 0.76623
+          n_diff: 154
+        wrist_roll:
+          rmse: 0.01267
+          sse: 0.02488
+          n: 155
+          move_agree: 0.74026
+          n_diff: 154
+    20261207_211449_trial1.csv@26.90-29.95:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.01142
+          sse: 0.00808
+          n: 62
+          move_agree: 0.96721
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.00128
+          sse: 0.0001
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+    20261207_213600_trial1.csv@13.85-17.35:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        shoulder_lift:
+          rmse: 0.00176
+          sse: 0.00022
+          n: 71
+          move_agree: 0.98571
+          n_diff: 70
+        elbow_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        wrist_roll:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+    20261207_213600_trial1.csv@24.25-27.30:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00093
+          sse: 5.0e-05
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.00551
+          sse: 0.00188
+          n: 62
+          move_agree: 0.96721
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.0138
+          sse: 0.0118
+          n: 62
+          move_agree: 0.95082
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+    20261207_211051_trial1.csv:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00016
+          sse: 2.0e-05
+          n: 600
+          move_agree: 0.99666
+          n_diff: 599
+        shoulder_lift:
+          rmse: 0.03184
+          sse: 0.60817
+          n: 600
+          move_agree: 0.98164
+          n_diff: 599
+        elbow_flex:
+          rmse: 0.01626
+          sse: 0.1587
+          n: 600
+          move_agree: 0.98497
+          n_diff: 599
+        wrist_flex:
+          rmse: 0.00404
+          sse: 0.00978
+          n: 600
+          move_agree: 0.98164
+          n_diff: 599
+        wrist_roll:
+          rmse: 0.00923
+          sse: 0.05109
+          n: 600
+          move_agree: 0.92654
+          n_diff: 599
+      r1a1_stop:
+        meas_mm: 38.21
+        pred_mm: 46.42
+        cmd_mm: 44.22
+        err_mm: 8.21
+    20261207_212325_trial1.csv@26.59-29.99:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00138
+          sse: 0.00013
+          n: 69
+          move_agree: 0.98529
+          n_diff: 68
+        shoulder_lift:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        elbow_flex:
+          rmse: 0.01144
+          sse: 0.00904
+          n: 69
+          move_agree: 0.97059
+          n_diff: 68
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        wrist_roll:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+  M1:
+    servo_step_20261207_210220.csv:elbow_flex:
+      role: step
+      metrics:
+        elbow_flex:
+          rmse: 0.00356
+          sse: 0.00701
+          n: 552
+          move_agree: 0.95644
+          n_diff: 551
+    servo_step_20261207_210220.csv:shoulder_lift:
+      role: step
+      metrics:
+        shoulder_lift:
+          rmse: 0.00665
+          sse: 0.02441
+          n: 552
+          move_agree: 0.902
+          n_diff: 551
+    servo_step_20261207_210220.csv:wrist_roll:
+      role: step
+      metrics:
+        wrist_roll:
+          rmse: 0.00279
+          sse: 0.00429
+          n: 552
+          move_agree: 0.91833
+          n_diff: 551
+    20261130_214814_trial1.csv@0.00-5.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00028
+          sse: 1.0e-05
+          n: 115
+          move_agree: 0.98246
+          n_diff: 114
+        shoulder_lift:
+          rmse: 0.00711
+          sse: 0.00582
+          n: 115
+          move_agree: 0.58772
+          n_diff: 114
+        elbow_flex:
+          rmse: 0.00404
+          sse: 0.00187
+          n: 115
+          move_agree: 0.66667
+          n_diff: 114
+        wrist_flex:
+          rmse: 0.00389
+          sse: 0.00174
+          n: 115
+          move_agree: 0.72807
+          n_diff: 114
+    20261130_215457_trial2.csv@0.00-4.80:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00401
+          sse: 0.00156
+          n: 97
+          move_agree: 0.875
+          n_diff: 96
+        shoulder_lift:
+          rmse: 0.01051
+          sse: 0.01071
+          n: 97
+          move_agree: 0.875
+          n_diff: 96
+        elbow_flex:
+          rmse: 0.00749
+          sse: 0.00545
+          n: 97
+          move_agree: 0.83333
+          n_diff: 96
+        wrist_flex:
+          rmse: 0.00487
+          sse: 0.0023
+          n: 97
+          move_agree: 0.8125
+          n_diff: 96
+    20261207_211216_trial2.csv@0.00-7.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0013
+          sse: 0.00026
+          n: 155
+          move_agree: 0.98701
+          n_diff: 154
+        shoulder_lift:
+          rmse: 0.00431
+          sse: 0.00287
+          n: 155
+          move_agree: 0.91558
+          n_diff: 154
+        elbow_flex:
+          rmse: 0.00765
+          sse: 0.00907
+          n: 155
+          move_agree: 0.83766
+          n_diff: 154
+        wrist_flex:
+          rmse: 0.00547
+          sse: 0.00464
+          n: 155
+          move_agree: 0.81169
+          n_diff: 154
+        wrist_roll:
+          rmse: 0.01498
+          sse: 0.03476
+          n: 155
+          move_agree: 0.74675
+          n_diff: 154
+    20261207_211449_trial1.csv@26.90-29.95:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.00111
+          sse: 8.0e-05
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+    20261207_213600_trial1.csv@13.85-17.35:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        shoulder_lift:
+          rmse: 0.00214
+          sse: 0.00032
+          n: 71
+          move_agree: 0.98571
+          n_diff: 70
+        elbow_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        wrist_roll:
+          rmse: 0.00068
+          sse: 3.0e-05
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+    20261207_213600_trial1.csv@24.25-27.30:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00093
+          sse: 5.0e-05
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.00271
+          sse: 0.00046
+          n: 62
+          move_agree: 0.96721
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.0038
+          sse: 0.00089
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.00029
+          sse: 1.0e-05
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+    20261207_211051_trial1.csv:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00016
+          sse: 2.0e-05
+          n: 600
+          move_agree: 0.99666
+          n_diff: 599
+        shoulder_lift:
+          rmse: 0.00234
+          sse: 0.00329
+          n: 600
+          move_agree: 0.97997
+          n_diff: 599
+        elbow_flex:
+          rmse: 0.00132
+          sse: 0.00104
+          n: 600
+          move_agree: 0.98497
+          n_diff: 599
+        wrist_flex:
+          rmse: 0.00221
+          sse: 0.00292
+          n: 600
+          move_agree: 0.98164
+          n_diff: 599
+        wrist_roll:
+          rmse: 0.00862
+          sse: 0.04455
+          n: 600
+          move_agree: 0.94491
+          n_diff: 599
+      r1a1_stop:
+        meas_mm: 38.21
+        pred_mm: 38.19
+        cmd_mm: 44.22
+        err_mm: -0.03
+    20261207_212325_trial1.csv@26.59-29.99:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00138
+          sse: 0.00013
+          n: 69
+          move_agree: 0.98529
+          n_diff: 68
+        shoulder_lift:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        elbow_flex:
+          rmse: 0.00185
+          sse: 0.00024
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        wrist_roll:
+          rmse: 0.00391
+          sse: 0.00105
+          n: 69
+          move_agree: 0.98529
+          n_diff: 68
+  M2:
+    servo_step_20261207_210220.csv:elbow_flex:
+      role: step
+      metrics:
+        elbow_flex:
+          rmse: 0.00345
+          sse: 0.00656
+          n: 552
+          move_agree: 0.95644
+          n_diff: 551
+    servo_step_20261207_210220.csv:shoulder_lift:
+      role: step
+      metrics:
+        shoulder_lift:
+          rmse: 0.00771
+          sse: 0.03279
+          n: 552
+          move_agree: 0.88385
+          n_diff: 551
+    servo_step_20261207_210220.csv:wrist_roll:
+      role: step
+      metrics:
+        wrist_roll:
+          rmse: 0.00254
+          sse: 0.00357
+          n: 552
+          move_agree: 0.91833
+          n_diff: 551
+    20261130_214814_trial1.csv@0.00-5.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00028
+          sse: 1.0e-05
+          n: 115
+          move_agree: 0.98246
+          n_diff: 114
+        shoulder_lift:
+          rmse: 0.01082
+          sse: 0.01346
+          n: 115
+          move_agree: 0.60526
+          n_diff: 114
+        elbow_flex:
+          rmse: 0.00401
+          sse: 0.00185
+          n: 115
+          move_agree: 0.66667
+          n_diff: 114
+        wrist_flex:
+          rmse: 0.00447
+          sse: 0.0023
+          n: 115
+          move_agree: 0.75439
+          n_diff: 114
+    20261130_215457_trial2.csv@0.00-4.80:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00401
+          sse: 0.00156
+          n: 97
+          move_agree: 0.875
+          n_diff: 96
+        shoulder_lift:
+          rmse: 0.0143
+          sse: 0.01983
+          n: 97
+          move_agree: 0.88542
+          n_diff: 96
+        elbow_flex:
+          rmse: 0.00739
+          sse: 0.00529
+          n: 97
+          move_agree: 0.83333
+          n_diff: 96
+        wrist_flex:
+          rmse: 0.0052
+          sse: 0.00262
+          n: 97
+          move_agree: 0.82292
+          n_diff: 96
+    20261207_211216_trial2.csv@0.00-7.70:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0013
+          sse: 0.00026
+          n: 155
+          move_agree: 0.98701
+          n_diff: 154
+        shoulder_lift:
+          rmse: 0.00825
+          sse: 0.01056
+          n: 155
+          move_agree: 0.91558
+          n_diff: 154
+        elbow_flex:
+          rmse: 0.00769
+          sse: 0.00917
+          n: 155
+          move_agree: 0.83766
+          n_diff: 154
+        wrist_flex:
+          rmse: 0.0056
+          sse: 0.00486
+          n: 155
+          move_agree: 0.80519
+          n_diff: 154
+        wrist_roll:
+          rmse: 0.01542
+          sse: 0.03686
+          n: 155
+          move_agree: 0.74675
+          n_diff: 154
+    20261207_211449_trial1.csv@26.90-29.95:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.00069
+          sse: 3.0e-05
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+    20261207_213600_trial1.csv@13.85-17.35:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        shoulder_lift:
+          rmse: 0.00092
+          sse: 6.0e-05
+          n: 71
+          move_agree: 0.98571
+          n_diff: 70
+        elbow_flex:
+          rmse: 0.0001
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        wrist_flex:
+          rmse: 0.00054
+          sse: 2.0e-05
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+        wrist_roll:
+          rmse: 0.0
+          sse: 0.0
+          n: 71
+          move_agree: 1.0
+          n_diff: 70
+    20261207_213600_trial1.csv@24.25-27.30:
+      role: fit
+      metrics:
+        shoulder_pan:
+          rmse: 0.00093
+          sse: 5.0e-05
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+        shoulder_lift:
+          rmse: 0.00302
+          sse: 0.00056
+          n: 62
+          move_agree: 0.96721
+          n_diff: 61
+        elbow_flex:
+          rmse: 0.00349
+          sse: 0.00075
+          n: 62
+          move_agree: 0.98361
+          n_diff: 61
+        wrist_flex:
+          rmse: 0.00152
+          sse: 0.00014
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+        wrist_roll:
+          rmse: 0.0
+          sse: 0.0
+          n: 62
+          move_agree: 1.0
+          n_diff: 61
+    20261207_211051_trial1.csv:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00016
+          sse: 2.0e-05
+          n: 600
+          move_agree: 0.99666
+          n_diff: 599
+        shoulder_lift:
+          rmse: 0.01002
+          sse: 0.06022
+          n: 600
+          move_agree: 0.97997
+          n_diff: 599
+        elbow_flex:
+          rmse: 0.00159
+          sse: 0.00151
+          n: 600
+          move_agree: 0.98497
+          n_diff: 599
+        wrist_flex:
+          rmse: 0.00221
+          sse: 0.00293
+          n: 600
+          move_agree: 0.98331
+          n_diff: 599
+        wrist_roll:
+          rmse: 0.00855
+          sse: 0.04381
+          n: 600
+          move_agree: 0.94491
+          n_diff: 599
+      r1a1_stop:
+        meas_mm: 38.21
+        pred_mm: 40.19
+        cmd_mm: 44.22
+        err_mm: 1.98
+    20261207_212325_trial1.csv@26.59-29.99:
+      role: holdout
+      metrics:
+        shoulder_pan:
+          rmse: 0.00138
+          sse: 0.00013
+          n: 69
+          move_agree: 0.98529
+          n_diff: 68
+        shoulder_lift:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        elbow_flex:
+          rmse: 0.00151
+          sse: 0.00016
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        wrist_flex:
+          rmse: 0.0
+          sse: 0.0
+          n: 69
+          move_agree: 1.0
+          n_diff: 68
+        wrist_roll:
+          rmse: 0.00269
+          sse: 0.0005
+          n: 69
+          move_agree: 1.0
+          n_diff: 68

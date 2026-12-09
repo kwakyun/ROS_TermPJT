@@ -1,0 +1,4 @@
+segment,role,joint,n,dur_s,jetson_hz,u_min,u_max,q_min,q_max,moving_frac,mean_abs_u_minus_q,trim_nonzero_frac,tau_g_min,tau_g_max
+servo_step_20261207_210220.csv:elbow_flex,step,elbow_flex,552,27.71,30.0,-0.9282,-0.8082,-0.8866,-0.8084,0.087,0.0289,0.0,0.335,0.341
+servo_step_20261207_210220.csv:shoulder_lift,step,shoulder_lift,552,27.72,30.0,0.7641,0.9006,0.7747,0.8943,0.096,0.0353,0.0,0.684,0.699
+servo_step_20261207_210220.csv:wrist_roll,step,wrist_roll,552,27.72,30.0,-0.0447,0.0508,-0.0307,0.0384,0.085,0.0162,0.0,-0.0,0.0

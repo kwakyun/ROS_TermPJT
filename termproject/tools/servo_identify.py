@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.servo_models import (GravityModel, ServoModelV2, SERVO_FIT_PATH,  # noqa: E402
+from tools.servo_models import (GravityModel, ServoModelV2, SERVO_FIT_DEFAULT_PATH,  # noqa: E402
                                 PRESET_UNMEASURED_SCALE)
 
 JOINT_NAMES = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"]
@@ -72,6 +72,7 @@ MIN_CHUNK_S = 2.0
 JOINT_EXCLUDE_BY_PREFIX = {"20261130": [4]}   # 11/30 wrist_roll: EEPROM 한계 9틱으로 명령 무시 (구 docs/22(→ docs/27 §1.2) A4)
 DRIVE_ROWS_NOMINAL = 600.0                                 # 주행 로그 30 s × 20 Hz (구간 가중 = 행 수 / 600)
 STEP_WEIGHT = 3.0                                          # docs/26 §8: 계단 시험 우선 가중 (주행 로그 3개 분량)
+_STEP_WEIGHT: list[float] = [STEP_WEIGHT]                  # --step-weight (0 = 계단은 평가만, 피팅은 주행 로그만)
 TOL_REL = 0.10                                             # 불확실성: 비용 ≤ (1+TOL) × 최소 인 격자 범위
 
 # 피팅 격자
@@ -283,14 +284,42 @@ def build_dataset(step_logs: Sequence[str], fit_logs: Sequence[str], holdout_log
 MASK_INFO: dict[str, dict] = {}
 
 
-def current_jetson() -> dict:
-    """새(실습 당일) 로그용: 현재 joints.yaml 의 control_hz·max_vel 과 arm_io 쓰기 속도."""
-    jy = yaml.safe_load((ROOT / "jetson_ws/src/termproject_hw/config/joints.yaml").read_text(encoding="utf-8"))
+JOINTS_CONFIG_PATH = ROOT / "jetson_ws" / "src" / "termproject_hw" / "config" / "joints.yaml"
+_JOINTS_CONFIG: list[Path] = [JOINTS_CONFIG_PATH]   # --joints-config 로 바뀜 (재생에 쓰는 Jetson 설정의 단일 seam)
+
+
+def joints_config_copy(src: Path, overrides: str) -> Path:
+    """joints.yaml 사본(임시 파일)에 키만 덮어쓴다. 키: control_hz, write_speed, write_acceleration (feetech 아래)."""
+    import tempfile
+    jy = yaml.safe_load(Path(src).read_text(encoding="utf-8"))
+    for kv in [x for x in overrides.split(",") if x]:
+        k, v = kv.split("=", 1)
+        if k == "control_hz":
+            jy["control_hz"] = float(v)
+        elif k in ("write_speed", "write_acceleration"):
+            jy.setdefault("feetech", {})[k] = int(v)
+        else:
+            raise ValueError(f"unknown joints override key {k!r} (control_hz | write_speed | write_acceleration)")
+    fd, path = tempfile.mkstemp(prefix="joints_replay_", suffix=".yaml")
+    with open(fd, "w", encoding="utf-8") as f:
+        yaml.safe_dump(jy, f, allow_unicode=True, sort_keys=False)
+    return Path(path)
+
+
+def current_jetson(joints_config: Optional[Path] = None) -> dict:
+    """새(실습 당일) 로그용 Jetson 재생 설정: joints.yaml(기본 패키지 원본, --joints-config 로 로그 당시 사본)의
+    control_hz·max_vel 과 feetech write_speed·write_acceleration. 재생이 쓰는 값은 control_hz·max_vel·max_target_jump 이고
+    write_speed·가속도는 기록용이다(둘 다 램프 속도보다 빨라 묶이지 않으며 가속도 효과는 1차 τ 가 흡수)."""
+    path = Path(joints_config or _JOINTS_CONFIG[0])
+    jy = yaml.safe_load(path.read_text(encoding="utf-8"))
     rcfg = yaml.safe_load((ROOT / "real/config/real.yaml").read_text(encoding="utf-8"))
+    fe = jy.get("feetech") or {}
     return {"control_hz": float(jy["control_hz"]),
             "max_vel_rad_s": [float(jy["max_vel_rad_s"][n]) for n in JOINT_NAMES],
+            "write_speed": fe.get("write_speed"), "write_acc": fe.get("write_acceleration"),
             "max_target_jump_rad": float(rcfg["runner"]["max_target_jump_rad"]),
-            "reject_tol": 0.02, "source": "현재 joints.yaml / real.yaml (arm_io LIMIT_CLAMP_TOL_RAD 0.02)"}
+            "reject_tol": 0.02,
+            "source": f"{path.name} / real.yaml (arm_io LIMIT_CLAMP_TOL_RAD 0.02)"}
 
 
 def _resolve(name: str) -> Path:
@@ -314,7 +343,8 @@ def _tick_tables(s: Segment, d_values: np.ndarray):
     n_ticks = int(np.floor(s.t[-1] / dtj)) + 2
     tick_t = dtj * np.arange(n_ticks)
     # 지연 D 별 틱 → 로그 행 인덱스 (-1 = 아직 명령 없음 → r0 유지)
-    idx = np.stack([np.searchsorted(s.t, tick_t - d + 1e-9, side="right") - 1 for d in d_values])
+    pd = float(s.meta.get("path_delay_s", 0.0))   # 계단 측정 경로 지연 (--step-path-delay, 서보 D 와 분리)
+    idx = np.stack([np.searchsorted(s.t, tick_t - d - pd + 1e-9, side="right") - 1 for d in d_values])
     # 측정 자세 τg: 틱 시각 이전 마지막 행
     gidx = np.clip(np.searchsorted(s.t, tick_t + 1e-9, side="right") - 1, 0, len(s.t) - 1)
     # 표본 → 적분 단계 인덱스
@@ -418,7 +448,9 @@ def cost_for(segs: Sequence[Segment], j: int, model: str, c: dict, roles=("step"
     for s in segs:
         if s.role not in roles or j not in s.joints:
             continue
-        w = STEP_WEIGHT if s.role == "step" else len(s.t) / DRIVE_ROWS_NOMINAL
+        w = _STEP_WEIGHT[0] if s.role == "step" else len(s.t) / DRIVE_ROWS_NOMINAL
+        if w <= 0.0:
+            continue
         sse = simulate_joint(s, j, c["D"], c["tau"], **_sim_kwargs(model, c))
         tot += w * sse / len(s.t)
         wsum += w
@@ -509,7 +541,7 @@ def replay_v2(s: Segment, sm: ServoModelV2, D: np.ndarray, tau: np.ndarray) -> n
     step = 0
     for i in range(n_ticks):
         tt = i * dtj
-        ii = np.searchsorted(s.t, tt - D + 1e-9, side="right") - 1
+        ii = np.searchsorted(s.t, tt - D - float(s.meta.get("path_delay_s", 0.0)) + 1e-9, side="right") - 1
         tgt = np.where(ii >= 0, s.u[np.maximum(ii, 0), np.arange(6)], s.r0)
         r = r + np.clip(tgt - r, -vmax, vmax)
         gi = int(np.clip(np.searchsorted(s.t, tt + 1e-9, side="right") - 1, 0, len(s.t) - 1))
@@ -746,12 +778,26 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--refit-only", action="store_true",
                     help="12/07 기본 로그를 빼고 --refit 로그만으로 피팅 (Jetson 설정이 바뀐 실습 당일 권장; 관문 비교는 N/A)")
     ap.add_argument("--cv", action="store_true", help="주행 로그 1개씩 빼는 교차검증 (lift·elbow, ideal/day2/M1/M2)")
-    ap.add_argument("--out", default=str(SERVO_FIT_PATH), help="servo_fit.yaml 출력 경로")
+    ap.add_argument("--out", default=str(SERVO_FIT_DEFAULT_PATH), help="servo_fit.yaml 출력 경로 (환경변수 SERVO_FIT_PATH 와 무관)")
     ap.add_argument("--report-dir", default=str(REPORT_DIR))
     ap.add_argument("--adopt", choices=("auto", "M1", "M2"), default="auto")
     ap.add_argument("--joints", nargs="*", default=None, help="피팅 관절 (기본 팔 5관절)")
+    ap.add_argument("--joints-config", default=str(JOINTS_CONFIG_PATH),
+                    help="--refit 로그 재생용 Jetson joints.yaml (기본 패키지 원본). 로그를 찍을 때의 설정 사본을 줄 것")
+    ap.add_argument("--joints-override", default=None,
+                    help="재생 설정 덮어쓰기 control_hz=..,write_speed=..,write_acceleration=.. → --joints-config 사본을 "
+                         "임시 파일로 만들어 쓴다 (예: 12/07 로그 = control_hz=30,write_speed=3000,write_acceleration=30)")
+    ap.add_argument("--step-weight", type=float, default=STEP_WEIGHT,
+                    help="계단 구간 피팅 가중 (기본 3). 0 = 피팅은 주행 로그만, 계단은 평가·measured 판정에만 쓴다")
+    ap.add_argument("--step-path-delay", type=float, default=0.0,
+                    help="계단 구간에만 더하는 측정 경로 지연 [s] (servo_step_test spin_once 큐 지연 분리, docs/25 §7-7)")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args(argv)
+    _STEP_WEIGHT[0] = float(args.step_weight)
+    _JOINTS_CONFIG[0] = Path(args.joints_config)
+    if args.joints_override:
+        _JOINTS_CONFIG[0] = joints_config_copy(Path(args.joints_config), args.joints_override)
+        print(f"[joints-config] {args.joints_config} + {args.joints_override} → {_JOINTS_CONFIG[0]}", flush=True)
     if args.selftest:
         return selftest()
     refit = list(args.refit or [])
@@ -764,11 +810,21 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     else:
         step_l, fit_l, hold_l = DEFAULT_STEP_LOGS, DEFAULT_FIT_LOGS, DEFAULT_HOLDOUT_LOGS
     segs = build_dataset(step_l, fit_l, hold_l, refit)
-    fj = [JOINT_NAMES.index(n) for n in args.joints] if args.joints else list(range(ARM))
+    for sg in segs:
+        if sg.role == "step" and args.step_path_delay:
+            sg.meta["path_delay_s"] = float(args.step_path_delay)
+    req = [JOINT_NAMES.index(n) for n in args.joints] if args.joints else list(range(ARM))
+    fj = [j for j in req if any(j in s.joints for s in segs if s.role in ("step", "fit"))]
+    skipped = [JOINT_NAMES[j] for j in req if j not in fj]
+    if skipped:   # 데이터 없는 관절: 피팅·채택 비용에서 빼고 measured=false 로 남긴다 (비용 0 → 0 나눗셈 방지)
+        print(f"[fit] 데이터 없음 → 피팅 제외 (measured=false): {skipped}", flush=True)
+    if not fj:
+        ap.error("피팅할 관절 데이터가 없습니다")
     fits = run_fit(segs, fj)
     if args.adopt == "auto":
-        c1 = sum(fits["M1"][j]["cost"] / fits["ideal"][j]["cost"] for j in fj)
-        c2 = sum(fits["M2"][j]["cost"] / fits["ideal"][j]["cost"] for j in fj)
+        cj = [j for j in fj if fits["ideal"][j]["cost"] > 0.0]
+        c1 = sum(fits["M1"][j]["cost"] / fits["ideal"][j]["cost"] for j in cj)
+        c2 = sum(fits["M2"][j]["cost"] / fits["ideal"][j]["cost"] for j in cj)
         adopted = "M2" if c2 <= c1 else "M1"
         print(f"[adopt] 피팅 구간 정규화 비용 합 M1 {c1:.3f} / M2 {c2:.3f} → {adopted}")
     else:
@@ -777,12 +833,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     sources = {
         "step": list(step_l), "fit": list(fit_l), "holdout": list(hold_l),
         "refit": [str(Path(p).name) for p in refit],
+        "refit_jetson": current_jetson() if refit else None,
+        "fit_joints": [JOINT_NAMES[j] for j in fj],
         "jetson_at_log": {"20261207": JETSON_1207, "20261130": JETSON_1130},
         "replay": "u = tgt + trim (clip 한계, 측정±max_target_jump) → 지연 D → Jetson 램프 → ServoModelV2 → 1차 τ",
         "mask_rule": (f"제외: 파지·hold_close, gp_z < {Z_CONTACT} m, max|u-q|(lift,elbow) > {BLOCK_RAD} rad "
                       f"(-{BLOCK_PRE_S}/+{BLOCK_POST_S} s 확장), 구간 < {MIN_CHUNK_S} s. 모든 모델 같은 마스크"),
         "reject_rule": "팔 관절 명령이 joints.yaml 한계 + tol 밖이면 메시지 전체 거부 (tol 0, R1-C#4 0.02)",
-        "step_weight": STEP_WEIGHT, "uncertainty_rule": f"비용 ≤ (1+{TOL_REL}) × 최소 인 1단계 격자 범위",
+        "step_weight": _STEP_WEIGHT[0], "step_path_delay_s": args.step_path_delay, "uncertainty_rule": f"비용 ≤ (1+{TOL_REL}) × 최소 인 1단계 격자 범위",
     }
     rep = write_outputs(segs, fits, ev, adopted, Path(args.out), Path(args.report_dir), sources)
     print(json.dumps({"gate": rep["gate"], "r1a1_stop": rep["r1a1_stop"]}, ensure_ascii=False, indent=1))

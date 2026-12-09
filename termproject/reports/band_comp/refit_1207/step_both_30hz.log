@@ -1,0 +1,42 @@
+[joints-config] /mnt/c/WorkSpace/ROS_TermPJT/termproject/jetson_ws/src/termproject_hw/config/joints.yaml + control_hz=30,write_speed=3000,write_acceleration=30 → /tmp/joints_replay_ln64u4ko.yaml
+[fit] 데이터 없음 → 피팅 제외 (measured=false): ['shoulder_pan', 'wrist_flex']
+[fit] shoulder_lift ideal cost 9.941e-04 D=0.3125 tau=0.32
+[fit] shoulder_lift day2  cost 1.336e-03 D=0.2125 tau=0.32
+[fit] shoulder_lift M1    cost 2.419e-05 D=0.3 tau=0.22 lo=0.005 hi=0.075
+[fit] shoulder_lift M2    cost 2.541e-05 D=0.3 tau=0.23 k=0.06 lo=-0.035 hi=0.035
+[fit] elbow_flex    ideal cost 6.589e-04 D=0.175 tau=0.32
+[fit] elbow_flex    day2  cost 3.828e-04 D=0.3 tau=0.04
+[fit] elbow_flex    M1    cost 1.272e-05 D=0.3 tau=0.07 lo=0 hi=0.0425
+[fit] elbow_flex    M2    cost 1.261e-05 D=0.3 tau=0.07 k=0.065 lo=-0.02 hi=0.02
+[fit] wrist_roll    ideal cost 2.544e-04 D=0.55 tau=0.32
+[fit] wrist_roll    day2  cost 1.922e-04 D=0.45 tau=0.32
+[fit] wrist_roll    M1    cost 9.390e-05 D=0.3625 tau=0.32 lo=-0.04 hi=0.025
+[fit] wrist_roll    M2    cost 1.056e-04 D=0.275 tau=0.32 k=0 lo=-0.0325 hi=0.0325
+[adopt] 피팅 구간 정규화 비용 합 M1 0.413 / M2 0.460 → M1
+{
+ "gate": {
+  "shoulder_lift": {
+   "day2_rmse": null,
+   "adopted_rmse": null,
+   "reduction": null
+  },
+  "elbow_flex": {
+   "day2_rmse": null,
+   "adopted_rmse": null,
+   "reduction": null
+  },
+  "r1a1_stop_err_mm": null,
+  "pass_rmse": false,
+  "pass_r1a1": false
+ },
+ "r1a1_stop": {
+  "ideal": null,
+  "day2": null,
+  "M1": null,
+  "M2": null
+ }
+}
+[rmse mrad] ideal  |  |  |  |  |  |  |  |  | 
+[rmse mrad] day2   |  |  |  |  |  |  |  |  | 
+[rmse mrad] M1     |  |  |  |  |  |  |  |  | 
+[rmse mrad] M2     |  |  |  |  |  |  |  |  | 

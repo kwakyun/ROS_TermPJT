@@ -1,0 +1,337 @@
+# 자동 생성: python -m tools.servo_identify (손으로 고치지 말고 재피팅할 것)
+schema: servo_fit/v1
+fitted_on: '2026-12-09'
+tool: tools/servo_identify.py
+note: 'ServoModelV2 play 띠: q ∈ [cmd + lo + k·τg(q), cmd + hi + k·τg(q)]. measured=false
+  관절은 프리셋에서 wrist_roll 반폭 × {0, 0.5, 1} 로 대체한다(tools/servo_models.preset_params).'
+joints:
+- shoulder_pan
+- shoulder_lift
+- elbow_flex
+- wrist_flex
+- wrist_roll
+- gripper
+measured:
+- false
+- true
+- true
+- false
+- true
+- false
+unmeasured_reference_joint: wrist_roll
+unmeasured_scale:
+  real_fit: 0.5
+  real_fit_pan0: 0.0
+  real_fit_pan_hi: 1.0
+gravity_model: models/robot.xml
+adopted: M1
+models:
+  M1:
+    params:
+      band_lo_rad:
+      - -0.055
+      - 0.005
+      - 0.0
+      - -0.01
+      - -0.01
+      - 0.0
+      band_hi_rad:
+      - 0.01
+      - 0.0775
+      - 0.0425
+      - 0.005
+      - 0.01
+      - 0.0
+      grav_k_rad_per_nm:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      lag_s_by_joint:
+      - 0.0
+      - 0.1
+      - 0.075
+      - 0.075
+      - 0.25
+      - 0.0
+      lag_s: 0.0875
+      resp_tau_s_by_joint:
+      - 0.01
+      - 0.07
+      - 0.03
+      - 0.07
+      - 0.1
+      - 0.05
+      resp_tau_s: 0.05
+    uncertainty:
+      shoulder_pan:
+        D:
+        - 0.0
+        - 0.65
+        tau:
+        - 0.02
+        - 0.3
+        lo:
+        - -0.05
+        - -0.01
+        hi:
+        - 0.01
+        - 0.12
+      shoulder_lift:
+        D:
+        - 0.0
+        - 0.1
+        tau:
+        - 0.04
+        - 0.15
+        lo:
+        - 0.005
+        - 0.005
+        hi:
+        - 0.075
+        - 0.08
+      elbow_flex:
+        D:
+        - 0.05
+        - 0.075
+        tau:
+        - 0.04
+        - 0.07
+        lo:
+        - -0.0
+        - -0.0
+        hi:
+        - 0.04
+        - 0.04
+      wrist_flex:
+        D:
+        - 0.05
+        - 0.1
+        tau:
+        - 0.07
+        - 0.1
+        lo:
+        - -0.01
+        - -0.01
+        hi:
+        - 0.005
+        - 0.005
+      wrist_roll:
+        D:
+        - 0.2
+        - 0.3
+        tau:
+        - 0.04
+        - 0.15
+        lo:
+        - -0.01
+        - -0.01
+        hi:
+        - 0.01
+        - 0.01
+    shared_k_rad_per_nm: 0.0
+  M2:
+    params:
+      band_lo_rad:
+      - -0.01
+      - -0.035
+      - -0.02
+      - -0.00875
+      - -0.01125
+      - 0.0
+      band_hi_rad:
+      - 0.01
+      - 0.035
+      - 0.02
+      - 0.00875
+      - 0.01125
+      - 0.0
+      grav_k_rad_per_nm:
+      - 0.0
+      - 0.06
+      - 0.065
+      - 0.0
+      - 0.0
+      - 0.0
+      lag_s_by_joint:
+      - 0.0
+      - 0.0
+      - 0.075
+      - 0.075
+      - 0.25
+      - 0.0
+      lag_s: 0.0375
+      resp_tau_s_by_joint:
+      - 0.01
+      - 0.13
+      - 0.03
+      - 0.06
+      - 0.09
+      - 0.05
+      resp_tau_s: 0.08
+    uncertainty:
+      shoulder_pan:
+        D:
+        - 0.0
+        - 0.65
+        tau:
+        - 0.02
+        - 0.3
+        k:
+        - 0.0
+        - 0.2
+        lo:
+        - -0.06
+        - -0.01
+        hi:
+        - 0.01
+        - 0.06
+      shoulder_lift:
+        D:
+        - 0.0
+        - 0.1
+        tau:
+        - 0.02
+        - 0.15
+        k:
+        - 0.06
+        - 0.06
+        lo:
+        - -0.0375
+        - -0.0325
+        hi:
+        - 0.0325
+        - 0.0375
+      elbow_flex:
+        D:
+        - 0.05
+        - 0.075
+        tau:
+        - 0.04
+        - 0.07
+        k:
+        - 0.06
+        - 0.06
+        lo:
+        - -0.02
+        - -0.02
+        hi:
+        - 0.02
+        - 0.02
+      wrist_flex:
+        D:
+        - 0.05
+        - 0.125
+        tau:
+        - 0.02
+        - 0.1
+        k:
+        - 0.0
+        - 0.2
+        lo:
+        - -0.01
+        - -0.0075
+        hi:
+        - 0.0075
+        - 0.01
+      wrist_roll:
+        D:
+        - 0.2
+        - 0.3
+        tau:
+        - 0.04
+        - 0.15
+        k:
+        - 0.0
+        - 0.2
+        lo:
+        - -0.01
+        - -0.01
+        hi:
+        - 0.01
+        - 0.01
+    shared_k_rad_per_nm: 0.06
+sources:
+  step:
+  - servo_step_20261207_210220.csv
+  fit:
+  - 20261130_214814_trial1.csv
+  - 20261130_215457_trial2.csv
+  - 20261207_211216_trial2.csv
+  - 20261207_211449_trial1.csv
+  - 20261207_213600_trial1.csv
+  - 20261207_214253_trial1.csv
+  - 20261207_215300_trial1.csv
+  holdout:
+  - 20261207_211051_trial1.csv
+  - 20261207_212325_trial1.csv
+  - 20261207_220050_trial1.csv
+  refit: []
+  refit_jetson: null
+  fit_joints:
+  - shoulder_pan
+  - shoulder_lift
+  - elbow_flex
+  - wrist_flex
+  - wrist_roll
+  jetson_at_log:
+    '20261207':
+      control_hz: 30.0
+      max_vel_rad_s: &id001
+      - 0.35
+      - 0.35
+      - 0.35
+      - 0.45
+      - 0.55
+      - 0.6
+      write_speed: 3000
+      write_acc: 30
+      max_target_jump_rad: 0.35
+      source: git 383f48b joints.yaml control_hz 30, arm_io WRITE_SPEED 3000 / WRITE_ACCELERATION
+        30
+    '20261130':
+      control_hz: 30.0
+      max_vel_rad_s: *id001
+      write_speed: 3000
+      write_acc: 30
+      max_target_jump_rad: 0.35
+      source: '가정: 12/07 과 같음 (11/30 Jetson 코드는 저장소 밖)'
+  replay: u = tgt + trim (clip 한계, 측정±max_target_jump) → 지연 D → Jetson 램프 → ServoModelV2
+    → 1차 τ
+  mask_rule: '제외: 파지·hold_close, gp_z < 0.02 m, max|u-q|(lift,elbow) > 0.12 rad (-0.25/+1.0
+    s 확장), 구간 < 2.0 s. 모든 모델 같은 마스크'
+  reject_rule: 팔 관절 명령이 joints.yaml 한계 + tol 밖이면 메시지 전체 거부 (tol 0, R1-C#4 0.02)
+  step_weight: 3.0
+  step_path_delay_s: 0.22
+  uncertainty_rule: 비용 ≤ (1+0.1) × 최소 인 1단계 격자 범위
+gate:
+  shoulder_lift:
+    day2_rmse: 0.03009
+    adopted_rmse: 0.0019
+    reduction: 0.93702
+  elbow_flex:
+    day2_rmse: 0.01577
+    adopted_rmse: 0.00164
+    reduction: 0.89591
+  r1a1_stop_err_mm: -0.36
+  pass_rmse: true
+  pass_r1a1: true
+step_rmse_rad:
+  ideal:
+    shoulder_lift: 0.03347
+    elbow_flex: 0.02603
+    wrist_roll: 0.00776
+  day2:
+    shoulder_lift: 0.03921
+    elbow_flex: 0.02015
+    wrist_roll: 0.00524
+  M1:
+    shoulder_lift: 0.00495
+    elbow_flex: 0.00265
+    wrist_roll: 0.00211
+  M2:
+    shoulder_lift: 0.00576
+    elbow_flex: 0.00258
+    wrist_roll: 0.00219
