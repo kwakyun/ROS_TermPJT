@@ -511,6 +511,48 @@ def test_tick_stats_and_bus_budget() -> None:
     assert w["read_bytes"] == 96 and math.isclose(w["read_s"], 96e-5 + 0.006)
 
 
+def test_deadband_comp_band_inverse_and_lead() -> None:
+    """W12 band: 비대칭 play 띠의 역함수. + 이동은 cmd − lo, − 이동은 cmd − hi, 미정은 중심. 띠 0 관절은 통과.
+    lead_s 는 램프 명령 속도 × lead 를 더한다. 띠·lead 0 이면 출력 = 명령."""
+    lo, hi = [0.0, 0.005, 0.0], [0.0, 0.080, 0.040]
+    c = DeadbandCompConfig(mode="band", db_rad=[0.0] * 3, band_lo_rad=lo, band_hi_rad=hi, rev_eps_rad=0.01)
+    st = new_deadband_comp_state(3, c)
+    out, st = compute_deadband_comp([0.0] * 3, [0.0] * 3, st, c)
+    assert out[0] == 0.0 and math.isclose(out[1], -0.0425) and math.isclose(out[2], -0.02)   # 방향 미정 = 중심
+    out, st = compute_deadband_comp([0.02] * 3, [0.0] * 3, st, c)
+    assert st.motion_dir[1] == 1 and math.isclose(out[1], 0.02 - 0.005) and math.isclose(out[2], 0.02)
+    out, st = compute_deadband_comp([0.015] * 3, [0.0] * 3, st, c)                  # 0.005 되돌림 < rev_eps: 방향 유지
+    assert st.motion_dir[1] == 1 and math.isclose(out[1], 0.015 - 0.005)
+    out, st = compute_deadband_comp([0.0] * 3, [0.0] * 3, st, c)                    # 0.02 되돌림: − 방향
+    assert st.motion_dir[1] == -1 and math.isclose(out[1], -0.080) and math.isclose(out[2], -0.040)
+    # play 서보(띠 [cmd+lo, cmd+hi]) 폐루프: 보상 후 정착 위치 = 램프 명령
+    q = [0.0, 0.0, 0.0]
+    st = new_deadband_comp_state(3, c)
+    for k in range(60):
+        cmd = [0.001 * min(k, 40)] * 3
+        out, st = compute_deadband_comp(cmd, q, st, c)
+        q = [min(max(qj, w + l), w + h) for qj, w, l, h in zip(q, out, lo, hi)]
+    assert all(abs(qj - 0.04) < 1e-9 for qj in q)
+    # lead: 틱당 0.002 rad / 0.01 s = 0.2 rad/s × 0.1 s = 0.02 rad 앞섬
+    cl = DeadbandCompConfig(mode="band", db_rad=[0.0], band_lo_rad=[0.0], band_hi_rad=[0.0], lead_s=[0.1], tick_dt_s=0.01)
+    st = new_deadband_comp_state(1, cl)
+    out, st = compute_deadband_comp([0.0], [0.0], st, cl)
+    out, st = compute_deadband_comp([0.002], [0.0], st, cl)
+    assert math.isclose(out[0], 0.022)
+    off = DeadbandCompConfig(mode="band", db_rad=[0.0] * 3)
+    out, _ = compute_deadband_comp([0.3, -0.2, 0.1], [0.0] * 3, new_deadband_comp_state(3, off), off)
+    assert out == [0.3, -0.2, 0.1]
+    raw = {"mode": "band", "band_lo_rad": {"shoulder_lift": 0.005}, "band_hi_rad": {"shoulder_lift": 0.08},
+           "lead_s": {"elbow_flex": 0.12}}
+    lc = load_deadband_comp(raw, ["shoulder_pan", "shoulder_lift", "elbow_flex"], control_hz=100.0)
+    assert lc.band_hi_rad == [0.0, 0.08, 0.0] and lc.lead_s == [0.0, 0.0, 0.12] and math.isclose(lc.tick_dt_s, 0.01)
+    try:
+        DeadbandCompConfig(mode="band", db_rad=[0.0], band_lo_rad=[0.02], band_hi_rad=[0.01])
+        raise AssertionError("lo > hi must be rejected")
+    except ValueError:
+        pass
+
+
 def test_py_compile() -> None:
     py_compile.compile(str(HARDWARE_IFACE_PATH), doraise=True)
     py_compile.compile(str(ARM_IO_PATH), doraise=True)
@@ -526,6 +568,7 @@ def main() -> int:
         test_deadband_comp_off_and_config,
         test_deadband_comp_inverse_dither_units,
         test_deadband_comp_closed_loop,
+        test_deadband_comp_band_inverse_and_lead,
         test_tick_sync_config,
         test_rate_limited_step_matches_ramp,
         test_tick_sync_time_interp_uniform_motion,

@@ -154,6 +154,42 @@ def _import_jetson_hw():
     return hw
 
 
+def measured_band(source: str = "servo_fit") -> tuple[list[float], list[float]]:
+    """band 보상기가 아는 띠 = servo_fit.yaml 채택 모델의 **측정 관절** 값 (미측정 관절·그리퍼 = 0, 모름은 보상 안 함).
+    실물 joints.yaml 의 band_lo/hi 도 이 함수(tools.make_band_comp)로만 만든다."""
+    from tools.servo_models import PRESET_UNMEASURED_SCALE, load_servo_fit, preset_params
+    if source in PRESET_UNMEASURED_SCALE:   # 감도 실험 전용: 미측정 관절도 프리셋 추정 띠로 보상 (실측 아님)
+        p = preset_params(source)
+        return [float(v) for v in p["band_lo_rad"]], [float(v) for v in p["band_hi_rad"]]
+    fit = load_servo_fit(None if source == "servo_fit" else source)
+    prm = fit["models"][fit["adopted"]]["params"]
+    lo, hi = [], []
+    for j, name in enumerate(fit["joints"]):
+        ok = bool(fit["measured"][j]) and name != "gripper"
+        lo.append(float(prm["band_lo_rad"][j]) if ok else 0.0)
+        hi.append(float(prm["band_hi_rad"][j]) if ok else 0.0)
+    return lo, hi
+
+
+def measured_lead(source: str = "servo_fit") -> list[float]:
+    """band 보상기의 속도 앞먹임 시간. '<출처>' = 관절별 (lag_s + resp_tau_s), '<출처>:tau' = resp_tau_s 만
+    (1차 응답의 정확한 역; 순수 지연은 앞먹임으로 못 지운다). servo_fit = 측정 관절만, 프리셋 이름 = 미측정 추정 포함.
+    wrist_roll 은 roll 이 접근 중 고정이라(front 계약) 앞먹임에서 뺀다."""
+    from tools.servo_models import PRESET_UNMEASURED_SCALE, load_servo_fit, preset_params
+    src, _, kind = source.partition(":")
+    with_lag = kind != "tau"
+    if src in PRESET_UNMEASURED_SCALE:
+        p = preset_params(src)
+        out = [0.0 if t == 0.0 else (float(p["lag_s"]) if with_lag else 0.0) + float(t) for t in p["resp_tau_s"]]
+    else:
+        fit = load_servo_fit(None if src == "servo_fit" else src)
+        prm = fit["models"][fit["adopted"]]["params"]
+        out = [(float(prm["lag_s_by_joint"][j]) if with_lag else 0.0) + float(prm["resp_tau_s_by_joint"][j])
+               if fit["measured"][j] and name != "gripper" else 0.0 for j, name in enumerate(fit["joints"])]
+    out[4] = 0.0
+    return out
+
+
 class JetsonModel:
     """Jetson arm_io 제어 루프 모사 (W6). 실물과 같은 순서·주기:
     PC 목표(20 Hz) → [control_hz 틱마다] 램프 → hardware_interface.compute_deadband_comp → 서보(ServoModel).
@@ -191,6 +227,12 @@ class JetsonModel:
         if c is not None:
             db = c.get("db_rad", comp.db_rad)
             db = [float(v) * float(c.get("db_scale", 1.0)) for v in db]
+            blo, bhi = list(comp.band_lo_rad), list(comp.band_hi_rad)
+            if c.get("band_source"):           # W12: band 역보상 띠 = servo_fit.yaml 측정 관절만 (단일 출처, 복사 금지)
+                blo, bhi = measured_band(str(c["band_source"]))
+            lead = list(comp.lead_s)
+            if c.get("lead_source"):           # W12: 속도 앞먹임 = 같은 출처의 (전달 지연 + 1차 응답 τ) × lead_scale
+                lead = [float(c.get("lead_scale", 1.0)) * v for v in measured_lead(str(c["lead_source"]))]
             comp = hw.DeadbandCompConfig(mode=str(c.get("mode", "off")), db_rad=db,
                                          eps_rad=float(c.get("eps_rad", comp.eps_rad)),
                                          release_rad=float(c.get("release_rad", comp.release_rad)),
@@ -201,9 +243,15 @@ class JetsonModel:
                                          learn_up=float(c.get("learn_up", comp.learn_up)),
                                          learn_down=float(c.get("learn_down", comp.learn_down)),
                                          rev_eps_rad=float(c.get("rev_eps_rad", comp.rev_eps_rad)),
-                                         db_init_frac=float(c.get("db_init_frac", comp.db_init_frac)))
+                                         db_init_frac=float(c.get("db_init_frac", comp.db_init_frac)),
+                                         band_lo_rad=blo, band_hi_rad=bhi,
+                                         band_frac=float(c.get("band_frac", comp.band_frac)),
+                                         lead_s=lead, tick_dt_s=1.0 / self.control_hz)
         elif spec.get("comp_off", True) and not spec.get("use_yaml_comp", False):
             comp = hw.DeadbandCompConfig(mode="off", db_rad=list(comp.db_rad))
+        if abs(comp.tick_dt_s - 1.0 / self.control_hz) > 1e-12:   # control_hz 덮어쓰기와 lead 틱 주기 일치
+            import dataclasses
+            comp = dataclasses.replace(comp, tick_dt_s=1.0 / self.control_hz)
         self.comp = comp
         self.reset(np.zeros(len(jc.joint_names)))
 

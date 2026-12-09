@@ -1,0 +1,116 @@
+A_front_v1_r1:best@full-trim#band,band=servo_fit,rev=0.01,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 6.84
+    time_success_mean_s: null
+    carry_est_mean_s: 8.94
+    adz_rev_carry_mean: 5.2
+    a10_mm_mean: 1.255
+    adz_rev_db_mean: 0.52
+    jet_write_tv_rad_s_mean: 0.283
+    jet_write_rev_s_mean: 4.3566
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 12.8896
+    jet_overshoot_rad_max: 0.0326
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      timeout_carrying: 3
+      grasp_fail: 6
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - grasp_fail
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - lift_fail
+    - - 9
+      - null
+      - grasp_fail
+A_front_v1_r1:best@raw+chc+freeze#band,band=servo_fit,rev=0.01,hz=100:
+  real_fit:
+    n: 10
+    successes: 0
+    first_grasp: 10
+    drops: 0
+    push_mm_mean: 5.45
+    time_success_mean_s: null
+    carry_est_mean_s: 8.24
+    adz_rev_carry_mean: 5.48
+    a10_mm_mean: 0.018
+    adz_rev_db_mean: 0.47
+    jet_write_tv_rad_s_mean: 0.1901
+    jet_write_rev_s_mean: 3.0633
+    jet_comp_frac_mean: 1.0
+    jet_track_err_mrad_mean: 9.5054
+    jet_overshoot_rad_max: 0.0319
+    jet_db_hat_max_mean:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    end_reasons:
+      timeout_carrying: 3
+      grasp_fail: 6
+      lift_fail: 1
+    failed_seeds:
+    - - 0
+      - null
+      - timeout_carrying
+    - - 1
+      - null
+      - grasp_fail
+    - - 2
+      - null
+      - grasp_fail
+    - - 3
+      - null
+      - grasp_fail
+    - - 4
+      - null
+      - grasp_fail
+    - - 5
+      - null
+      - timeout_carrying
+    - - 6
+      - null
+      - grasp_fail
+    - - 7
+      - null
+      - timeout_carrying
+    - - 8
+      - null
+      - lift_fail
+    - - 9
+      - null
+      - grasp_fail

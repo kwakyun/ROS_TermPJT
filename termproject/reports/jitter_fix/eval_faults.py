@@ -99,7 +99,11 @@ def jetson_spec(spec: str):
         key = {"eps": "eps_rad", "rel": "release_rad", "dbs": "db_scale", "mv": "move_eps_rad",
                "ns": "stall_samples", "mx": "max_blocked_samples",
                "lu": "learn_up", "ld": "learn_down", "rev": "rev_eps_rad",
-               "init": "db_init_frac"}[k]
+               "init": "db_init_frac", "bf": "band_frac", "band": "band_source",
+               "ff": "lead_source", "ffs": "lead_scale"}[k]
+        if key in ("band_source", "lead_source"):          # W12: band 역보상 띠 출처 (servo_fit = real/config/servo_fit.yaml 측정 관절)
+            c[key] = v
+            continue
         c[key] = int(v) if key in ("stall_samples", "max_blocked_samples") else float(v)
     return out
 # 러너 보정 묶음 프리셋 (real.yaml runner 위에 덮어씀). none = real.yaml 그대로.

@@ -75,8 +75,16 @@ RAMP_MODES = ("per_joint", "uniform")
 #                 앞서면 learn_down·앞선 양만큼 준다. 0 ≤ db_hat ≤ db_rad(상한).
 #                 motion_dir 은 명령이 극값에서 rev_eps 넘게 되돌아갈 때만 바뀐다(미세 반전마다 2·db 뜀 방지).
 #                 실제 불감대가 없으면 멈춤 표본이 없어 db_hat = 0 으로 남는다.
+#   band        : (W12) 비대칭 유격 띠(play operator)의 역함수. 실측 서보는 q ∈ [cmd + lo_j, cmd + hi_j] 로 머문다
+#                 (servo_fit.yaml M1, lift [+0.005, +0.080] 처럼 중력 쪽으로 치우친 띠 = 정적 오프셋 + 유격).
+#                 + 방향으로 움직이면 q 는 아래 끝(cmd + lo)에, − 방향이면 위 끝(cmd + hi)에 붙으므로
+#                 출력 = 명령 − band_frac·(motion_dir > 0 ? lo : hi), 방향 미정(0)이면 − band_frac·(lo + hi)/2.
+#                 방향 판정은 adaptive 와 같은 극값 히스테리시스(rev_eps_rad). 기존 모드들은 대칭 db 라
+#                 띠 중심 오프셋(lift 0.0425 rad)을 지울 수 없다. band_lo/hi 가 0 인 관절은 통과.
+#                 lead_s_j > 0 이면 속도 앞먹임을 더한다: 출력 += lead_s_j · (램프 명령의 틱당 변화 / tick_dt_s).
+#                 서보 1차 응답 τ + 전달 지연 L 을 lead = τ + L 로 상쇄(램프가 속도를 제한하므로 잘 정의됨).
 # ---------------------------------------------------------------------------------------------
-DEADBAND_COMP_MODES = ("off", "inverse", "dither", "directional", "stall", "adaptive")
+DEADBAND_COMP_MODES = ("off", "inverse", "dither", "directional", "stall", "adaptive", "band")
 
 
 @dataclass
@@ -94,6 +102,11 @@ class DeadbandCompConfig:
     learn_down: float = 0.5            # adaptive: 지나침 반영 비율
     rev_eps_rad: float = 0.002         # adaptive: 이동 방향 반전 히스테리시스
     db_init_frac: float = 0.0          # adaptive: db_hat 초기값 = db_rad × 이 비율 (1 = 실측값으로 시작해 줄여 감)
+    band_lo_rad: List[float] = None    # type: ignore[assignment]  # band: 띠 하단 (cmd 기준) [rad], joint_names 순서
+    band_hi_rad: List[float] = None    # type: ignore[assignment]  # band: 띠 상단 [rad]
+    band_frac: float = 1.0             # band: 역보상 비율 (모델 과신 방지용 축소)
+    lead_s: List[float] = None         # type: ignore[assignment]  # band: 관절별 속도 앞먹임 시간 [s] (0 = 끔)
+    tick_dt_s: float = 0.02            # band lead: 제어 틱 주기 [s] (load_joint_config 가 1/control_hz 로 채움)
 
     def __post_init__(self) -> None:
         if self.mode not in DEADBAND_COMP_MODES:
@@ -105,6 +118,27 @@ class DeadbandCompConfig:
             raise ValueError("deadband_comp.db_rad must be finite and >= 0")
         if not 0.0 <= self.db_init_frac <= 1.0:
             raise ValueError("deadband_comp.db_init_frac must be in [0, 1]")
+        n = len(self.db_rad) if self.db_rad is not None else 0
+        if self.band_lo_rad is None:
+            self.band_lo_rad = [0.0] * n
+        if self.band_hi_rad is None:
+            self.band_hi_rad = [0.0] * n
+        self.band_lo_rad = [float(v) for v in self.band_lo_rad]
+        self.band_hi_rad = [float(v) for v in self.band_hi_rad]
+        if len(self.band_lo_rad) != len(self.band_hi_rad):
+            raise ValueError("deadband_comp band_lo_rad/band_hi_rad lengths must match")
+        if any(lo > hi or not (math.isfinite(lo) and math.isfinite(hi))
+               for lo, hi in zip(self.band_lo_rad, self.band_hi_rad)):
+            raise ValueError("deadband_comp band_lo_rad must be <= band_hi_rad and finite")
+        if self.lead_s is None:
+            self.lead_s = [0.0] * len(self.band_lo_rad)
+        self.lead_s = [float(v) for v in self.lead_s]
+        if len(self.lead_s) != len(self.band_lo_rad) or any(not (0.0 <= v <= 0.5) for v in self.lead_s):
+            raise ValueError("deadband_comp.lead_s must match joints and be in [0, 0.5] s")
+        if not (self.tick_dt_s > 0.0):
+            raise ValueError("deadband_comp.tick_dt_s must be > 0")
+        if not (0.0 <= self.band_frac <= 1.5):
+            raise ValueError("deadband_comp.band_frac must be in [0, 1.5]")
         if not (self.eps_rad >= 0.0 and self.release_rad >= 0.0 and self.move_eps_rad >= 0.0):
             raise ValueError("deadband_comp eps_rad/release_rad/move_eps_rad must be >= 0")
         if self.stall_samples < 1 or self.max_blocked_samples < 1:
@@ -175,7 +209,7 @@ def compute_deadband_comp(
     meas = [float(v) for v in measured]
     db_hat = list(state.db_hat) or [0.0] * n
     extreme = list(state.cmd_extreme) if state.cmd_extreme is not None else list(cmd)
-    if comp.mode == "adaptive":
+    if comp.mode in ("adaptive", "band"):
         # 방향 판정: 극값에서 rev_eps 넘게 되돌아갈 때만 반전 (motion 0 이면 첫 이동 방향)
         for j in range(n):
             if motion[j] >= 0 and cmd[j] >= extreme[j] or motion[j] <= 0 and cmd[j] <= extreme[j]:
@@ -193,7 +227,21 @@ def compute_deadband_comp(
                 motion[j] = d
 
     out = list(cmd)
-    for j in range(n):
+    if comp.mode == "band":
+        if len(comp.band_lo_rad) != n:
+            raise ValueError("deadband_comp band_lo_rad length must match joints")
+        for j in range(n):
+            lo, hi = comp.band_lo_rad[j], comp.band_hi_rad[j]
+            lead = comp.lead_s[j]
+            if lead > 0.0 and state.last_cmd is not None:
+                out[j] += lead * (cmd[j] - state.last_cmd[j]) / comp.tick_dt_s
+            if lo == 0.0 and hi == 0.0:
+                engaged[j] = 1 if out[j] != cmd[j] else 0
+                continue
+            off = lo if motion[j] > 0 else (hi if motion[j] < 0 else 0.5 * (lo + hi))
+            out[j] -= comp.band_frac * off
+            engaged[j] = motion[j] if motion[j] != 0 else 1
+    for j in range(n if comp.mode != "band" else 0):
         db = comp.db_rad[j]
         if db <= 0.0:
             engaged[j] = 0
@@ -274,7 +322,8 @@ def deadband_comp_active(state: DeadbandCompState) -> bool:
     return any(state.engaged) or any(state.phase)
 
 
-def load_deadband_comp(raw: Optional[dict], joint_names: Sequence[str]) -> DeadbandCompConfig:
+def load_deadband_comp(raw: Optional[dict], joint_names: Sequence[str],
+                       control_hz: float = 50.0) -> DeadbandCompConfig:
     """joints.yaml `deadband_comp` 블록 → DeadbandCompConfig (키 없음 = off)."""
     raw = raw or {}
     db_map = raw.get("db_rad") or {}
@@ -293,6 +342,11 @@ def load_deadband_comp(raw: Optional[dict], joint_names: Sequence[str]) -> Deadb
         learn_down=float(raw.get("learn_down", 0.5)),
         rev_eps_rad=float(raw.get("rev_eps_rad", 0.002)),
         db_init_frac=float(raw.get("db_init_frac", 0.0)),
+        band_lo_rad=[float((raw.get("band_lo_rad") or {}).get(n, 0.0)) for n in joint_names],
+        band_hi_rad=[float((raw.get("band_hi_rad") or {}).get(n, 0.0)) for n in joint_names],
+        band_frac=float(raw.get("band_frac", 1.0)),
+        lead_s=[float((raw.get("lead_s") or {}).get(n, 0.0)) for n in joint_names],
+        tick_dt_s=1.0 / float(control_hz),
     )
 
 
@@ -359,7 +413,7 @@ def load_joint_config(path: str) -> JointConfig:
         write_acceleration=write_acceleration,
         ramp_mode=ramp_mode,
         ramp_uniform_joints=ramp_uniform_joints,
-        deadband_comp=load_deadband_comp(raw.get("deadband_comp"), names),
+        deadband_comp=load_deadband_comp(raw.get("deadband_comp"), names, float(raw.get("control_hz", 30.0))),
         # YAML 따옴표 없는 off → False 도 off
         tick_sync="off" if raw.get("tick_sync") in (None, False, "") else str(raw.get("tick_sync")),
         tick_sync_period_s=(None if raw.get("tick_sync_period_s") is None
