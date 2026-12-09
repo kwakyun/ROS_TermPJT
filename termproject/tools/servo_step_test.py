@@ -34,7 +34,7 @@ DEFAULT_TEST_JOINTS = ("elbow_flex", "shoulder_lift")
 DEFAULT_AMPLITUDES = (0.005, 0.01, 0.02, 0.03, 0.04, 0.06)
 DEFAULT_TEST_XYZ = (0.320, 0.000, 0.050)
 
-STEP_CSV_COLUMNS = [
+LEGACY_STEP_CSV_COLUMNS = [
     "t",
     "phase",
     "step_id",
@@ -45,6 +45,45 @@ STEP_CSV_COLUMNS = [
     "meas_rad",
     *[f"q_{n}" for n in JOINT_NAMES],
 ]
+# 12/09 부터 끝에 두 열 추가 (기존 열 순서·이름 불변 → servo_identify·d5_analyze 는 이름으로 읽어 그대로 호환).
+#   meas_stamp: 그 행에 쓴 측정의 /real/joint_states header.stamp [s] (Jetson 벽시계)
+#   cmd_stamp : 그 행에서 발행한 /joint_targets header.stamp [s] (PC 벽시계)
+# 12/09 이전 CSV(두 열 없음)는 측정이 spin_once 큐 적체로 최대 ~0.5 s 늦게 기록됐을 수 있다 (real/lab/README D6).
+STEP_CSV_COLUMNS = [*LEGACY_STEP_CSV_COLUMNS, "meas_stamp", "cmd_stamp"]
+
+
+def header_stamp(msg) -> float:
+    """ROS 메시지 header.stamp → 초."""
+    return float(msg.header.stamp.sec) + 1e-9 * float(msg.header.stamp.nanosec)
+
+
+def spin_drain(node, timeout_sec: float = 0.0, max_callbacks: int = 1000) -> int:
+    """대기 중인 콜백을 모두 처리한다. 첫 콜백만 timeout_sec 까지 기다리고 이후는 기다리지 않는다. 반환: 처리 수.
+
+    rclpy.spin_once 는 호출당 콜백 1개만 처리한다. 루프 주기 ≥ 측정 발행 주기(20 Hz)이면 구독 큐(KEEP_LAST 10)에
+    측정이 쌓여 최대 ~0.5 s 묵은 값을 쓰게 된다 (12/09 real/lab D6 시연: 대기 중앙값 0.18 s).
+    gripper_timing·lab_occlusion_map 도 이 함수를 쓴다 (단일 구현)."""
+    from rclpy.executors import ShutdownException, SingleThreadedExecutor, TimeoutException
+
+    ex = getattr(node, "_drain_executor", None)
+    if ex is None:
+        ex = SingleThreadedExecutor(context=node.context)
+        ex.add_node(node)
+        node._drain_executor = ex
+    n = 0
+    wait = float(timeout_sec)
+    while n < max_callbacks:
+        try:
+            handler, _entity, _node = ex.wait_for_ready_callbacks(timeout_sec=wait)
+        except (TimeoutException, ShutdownException):
+            break
+        handler()
+        exc = handler.exception()
+        if exc is not None:
+            raise exc
+        n += 1
+        wait = 0.0
+    return n
 
 
 def load_configs(config_path: str | Path) -> tuple[dict, dict]:
@@ -391,7 +430,7 @@ def run_selftest() -> int:
         t_acc = 0.0
         with csv_p.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(STEP_CSV_COLUMNS)
+            w.writerow(LEGACY_STEP_CSV_COLUMNS)          # 12/09 이전 형식 (stamp 열 없음) 호환 시험
             for sid, (jname, jidx, delta) in enumerate(schedule):
                 p = planted[jname]
                 qb = float(q_base[jidx])
@@ -415,6 +454,15 @@ def run_selftest() -> int:
                 t_acc += 1.5
 
         summary = analyze_step_csv(csv_p)
+        # 새 형식(끝에 meas_stamp·cmd_stamp)도 같은 요약
+        new_p = Path(td) / "servo_step_test_new.csv"
+        with csv_p.open(encoding="utf-8") as fi, new_p.open("w", newline="", encoding="utf-8") as fo:
+            rd, wr = csv.reader(fi), csv.writer(fo)
+            assert next(rd) == LEGACY_STEP_CSV_COLUMNS
+            wr.writerow(STEP_CSV_COLUMNS)
+            for i, row in enumerate(rd):
+                wr.writerow([*row, f"{1000.0 + 0.05 * i:.6f}", f"{999.0 + 0.05 * i:.6f}"])
+        assert analyze_step_csv(new_p) == summary, "stamp 열 추가 후 요약이 달라짐"
         # elbow: 0.03 stalled, 0.04 moved -> 0.035
         eb = summary["joints"]["elbow_flex"]
         sl = summary["joints"]["shoulder_lift"]
@@ -493,6 +541,8 @@ def main() -> None:
             self.create_subscription(JointState, ros["joint_state_topic"], self.on_joint, 10)
             self.q_pol: np.ndarray | None = None
             self.q_time = 0.0
+            self.q_stamp = float("nan")      # 마지막 측정 header.stamp (Jetson 시계)
+            self.cmd_stamp = float("nan")    # 마지막 발행 header.stamp (PC 시계)
             self.grip_off = float(rn.get("gripper_offset_rad", 0.0))
             self.grip_boost = float(rn.get("gripper_open_boost_rad", 0.0))
             self.max_jump = float(rn["max_target_jump_rad"])
@@ -503,6 +553,7 @@ def main() -> None:
             if all(n in pos for n in JOINT_NAMES):
                 self.q_pol = raw_to_policy_q([pos[n] for n in JOINT_NAMES], self.grip_off)
                 self.q_time = time.monotonic()
+                self.q_stamp = header_stamp(msg)
 
         def send_pol(self, q_pol: np.ndarray, step_limit: float | None = None) -> None:
             lim = self.max_jump if step_limit is None else float(step_limit)
@@ -519,6 +570,7 @@ def main() -> None:
             m.name = list(JOINT_NAMES)
             m.position = [float(v) for v in q_raw]
             self.pub.publish(m)
+            self.cmd_stamp = header_stamp(m)
 
         def hold_current(self) -> None:
             if self.q_pol is not None:
@@ -532,7 +584,7 @@ def main() -> None:
     try:
         wait_end = time.monotonic() + 3.0
         while rclpy.ok() and time.monotonic() < wait_end:
-            rclpy.spin_once(node, timeout_sec=0.05)
+            spin_drain(node, timeout_sec=0.05)
             if node.q_pol is not None and time.monotonic() + 2.5 < wait_end:
                 break
         if node.count_publishers(ros["joint_target_topic"]) > 1:
@@ -548,7 +600,7 @@ def main() -> None:
         # 휴지 자세에서 출발하면 실효 ~0.19 rad/s → 거리 비례 시간 (12/07: 고정 8 s 로는 도달 전에 시험이 시작될 수 있었음)
         ramp_timeout = max(8.0, float(np.max(np.abs(node.q_pol[:5] - q_base[:5]))) / 0.15 + 3.0)
         while rclpy.ok() and time.monotonic() - ramp_t0 < ramp_timeout:
-            rclpy.spin_once(node, timeout_sec=0.02)
+            spin_drain(node, timeout_sec=0.02)
             if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                 raise RuntimeError("시험 자세 이동 중 joint_states 타임아웃")
             node.send_pol(q_base, step_limit=node.ready_step)
@@ -569,7 +621,7 @@ def main() -> None:
             settle_vals: list[float] = []
             for _ in range(settle_ticks):
                 tick_start = time.monotonic()
-                rclpy.spin_once(node, timeout_sec=0.01)
+                spin_drain(node, timeout_sec=0.01)
                 if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                     raise RuntimeError("안정화 중 joint_states 타임아웃")
                 node.send_pol(q_base, step_limit=node.max_jump)
@@ -585,6 +637,8 @@ def main() -> None:
                     round(float(q_base[jidx]), 5),
                     round(val, 5),
                     *[round(float(v), 5) for v in node.q_pol],
+                    f"{node.q_stamp:.6f}",
+                    f"{node.cmd_stamp:.6f}",
                 ])
                 rem = dt - (time.monotonic() - tick_start)
                 if rem > 0:
@@ -600,7 +654,7 @@ def main() -> None:
             node.get_logger().info(f"[{sid+1}/{len(schedule)}] {jname} delta={delta:+.3f} rad (q_before={q_before:+.4f} -> {cmd_val:+.4f})")
             for _ in range(hold_ticks):
                 tick_start = time.monotonic()
-                rclpy.spin_once(node, timeout_sec=0.01)
+                spin_drain(node, timeout_sec=0.01)
                 if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                     raise RuntimeError("계단 시험 중 joint_states 타임아웃")
                 node.send_pol(q_step_cmd, step_limit=node.max_jump)
@@ -615,6 +669,8 @@ def main() -> None:
                     round(cmd_val, 5),
                     round(val, 5),
                     *[round(float(v), 5) for v in node.q_pol],
+                    f"{node.q_stamp:.6f}",
+                    f"{node.cmd_stamp:.6f}",
                 ])
                 rem = dt - (time.monotonic() - tick_start)
                 if rem > 0:

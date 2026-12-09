@@ -29,14 +29,18 @@ if str(ROOT) not in sys.path:
 
 from pickplace.env import DEFAULT_MODEL  # noqa: E402
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # noqa: E402
+from tools.servo_step_test import header_stamp, spin_drain  # noqa: E402  (spin_once 적체 방지 단일 구현)
 
-GRIPPER_CSV_COLUMNS = [
+LEGACY_GRIPPER_CSV_COLUMNS = [
     "t",
     "mode",
     "cmd_gripper_pol",
     "q_gripper_pol",
     "q_gripper_raw",
 ]
+# 12/09 부터 끝에 meas_stamp(그 행 측정의 header.stamp, Jetson 시계) 추가. 기존 열 불변(이름으로 읽음).
+# 12/09 이전 CSV 는 측정이 spin_once 큐 적체로 늦게 기록됐을 수 있다 (real/lab/README D6).
+GRIPPER_CSV_COLUMNS = [*LEGACY_GRIPPER_CSV_COLUMNS, "meas_stamp"]
 
 
 def load_configs(config_path: str | Path) -> tuple[dict, dict]:
@@ -275,7 +279,7 @@ def run_selftest() -> int:
         t_c, q_c = _simulate_gripper_close(0.55, 0.175, close_duration_s=0.8, total_s=2.5, dt=dt)
         with csv_p.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(GRIPPER_CSV_COLUMNS)
+            w.writerow(LEGACY_GRIPPER_CSV_COLUMNS)       # 12/09 이전 형식 호환 시험
             for t_v, qp_v in zip(t_e, q_e):
                 w.writerow([round(float(t_v), 4), "empty", -0.10, round(float(qp_v), 5), round(float(qp_v + grip_off), 5)])
             for t_v, qp_v in zip(t_c, q_c):
@@ -388,6 +392,7 @@ def main() -> None:
             self.q_pol: np.ndarray | None = None
             self.q_raw: np.ndarray | None = None
             self.q_time = 0.0
+            self.q_stamp = float("nan")
             self.grip_off = float(rn.get("gripper_offset_rad", 0.0))
             self.grip_boost = float(rn.get("gripper_open_boost_rad", 0.0))
             self.max_jump = float(rn["max_target_jump_rad"])
@@ -399,6 +404,7 @@ def main() -> None:
                 self.q_raw = q_r
                 self.q_pol = raw_to_policy_q(q_r, self.grip_off)
                 self.q_time = time.monotonic()
+                self.q_stamp = header_stamp(msg)
 
         def send_pol(self, q_pol: np.ndarray, step_limit: float | None = None) -> None:
             lim = self.max_jump if step_limit is None else float(step_limit)
@@ -427,7 +433,7 @@ def main() -> None:
     try:
         wait_end = time.monotonic() + 3.0
         while rclpy.ok() and time.monotonic() < wait_end:
-            rclpy.spin_once(node, timeout_sec=0.05)
+            spin_drain(node, timeout_sec=0.05)
             if node.q_pol is not None and time.monotonic() + 2.5 < wait_end:
                 break
         if node.count_publishers(ros["joint_target_topic"]) > 1:
@@ -447,7 +453,7 @@ def main() -> None:
             node.get_logger().info(f"[{mode_name}] 그리퍼 열림 자세({grip_open:.2f} rad)로 이동...")
             for _ in range(open_ticks):
                 t_s = time.monotonic()
-                rclpy.spin_once(node, timeout_sec=0.01)
+                spin_drain(node, timeout_sec=0.01)
                 if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                     raise RuntimeError("열림 이동 중 joint_states 타임아웃")
                 node.send_pol(q_open_cmd)
@@ -460,7 +466,7 @@ def main() -> None:
                 print("\n[준비] 25 mm 큐브를 열린 손가락 사이에 가볍게 받쳐 대고 Enter 를 누르세요.")
                 print("       닫힘 명령 시작 후에는 큐브를 잡히도록 두고 손으로 추가 힘을 주거나 개입하지 마세요.")
                 input("준비 완료 시 Enter: ")
-                rclpy.spin_once(node, timeout_sec=0.02)
+                spin_drain(node, timeout_sec=0.02)
 
             # 3) 닫힘 명령 및 응답 기록
             q_close_cmd = np.concatenate([q_arm_hold, [grip_closed]])
@@ -468,7 +474,7 @@ def main() -> None:
             t_m0 = time.monotonic()
             for _ in range(close_ticks):
                 t_s = time.monotonic()
-                rclpy.spin_once(node, timeout_sec=0.01)
+                spin_drain(node, timeout_sec=0.01)
                 now = time.monotonic()
                 if now - node.q_time > float(rn["joint_timeout_s"]):
                     raise RuntimeError("닫힘 기록 중 joint_states 타임아웃")
@@ -479,6 +485,7 @@ def main() -> None:
                     round(grip_closed, 4),
                     round(float(node.q_pol[GRIPPER_INDEX]), 5),
                     round(float(node.q_raw[GRIPPER_INDEX]), 5),
+                    f"{node.q_stamp:.6f}",
                 ])
                 rem = dt - (time.monotonic() - t_s)
                 if rem > 0:

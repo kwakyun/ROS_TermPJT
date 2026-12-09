@@ -30,6 +30,7 @@ if str(ROOT) not in sys.path:
 from pickplace.controller import ready_pose  # noqa: E402
 from pickplace.env import DEFAULT_MODEL  # noqa: E402
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # noqa: E402
+from tools.servo_step_test import header_stamp, spin_drain  # noqa: E402  (spin_once 적체 방지 단일 구현)
 
 OCCLUSION_CSV_COLUMNS = [
     "t",
@@ -42,6 +43,10 @@ OCCLUSION_CSV_COLUMNS = [
     "grasp_point_z",
     "d_horizontal",
 ]
+LEGACY_OCCLUSION_CSV_COLUMNS = OCCLUSION_CSV_COLUMNS
+# 12/09 부터 끝에 meas_stamp(그 행 측정의 header.stamp, Jetson 시계) 추가. 기존 열 불변(이름으로 읽음).
+# 12/09 이전 CSV 는 측정이 spin_once 큐 적체로 늦게 기록됐을 수 있다 (real/lab/README D6).
+OCCLUSION_CSV_COLUMNS = [*LEGACY_OCCLUSION_CSV_COLUMNS, "meas_stamp"]
 
 
 def load_configs(config_path: str | Path) -> tuple[dict, dict]:
@@ -379,7 +384,7 @@ def run_selftest() -> int:
         csv_p = Path(td) / "occ_test.csv"
         with csv_p.open("w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
-            w.writerow(OCCLUSION_CSV_COLUMNS)
+            w.writerow(LEGACY_OCCLUSION_CSV_COLUMNS)    # 12/09 이전 형식 호환 시험
             for idx, q in enumerate(q_safe):
                 t_val = idx / rn["rate_hz"]
                 gp = kin.fk(q)["grasp_point"]
@@ -464,6 +469,7 @@ def main() -> None:
             self.create_subscription(Float64MultiArray, ros["cube_topic"], self.on_cube, 10)
             self.q_pol: np.ndarray | None = None
             self.q_time = 0.0
+            self.q_stamp = float("nan")
             self.cube_xy: np.ndarray | None = None
             self.cube_time = 0.0
             self.grip_off = float(rn.get("gripper_offset_rad", 0.0))
@@ -476,6 +482,7 @@ def main() -> None:
             if all(n in pos for n in JOINT_NAMES):
                 self.q_pol = raw_to_policy_q([pos[n] for n in JOINT_NAMES], self.grip_off)
                 self.q_time = time.monotonic()
+                self.q_stamp = header_stamp(msg)
 
         def on_cube(self, msg: Float64MultiArray) -> None:
             x, y, _yaw, valid = msg.data[:4]
@@ -512,7 +519,7 @@ def main() -> None:
         # 1) 초기 joint_states 수신 대기 및 다른 publisher 충돌 확인
         wait_end = time.monotonic() + 3.0
         while rclpy.ok() and time.monotonic() < wait_end:
-            rclpy.spin_once(node, timeout_sec=0.05)
+            spin_drain(node, timeout_sec=0.05)
             if node.q_pol is not None and time.monotonic() + 2.5 < wait_end:
                 break
         if node.count_publishers(ros["joint_target_topic"]) > 1:
@@ -535,7 +542,7 @@ def main() -> None:
             # 접힌 휴지 자세(오차 ~1.75 rad)에서는 실효 ~0.19 rad/s 라 고정 8 s 로는 부족했다 (12/07 실측).
             ramp_timeout = max(8.0, diff_ready / 0.15 + 3.0)
             while rclpy.ok() and time.monotonic() - ramp_t0 < ramp_timeout:
-                rclpy.spin_once(node, timeout_sec=0.02)
+                spin_drain(node, timeout_sec=0.02)
                 if time.monotonic() - node.q_time > float(rn["joint_timeout_s"]):
                     raise RuntimeError("ready 이동 중 joint_states 타임아웃")
                 node.send_pol(q_ready, step_limit=node.ready_step)
@@ -557,7 +564,7 @@ def main() -> None:
         for step_idx, q_wp in enumerate(q_traj):
             target_t = t_start + step_idx * dt
             while rclpy.ok():
-                rclpy.spin_once(node, timeout_sec=0.005)
+                spin_drain(node, timeout_sec=0.005)
                 if time.monotonic() >= target_t:
                     break
             now = time.monotonic()
@@ -569,14 +576,14 @@ def main() -> None:
 
             fresh_cube = node.cube_xy is not None and (now - node.cube_time) <= float(rn["cube_timeout_s"])
             recorded_rows.append(
-                build_occlusion_row(
+                [*build_occlusion_row(
                     t=now - t_start,
                     q_meas_pol=node.q_pol,
                     visible=fresh_cube,
                     cxy=node.cube_xy if fresh_cube else None,
                     kin=kin,
                     ref_xy=args.cube_xy,
-                )
+                ), f"{node.q_stamp:.6f}"]
             )
     except KeyboardInterrupt:
         node.get_logger().warn("Ctrl+C 감지: 현재 자세를 유지하고 종료합니다.")
