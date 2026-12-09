@@ -165,8 +165,17 @@ class RealRunnerAdapter:
         self.trim_mode = str(rn_cfg.get("trim_mode", "integral") or "integral")
         if self.trim_mode not in ("integral", "carry"):
             raise ValueError(f"runner.trim_mode must be integral|carry, got {self.trim_mode!r}")
-        if self.trim_mode == "carry" and str(core.cfg.get("control", {}).get("action_base", "measured")) != "measured":
+        # 정책 계약이 commanded 이면 PolicyCore 의 commanded 기준이 서보 띠 갭의 유일한 적분기다(W11).
+        self.commanded_base = str(core.cfg.get("control", {}).get("action_base", "measured")) != "measured"
+        if self.trim_mode == "carry" and self.commanded_base:
             raise ValueError("runner.trim_mode=carry duplicates control.action_base=commanded (single owner)")
+        # integral trim 은 기대 이동 부족분(q_exp_prev − q_meas)을 적분하는데, commanded 목표는 이미 같은 갭을 누적하므로
+        # 둘 다 켜면 같은 방향 이중 보정이 된다. real.yaml front 블록은 measured 정책(r1)과 공유되므로 거부 대신 끄고 사유를 남긴다.
+        self.trim_disabled_reason = None
+        if self.commanded_base and self.trim_mode == "integral" and self.trim_ki > 0.0:
+            self.trim_disabled_reason = (f"runner trim_ki={self.trim_ki:g} forced to 0: policy control.action_base=commanded "
+                                         "is the single integrator (W11 single owner)")
+            self.trim_ki = 0.0
         self.trim_carry_bound = float(rn_cfg.get("trim_carry_bound_rad", 0.06))
         self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
         raw_floor_goal = rn_cfg.get("floor_anti_windup_goal_z_m", None)
@@ -560,6 +569,12 @@ class RealRunnerAdapter:
                     hold_open = True
 
         hold_arm = hold_close or hold_open
+        if hold_arm and self.commanded_base and self.core.last_target is not None:
+            # commanded 기준 = 대기(hold)가 덮어쓴 뒤의 팔 목표 (env 는 _apply_close_hold 뒤 policy_target 을 다음 기준으로 씀).
+            # 이 동기화가 없으면 대기 중 정책 증분이 팔이 멈춘 동안 기준에 누적돼 해제 순간 목표가 튄다.
+            # measured 계약에서는 last_target 을 기준으로 쓰지 않으므로 건드리지 않는다(비트 동일).
+            self.core.last_target = self.core.last_target.copy()
+            self.core.last_target[:5] = q_target[:5]
 
         roll_lo = roll_hi = None
         roll_at_edge = 0                    # -1: 하한, +1: 상한에 붙음 (해당 방향 trim 누적 차단)
@@ -782,8 +797,11 @@ def main() -> None:
                 f"gripper_offset={adapter.grip_off:+.3f}, trim_ki={adapter.trim_ki:.2f}, "
                 f"freeze_dist={adapter.freeze_dist:.3f}, close_hold_q={adapter.close_hold_q}, "
                 f"roll_offset={adapter.grasp_roll_offset:+.3f}, recovery={runner.recovery_enabled}, "
-                f"approach={core.mapper.ap['approach']}, guard_z={adapter.approach_guard_z:.3f}"
+                f"approach={core.mapper.ap['approach']}, guard_z={adapter.approach_guard_z:.3f}, "
+                f"action_base={'commanded' if adapter.commanded_base else 'measured'}"
             )
+            if adapter.trim_disabled_reason:
+                self.get_logger().warn(adapter.trim_disabled_reason)
 
         # ---------------- 입력
         def on_joint(self, msg: JointState) -> None:

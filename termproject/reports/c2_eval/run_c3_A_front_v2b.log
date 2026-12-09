@@ -1,0 +1,2 @@
+view /mnt/c/WorkSpace/ROS_TermPJT/termproject/runs/A_front_v2b_view control: {'action_base': 'commanded', 'action_base_bound_rad': 0.12} sim servo: None None
+C3_DONE

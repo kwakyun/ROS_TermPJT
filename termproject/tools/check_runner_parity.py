@@ -4,6 +4,10 @@
 매 스텝 관측 벡터와 관절 목표의 차이를 잰다. 차이가 0이면 sim과 real 코드 경로가 같다는 근거가 된다.
 
 실행: python -m tools.check_runner_parity [--run A_sym_s7]
+
+행동 증분 기준(control.action_base)도 PolicyCore.step 과 같은 식으로 넘긴다(W11). measured 는 기준이 None 이라 기존과 같다.
+commanded 는 core.last_target 을 기준으로 쓰고, 대기(close_hold)가 팔 목표를 덮어쓴 스텝에서는 러너 어댑터와 같은 규칙으로
+기준을 대기 목표에 동기화한다. 대기 판정 자체(env ↔ 어댑터)의 일치는 tests/test_runner_front F8 이 실제 어댑터로 검증한다.
 """
 from __future__ import annotations
 
@@ -12,7 +16,7 @@ import argparse
 import numpy as np
 import yaml
 
-from pickplace.controller import PolicyCore
+from pickplace.controller import PolicyCore, action_base
 from pickplace.env import ROOT, PickPlaceEnv, load_config
 from pickplace.evaluate import load_policy
 
@@ -48,9 +52,15 @@ def main() -> None:
     for _ in range(args.steps):
         act, _ = model.predict(obs, deterministic=True)
         q_env, _ = env.action_to_joint_target(act, env.joint_q())
-        q_core, _ = core.mapper(act, env.joint_q())
+        q_meas = env.joint_q()
+        base = action_base(cfg, q_meas, core.last_target)
+        q_core, _ = core.mapper(act, q_meas) if base is None else core.mapper(act, q_meas, base)
+        core.last_target = q_core.copy()
         max_q = max(max_q, float(np.max(np.abs(q_core - q_env))))
+        held0 = env.close_hold_steps
         obs, _, term, trunc, _ = env.step(act)
+        if env.close_hold_steps > held0 and base is not None:   # 어댑터 규칙: 대기 목표 = 다음 기준
+            core.last_target[:5] = env.policy_target[:5]
         # 실물 루프와 같은 입력(관절 측정 + 카메라 측정)만으로 core 가 관측을 다시 만든다
         core.grip_closed_cmd = bool(act[4] > 0)
         core.steps = env.steps

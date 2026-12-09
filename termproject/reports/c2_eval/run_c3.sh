@@ -30,6 +30,12 @@ $PY reports/jitter_fix/eval_faults.py --runs $RUNS --presets none raw+chc+freeze
   --suites ideal occ_real real_fit real_fit_pan0 real_fit_pan_hi --jetson tick,hz=100 --workers 2 \
   --out $O/faults --tag c3_${RUN} > $O/${RUN}_faults.log 2>&1
 touch $O/faults/.r1_done
+# W11 계약 수정 후 pan 감도 보충 (v2·r1 commanded: ideal/occ/real_fit 는 run_contract_fix.sh 결과)
+if [ ! -f $O/faults/.pan_fix_done ]; then
+  $PY reports/jitter_fix/eval_faults.py --runs A_front_v2_view:best A_front_v2_view:final A_front_v2_r1cmd:best \
+    --presets none raw+chc+freeze --suites real_fit_pan0 real_fit_pan_hi --jetson tick,hz=100 --workers 2 \
+    --out $O/faults --tag contract_fix_pan > $O/contract_fix_pan.log 2>&1 && touch $O/faults/.pan_fix_done
+fi
 # ④ 계약 확인
 $PY -m tools.check_runner_parity --run $VIEW > $O/${RUN}_parity.log 2>&1
 $PY -m tools.check_runner_parity --run A_front_v1_r1 >> $O/${RUN}_parity.log 2>&1

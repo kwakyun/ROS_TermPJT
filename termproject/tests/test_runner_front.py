@@ -234,6 +234,80 @@ def test_F7_trim_carry_mode_single_owner():
         raise AssertionError("trim_mode=carry 와 control.action_base=commanded 이중 적용은 거부해야 함")
 
 
+def _commanded(cfg_path, bound=0.12):
+    """임시 run_config: 정책 계약만 commanded 로 바꾼 사본 경로."""
+    import tempfile
+    cfg = _load(cfg_path)
+    cfg["control"]["action_base"] = "commanded"
+    cfg["control"]["action_base_bound_rad"] = bound
+    f = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8")
+    yaml.safe_dump(cfg, f, allow_unicode=True)
+    f.close()
+    return Path(f.name)
+
+
+def test_F8_commanded_contract_disables_integral_trim():
+    """W11 단일 소유: 정책 계약 commanded 이면 commanded 기준이 유일한 적분기 → 러너 integral trim 은 0 으로 강제(사유 기록).
+    measured 정책은 real.yaml trim_ki 그대로."""
+    _, rn, _, _, _, _, ad = _make(FRONT_CFG)
+    assert ad.commanded_base is False and ad.trim_disabled_reason is None
+    assert ad.trim_ki == float(rn["trim_ki"]) and ad.trim_ki > 0.0
+    p = _commanded(FRONT_CFG)
+    try:
+        _, rn2, _, _, _, _, ad2 = _make(p)
+        assert ad2.commanded_base is True
+        assert ad2.trim_ki == 0.0 and "single integrator" in ad2.trim_disabled_reason
+        assert float(rn2["trim_ki"]) > 0.0, "real.yaml 값 자체는 바꾸지 않는다(공유 블록)"
+    finally:
+        p.unlink()
+
+
+class _ScriptPolicy:
+    def __init__(self, seq) -> None:
+        self.seq = [np.asarray(a, dtype=float) for a in seq]
+        self.k = 0
+
+    def predict(self, obs, deterministic=True):
+        return self.seq[min(self.k, len(self.seq) - 1)].copy(), None
+
+
+def test_F9_commanded_base_matches_env_through_close_hold():
+    """W11 같은 기준: env 는 close_hold 적용 뒤 policy_target 을 다음 증분 기준으로 쓴다.
+    러너(PolicyCore.last_target)도 어댑터의 닫힘 대기가 덮어쓴 팔 목표로 동기화돼야 대기 구간에서 기준이 같다."""
+    p = _commanded(FRONT_CFG)
+    try:
+        cfg = _load(p)
+        seq = ([(0.3, 0.0, -0.5, 0.0, -1.0)] * 8 + [(0.4, 0.2, -0.4, 0.3, 1.0)] * 25
+               + [(0.0, -0.2, 0.5, -0.2, 1.0)] * 15)
+        over = {"close_hold_q_rad": "contract", "freeze_vision_dist_m": 0.0, "approach_guard_z_m": 0.0,
+                "recovery_enabled": False, "open_hold_q_rad": None, "release_latch_enabled": False,
+                "grasp_obs_remap_enabled": False, "target_smooth_alpha": 1.0, "max_arm_target_delta_rad": 0.0}
+        rn = select_runner_cfg(_load(REAL_CFG)["runner"], cfg)
+        rn.update(over)
+        kin = _kin(cfg)
+        pol = _ScriptPolicy(seq)
+        core = PolicyCore(cfg, kin, pol)
+        env = PickPlaceEnv(config=_load(p))
+        env.reset(seed=3)
+        ad = RealRunnerAdapter(core, kin, env.joint_q().copy(), rn)
+        ad.reset()
+        held, max_d = 0, 0.0
+        for k, a in enumerate(seq):
+            pol.k = k
+            q = env.joint_q().copy()
+            cube = env.data.xpos[env.cube_body_id][:2].copy() if hasattr(env, "cube_body_id") else np.array([0.3, 0.0])
+            _, _, _, _, meta = ad.step(float(env.data.time), q, cube, 0.0)
+            h0 = env.close_hold_steps
+            env.step(np.asarray(a, dtype=float))
+            assert bool(meta["hold_close"]) == (env.close_hold_steps > h0), f"step {k}: 대기 판정 불일치"
+            held += int(meta["hold_close"])
+            max_d = max(max_d, float(np.max(np.abs(core.last_target[:5] - env.policy_target[:5]))))
+        assert held >= 3, f"닫힘 대기 구간이 생겨야 시험이 의미 있음 (held={held})"
+        assert max_d < 1e-9, f"commanded 기준 불일치 max {max_d:.3e}"
+    finally:
+        p.unlink()
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in list(globals().items()):

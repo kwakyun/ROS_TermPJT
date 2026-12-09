@@ -1,0 +1,8 @@
+# A_front_v2b (W11 재시도 1회, exp_A_front_v2.yaml 뒤에 덮어씀 — 키 하나만 바꾼다)
+# --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v2.yaml config/exp_A_front_v2b.yaml
+# v2 진단: 램프가 강도 1 에 닿은 75k 이후 학습 rollout 이 거의 전부 실패(ep_rew 99 → 25, ep_len → 582/600)해
+#   성공 신호 없이 명목만 깎였다(명목 110: best 98 / final 95, r1 commanded 106). env real_fit 6/110, 러너 real_fit 0/10.
+# 바꾸는 키: 측정 관절 배율 하한 0.7 → 0.3. 사전 점검(r1, commanded 0.12, tick 100)에서 강도 0.2~0.5 는 12~15/20 성공이라
+#   강도 1 이후에도 회차 분포에 성공 신호가 남는다. 상한 1.3(어려운 끝)은 그대로.
+randomization:
+  servo_fit_scale: [0.3, 1.3]
