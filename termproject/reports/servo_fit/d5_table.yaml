@@ -1,0 +1,281 @@
+amps:
+- 0.03
+- 0.06
+model: M1
+rows:
+- file: servo_step_D2_base_20261211_123714.csv
+  exp: D2
+  variant: base
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 12
+  joint: shoulder_lift
+  n_steps: 4
+  D_s: 0.0
+  tau_s: 0.11
+  D_plus_tau_s: 0.11
+  tau_range_s:
+  - 0.1
+  - 0.15
+  D_range_s:
+  - 0.0
+  - 0.025
+  rmse_mrad: 1.87
+  band_lo_rad: 0.0
+  band_hi_rad: 0.0725
+  t90_med_s: 0.48
+  lag_med_samples: 6.0
+  n_moved: 2
+- file: servo_step_D2_base_20261211_123714.csv
+  exp: D2
+  variant: base
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 12
+  joint: elbow_flex
+  n_steps: 4
+  D_s: 0.075
+  tau_s: 0.07
+  D_plus_tau_s: 0.145
+  tau_range_s:
+  - 0.07
+  - 0.07
+  D_range_s:
+  - 0.075
+  - 0.075
+  rmse_mrad: 1.62
+  band_lo_rad: 0.0
+  band_hi_rad: 0.04
+  t90_med_s: 0.369
+  lag_med_samples: 4
+  n_moved: 3
+- file: servo_step_D4_hz100_20261211_124109.csv
+  exp: D4
+  variant: hz100
+  control_hz: 100.0
+  write_speed: 550
+  write_acc: 12
+  joint: shoulder_lift
+  n_steps: 8
+  D_s: 0.037
+  tau_s: 0.08
+  D_plus_tau_s: 0.117
+  tau_range_s:
+  - 0.02
+  - 0.22
+  D_range_s:
+  - 0.0
+  - 0.125
+  rmse_mrad: 10.06
+  band_lo_rad: 0.005
+  band_hi_rad: 0.0725
+  t90_med_s: 0.421
+  lag_med_samples: 4.0
+  n_moved: 4
+- file: servo_step_D4_hz100_20261211_124109.csv
+  exp: D4
+  variant: hz100
+  control_hz: 100.0
+  write_speed: 550
+  write_acc: 12
+  joint: elbow_flex
+  n_steps: 8
+  D_s: 0.075
+  tau_s: 0.08
+  D_plus_tau_s: 0.155
+  tau_range_s:
+  - 0.07
+  - 0.1
+  D_range_s:
+  - 0.05
+  - 0.1
+  rmse_mrad: 2.61
+  band_lo_rad: 0.0
+  band_hi_rad: 0.04
+  t90_med_s: 0.419
+  lag_med_samples: 2.5
+  n_moved: 6
+- file: servo_step_D5_a0_20261211_124857.csv
+  exp: D5
+  variant: a0
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 0
+  joint: shoulder_lift
+  n_steps: 8
+  D_s: 0.0
+  tau_s: 0.05
+  D_plus_tau_s: 0.05
+  tau_range_s:
+  - 0.04
+  - 0.07
+  D_range_s:
+  - 0.0
+  - 0.0
+  rmse_mrad: 2.87
+  band_lo_rad: 0.0
+  band_hi_rad: 0.0775
+  t90_med_s: 0.402
+  lag_med_samples: 5.0
+  n_moved: 4
+- file: servo_step_D5_a0_20261211_124857.csv
+  exp: D5
+  variant: a0
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 0
+  joint: elbow_flex
+  n_steps: 8
+  D_s: 0.037
+  tau_s: 0.05
+  D_plus_tau_s: 0.087
+  tau_range_s:
+  - 0.04
+  - 0.1
+  D_range_s:
+  - 0.0
+  - 0.05
+  rmse_mrad: 1.82
+  band_lo_rad: 0.0
+  band_hi_rad: 0.0375
+  t90_med_s: 0.217
+  lag_med_samples: 2.0
+  n_moved: 6
+- file: servo_step_D5_a30_20261211_124344.csv
+  exp: D5
+  variant: a30
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 30
+  joint: shoulder_lift
+  n_steps: 8
+  D_s: 0.0
+  tau_s: 0.09
+  D_plus_tau_s: 0.09
+  tau_range_s:
+  - 0.1
+  - 0.1
+  D_range_s:
+  - 0.0
+  - 0.0
+  rmse_mrad: 2.65
+  band_lo_rad: 0.0
+  band_hi_rad: 0.075
+  t90_med_s: 0.462
+  lag_med_samples: 5.0
+  n_moved: 4
+- file: servo_step_D5_a30_20261211_124344.csv
+  exp: D5
+  variant: a30
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 30
+  joint: elbow_flex
+  n_steps: 8
+  D_s: 0.05
+  tau_s: 0.07
+  D_plus_tau_s: 0.12
+  tau_range_s:
+  - 0.02
+  - 0.07
+  D_range_s:
+  - 0.05
+  - 0.075
+  rmse_mrad: 2.36
+  band_lo_rad: -0.0025
+  band_hi_rad: 0.0375
+  t90_med_s: 0.244
+  lag_med_samples: 2.0
+  n_moved: 6
+- file: servo_step_D5_base_20261211_125004.csv
+  exp: D5
+  variant: base
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 12
+  joint: shoulder_lift
+  n_steps: 8
+  D_s: 0.0
+  tau_s: 0.1
+  D_plus_tau_s: 0.1
+  tau_range_s:
+  - 0.1
+  - 0.15
+  D_range_s:
+  - 0.0
+  - 0.0
+  rmse_mrad: 2.84
+  band_lo_rad: -0.0025
+  band_hi_rad: 0.0825
+  t90_med_s: 0.534
+  lag_med_samples: 6.0
+  n_moved: 4
+- file: servo_step_D5_base_20261211_125004.csv
+  exp: D5
+  variant: base
+  control_hz: 50.0
+  write_speed: 550
+  write_acc: 12
+  joint: elbow_flex
+  n_steps: 8
+  D_s: 0.075
+  tau_s: 0.07
+  D_plus_tau_s: 0.145
+  tau_range_s:
+  - 0.04
+  - 0.1
+  D_range_s:
+  - 0.05
+  - 0.1
+  rmse_mrad: 2.33
+  band_lo_rad: 0.0
+  band_hi_rad: 0.0375
+  t90_med_s: 0.275
+  lag_med_samples: 2.5
+  n_moved: 6
+- file: servo_step_D5_s1500_20261211_124743.csv
+  exp: D5
+  variant: s1500
+  control_hz: 50.0
+  write_speed: 1500
+  write_acc: 12
+  joint: shoulder_lift
+  n_steps: 8
+  D_s: 0.0
+  tau_s: 0.11
+  D_plus_tau_s: 0.11
+  tau_range_s:
+  - 0.1
+  - 0.15
+  D_range_s:
+  - 0.0
+  - 0.0
+  rmse_mrad: 3.19
+  band_lo_rad: -0.0025
+  band_hi_rad: 0.08
+  t90_med_s: 0.506
+  lag_med_samples: 6.0
+  n_moved: 4
+- file: servo_step_D5_s1500_20261211_124743.csv
+  exp: D5
+  variant: s1500
+  control_hz: 50.0
+  write_speed: 1500
+  write_acc: 12
+  joint: elbow_flex
+  n_steps: 8
+  D_s: 0.062
+  tau_s: 0.09
+  D_plus_tau_s: 0.152
+  tau_range_s:
+  - 0.07
+  - 0.15
+  D_range_s:
+  - 0.025
+  - 0.075
+  rmse_mrad: 2.03
+  band_lo_rad: 0.0
+  band_hi_rad: 0.0375
+  t90_med_s: 0.301
+  lag_med_samples: 2.0
+  n_moved: 6

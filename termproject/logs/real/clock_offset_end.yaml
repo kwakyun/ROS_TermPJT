@@ -1,0 +1,8 @@
+host: mon@192.168.5.6
+n: 50
+offset_s: 0.831074
+rtt_min_ms: 0.93
+rtt_med_ms: 1.82
+offset_spread_ms: 204.43
+t_pc: 1796961068.917
+meaning: offset = Jetson 벽시계 − PC 벽시계 [s]

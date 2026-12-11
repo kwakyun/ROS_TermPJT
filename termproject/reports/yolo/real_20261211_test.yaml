@@ -1,0 +1,36 @@
+model: real/models/cube_obb.pt
+frames:
+- logs/yolo/real/20261211/empty
+- logs/yolo/real/20261211/servo
+- logs/yolo/real/20261211/grid_a
+- logs/yolo/real/20261211/grid_b
+- logs/yolo/real/20261211/occl
+- logs/yolo/real/20261211/goal
+- logs/yolo/real/20261211/distract
+split: test
+n_frames: 46
+latency_ms:
+  p50: 10.0
+  p95: 11.9
+yolo:
+  all:
+    n_pos: 46
+    n_neg: 0
+    recall: 1.0
+    err_mm_med: 1.35
+    err_mm_p95: 2.42
+    yaw_deg_med: 2.55
+    yaw_deg_p95: 15.24
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: null
+hsv:
+  all:
+    n_pos: 46
+    n_neg: 0
+    recall: 0.9565
+    err_mm_med: 0.0
+    err_mm_p95: 0.0
+    yaw_deg_med: 0.0
+    yaw_deg_p95: 0.0
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: null

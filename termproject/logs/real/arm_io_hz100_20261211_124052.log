@@ -1,0 +1,1523 @@
+[arm_io] config=~/arm_io_lab/joints_hz100.yaml device=/dev/ttyACM0 control_hz=100.0 write_speed=550 write_acceleration=12
+[INFO] [1796960455.767467515] [arm_io]: Publishing measured positions on /real/joint_states
+[INFO] [1796960455.768338379] [arm_io]: Subscribing to targets on /joint_targets
+[INFO] [1796960455.769021335] [arm_io]: Torque service: /robot/set_torque
+[INFO] [1796960455.769738020] [arm_io]: Control loop: control_hz=100.0, write_speed=550, write_acceleration=12, ramp_mode=per_joint, deadband_comp=off, tick_sync=off, tick_stats_log_s=10.0
+[WARN] [1796960455.770519890] [arm_io]: Servo torque is disabled on startup
+[INFO] [1796960465.616876900] [arm_io]: tick stats n=986 period=10.0ms busy mean=0.40 p99=4.36 max=6.50ms read mean=1.97 p99=5.07ms interval p99=16.56ms overruns=0 (0.00%) late=44
+[INFO] [1796960467.839203195] [arm_io]: 현재 자세를 유지하며 실제 로봇 토크를 켰습니다.
+[INFO] [1796960473.689414826] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.964, elbow_flex=-1.076, wrist_flex=1.577, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960473.743087106] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.964, elbow_flex=-1.076, wrist_flex=1.577, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960473.803618676] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.964, elbow_flex=-1.076, wrist_flex=1.577, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960473.853923696] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.958, elbow_flex=-1.074, wrist_flex=1.578, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960473.901635134] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.947, elbow_flex=-1.063, wrist_flex=1.590, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960473.956845969] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.935, elbow_flex=-1.048, wrist_flex=1.607, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.002481082] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.922, elbow_flex=-1.033, wrist_flex=1.624, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.054221392] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.910, elbow_flex=-1.017, wrist_flex=1.644, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.103696381] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.896, elbow_flex=-0.996, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.152667617] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.882, elbow_flex=-0.979, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.203385477] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.870, elbow_flex=-0.962, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.251563483] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.944, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.300733603] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.846, elbow_flex=-0.925, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.352886175] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.833, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.403546914] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.819, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.453714715] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.806, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.504881670] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.792, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.560237308] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.777, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.610807260] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.659851682] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.694473704] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960474.708759845] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.720148303] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960474.759454696] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.769346711] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960474.810714485] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.820101243] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960474.861411832] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.868723033] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960474.912473665] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.918984565] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960474.962938976] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960474.969475700] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.014832184] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.022334557] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.065839584] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.082290980] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.116426241] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.129838863] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.166539385] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.179463550] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.218339311] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.229574871] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.268553321] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.282247964] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.320102587] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.329921385] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.371522411] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.381082996] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.421898536] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.429402605] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.473236630] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.481847886] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.524066299] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.530975445] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.574418583] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.582222242] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.626549587] [arm_io]: tick stats n=1001 period=10.0ms busy mean=1.40 p99=9.77 max=14.90ms read mean=1.96 p99=5.44ms interval p99=16.70ms overruns=9 (0.90%) late=48
+[INFO] [1796960475.628296338] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.644938841] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.678460556] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.696839409] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.699083385] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.710028411] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.727883288] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.746787975] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.777876686] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.796307861] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.828117064] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.844543916] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.878048670] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.896858507] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.928358425] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.942635190] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960475.978662773] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960475.996079562] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.028505896] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.045083630] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.078150456] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.096797859] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.128783962] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.148013454] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.178505515] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.196997778] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.228949321] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.246957928] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.278384341] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.293646755] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.329416797] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.344442599] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.381241460] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.394876261] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.429340360] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.443574244] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.483924783] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.534662611] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.559534123] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.584795915] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.594288499] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.634629022] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.645377405] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.684670421] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.695611959] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.739620227] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.750306560] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.789090672] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.796512083] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.839405067] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.850995193] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.891976847] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.899080557] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.940199845] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.953766262] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960476.992140926] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960476.998842293] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.046670084] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.059723915] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.100625632] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.109600191] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.156588448] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.169800362] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.211396651] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.219974851] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.264977728] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.280767832] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.319777451] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.329529208] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.374472404] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.381632563] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.428627348] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.447211741] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.484150859] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.493499345] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.538923766] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.550821737] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.593200055] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.599952751] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.648459690] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.660726788] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.702469703] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.710512246] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.756946925] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.769792336] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.811398737] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.819815878] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.865741492] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.881310248] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.920778211] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.929577151] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960477.976153080] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960477.992342711] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.030105012] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.791, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.044379441] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.084603802] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.150968209] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.159553161] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.194238608] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.201957976] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.250904475] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.259565173] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.302805715] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.310125364] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.358088486] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.371021035] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.411994881] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.419671241] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.467105457] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.484566790] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.522015934] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.529965674] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.576643269] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.596519237] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.630989128] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.644940287] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.692175620] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.699397732] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.743114602] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.755266977] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.794408535] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.801992317] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.849905102] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.860357127] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.903606533] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.911170155] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960478.962408150] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960478.980885374] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.017674537] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.028884112] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.072188463] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.081112493] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.127001721] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.146398449] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.182149130] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.194564230] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.240621526] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.251392244] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.293222809] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.299887471] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.344810827] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.360506401] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.399641750] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.409632295] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.454814407] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.462536624] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.509602801] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.522071182] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.563686799] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.570202850] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.619430954] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.629861219] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.672975550] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.685174902] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.727118525] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.742013733] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.782214925] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.793872667] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.839057723] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.850990095] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.892550927] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.899155268] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.945497016] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960479.959757429] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960479.999714200] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.009678697] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.055555893] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.070443709] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.110223165] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.119819687] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.164421373] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.171344663] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.219452811] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.230505455] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.274364247] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.281738138] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.330807486] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.346394450] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.383669702] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.394045374] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.442030288] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.451303220] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.492608623] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.500064531] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.547480987] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.768, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.558922373] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.601399221] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.619582519] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.655848217] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.668924225] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.711171053] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.720237869] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.765418797] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.780305621] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.820421019] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.829575421] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.874750397] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.882630472] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.930252980] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.941484410] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960480.984438515] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960480.993642070] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.038190442] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.050488036] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.094831637] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.102187895] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.148123556] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.159970358] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.202716331] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.210042252] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.257626423] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.270415673] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.310827812] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.319721666] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.365189639] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.382445272] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.420988706] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.429842623] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.479560463] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.537400847] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.599716638] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.652487588] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.703519755] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.751979685] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.754276270] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.760898499] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.808049862] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.819197515] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.862950033] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.869330242] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.916538630] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.929611533] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960481.972388930] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960481.980929978] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.026709124] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.044975143] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.081564431] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.094400946] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.140043450] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.151287329] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.193141061] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.201090994] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.245853194] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.259852226] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.299230555] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.310959626] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.354916084] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.363404906] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.408974577] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.419995156] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.463804443] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.470482577] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.518489315] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.530247923] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.573005639] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.580990709] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.627664783] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.643693866] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.682666460] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.695141561] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.739281990] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.750267656] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.792330065] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.799655922] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.845797923] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.859725081] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.901186263] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.910957060] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960482.955720156] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960482.969071592] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.009725592] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.020102255] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.064112954] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.858, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.070853457] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.119433101] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.174149013] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.230607004] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.282850616] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.350319746] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.398071823] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.399904303] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.409130706] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.447174643] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.459520334] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.501530709] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.510167278] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.556008761] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.569794541] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.610018004] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.619794913] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.664664411] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.671675703] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.720127248] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.729496022] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.774775991] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.783916793] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.829146169] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.847431197] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.884133766] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.894730818] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960483.940777520] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960483.950267480] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.003648713] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.042526104] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.057097594] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.069819099] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.110004418] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.119184900] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.165230451] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.171680901] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.219684118] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.231417189] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.274429502] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.291463916] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.329125510] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.347592108] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.383549768] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.392396933] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.440360885] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.449748827] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.492769460] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.500448828] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.547224632] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.560248542] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.602409320] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.611127938] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.656827562] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.670780865] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.711071562] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.719654625] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.765719792] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.780887709] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.820219444] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.829972321] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.875791755] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.893015900] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.929695397] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.941625976] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960484.989319587] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960484.999215986] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.041712482] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.050161783] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.093128207] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.100373103] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.147978457] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.161298981] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.203340396] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.211181623] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.257461353] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.269590112] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.312832476] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.320091485] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.367449698] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.381879553] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.421486366] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.430435068] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.475616763] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.496329801] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.530482213] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.544689185] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.589568922] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.776, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.600291608] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.626493319] [arm_io]: tick stats n=999 period=10.0ms busy mean=2.05 p99=10.81 max=14.87ms read mean=1.90 p99=5.50ms interval p99=16.88ms overruns=22 (2.20%) late=68
+[INFO] [1796960485.640591169] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.682867884] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.694804863] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.701427636] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.749153600] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.760853199] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.803580099] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.810344954] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.858308523] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.870276126] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.913335896] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.920928158] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960485.967479349] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960485.981061445] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.022091387] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.029594496] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.076247608] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.092090800] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.130897183] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.142351401] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.191841492] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.200870516] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.242382962] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.252046076] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.295981989] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.309384594] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.349733276] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.359345862] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.404890123] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.414711288] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.459058440] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.469294685] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.519725177] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.574149627] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.630505632] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.683277861] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.742914435] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.800955653] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.822130427] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.846611756] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.859125130] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.903399032] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.911879694] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960486.956611845] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960486.969395399] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.010409948] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.019669728] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.065192901] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.080315568] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.120004141] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.129422228] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.175100027] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.182557311] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.229110102] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.245486455] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.284270501] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.295694191] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.343587613] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.351435144] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.393318252] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.401458972] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.447564555] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.459605312] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.501626087] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.509765111] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.556883512] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.568839499] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.612051815] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.619994867] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.666042657] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.680897864] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.720957516] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.729628581] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.775862518] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.794602081] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.829592652] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.844406802] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.890308477] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.901307423] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.939879945] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960487.950401987] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960487.994258954] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.001782511] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.049052531] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.059762160] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.103217200] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.866, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.109938983] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.158088154] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.214556576] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.271298218] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.322029675] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.380395250] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.430927119] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.459189603] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.488931632] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.499792400] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.541649940] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.551049370] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.595673615] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.610792826] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.649472869] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.659094671] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.703958664] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.713079849] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.759189080] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.768996741] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.813966048] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.821581319] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.868775753] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.880536633] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.923054280] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.929867744] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960488.980161113] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960488.992890074] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.038005815] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.103098165] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.151510892] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.169423977] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.202207468] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.210654337] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.256867314] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.269441488] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.312120898] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.319828138] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.365481489] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.381175814] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.421002790] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.429846018] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.476337559] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.495591372] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.530062285] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.544849170] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.585034232] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.594627873] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.639736286] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.649332488] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.694095455] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.700971928] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.748438207] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.759803080] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.803384682] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.810564584] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.857915981] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.869641340] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.912845815] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.920150744] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960489.967233816] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960489.982104031] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.021903518] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.030026414] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.076255998] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.096429539] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.130157782] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.146465910] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.188883748] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.201741575] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.240064556] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.249941146] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.294786034] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.311348055] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.349788062] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.360038483] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.404267040] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.412529234] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.459070024] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.471139293] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.513224613] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.521569592] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.568593239] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.581946946] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.625628134] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.808, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.635548533] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.676759213] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.732160000] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.802386648] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.809145904] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.842655071] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.851088212] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.895436868] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.910925717] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960490.950265164] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960490.959505359] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.004943026] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.013039745] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.058701863] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.069898669] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.114403679] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.122814548] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.167978321] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.180719698] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.223609896] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.231210062] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.278268493] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.294389642] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.332179397] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.345907159] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.390134660] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.399762894] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.443570356] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.451490656] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.496175893] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.512837339] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.555962293] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.611405352] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.669682221] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.721098233] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.774220163] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.830204896] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.884332188] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.942455550] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960491.950708432] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960491.993127037] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.001011304] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.048518863] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.059586482] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.104446090] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.113963826] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.157057835] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.169435334] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.212620608] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.219908737] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.267678476] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.281853734] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.321186077] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.329679219] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.377761348] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.393333687] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.429589079] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.445233131] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.484921832] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.495590820] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.539675534] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.551280891] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.594283571] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.601538323] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.650549076] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.660158814] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.702982290] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.711329989] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.757692344] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.769726124] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.812665026] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.819539196] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.868068980] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.880703603] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.921922955] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.929332302] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960492.977342910] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960492.993696926] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.030214787] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.046570564] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.090710319] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.099477610] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.141307148] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.898, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.149642687] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.194395157] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.254485466] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.304263240] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.360224388] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.412518303] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.470346172] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.522296817] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.580861595] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.582956864] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.593622204] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.632079171] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.647316176] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.689292789] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.700079379] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.744592293] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.752278444] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.795663594] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.811687845] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.850519186] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.859951161] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.905023093] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.914208407] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960493.959416757] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960493.972865890] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.017030606] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.025664390] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.075552118] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.110529792] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.128161111] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.145894672] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.184066449] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.196043621] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.238731478] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.249851738] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.292970995] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.300148530] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.347448981] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.360092244] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.401964407] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.411857349] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.456776798] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.469863877] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.510939002] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.519982745] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.565600894] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.581005486] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.620607689] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.629427173] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.674693188] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.682197960] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.728816031] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.744507700] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.784599927] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.795388182] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.840175084] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.849897400] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.894260998] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.901757643] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960494.948355713] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960494.959443237] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.002214456] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.009833694] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.057292739] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.068973265] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.111540320] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.118799712] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.166336487] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.180278941] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.220720295] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.229171388] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.275603919] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.294568670] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.330487287] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.344915510] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.385337183] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.396830410] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.439908642] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.450154871] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.494843211] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.503122493] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.550302942] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.559675779] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.602680986] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.610505732] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.640462900] [arm_io]: tick stats n=1001 period=10.0ms busy mean=2.36 p99=10.29 max=13.06ms read mean=1.82 p99=4.82ms interval p99=16.35ms overruns=12 (1.20%) late=54
+[INFO] [1796960495.658315535] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.778, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.669225008] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.712964500] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.749629786] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.768016063] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.780440954] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.822181083] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.830387179] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.876975617] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.894334644] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.930586323] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.947005973] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960495.991691625] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960495.999432306] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.040358180] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.049311842] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.095312717] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.102646030] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.151769841] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.160127972] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.204215854] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.213001033] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.258742864] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.269822579] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.316000258] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.323452421] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.367661265] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.382467350] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.422981345] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.429661175] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.477238526] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.491807615] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.531894562] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.547478677] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.593464128] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.656918079] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.680979912] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.704045119] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.714415670] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.758041271] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.770162733] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.812626874] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.820157439] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.867078747] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.882436970] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.921839553] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.928913309] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960496.977384564] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960496.995273712] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.030608319] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.044968700] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.088460411] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.100081032] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.140778550] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.149911383] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.194676012] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.210748904] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.249629974] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.260018509] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.304047797] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.312121092] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.359339812] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.370221828] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.414132747] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.421878195] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.468035105] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.481308779] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.522767431] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.530704979] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.577021123] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.595850447] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.631725064] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.644254693] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.688490577] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.700557414] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.741937376] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.750313939] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.796334111] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.811416457] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.850070771] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.859384919] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.904771991] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.913719637] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960497.959378266] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960497.969832115] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.014222530] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.022850298] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.069131786] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.080322447] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.123408199] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.131026189] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.178161068] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.880, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.195189784] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.232490634] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.300837439] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.318704186] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.342818723] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.350544651] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.395863274] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.411589216] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.450958134] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.459354250] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.505867838] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.519935702] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.560217852] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.569587457] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.615318312] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.622572296] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.669805352] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.681837725] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.726939448] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.734304154] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.778973549] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.795910744] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.833220042] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.846906587] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.890299480] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.899197077] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.943790439] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960498.953242926] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960498.997196597] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.010454687] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.052653126] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.060004136] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.111843482] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.119899720] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.166377019] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.180978108] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.220095918] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.229074764] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.275854053] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.295850117] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.330568169] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.347722232] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.384861862] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.394243404] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.439818191] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.450006083] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.493653476] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.501639761] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.548070883] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.559923380] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.603271312] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.611398976] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.657168775] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.670096266] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.712186032] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.719600243] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.770174287] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.780411171] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.821719675] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.831347941] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.876188443] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.893123718] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.931090595] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960499.948364084] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960499.991457899] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.000866929] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.039934882] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.049763599] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.095662072] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.110066806] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.149371402] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.159606303] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.203461668] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.210753604] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.258738610] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.269859958] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.313592793] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.322546646] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.368390558] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.380799129] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.422081392] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.430138622] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.477257693] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.493519675] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.532005986] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.546805415] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.591486298] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.599142049] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.642180215] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.649144178] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.695310528] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.907, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.711602207] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.749768160] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.759378857] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.804924076] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.815077406] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.859678193] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.870664114] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.914351508] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.922350753] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960500.968761939] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960500.983378197] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.023255635] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.031516357] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.077783348] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.094681182] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.132788413] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.149138749] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.188887002] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.200522631] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.242572300] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.249818891] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.295738612] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.311439849] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.351064579] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.359730876] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.405825256] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.420055747] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.460484107] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.469941746] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.515263664] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.522082440] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.569928628] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.580363755] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.629004452] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.684764891] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.749786037] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.794105569] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.850597285] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.899295583] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.902628922] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.910338209] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960501.957551393] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960501.969704343] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.012614060] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.019981197] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.066194331] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.079825996] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.121795247] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.130681835] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.176868281] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.193445213] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.230706317] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.245398288] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.290833009] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.300706207] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.341454060] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.349922401] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.394066635] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.401086887] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.449187958] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.460080022] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.499310601] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.510730770] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.549889316] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.558826114] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.599244362] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.613197151] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.650064841] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.659583472] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.702281185] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.712543413] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.751349569] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.760436833] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.800298495] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.809652612] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.850284656] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.858464416] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.900012860] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.909352192] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960502.950146767] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960502.959322961] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.001366741] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.012216628] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.050652505] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.059825627] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.101204660] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.110505367] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.151843983] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.817, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.159063055] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.201492474] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.251334152] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.303962247] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.352362651] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.404802167] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.452472542] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.469403656] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.502652562] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.510997765] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.553492081] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.559718527] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.603578755] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.613206413] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.653893946] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.661146457] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.703321312] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.711867159] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.753763448] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.760043591] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.803939020] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.814945134] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.854579080] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.862260047] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.905217892] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.912990669] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960503.954869550] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960503.960829559] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.011558997] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.060456210] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.070061659] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.111128750] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.120579860] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.160308080] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.170010363] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.211908061] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.221029949] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.261141343] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.269930266] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.312383558] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.319770728] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.361947406] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.370211232] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.412882031] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.421631465] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.462489657] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.469712088] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.513266039] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.521104961] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.566307549] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.574550382] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.613462235] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.621002752] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.663114405] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.670765708] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.714358604] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.722069044] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.764486430] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.772270119] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.814356173] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.821492938] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.864194650] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.871221526] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.915256637] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.922586782] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960504.965740470] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960504.980080851] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.016478387] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.029778654] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.065931994] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.080250806] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.116112333] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.130239302] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.165657334] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.180168661] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.216443252] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.229950306] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.266701224] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.280162005] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.317392709] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.329963874] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.367541848] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.380405498] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.416982974] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.430934452] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.466962606] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.481225577] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.518354551] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.570103078] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.580530045] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.619202726] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.629667678] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.646345828] [arm_io]: tick stats n=1001 period=10.0ms busy mean=2.09 p99=10.31 max=14.48ms read mean=2.00 p99=5.21ms interval p99=16.29ms overruns=13 (1.30%) late=62
+[INFO] [1796960505.668518474] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.681824916] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.718944802] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.728783759] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.768957586] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.781022119] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.819252680] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.831094744] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.869003892] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.881037095] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.919997397] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.930421613] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960505.969569182] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960505.980357372] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.020598592] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.029755233] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.070275019] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.080247770] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.120841061] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.130017382] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.170995511] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.180573440] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.221198827] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.230096488] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.271404319] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.279837715] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.326054176] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.382472833] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.430748467] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.469776738] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.477715374] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.493428130] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.527670685] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.545803804] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.578165142] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.595621161] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.627572219] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.648032675] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.678567837] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.695282659] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.729834627] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.748156198] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.778886307] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.792349935] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.828618542] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.844640072] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.879662064] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.893021883] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.929673248] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.946577674] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960506.981554962] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960506.993251231] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.030418446] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.045373909] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.080469310] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.094423636] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.130792980] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.144709865] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.181023784] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.193448610] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.231613346] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.246146338] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.281489200] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.296191666] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.331786149] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.348279143] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.381704115] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.392864727] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.436516119] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.446933551] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.487167411] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.496655770] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.532721268] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.546790316] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.587336565] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.596619289] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.633734694] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.648241573] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.687413110] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.699966931] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.733917705] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.746617800] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.787377525] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.863, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.797807021] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.836736794] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.884272863] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.935196767] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.968907568] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960507.988736301] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960507.997493575] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.041036197] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.050266119] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.091682272] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.099740238] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.141965717] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.150870641] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.188582089] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.199183267] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.239565162] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.250099523] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.290712525] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.300506682] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.342061845] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.351383257] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.391398105] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.400017328] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.440426231] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.449111824] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.489867101] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.500144306] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.537713863] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.550014015] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.591237717] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.599968334] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.650719915] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.694381739] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.700731771] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.711845406] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.751133778] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.758938011] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.801590633] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.809521525] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.851435126] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.859931884] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.902400503] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.913880993] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960508.952333445] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960508.959484227] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.002965504] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.012613898] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.052767628] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.060165934] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.103171171] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.110607845] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.153303156] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.160346704] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.204025008] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.212538214] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.253592568] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.260370896] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.304255667] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.313708410] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.355348822] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.366581948] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.403878412] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.411809559] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.454811564] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.463056189] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.504336531] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.511364206] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.554946701] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.561308637] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.606071280] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.618890546] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.658962674] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.670115415] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.705974765] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.719719519] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.755572214] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.769901586] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.805680999] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.819798751] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.856621607] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.869896305] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.907031230] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.920682894] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960509.956981804] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960509.969920176] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.007729161] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.020000865] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.057191439] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.070417303] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.107942251] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.898, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.121215413] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.157807128] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.199241745] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.208508916] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.220870957] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.258566724] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.269884043] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.309028859] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.319794105] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.358408288] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.369977067] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.409807656] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.421863004] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.459955161] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.470097804] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.510064363] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.520810696] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.559107913] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.568741267] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.610329838] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.620965673] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.660252700] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.669725122] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.710838005] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.719968470] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.760039863] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.770062631] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.810762195] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.820359291] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.861418253] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.869734112] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.911789347] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960510.920383738] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960510.967126608] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.022123447] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.071463771] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.120803102] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.170637706] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.220934399] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.270004893] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.273189749] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.279103325] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.317317149] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.330079454] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.367708755] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.379048059] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.418290477] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.430165949] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.468414174] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.480116588] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.518465934] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.531628725] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.568473885] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.580092777] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.618546925] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.631019913] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.667953810] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.680365260] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.719299929] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.730093175] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.768653597] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.779218966] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.818557674] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.831211016] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.868910495] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.881603774] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.918719563] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.929432359] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960511.969226019] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960511.979994624] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.019185105] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.029906926] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.069032957] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.080412453] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.118534820] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.128764567] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.169351233] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.179932507] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.219312335] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.229437697] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.268685203] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.279905784] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.319792053] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.329491936] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.369498911] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.380005144] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.419778579] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.808, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.429227705] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.469237272] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.521441582] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.570143590] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.620099060] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.669928160] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.722234999] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.768869323] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.770994288] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.779222785] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.819440484] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.829957437] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.870085470] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.879735048] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.919889610] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.929564180] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960512.970828809] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960512.979867592] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.020713974] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.029770517] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.071141580] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.079878886] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.120665778] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.129901429] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.171353709] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.179303449] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.220958357] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.910, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.229820369] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.278496584] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.331954932] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.343085719] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.375930361] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.391702158] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.426197644] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.444899541] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.476503584] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.496604257] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.526811412] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.545723904] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.577163657] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.598068792] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.626618798] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.644718828] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.677131750] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.691260030] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.726880240] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.747387353] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.777228453] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.796157298] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.827551033] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.844624965] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.877401829] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.893995337] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.926589926] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.944901352] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960513.976964923] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960513.993072630] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.027836729] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.043879283] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.077091195] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.094101829] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.127180107] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.142795325] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.177928614] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.194227589] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.227910933] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.245913201] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.278175784] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.291887129] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.327063139] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.342784663] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.378256422] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.396197217] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.431124487] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.443185467] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.478007167] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.492933733] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.527631879] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.542758417] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.578221824] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.595267243] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.628139533] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.645179320] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.678375455] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.694740799] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.728403950] [arm_io]: Accepted real-arm target: shoulder_pan=-0.003, shoulder_lift=0.764, elbow_flex=-0.928, wrist_flex=1.653, wrist_roll=0.000, gripper=0.680 rad
+[INFO] [1796960514.745570236] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960514.778334940] [arm_io]: Accepted real-arm target: shoulder_pan=-0.014, shoulder_lift=0.819, elbow_flex=-0.893, wrist_flex=1.644, wrist_roll=-0.012, gripper=0.738 rad
+[INFO] [1796960514.944159805] [arm_io]: 목표 명령에 도달해 현재 목표를 유지합니다.
+[INFO] [1796960515.655998262] [arm_io]: tick stats n=1001 period=10.0ms busy mean=2.17 p99=10.62 max=12.87ms read mean=1.89 p99=4.34ms interval p99=16.66ms overruns=19 (1.90%) late=74
+[INFO] [1796960525.670646575] [arm_io]: tick stats n=1001 period=10.0ms busy mean=0.91 p99=7.24 max=11.49ms read mean=1.78 p99=4.13ms interval p99=15.83ms overruns=1 (0.10%) late=42
+[INFO] [1796960535.676582573] [arm_io]: tick stats n=1001 period=10.0ms busy mean=0.90 p99=7.65 max=10.75ms read mean=1.75 p99=4.26ms interval p99=15.66ms overruns=4 (0.40%) late=28
+[INFO] [1796960545.687897619] [arm_io]: tick stats n=1000 period=10.0ms busy mean=0.95 p99=8.37 max=10.80ms read mean=1.94 p99=5.07ms interval p99=16.78ms overruns=2 (0.20%) late=50
+[INFO] [1796960555.690256342] [arm_io]: tick stats n=1000 period=10.0ms busy mean=0.93 p99=7.54 max=10.77ms read mean=1.90 p99=5.23ms interval p99=16.33ms overruns=1 (0.10%) late=51
+[INFO] [1796960565.697269294] [arm_io]: tick stats n=1001 period=10.0ms busy mean=0.94 p99=7.84 max=11.18ms read mean=1.91 p99=5.17ms interval p99=16.25ms overruns=3 (0.30%) late=54
+[INFO] [1796960575.706511358] [arm_io]: tick stats n=1001 period=10.0ms busy mean=0.92 p99=7.73 max=12.48ms read mean=1.80 p99=5.29ms interval p99=16.46ms overruns=2 (0.20%) late=83
+[INFO] [1796960585.706049154] [arm_io]: tick stats n=1000 period=10.0ms busy mean=0.90 p99=7.39 max=10.19ms read mean=1.79 p99=4.79ms interval p99=16.11ms overruns=1 (0.10%) late=47
+[INFO] [1796960595.716762576] [arm_io]: tick stats n=1001 period=10.0ms busy mean=0.91 p99=7.16 max=10.85ms read mean=1.86 p99=4.38ms interval p99=16.60ms overruns=1 (0.10%) late=55
+Checking servo phase values...
+Motor 1: Phase already 0 ✓
+Motor 2: Phase already 0 ✓
+Motor 3: Phase already 0 ✓
+Motor 4: Phase already 0 ✓
+Motor 5: Phase already 0 ✓
+Motor 6: Phase already 0 ✓
+
+Disabling all servos...
+Motor 1: Disabled ✓
+Motor 2: Disabled ✓
+Motor 3: Disabled ✓
+Motor 4: Disabled ✓
+Motor 5: Disabled ✓
+Motor 6: Disabled ✓
+
+Disabling all servos...
+Motor 1: Disabled ✓
+Motor 2: Disabled ✓
+Motor 3: Disabled ✓
+Motor 4: Disabled ✓
+Motor 5: Disabled ✓
+Motor 6: Disabled ✓
+종료 전에 실제 로봇 토크를 해제했습니다.
+
+Disabling all servos...
+Motor 1: Disabled ✓
+Motor 2: Disabled ✓
+Motor 3: Disabled ✓
+Motor 4: Disabled ✓
+Motor 5: Disabled ✓
+Motor 6: Disabled ✓

@@ -1,0 +1,42 @@
+name: cube_obb
+created: '2026-12-11 14:11:02'
+train_s: 795
+base: real/models/cube_obb_sim.pt
+frames:
+- logs/yolo/real/20261211/distract
+- logs/yolo/real/20261211/empty
+- logs/yolo/real/20261211/goal
+- logs/yolo/real/20261211/grid_a
+- logs/yolo/real/20261211/grid_b
+- logs/yolo/real/20261211/occl
+- logs/yolo/real/20261211/servo
+split_override:
+  20261211_goal: val
+  20261211_grid_b: test
+  20261211_empty: train
+  20261211_servo: train
+  20261211_grid_a: train
+  20261211_occl: train
+  20261211_distract: train
+dataset_stats:
+  train_pos: 392
+  train_neg: 389
+  val_pos: 195
+  ignored: 97
+  test_pos: 46
+imgsz: 416
+epochs: 30
+seed: 0
+ultralytics: 8.4.231
+preprocess:
+  roi_px:
+  - 150
+  - 60
+  - 460
+  - 420
+  unsquash_x: 1.3333
+val_metrics:
+  metrics/precision(B): 0.9991
+  metrics/recall(B): 1.0
+  metrics/mAP50(B): 1.0
+  metrics/mAP50-95(B): 0.656
