@@ -1,0 +1,73 @@
+{
+  "source": "User-confirmed red cross intersection on annotated 640x480 camera image",
+  "source_image_sha256": "7be1e30734288fcde5cd378aafae2fa9e3163ffbf9a2467c9494d3d9b6752c44",
+  "red_cross_pixel_xy": [
+    279.0,
+    349.5
+  ],
+  "confirmed_goal_world_xy_m": [
+    0.39,
+    0.0
+  ],
+  "status": "Fixed policy goal; camera registration corrected. Old H projection was not physical ground truth.",
+  "old_H_projection_xy_m": [
+    0.403554099976428,
+    0.001057282610529165
+  ],
+  "old_H_error_at_goal_mm": [
+    13.554099976427981,
+    1.057282610529165
+  ],
+  "new_calibration_file": "real/config/homography.yaml",
+  "calibration_report": "reports/release_1211/camera_registration_report.md",
+  "retired_goal_shift_hypothesis": {
+    "image_size": [
+      640,
+      480
+    ],
+    "red_cross_pixel_xy": [
+      279.0,
+      349.5
+    ],
+    "red_cross_column_count": 19,
+    "red_cross_row_count": 19,
+    "goal_delta_from_config_mm": [
+      13.554099976427981,
+      1.057282610529165
+    ],
+    "cube_world_xy_m": [
+      0.3862692147725486,
+      -0.01128970577554897
+    ],
+    "cube_error_xy_mm": [
+      -17.284885203879384,
+      -12.346988386078134
+    ],
+    "cube_error_norm_mm": 21.241830870177758,
+    "margin_if_50mm_axis_aligned_goal_mm": -5.485126742851898,
+    "assumption": "User mark is on board plane; apply H directly, no cube-top parallax correction to mark.",
+    "source": "User-confirmed red cross intersection on annotated 640x480 camera image",
+    "source_image_sha256": "7be1e30734288fcde5cd378aafae2fa9e3163ffbf9a2467c9494d3d9b6752c44",
+    "status": "Camera registration correction: policy/physical goal remains (0.390,0.000); old H projection is not ground truth",
+    "confirmed_goal_world_xy_m": [
+      0.39,
+      0.0
+    ],
+    "old_calibration_projection_only": [
+      0.403554099976428,
+      0.001057282610529165
+    ],
+    "corrected_calibration_metrics": {
+      "n_points": 24,
+      "held_out_points": 11,
+      "holdout_rms_mm": 1.1873236920937873,
+      "holdout_max_mm": 2.5364988348769946,
+      "rms_error_mm": 0.9373872735363352,
+      "max_error_mm": 1.9106282861177357,
+      "reference_error_mm": 0.8904796063148257,
+      "pass": true,
+      "old_grid_rms_mm": 12.19804362518251,
+      "registration_rms_px": 0.07911281536688629
+    }
+  }
+}

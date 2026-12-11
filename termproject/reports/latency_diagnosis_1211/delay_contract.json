@@ -1,0 +1,190 @@
+{
+  "legacy_step_sources": 0,
+  "refit_segments": 7,
+  "metrics": {
+    "shoulder_pan": {
+      "n": 552,
+      "per_sse": 0.0020909056515588274,
+      "shared_sse": 0.011055568900959692,
+      "per_joint_rmse_mrad": 1.9462457597055385,
+      "shared_rmse_mrad": 4.475288206442584
+    },
+    "wrist_flex": {
+      "n": 552,
+      "per_sse": 0.0018004531665842226,
+      "shared_sse": 0.004174165792383994,
+      "per_joint_rmse_mrad": 1.806015093839007,
+      "shared_rmse_mrad": 2.749889916236699
+    },
+    "wrist_roll": {
+      "n": 552,
+      "per_sse": 0.001414249576801905,
+      "shared_sse": 0.003815318234034443,
+      "per_joint_rmse_mrad": 1.6006393518797606,
+      "shared_rmse_mrad": 2.6290318360548497
+    },
+    "shoulder_lift": {
+      "n": 1104,
+      "per_sse": 0.029515509482562787,
+      "shared_sse": 0.031854982859496186,
+      "per_joint_rmse_mrad": 5.1705959943805295,
+      "shared_rmse_mrad": 5.371606011319892
+    },
+    "elbow_flex": {
+      "n": 1104,
+      "per_sse": 0.006904404695329916,
+      "shared_sse": 0.009065711240129639,
+      "per_joint_rmse_mrad": 2.5007978247476554,
+      "shared_rmse_mrad": 2.865605514352166
+    }
+  },
+  "segments": [
+    {
+      "segment": "servo_step_D1_base_20261211_123531.csv:shoulder_pan",
+      "per_joint": {
+        "shoulder_pan": {
+          "rmse": 0.0019462457597055386,
+          "sse": 0.0020909056515588274,
+          "n": 552,
+          "move_agree": 0.8856624319419237,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "shoulder_pan": {
+          "rmse": 0.0044752882064425835,
+          "sse": 0.011055568900959692,
+          "n": 552,
+          "move_agree": 0.822141560798548,
+          "n_diff": 551
+        }
+      }
+    },
+    {
+      "segment": "servo_step_D1_base_20261211_123531.csv:wrist_flex",
+      "per_joint": {
+        "wrist_flex": {
+          "rmse": 0.0018060150938390069,
+          "sse": 0.0018004531665842226,
+          "n": 552,
+          "move_agree": 0.9618874773139746,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "wrist_flex": {
+          "rmse": 0.002749889916236699,
+          "sse": 0.004174165792383994,
+          "n": 552,
+          "move_agree": 0.9437386569872959,
+          "n_diff": 551
+        }
+      }
+    },
+    {
+      "segment": "servo_step_D1_base_20261211_123531.csv:wrist_roll",
+      "per_joint": {
+        "wrist_roll": {
+          "rmse": 0.0016006393518797606,
+          "sse": 0.001414249576801905,
+          "n": 552,
+          "move_agree": 0.9618874773139746,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "wrist_roll": {
+          "rmse": 0.0026290318360548495,
+          "sse": 0.003815318234034443,
+          "n": 552,
+          "move_agree": 0.9274047186932849,
+          "n_diff": 551
+        }
+      }
+    },
+    {
+      "segment": "servo_step_D2_base_20261211_123714.csv:shoulder_lift",
+      "per_joint": {
+        "shoulder_lift": {
+          "rmse": 0.003890390198233232,
+          "sse": 0.008354595013769082,
+          "n": 552,
+          "move_agree": 0.956442831215971,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "shoulder_lift": {
+          "rmse": 0.00408812594657504,
+          "sse": 0.00922545111279316,
+          "n": 552,
+          "move_agree": 0.9618874773139746,
+          "n_diff": 551
+        }
+      }
+    },
+    {
+      "segment": "servo_step_D2_base_20261211_123714.csv:elbow_flex",
+      "per_joint": {
+        "elbow_flex": {
+          "rmse": 0.0021300474227376478,
+          "sse": 0.0025044803167574357,
+          "n": 552,
+          "move_agree": 0.9764065335753176,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "elbow_flex": {
+          "rmse": 0.0023652817716514943,
+          "sse": 0.0030881959383373715,
+          "n": 552,
+          "move_agree": 0.9655172413793104,
+          "n_diff": 551
+        }
+      }
+    },
+    {
+      "segment": "servo_step_D2reach_base_20261211_123815.csv:shoulder_lift",
+      "per_joint": {
+        "shoulder_lift": {
+          "rmse": 0.006191525658486666,
+          "sse": 0.021160914468793705,
+          "n": 552,
+          "move_agree": 0.9274047186932849,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "shoulder_lift": {
+          "rmse": 0.006402775064504133,
+          "sse": 0.022629531746703024,
+          "n": 552,
+          "move_agree": 0.9346642468239564,
+          "n_diff": 551
+        }
+      }
+    },
+    {
+      "segment": "servo_step_D2reach_base_20261211_123815.csv:elbow_flex",
+      "per_joint": {
+        "elbow_flex": {
+          "rmse": 0.0028232742511867166,
+          "sse": 0.004399924378572481,
+          "n": 552,
+          "move_agree": 0.969147005444646,
+          "n_diff": 551
+        }
+      },
+      "shared": {
+        "elbow_flex": {
+          "rmse": 0.0032907190807579204,
+          "sse": 0.005977515301792267,
+          "n": 552,
+          "move_agree": 0.9655172413793104,
+          "n_diff": 551
+        }
+      }
+    }
+  ]
+}

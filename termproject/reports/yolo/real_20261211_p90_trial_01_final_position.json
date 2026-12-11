@@ -1,0 +1,61 @@
+{
+  "valid_samples": 100,
+  "cube_center_xy_m": [
+    0.3862692147725486,
+    -0.01128970577554897
+  ],
+  "cube_yaw_deg": 3.3069116631140716,
+  "xy_std_mm": [
+    0.03896530316731164,
+    0.033821800380516805
+  ],
+  "goal_xy_m": [
+    0.39,
+    0.0
+  ],
+  "center_error_xy_mm": [
+    -3.7307852274514053,
+    -11.289705775548969
+  ],
+  "center_error_norm_mm": 11.890173039608525,
+  "cube_footprint_goal_margin_mm": 0.5100526854785181,
+  "cube_footprint_inside_goal": true,
+  "cube_half_m": 0.0125,
+  "goal_half_m": 0.025,
+  "note": "YOLO + existing homography; stationary samples are correlated; no independent metrology",
+  "old_goal_evaluation_superseded": true,
+  "corrected_user_target": {
+    "image_size": [
+      640,
+      480
+    ],
+    "red_cross_pixel_xy": [
+      279.0,
+      349.5
+    ],
+    "red_cross_column_count": 19,
+    "red_cross_row_count": 19,
+    "goal_world_xy_m": [
+      0.403554099976428,
+      0.001057282610529165
+    ],
+    "goal_delta_from_config_mm": [
+      13.554099976427981,
+      1.057282610529165
+    ],
+    "cube_world_xy_m": [
+      0.3862692147725486,
+      -0.01128970577554897
+    ],
+    "cube_error_xy_mm": [
+      -17.284885203879384,
+      -12.346988386078134
+    ],
+    "cube_error_norm_mm": 21.241830870177758,
+    "margin_if_50mm_axis_aligned_goal_mm": -5.485126742851898,
+    "assumption": "User mark is on board plane; apply H directly, no cube-top parallax correction to mark.",
+    "source": "User-confirmed red cross intersection on annotated 640x480 camera image",
+    "source_image_sha256": "7be1e30734288fcde5cd378aafae2fa9e3163ffbf9a2467c9494d3d9b6752c44",
+    "status": "authoritative physical target reference; runtime configs unchanged"
+  }
+}

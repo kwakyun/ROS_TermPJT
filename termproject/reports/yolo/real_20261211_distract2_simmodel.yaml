@@ -1,0 +1,29 @@
+model: real/models/cube_obb_sim.pt
+frames:
+- logs/yolo/real/20261211/distract2
+split: all
+n_frames: 198
+latency_ms:
+  p50: 9.9
+  p95: 11.4
+yolo:
+  all:
+    n_pos: 180
+    n_neg: 18
+    recall: 1.0
+    err_mm_med: 1.59
+    err_mm_p95: 67.99
+    yaw_deg_med: 8.25
+    yaw_deg_p95: 10.89
+    wrong_gt10mm_or_fp: 52
+    fp_rate_neg: 1.0
+  distract:
+    n_pos: 180
+    n_neg: 18
+    recall: 1.0
+    err_mm_med: 1.59
+    err_mm_p95: 67.99
+    yaw_deg_med: 8.25
+    yaw_deg_p95: 10.89
+    wrong_gt10mm_or_fp: 52
+    fp_rate_neg: 1.0

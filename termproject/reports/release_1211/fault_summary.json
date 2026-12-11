@@ -1,0 +1,56 @@
+{
+  "before/ideal": {
+    "success": 10,
+    "n": 10,
+    "close_attempts_mean": 1.9,
+    "drops": 0
+  },
+  "before/occlusion": {
+    "success": 7,
+    "n": 10,
+    "close_attempts_mean": 1.6,
+    "drops": 2
+  },
+  "before/real_fit": {
+    "success": 1,
+    "n": 10,
+    "close_attempts_mean": 35.0,
+    "drops": 5
+  },
+  "after/ideal": {
+    "success": 6,
+    "n": 10,
+    "close_attempts_mean": 1.0,
+    "drops": 0
+  },
+  "after/occlusion": {
+    "success": 7,
+    "n": 10,
+    "close_attempts_mean": 1.0,
+    "drops": 0
+  },
+  "after/real_fit": {
+    "success": 0,
+    "n": 10,
+    "close_attempts_mean": 34.0,
+    "drops": 5
+  },
+  "goal_after/ideal": {
+    "success": 9,
+    "n": 10,
+    "close_attempts_mean": 1.0,
+    "drops": 0
+  },
+  "goal_after/occlusion": {
+    "success": 4,
+    "n": 10,
+    "close_attempts_mean": 1.0,
+    "drops": 0
+  },
+  "goal_after/real_fit": {
+    "success": 5,
+    "n": 10,
+    "close_attempts_mean": 4.8,
+    "drops": 9
+  }
+}

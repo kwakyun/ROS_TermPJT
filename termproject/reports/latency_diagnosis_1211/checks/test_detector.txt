@@ -1,0 +1,6 @@
+PASS test_D1_workspace_reject_preserves_prev
+PASS test_D2_spike_rejected_then_recovers
+PASS test_D3_sustained_jump_resets_and_tracks_new_pose
+PASS test_D4_smoothing_alpha_ema_and_miss_streak
+PASS test_D5_draw_detection_normal_vs_rejected
+PASS test_D6_import_without_ros

@@ -1,0 +1,1 @@
+SELFTEST PASS lab_occlusion_map: safe_steps=172/239, cut_z=0.0299m, syn_bias_start=0.0335m, syn_loss=0.0214m

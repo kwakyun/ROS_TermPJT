@@ -1,0 +1,9 @@
+NODES [('cube_detector', '/'), ('policy_runner', '/'), ('offline_lab_readiness_check', '/'), ('arm_io', '/'), ('top_camera_publisher', '/')]
+TARGET_PUBLISHERS [('policy_runner', '/')]
+RATE cube 160 19.933196557020636
+RATE joints 160 19.996818498631058
+RATE camera 160 19.98995909383635
+IMAGE 640 480 bgr8
+JOINTS [('shoulder_pan', -0.16873788666742054), ('shoulder_lift', -0.0521553467881118), ('elbow_flex', -0.08897088569736719), ('wrist_flex', 1.3268933815210797), ('wrist_roll', 1.556990499703926), ('gripper', 0.6764855274575677)]
+CUBE [0.4031530821690282, 0.002633576497485447, 0.06826413231542938, 1.0, 1796968072.543804]
+

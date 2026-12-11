@@ -1,0 +1,16 @@
+{
+  "valid_samples": 159,
+  "cube_center_xy_m": [
+    0.41318526971718605,
+    -0.03142059195475065
+  ],
+  "cube_yaw_deg": -23.080799202731246,
+  "center_error_xy_mm": [
+    23.185269717186042,
+    -31.420591954750652
+  ],
+  "center_error_norm_mm": 39.04881983678387,
+  "footprint_goal_margin_mm": -22.820364094702082,
+  "inside_goal": false,
+  "context": "autonomous trial 03, no human contact, measured after stop"
+}

@@ -1,0 +1,12 @@
+[PASS] test_S1_defaults_unchanged
+[PASS] test_S2_ideal_equals_zero_deadband
+[PASS] test_S3_strength0_equals_ideal
+[PASS] test_S4_dr_scale1_equals_real_fit
+[PASS] test_S5_real_fit_effect_and_gravity
+[PASS] test_S6_single_owner
+[PASS] test_S7_jetson_tick_matches_sim_faults
+[PASS] test_S8_train_schedules
+[PASS] test_S9_time_interp_runs
+[PASS] test_S10_v2_configs
+[PASS] test_S11_fitted_delay_contract_env_vs_fault_robot
+11/11 passed

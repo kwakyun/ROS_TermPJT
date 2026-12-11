@@ -1,0 +1,28 @@
+{
+  "valid_samples": 100,
+  "cube_center_xy_m": [
+    0.40230884949714396,
+    -0.015539362696444821
+  ],
+  "cube_yaw_deg": -1.893194798950418,
+  "xy_std_mm": [
+    0.06964707499005121,
+    0.03603006143782387
+  ],
+  "goal_xy_m": [
+    0.39,
+    0.0
+  ],
+  "center_error_xy_mm": [
+    12.308849497143948,
+    -15.53936269644482
+  ],
+  "center_error_norm_mm": 19.82371228995724,
+  "cube_footprint_goal_margin_mm": -3.4454954105387485,
+  "cube_footprint_inside_goal": false,
+  "cube_half_m": 0.0125,
+  "goal_half_m": 0.025,
+  "note": "YOLO + existing homography; stationary samples are correlated; no independent metrology",
+  "measurement_context": "assisted gripper release followed by authorized ready return; not autonomous placement",
+  "independent_metrology": false
+}

@@ -1,0 +1,58 @@
+{
+  "01": {
+    "baseline": {
+      "rows": 600,
+      "after_s": 19.0,
+      "release_enter_s": 18.955,
+      "logged_sign_flips": 86,
+      "replay_sign_flips": 88,
+      "logged_grasp_flips": 86,
+      "replay_grasp_flips": 88,
+      "close_commands_after_release": 96,
+      "last_release_state": "legacy",
+      "open_angle_grasp_rows": 94
+    },
+    "after": {
+      "rows": 600,
+      "after_s": 19.0,
+      "release_enter_s": 18.955,
+      "logged_sign_flips": 86,
+      "replay_sign_flips": 0,
+      "logged_grasp_flips": 86,
+      "replay_grasp_flips": 0,
+      "close_commands_after_release": 0,
+      "last_release_state": "open_timeout",
+      "open_angle_grasp_rows": 0,
+      "max_pre_release_command_diff_rad": 0.0,
+      "max_pre_release_action_diff": 0.0
+    }
+  },
+  "02": {
+    "baseline": {
+      "rows": 600,
+      "after_s": 19.0,
+      "release_enter_s": 17.493,
+      "logged_sign_flips": 17,
+      "replay_sign_flips": 17,
+      "logged_grasp_flips": 17,
+      "replay_grasp_flips": 17,
+      "close_commands_after_release": 97,
+      "last_release_state": "legacy",
+      "open_angle_grasp_rows": 90
+    },
+    "after": {
+      "rows": 600,
+      "after_s": 19.0,
+      "release_enter_s": 17.493,
+      "logged_sign_flips": 17,
+      "replay_sign_flips": 0,
+      "logged_grasp_flips": 17,
+      "replay_grasp_flips": 0,
+      "close_commands_after_release": 0,
+      "last_release_state": "open_timeout",
+      "open_angle_grasp_rows": 0,
+      "max_pre_release_command_diff_rad": 0.0,
+      "max_pre_release_action_diff": 0.0
+    }
+  }
+}

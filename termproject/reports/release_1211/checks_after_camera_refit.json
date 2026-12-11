@@ -1,0 +1,102 @@
+[
+  {
+    "command": [
+      "tests/test_arm_io.py"
+    ],
+    "rc": 0,
+    "tail": "z_and_convergence\n[PASS] test_compute_ramp_step_uniform_mode\n[PASS] test_deadband_comp_off_and_config\n[PASS] test_deadband_comp_inverse_dither_units\n[PASS] test_deadband_comp_closed_loop\n[PASS] test_deadband_comp_band_inverse_and_lead\n[PASS] test_tick_sync_config\n[PASS] test_rate_limited_step_matches_ramp\n[PASS] test_tick_sync_time_interp_uniform_motion\n[PASS] test_tick_sync_time_interp_convergence_and_late_target\n[PASS] test_tick_stats_and_bus_budget\n[PASS] test_py_compile\nAll 15 tests passed.\n"
+  },
+  {
+    "command": [
+      "tests/test_adapter.py"
+    ],
+    "rc": 0,
+    "tail": "ndow_around_offset\nPASS test_OB1_new_place_release_keys_default_off_backward_compat\nPASS test_FZ2_goal_gated_floor_anti_windup\nPASS test_OH1_goal_gated_open_hold_and_release_latch\nPASS test_ES1_estimator_resight_guard_suppresses_during_opening\nPASS test_JO1_grasp_jaw_contact_offset_rigid_rotation_and_recenter\nPASS test_UR1_arm_rate_limit_auto_follows_run_config\nPASS test_UR2_uniform_preserves_arm_direction_when_one_joint_exceeds\nPASS test_AO1_adapter_all_off_equals_policy_core_including_release\n"
+  },
+  {
+    "command": [
+      "tests/test_recovery.py"
+    ],
+    "rc": 0,
+    "tail": "ers\nPASS test_R6_reset_clears_all_state_and_counters\nPASS test_R7_wait_detect_timeout_holds_ready_and_recovers\nPASS test_R7_detection_before_timeout_is_unchanged\nPASS test_R7_timeout_disabled_keeps_old_behavior\nPASS test_R8_wait_detect_requires_distinct_detections\nPASS test_R8_none_tick_resets_streak_with_seq\nPASS test_R9_recovery_preserves_roll_offset\nPASS test_R10_recovery_trim_respects_trim_max_by_joint\nPASS test_R11_hold_open_suppresses_arm_stall\nPASS test_no_rclpy_import_in_recovery_module\n"
+  },
+  {
+    "command": [
+      "tests/test_detector.py"
+    ],
+    "rc": 0,
+    "tail": "PASS test_D1_workspace_reject_preserves_prev\nPASS test_D2_spike_rejected_then_recovers\nPASS test_D3_sustained_jump_resets_and_tracks_new_pose\nPASS test_D4_smoothing_alpha_ema_and_miss_streak\nPASS test_D5_draw_detection_normal_vs_rejected\nPASS test_D6_import_without_ros\n"
+  },
+  {
+    "command": [
+      "tests/test_estimator.py"
+    ],
+    "rc": 0,
+    "tail": "asped_invisible_offset_init\nPASS E6_grasp_to_ungrasp_empty_close\nPASS E7_day1_replay | {'grasp_start_t': 6.29, 'ungrasp_t': 7.44, 'last_vis_xy': [0.3082, 0.0005], 'grasp_start_gp_xy': [0.30303, -0.00078], 'last_grasp_gp_xy': [0.32052, -0.00078], 'replay_final_xy': [0.32569, 0.0005], 'log_final_xy': [0.3257, 0.0005], 'final_err_mm': 0.0105, 'ungrasp_err_mm': 0.0105, 'drift_from_last_vis_mm': 17.4895, 'max_xy_diff_mm': 0.095, 'max_z_diff_mm': 0.0524, 'rows': 600}\nPASS E8_reset\nSUMMARY: 8/8 passed\n"
+  },
+  {
+    "command": [
+      "tests/test_success_rules.py"
+    ],
+    "rc": 0,
+    "tail": "PASS test_full_success\nPASS test_push_only_fails\nPASS test_hold_without_release_fails\nPASS test_hold_resets_when_outside\nPASS test_drop_during_carry\nPASS test_yaw_folding\n"
+  },
+  {
+    "command": [
+      "tests/test_vision_yolo.py"
+    ],
+    "rc": 0,
+    "tail": "PASS test_Y1_hsv_corners_injected_match_hsv_detection\nPASS test_Y2_preprocess_geometry_roundtrip\nPASS test_Y3_thresholds_and_selection\nPASS test_Y4_label_convention\nPASS test_Y5_runtime_path_has_no_hsv\nPASS test_Y6_imports_stay_light\nPASS test_Y7_missing_model_fails_loudly\n  skip: yolov8n-obb.pt \uc5c6\uc74c\nPASS test_Y8_ultralytics_interface_if_available\n"
+  },
+  {
+    "command": [
+      "tests/test_checker_calibration.py"
+    ],
+    "rc": 0,
+    "tail": "PASS synthetic checker localization, occlusion rejection and held-out projection {'n_points': 60, 'held_out_points': 29, 'holdout_rms_mm': 0.13033065700156407, 'holdout_max_mm': 0.22212681297443698, 'rms_error_mm': 0.07562313621476159, 'max_error_mm': 0.1249969736361449, 'reference_error_mm': 0.8605265927444715, 'pass': True}\n"
+  },
+  {
+    "command": [
+      "tools/calibrate_fk_offset.py",
+      "--selftest"
+    ],
+    "rc": 0,
+    "tail": "SELFTEST PASS calibrate_fk_offset: pan_est=+0.01998rad (jaw_rms 5.71->0.01mm), det_off=[-0.004, 0.002]\n"
+  },
+  {
+    "command": [
+      "tools/lab_occlusion_map.py",
+      "--selftest"
+    ],
+    "rc": 0,
+    "tail": "SELFTEST PASS lab_occlusion_map: safe_steps=172/239, cut_z=0.0299m, syn_bias_start=0.0335m, syn_loss=0.0214m\n"
+  },
+  {
+    "command": [
+      "tools/servo_step_test.py",
+      "--selftest"
+    ],
+    "rc": 0,
+    "tail": "SELFTEST PASS servo_step_test: pose_err=0.09mm, elbow_db=0.035 (lag=2), lift_db=0.015 (lag=1), rise=0.3154s\n"
+  },
+  {
+    "command": [
+      "tools/gripper_timing.py",
+      "--selftest"
+    ],
+    "rc": 0,
+    "tail": "SELFTEST PASS gripper_timing: syn_empty_90=1.08s, syn_cube_stop=0.8s, day1_real_90=1.1641s, day1_final=-0.0838rad\n"
+  },
+  {
+    "command": [
+      "-m",
+      "tools.check_runner_parity",
+      "--run",
+      "A_sym_horiz_p90",
+      "--steps",
+      "200"
+    ],
+    "rc": 0,
+    "tail": "max |obs_core - obs_env| = 0.00e+00\nmax |q_core - q_env|     = 0.00e+00\nPARITY OK\n"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "adapter_sha256": "92052a465a780040634ca287707fae186a2ec5cbc679c0fa27d7bbb38375258e",
+  "policy_sha256": "1be7f0a7be7b5ed537b516bdf808fba0b022452ffc18509db2c14c7ece01b27d",
+  "paired_success_sets_equal": true,
+  "final_matrix_episodes": 30,
+  "validation_commands": 19,
+  "policy_runner_processes": [],
+  "ros_initialized_by_analysis": false
+}

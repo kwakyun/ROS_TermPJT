@@ -1,0 +1,50 @@
+model: real/models/cube_obb.pt
+frames:
+- logs/yolo/real/20261211/distract2
+split: all
+n_frames: 198
+latency_ms:
+  p50: 9.9
+  p95: 11.4
+yolo:
+  all:
+    n_pos: 180
+    n_neg: 18
+    recall: 1.0
+    err_mm_med: 0.99
+    err_mm_p95: 1.83
+    yaw_deg_med: 5.68
+    yaw_deg_p95: 9.63
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  distract:
+    n_pos: 180
+    n_neg: 18
+    recall: 1.0
+    err_mm_med: 0.99
+    err_mm_p95: 1.83
+    yaw_deg_med: 5.68
+    yaw_deg_p95: 9.63
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+hsv:
+  all:
+    n_pos: 180
+    n_neg: 18
+    recall: 0.9667
+    err_mm_med: 0.0
+    err_mm_p95: 0.0
+    yaw_deg_med: 0.0
+    yaw_deg_p95: 0.0
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  distract:
+    n_pos: 180
+    n_neg: 18
+    recall: 0.9667
+    err_mm_med: 0.0
+    err_mm_p95: 0.0
+    yaw_deg_med: 0.0
+    yaw_deg_p95: 0.0
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0

@@ -1,4 +1,4 @@
-# A_front_v2 평가용 env 덮어쓰기: 서보·틱 모델 모두 끔 (명목 110회 관문, r1 110/110 과 같은 env).
+# A_front_v2 명목 평가: 서보·틱 모델을 끄고 v2의 commanded 액션 계약은 유지한다.
 # python -m pickplace.evaluate --run A_front_v2 --env-exp config/exp_A_front_v2_eval_nominal.yaml --tag nominal
 sim:
   servo_preset: null

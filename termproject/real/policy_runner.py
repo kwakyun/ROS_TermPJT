@@ -53,7 +53,8 @@ CSV_HEADER = [
     "recovery_reason",                # 38번째 열
     "grasp_obs_remap",                # 39번째 열
     "grasp_hold_clamp",               # 40번째 열
-    "grasp_obs_recenter",             # 41번째(끝) 열
+    "grasp_obs_recenter",             # first 41 columns remain compatible
+    "policy_a_grip", "release_latched", "hold_open", "release_state", "release_open_confirmed",
 ]
 
 
@@ -461,6 +462,7 @@ class RealRunnerAdapter:
         else:
             q_target, action, info = self.core.step(q_meas, cxy_eff, cyaw_eff)
 
+        policy_a_grip = float(action[4])
         g_now = float(q_meas[self.grip_idx])
         d_goal_est = float(
             np.linalg.norm(np.asarray(info["cube_est"][:2], dtype=float) - np.asarray(self.core.goal_xyz[:2], dtype=float))
@@ -478,11 +480,16 @@ class RealRunnerAdapter:
                 self.release_latch_t0 = float(t)
                 self.release_done_t = None
             if self.release_latched:
-                elapsed_latch = float(t) - (self.release_latch_t0 if self.release_latch_t0 is not None else float(t))
-                if g_now >= thresh_q or elapsed_latch + 1e-9 >= self.open_hold_max_s:
+                if g_now >= thresh_q:
                     if self.release_done_t is None:
                         self.release_done_t = float(t)
-                if self.release_done_t is not None and (float(t) - self.release_done_t) + 1e-9 >= self.release_settle_s:
+                # A timeout is not jaw-opening confirmation. Missing camera input
+                # cannot justify a new close (and a new grasp estimate).
+                # Use the fresh-input contract cxy, not cxy_eff: approach
+                # freezing may intentionally suppress an otherwise fresh detection.
+                if (self.release_done_t is not None
+                        and (float(t) - self.release_done_t) + 1e-9 >= self.release_settle_s
+                        and g_now >= thresh_q and cxy is not None):
                     self.release_latched = False
                     self.release_latch_t0 = None
                     self.release_done_t = None
@@ -665,8 +672,19 @@ class RealRunnerAdapter:
             guard_meta["approach_guard"] = False
         g_floor = float(q_meas[self.grip_idx]) + self.grip_off - self.grasp_hold_squeeze
         hold_clamp = bool(self.grasp_obs_active and float(q_cmd[self.grip_idx]) + self.grip_off < g_floor)
+        release_state = "policy"
+        if self.release_latched:
+            if g_now < thresh_q:
+                elapsed = float(t) - self.release_latch_t0
+                release_state = "open_timeout" if elapsed >= self.open_hold_max_s else "opening"
+            elif self.release_done_t is None or float(t) - self.release_done_t + 1e-9 < self.release_settle_s:
+                release_state = "settling"
+            else:
+                release_state = "awaiting_vision"
         meta = {"vision_frozen": vision_frozen, "hold_close": hold_close,
                 "hold_open": hold_open, "release_latched": self.release_latched,
+                "release_state": release_state, "policy_a_grip": policy_a_grip,
+                "release_open_confirmed": bool(self.release_done_t is not None and g_now >= thresh_q),
                 "q_trim": self.q_trim.copy(),
                 "grasp_obs_remap": bool(remap), "grasp_hold_clamp": hold_clamp,
                 "grasp_obs_recenter": recenter, "grasp_roll_clamp": roll_lo is not None, **guard_meta}
@@ -935,7 +953,12 @@ def main() -> None:
                                    meta.get("recovery_reason") or "",
                                    int(bool(meta.get("grasp_obs_remap", False))),
                                    int(bool(meta.get("grasp_hold_clamp", False))),
-                                   int(bool(meta.get("grasp_obs_recenter", False)))])
+                                   int(bool(meta.get("grasp_obs_recenter", False))),
+                                   meta.get("policy_a_grip", float(action[4])),
+                                   int(bool(meta.get("release_latched", False))),
+                                   int(bool(meta.get("hold_open", False))),
+                                   meta.get("release_state", "recovery"),
+                                   int(bool(meta.get("release_open_confirmed", False)))])
 
     rclpy.init(args=ros_args)
     node = PolicyRunner()

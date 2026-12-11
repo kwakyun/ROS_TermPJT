@@ -1,0 +1,24 @@
+{
+  "action": "gripper-only opening; arm targets and torque unchanged",
+  "execute": true,
+  "raw_gripper_target_rad": 0.6800000000000002,
+  "q_before_raw": {
+    "shoulder_pan": 0.01687378866674205,
+    "shoulder_lift": 1.2363885150358267,
+    "elbow_flex": -1.2916118233997098,
+    "wrist_flex": 1.086058397823034,
+    "wrist_roll": 1.6214176927951227,
+    "gripper": 0.2945243112740431
+  },
+  "clock_rate_vs_RAW": 0.999999588669931,
+  "q_after_raw": {
+    "shoulder_pan": 0.030679615757712823,
+    "shoulder_lift": 1.2363885150358267,
+    "elbow_flex": -1.2916118233997098,
+    "wrist_flex": 1.086058397823034,
+    "wrist_roll": 1.6214176927951227,
+    "gripper": 0.6734175658817965
+  },
+  "arm_max_change_rad": 0.013805827090970772,
+  "gripper_open_feedback": true
+}

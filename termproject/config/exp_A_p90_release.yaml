@@ -1,0 +1,12 @@
+# A_sym_horiz_p90 미세조정: 놓은 뒤 수직 이탈 학습 (12/11 실물 3회차 근거)
+# 실물: 그리퍼를 연 뒤 정책이 1.5 s 동안 dz≈0, (dx,dy)≈(-0.14,-0.19)를 출력 → 열린 집게가 큐브를 Y -15 mm 끌어 영역 이탈.
+# 시뮬(명목, seed 0~9): 같은 정책이 놓은 뒤 낮은 높이 수평 이동 중앙 21.5 mm, 큐브 끌림 중앙 7.7 mm.
+# 사용: python -m pickplace.train --exp config/exp_A_sym_horiz_p90.yaml config/exp_A_p90_release.yaml \
+#         --run A_p90_release_v1 --init-from runs/A_sym_horiz_p90/policy_final.zip --n-envs 6
+reward:
+  release_clear_dz_m: 0.035            # 큐브 중심 높이 + 35 mm 미만을 '낮은 높이'로 본다 (윗면 + 22.5 mm)
+  release_lateral_penalty: 0.02        # 낮은 높이 수평 이동 1 mm/스텝당 (3 mm 상한)
+  release_disturb_penalty_per_m: 20.0  # 놓은 뒤 로봇 접촉으로 큐브가 밀린 거리 [m]당
+  release_lift_bonus: 0.03             # 놓은 뒤(접촉 없음·영역 안) 제어점 높이 비율
+training:
+  total_timesteps: 120000

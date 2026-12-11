@@ -1,0 +1,8 @@
+{
+  "run": "A_p90_release_v1",
+  "algorithm": "ppo",
+  "steps": 122880,
+  "train_seconds": 200.5,
+  "n_envs": 6,
+  "seed": 7
+}

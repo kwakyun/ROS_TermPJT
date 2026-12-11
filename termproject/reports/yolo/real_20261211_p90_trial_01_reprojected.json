@@ -1,0 +1,15 @@
+{
+  "baseline_session": "p90_trial_01",
+  "reprojected_xy_m": [
+    0.3735701161616619,
+    -0.013143692828413281
+  ],
+  "error_xy_mm": [
+    -16.4298838383381,
+    -13.14369282841328
+  ],
+  "error_norm_mm": 21.040383649281832,
+  "matched_grid_points": 24,
+  "registration_rms_px": 0.032333552031038514,
+  "note": "Retrospective re-detection of stored final image, registered into new calibration frame; approximate comparison, not independent metrology."
+}

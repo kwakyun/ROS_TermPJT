@@ -1,0 +1,36 @@
+
+==================== 20261211_154946_trial1 ====================
+[Q5] Baseline (Plan A OFF) full-log parity (n=600):
+  action_diff: mean=0.351026, median=0.145068, p95=1.321100, max=1.796344 (step 57, t=2.893s, dim=a_dz)
+  max |q_target_diff| = 0.650000 rad | max |est_diff| = 0.009906 m
+[Q5] Plan A replay parity:
+  pre-freeze steps (0..8, n=9): median=0.002404, max=0.006906
+  all vision_frozen=False steps (n=580): max |action_diff| = 1.418000 (post-freeze steps differ because replay keeps frozen est_xy while log absorbed biased detections)
+[Q1] Vision freeze:
+  first freeze: step=9, t=0.493s, frozen_xy=(0.28480, 0.00310), gp_z=0.06278m, xy_dist=44.64mm, total_frozen_ticks=20
+    freeze segment: steps 9..28 (n=20), t=0.493..1.443s, est_xy=(0.2848, 0.0031)
+[Q2] Closing onset (a_grip > 0):
+  log a_grip>0: step=84, t=4.243s | log_est_x=0.2848, rep_est_x=0.2848 | gp_x=0.2848, log_tgt_gp_x=0.2848, rep_tgt_gp_x=0.2848 | log_a=[0.123, -0.023, -0.557, 0.016, 0.264], rep_a=[0.125, -0.024, -0.559, 0.016, 0.252]
+  replay a_grip>0: step=84, t=4.243s | log_est_x=0.2848, rep_est_x=0.2848 | gp_x=0.2848, log_tgt_gp_x=0.2848, rep_tgt_gp_x=0.2848 | log_a=[0.123, -0.023, -0.557, 0.016, 0.264], rep_a=[0.125, -0.024, -0.559, 0.016, 0.252]
+[Q3] close_hold behavior:
+  hold_close seg#1: steps 84..110 (n=27), t=4.243s..5.543s (release at t=5.593s, q_g=0.1693)
+    held arm FK x = 0.28479m | actual gp_x: 0.28479m -> 0.28715m (max=0.28731m)
+    prevented advance during hold = 2.52 mm (vs held FK x: 2.52 mm)
+  window [6.0, 7.6]s: gp_x 0.28930->0.26757m (max=0.28982m, end-start=-21.73mm, max-start=0.52mm)
+  window [5.8, 7.0]s: gp_x 0.28856->0.27841m (max=0.28982m, end-start=-10.14mm, max-start=1.26mm)
+[Q4] Trim growth:
+  overall |q_trim| >= 0.04 rad: step=31, t=1.593s
+  overall |q_trim| >= 0.06 rad: step=145, t=7.293s
+  from t>=7.6s (step=152, t=7.643s): q_trim=[0.0155, -0.0714, 0.0317, -0.0056, -0.0146], max|q_cmd-q_meas|=0.1084
+    continuous lift |cmd-meas|>=0.04/0.06: 0/0 steps | elbow: 0/4 steps
+    isolated (q_trim reset=0 at 7.643s): |cmd-meas|>=0.04 in 1 steps, >=0.06 in 18 steps | |q_trim|>=0.04 in 25 steps, >=0.06 in 32 steps
+  max |q_trim[0..4]| over trial = [0.0186, 0.09, 0.0887, 0.0681, 0.0923]
+
+Saved: /mnt/c/ROS_TermPJT-main/termproject/reports/grasp_release_1211/legacy_replay_02/20261211_154946_trial1_replay.csv
+Saved: /mnt/c/ROS_TermPJT-main/termproject/reports/grasp_release_1211/legacy_replay_02/20261211_154946_trial1_timeline.png
+<home>/.venvs/termproject/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object learning_rate. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(
+<home>/.venvs/termproject/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object lr_schedule. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(

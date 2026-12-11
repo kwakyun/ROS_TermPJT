@@ -1,0 +1,17 @@
+[정책] run=A_sym_horiz_p90 which=final variant=sym obs_dim=32 remap_target=0.02
+[로그] 20261211_145645_trial1.csv: 600 행, 41 열, grasp_obs_remap 열 있음
+[재생] 비교 행 600 (복구 상태로 제외 0), remap 적용 행 257
+  max |재생 - 로그| (로그는 소수 3자리 반올림):
+    a_dx    0.5593  (t=17.91s)
+    a_dy    0.3440  (t=18.86s)
+    a_dz    0.9992  (t=19.50s)
+    a_dyaw  0.2193  (t=22.16s)
+    a_grip  1.9644  (t=23.61s)
+  전체 행동 최대 오차 1.9644, 오차>0.05 행 496
+  큐브 추정 est_xyz 최대 오차 7.49 mm
+<home>/.venvs/termproject/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object learning_rate. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(
+<home>/.venvs/termproject/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object lr_schedule. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(

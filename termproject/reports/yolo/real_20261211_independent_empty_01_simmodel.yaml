@@ -1,0 +1,29 @@
+model: real/models/cube_obb_sim.pt
+frames:
+- logs/yolo/real/20261211/independent_empty_01
+split: all
+n_frames: 76
+latency_ms:
+  p50: 13.2
+  p95: 19.3
+yolo:
+  all:
+    n_pos: 0
+    n_neg: 76
+    recall: null
+    err_mm_med: .nan
+    err_mm_p95: .nan
+    yaw_deg_med: .nan
+    yaw_deg_p95: .nan
+    wrong_gt10mm_or_fp: 76
+    fp_rate_neg: 1.0
+  empty_distractors:
+    n_pos: 0
+    n_neg: 76
+    recall: null
+    err_mm_med: .nan
+    err_mm_p95: .nan
+    yaw_deg_med: .nan
+    yaw_deg_p95: .nan
+    wrong_gt10mm_or_fp: 76
+    fp_rate_neg: 1.0

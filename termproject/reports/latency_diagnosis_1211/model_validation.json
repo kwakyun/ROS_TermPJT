@@ -1,0 +1,139 @@
+{
+  "fit_sha256": "16768da64293283344d256102e4377bd541e29211f8273af41e3655222621aa3",
+  "segments": [
+    "servo_step_D1_base_20261211_123531.csv:shoulder_pan",
+    "servo_step_D1_base_20261211_123531.csv:wrist_flex",
+    "servo_step_D1_base_20261211_123531.csv:wrist_roll",
+    "servo_step_D2_base_20261211_123714.csv:shoulder_lift",
+    "servo_step_D2_base_20261211_123714.csv:elbow_flex",
+    "servo_step_D2reach_base_20261211_123815.csv:shoulder_lift",
+    "servo_step_D2reach_base_20261211_123815.csv:elbow_flex"
+  ],
+  "fitted_replay": {
+    "shoulder_pan": {
+      "M1": {
+        "sse": 0.0020909056515588274,
+        "n": 552,
+        "rmse_rad": 0.0019462457597055386
+      },
+      "day2": {
+        "sse": 0.008040199491849967,
+        "n": 552,
+        "rmse_rad": 0.0038164877557229594
+      }
+    },
+    "wrist_flex": {
+      "M1": {
+        "sse": 0.0018004531665842226,
+        "n": 552,
+        "rmse_rad": 0.0018060150938390069
+      },
+      "day2": {
+        "sse": 0.005207440268800831,
+        "n": 552,
+        "rmse_rad": 0.003071444058240367
+      }
+    },
+    "wrist_roll": {
+      "M1": {
+        "sse": 0.001414249576801905,
+        "n": 552,
+        "rmse_rad": 0.0016006393518797606
+      },
+      "day2": {
+        "sse": 0.003306344172597391,
+        "n": 552,
+        "rmse_rad": 0.0024473973800478005
+      }
+    },
+    "shoulder_lift": {
+      "M1": {
+        "sse": 0.029515509482562787,
+        "n": 1104,
+        "rmse_rad": 0.005170595994380529
+      },
+      "day2": {
+        "sse": 1.532231742252168,
+        "n": 1104,
+        "rmse_rad": 0.03725441008633189
+      }
+    },
+    "elbow_flex": {
+      "M1": {
+        "sse": 0.006904404695329916,
+        "n": 1104,
+        "rmse_rad": 0.0025007978247476555
+      },
+      "day2": {
+        "sse": 0.4498390688252696,
+        "n": 1104,
+        "rmse_rad": 0.02018571090302668
+      }
+    }
+  },
+  "factory_execution": {
+    "shoulder_pan": {
+      "legacy_shared": {
+        "n": 552,
+        "sse": 0.009286464303331037,
+        "rmse_mrad": 4.101622227526425
+      },
+      "per_joint": {
+        "n": 552,
+        "sse": 0.0021019161193971446,
+        "rmse_mrad": 1.9513633841186233
+      }
+    },
+    "wrist_flex": {
+      "legacy_shared": {
+        "n": 552,
+        "sse": 0.0036066986622601397,
+        "rmse_mrad": 2.55614443804579
+      },
+      "per_joint": {
+        "n": 552,
+        "sse": 0.0017655510141780758,
+        "rmse_mrad": 1.7884244412908976
+      }
+    },
+    "wrist_roll": {
+      "legacy_shared": {
+        "n": 552,
+        "sse": 0.0033496455754227702,
+        "rmse_mrad": 2.4633713699320023
+      },
+      "per_joint": {
+        "n": 552,
+        "sse": 0.0016234565621410244,
+        "rmse_mrad": 1.714947374304031
+      }
+    },
+    "shoulder_lift": {
+      "legacy_shared": {
+        "n": 1104,
+        "sse": 0.03601510972074669,
+        "rmse_mrad": 5.711600650730929
+      },
+      "per_joint": {
+        "n": 1104,
+        "sse": 0.029411865865581144,
+        "rmse_mrad": 5.161509745148049
+      }
+    },
+    "elbow_flex": {
+      "legacy_shared": {
+        "n": 1104,
+        "sse": 0.007914666096050354,
+        "rmse_mrad": 2.6775140725570914
+      },
+      "per_joint": {
+        "n": 1104,
+        "sse": 0.006865263434956761,
+        "rmse_mrad": 2.493699204007879
+      }
+    }
+  },
+  "limitation": "In-sample step replay checks model fidelity, not held-out generalization or robot task success.",
+  "reference_metrics_checked": 5,
+  "reference_metrics_match": true
+}

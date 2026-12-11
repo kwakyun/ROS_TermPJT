@@ -25,8 +25,10 @@
     — recovery._finish_wait_detect 와 동일. 그 다음 행부터 다시 비교한다.
   - 로그의 q·행동은 소수 4·3자리로 반올림돼 있어, 정책 출력이 급변하는 경계 틱에서는 드물게
     한 행이 크게 어긋날 수 있다(예: 20261207_220050 t=15.40 a_dz -1.0 경계). '오차>0.05 행' 수로 함께 본다.
-  - 접근 가드·trim·닫힘 대기 등 어댑터 후처리는 '관절 목표'만 바꾸고 정책 행동(a_*)에는 영향이 없으므로
-    행동 비교에는 PolicyCore 만으로 충분하다.
+  - 이 도구는 PolicyCore 원출력의 반사실 분석용이며 전체 러너 재현 검증기가 아니다.
+    release latch는 기록된 a_grip을 바꾸고 recenter도 정책 관측을 바꾸므로, 해당 기능이 켜진
+    로그와의 차이를 정책/배포 불일치로 단정하지 않는다. 전체 어댑터 비교에는
+    tools.analyze_grasp_release를 명시적인 회차 설정과 함께 사용한다.
 """
 from __future__ import annotations
 
@@ -231,6 +233,8 @@ def main() -> None:
     ap.add_argument("--roll-offset", type=float, default=None, help="수평 파지 가상 roll 오프셋 [rad] (기본 real.yaml runner.grasp_roll_offset_rad)")
     ap.add_argument("--obs-labels", action="store_true", help="관측 차원 라벨 목록 출력")
     args = ap.parse_args()
+    if args.csv:
+        print("[비교 범위] PolicyCore 원출력 비교: release/recenter가 적용된 로그의 전체 러너 재현 검증은 tools.analyze_grasp_release 사용")
 
     rcfg = load_runner_cfg(Path(args.config))
     rn = rcfg.get("runner", {})

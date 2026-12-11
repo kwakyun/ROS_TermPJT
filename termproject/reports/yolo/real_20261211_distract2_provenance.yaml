@@ -1,0 +1,55 @@
+confidence: 0.5
+imgsz: 416
+threads: 4
+positive: 180
+negative: 18
+ignored: 14
+manual_corner_ids:
+- 81
+- 83
+- 133
+- 138
+- 142
+- 146
+negative_ids:
+- 54
+- 55
+- 56
+- 57
+- 58
+- 59
+- 60
+- 61
+- 62
+- 63
+- 64
+- 65
+- 66
+- 67
+- 68
+- 69
+- 70
+- 71
+ignored_ids:
+- 29
+- 45
+- 52
+- 53
+- 72
+- 73
+- 173
+- 178
+- 190
+- 191
+- 193
+- 194
+- 210
+- 211
+sha256:
+  real/models/cube_obb.pt: 26af25d603684a0306e4c6249941a348435ce26170870f42c15acffb93af379e
+  real/models/cube_obb_sim.pt: d3b78123aad80600640aa9b8e2dca099711b70739f57cd377490bbe8170f24cd
+  real/config/real.yaml: e9c15019f48b2c5d2c46215ebb76d3c6772280b805873628f2caecf09dcc4c78
+  real/config/homography.yaml: 2ad9935d6610bc7fe5849f7964e5f64b2dec226523f9f61bbe61fc0300a3367d
+  logs/yolo/real/20261211/distract2/labels.csv: b0d669cea9613f9657809fb482a3b27293e3f411874f2534f2310e344e01c3dc
+  logs/yolo/real/20261211/distract2/labels_human.csv: 672208c527122a27391e5e868cacbc4b8b822e7357c84daa16d86b5af607908e
+frames_sha256: 3053cbc7f025db145b77042c02ce0c3713b73c931f9fad3670fd254ade0a3854

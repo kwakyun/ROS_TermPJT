@@ -1,0 +1,6 @@
+PASS test_full_success
+PASS test_push_only_fails
+PASS test_hold_without_release_fails
+PASS test_hold_resets_when_outside
+PASS test_drop_during_carry
+PASS test_yaw_folding

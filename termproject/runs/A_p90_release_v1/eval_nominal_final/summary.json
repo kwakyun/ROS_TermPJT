@@ -1,0 +1,176 @@
+{
+  "policy": "/mnt/c/ROS_TermPJT-main/termproject/runs/A_p90_release_v1/policy_final.zip",
+  "tag": "nominal_final",
+  "official": {
+    "episodes": 10,
+    "successes": 8,
+    "success_rate": 0.8,
+    "oneshot_successes": 8,
+    "oneshot_success_rate": 0.8,
+    "end_reasons": {
+      "success": 8,
+      "grasp_fail": 1,
+      "timeout_carrying": 1
+    },
+    "yaw_bins": [
+      {
+        "bin": "[-180,-135)",
+        "n": 1,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[-135,-90)",
+        "n": 1,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[-90,-45)",
+        "n": 2,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[-45,0)",
+        "n": 0,
+        "success_rate": null
+      },
+      {
+        "bin": "[0,45)",
+        "n": 2,
+        "success_rate": 0.0
+      },
+      {
+        "bin": "[45,90)",
+        "n": 0,
+        "success_rate": null
+      },
+      {
+        "bin": "[90,135)",
+        "n": 3,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[135,180)",
+        "n": 1,
+        "success_rate": 1.0
+      }
+    ],
+    "success_margin_mm_mean": 7.0287500000000005,
+    "success_margin_mm_min": 5.61,
+    "success_time_s_mean": 9.600000000000001
+  },
+  "extra": {
+    "episodes": 100,
+    "successes": 92,
+    "success_rate": 0.92,
+    "oneshot_successes": 90,
+    "oneshot_success_rate": 0.9,
+    "end_reasons": {
+      "success": 92,
+      "dropped": 6,
+      "timeout_carrying": 2
+    },
+    "yaw_bins": [
+      {
+        "bin": "[-180,-135)",
+        "n": 10,
+        "success_rate": 0.9
+      },
+      {
+        "bin": "[-135,-90)",
+        "n": 17,
+        "success_rate": 0.9411764705882353
+      },
+      {
+        "bin": "[-90,-45)",
+        "n": 12,
+        "success_rate": 0.9166666666666666
+      },
+      {
+        "bin": "[-45,0)",
+        "n": 13,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[0,45)",
+        "n": 11,
+        "success_rate": 0.5454545454545454
+      },
+      {
+        "bin": "[45,90)",
+        "n": 11,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[90,135)",
+        "n": 11,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[135,180)",
+        "n": 15,
+        "success_rate": 1.0
+      }
+    ],
+    "success_margin_mm_mean": 7.36358695652174,
+    "success_margin_mm_min": 4.63,
+    "success_time_s_mean": 9.92336956521739
+  },
+  "all": {
+    "episodes": 110,
+    "successes": 100,
+    "success_rate": 0.9090909090909091,
+    "oneshot_successes": 98,
+    "oneshot_success_rate": 0.8909090909090909,
+    "end_reasons": {
+      "success": 100,
+      "grasp_fail": 1,
+      "timeout_carrying": 3,
+      "dropped": 6
+    },
+    "yaw_bins": [
+      {
+        "bin": "[-180,-135)",
+        "n": 11,
+        "success_rate": 0.9090909090909091
+      },
+      {
+        "bin": "[-135,-90)",
+        "n": 18,
+        "success_rate": 0.9444444444444444
+      },
+      {
+        "bin": "[-90,-45)",
+        "n": 14,
+        "success_rate": 0.9285714285714286
+      },
+      {
+        "bin": "[-45,0)",
+        "n": 13,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[0,45)",
+        "n": 13,
+        "success_rate": 0.46153846153846156
+      },
+      {
+        "bin": "[45,90)",
+        "n": 11,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[90,135)",
+        "n": 14,
+        "success_rate": 1.0
+      },
+      {
+        "bin": "[135,180)",
+        "n": 16,
+        "success_rate": 1.0
+      }
+    ],
+    "success_margin_mm_mean": 7.3368,
+    "success_margin_mm_min": 4.63,
+    "success_time_s_mean": 9.897499999999999
+  }
+}

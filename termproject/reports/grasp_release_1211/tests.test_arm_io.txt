@@ -1,0 +1,16 @@
+[PASS] test_load_actual_joints_yaml
+[PASS] test_yaml_defaults_and_clamping
+[PASS] test_validate_target
+[PASS] test_compute_ramp_step_50hz_and_convergence
+[PASS] test_compute_ramp_step_uniform_mode
+[PASS] test_deadband_comp_off_and_config
+[PASS] test_deadband_comp_inverse_dither_units
+[PASS] test_deadband_comp_closed_loop
+[PASS] test_deadband_comp_band_inverse_and_lead
+[PASS] test_tick_sync_config
+[PASS] test_rate_limited_step_matches_ramp
+[PASS] test_tick_sync_time_interp_uniform_motion
+[PASS] test_tick_sync_time_interp_convergence_and_late_target
+[PASS] test_tick_stats_and_bus_budget
+[PASS] test_py_compile
+All 15 tests passed.

@@ -1,0 +1,1 @@
+SELFTEST PASS gripper_timing: syn_empty_90=1.08s, syn_cube_stop=0.8s, day1_real_90=1.1641s, day1_final=-0.0838rad

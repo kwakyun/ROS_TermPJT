@@ -6,8 +6,9 @@
 - S3 play 띠 의미: 띠 안 유지, 밖이면 가까운 끝, 방향성 (elbow 실측형 [+0.002, +0.042])
 - S4 하중 처짐: k·τg 만큼 띠가 이동, 호출 주기와 무관 (20 Hz vs 50 Hz 같은 정지점)
 - S5 프리셋: servo_fit.yaml 에서 읽음, 미측정 관절 감도 0 / 0.5 / 1 × wrist_roll 반폭, 그리퍼 0, make_servo_model('ideal') 비트 동일
-- S6 계단 재생 회귀: 12/07 계단 로그를 채택 모델로 재생한 시험 관절 RMSE 가 servo_fit.yaml 기록과 같고 day2 보다 작음
+- S6 계단 재생 회귀: 저장된 step/refit 로그와 당시 Jetson 메타데이터로 집계 RMSE를 재현(빈 입력 거절)
 - S7 RealisticSimRobot 덕 타이핑 속성
+- S8~S10 관절별 지연·초기 상태·리셋·그리퍼 소유권·빈 검증 데이터 거절
 """
 from __future__ import annotations
 
@@ -147,30 +148,24 @@ def test_S5_presets() -> None:
 
 
 def test_S6_step_replay_regression() -> None:
-    from tools.servo_identify import (DAY2_DB, JOINT_NAMES, build_dataset, metrics, model_from_params,
-                                      replay_v2)
+    from tools.validate_servo_fit import fitted_replay_metrics, load_validation_segments
     fit = load_servo_fit()
     adopted = fit["adopted"]
-    segs = build_dataset(fit["sources"]["step"], [], [])
-    prm = fit["models"][adopted]["params"]
-    P = {j: {"D": prm["lag_s_by_joint"][j], "tau": prm["resp_tau_s_by_joint"][j], "lo": prm["band_lo_rad"][j],
-             "hi": prm["band_hi_rad"][j], "k": prm["grav_k_rad_per_nm"][j]} for j in range(5)}
-    sm, D, tau = model_from_params(adopted, P)
-    smd, _, _ = model_from_params("day2", P)
-    ok = True
+    segs = load_validation_segments(fit)
+    totals = fitted_replay_metrics(fit, segs)
+    ok = {"shoulder_lift", "elbow_flex"}.issubset(totals)
     det = []
-    for s in segs:
-        j = s.joints[0]
-        jn = JOINT_NAMES[j]
-        r_ad = metrics(s, replay_v2(s, sm, D, tau))[jn]["rmse"]
+    for jn, models in totals.items():
+        r_ad = models[adopted]["rmse_rad"]
         rec = fit.get("step_rmse_rad", {}).get(adopted, {}).get(jn)
         if rec is not None:
-            ok &= abs(r_ad - rec) < 2e-5          # servo_fit.yaml 기록값 재현 (반올림 5자리)
-        r_d2 = metrics(s, replay_v2(s, smd, D, tau))[jn]["rmse"]
+            ok &= abs(r_ad - rec) < 2e-5
+        r_d2 = models["day2"]["rmse_rad"]
         det.append(f"{jn} {1000 * r_ad:.2f}/{1000 * r_d2:.2f} mrad")
         if jn in ("shoulder_lift", "elbow_flex"):
             ok &= r_ad < r_d2
-    check("S6 계단 재생: 채택 모델 RMSE < day2 (lift, elbow)", ok, ", ".join(det) + f" (day2 db {DAY2_DB[:5]})")
+    check("S6 계단 재생: 채택 모델 RMSE < day2 (lift, elbow)", ok,
+          ", ".join(det) + f"; recorded segments={len(segs)}")
 
 
 def test_S4b_response_filter() -> None:
@@ -192,11 +187,66 @@ def test_S7_duck_typing() -> None:
     check("S7 RealisticSimRobot 속성 호환", ok)
 
 
+def test_S8_independent_delay_history_and_reset() -> None:
+    delay = [0, 1, 3, 2, 0, 0]
+    m = ServoModelV2(mode="play", lag_steps_by_joint=delay)
+    m.reset(np.zeros(6))
+    history = []
+    ok = True
+    for i in range(200):
+        cmd = np.arange(6, dtype=float) + i + 1
+        history.append(cmd.copy())
+        got = m.apply(cmd)
+        expected = np.array([history[i - d][j] if i >= d else 0. for j, d in enumerate(delay)])
+        ok &= np.array_equal(got, expected)
+        ok &= len(m._cmd_queue) <= max(delay) + 1
+    m.reset(np.full(6, 0.7))
+    got = m.apply(np.full(6, 0.8))
+    ok &= np.array_equal(got, [.8, .7, .7, .7, .8, .8])
+    for bad in ([-1], [0.5], [float("nan")], [], [[1]]):
+        try:
+            ServoModelV2(lag_steps_by_joint=bad)
+            ok = False
+        except ValueError:
+            pass
+    try:
+        ServoModelV2(lag_steps_by_joint=[0]).apply(np.zeros(6))
+        ok = False
+    except ValueError:
+        pass
+    check("S8 independent delay history, initial state, bounded memory, reset and validation", ok)
+
+
+def test_S9_factory_uses_fitted_joint_delays_and_gripper_owner() -> None:
+    p = preset_params("real_fit")
+    ok = True
+    for hz in (20., 50., 100.):
+        sm = make_servo_model("real_fit", call_hz=hz)
+        expected = tuple(int(round(v * hz)) for v in p["lag_s_by_joint"])
+        ok &= sm.lag_steps_by_joint == expected and expected[-1] == 0
+        legacy = make_servo_model("real_fit", call_hz=hz, joint_delays=False)
+        ok &= legacy.lag_steps_by_joint is None and legacy.lag_steps == int(round(p["lag_s"] * hz))
+        off = make_servo_model("real_fit", call_hz=hz, dynamics=False)
+        ok &= off.lag_steps_by_joint is None and off.lag_steps == 0
+    check("S9 fitted per-joint delay at each call rate; gripper single owner; explicit legacy replay", ok)
+
+
+def test_S10_empty_recorded_validation_cannot_pass() -> None:
+    from tools.validate_servo_fit import load_validation_segments
+    try:
+        load_validation_segments({"sources": {"step": [], "refit": []}})
+    except ValueError:
+        check("S10 empty validation dataset rejected", True)
+    else:
+        check("S10 empty validation dataset rejected", False)
+
+
 def main() -> int:
     print(f"servo_fit: {SERVO_FIT_PATH.relative_to(ROOT)}")
     for fn in (test_S1_snap_bit_identical, test_S2_play_zero_is_ideal, test_S3_play_band_directional,
                test_S4_gravity_rate_independent, test_S4b_response_filter, test_S5_presets, test_S6_step_replay_regression,
-               test_S7_duck_typing):
+               test_S7_duck_typing, test_S8_independent_delay_history_and_reset,
+               test_S9_factory_uses_fitted_joint_delays_and_gripper_owner, test_S10_empty_recorded_validation_cannot_pass):
         try:
             fn()
         except Exception as exc:  # noqa: BLE001

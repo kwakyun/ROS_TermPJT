@@ -93,6 +93,7 @@ class ServoModelV2:
     joint_quantization_rad: float = 0.0
     gravity_fn: Optional[Callable[[np.ndarray], np.ndarray]] = field(default=None, repr=False)
     name: str = ""
+    lag_steps_by_joint: Optional[Sequence[int]] = None  # None preserves the legacy shared-delay path
 
     def __post_init__(self) -> None:
         if self.mode not in ("snap", "play"):
@@ -100,11 +101,19 @@ class ServoModelV2:
         self._cmd_queue: deque[np.ndarray] = deque()
         self._last_ctrl: Optional[np.ndarray] = None
         self._resp: Optional[np.ndarray] = None
+        self._delay_origin: Optional[np.ndarray] = None
+        if self.lag_steps_by_joint is not None:
+            delays = np.asarray(self.lag_steps_by_joint, dtype=float)
+            if (delays.ndim != 1 or not delays.size or not np.all(np.isfinite(delays))
+                    or np.any(delays < 0) or np.any(delays != np.floor(delays))):
+                raise ValueError("lag_steps_by_joint must be a nonempty vector of nonnegative integers")
+            self.lag_steps_by_joint = tuple(int(v) for v in delays)
 
     def reset(self, q_init: np.ndarray) -> None:
         self._cmd_queue.clear()
         self._last_ctrl = np.asarray(q_init, dtype=float).copy()
         self._resp = self._last_ctrl.copy()
+        self._delay_origin = self._last_ctrl.copy()
 
     def _as_vec(self, val: float | Sequence[float], n: int = 6) -> np.ndarray:
         arr = np.asarray(val, dtype=float)
@@ -136,9 +145,22 @@ class ServoModelV2:
         cmd = np.asarray(cmd, dtype=float).copy()
         if self._last_ctrl is None:
             self._last_ctrl = cmd.copy()
+        if self._delay_origin is None:
+            self._delay_origin = self._last_ctrl.copy()
 
         # 1) 명령 전달 지연 (기존 ServoModel 과 같은 큐)
-        if self.lag_steps > 0:
+        if self.lag_steps_by_joint is not None:
+            if len(self.lag_steps_by_joint) != len(cmd):
+                raise ValueError("lag_steps_by_joint length must match the command vector")
+            self._cmd_queue.append(cmd)
+            while len(self._cmd_queue) > max(self.lag_steps_by_joint) + 1:
+                self._cmd_queue.popleft()
+            delayed = np.array([
+                self._cmd_queue[-1 - delay][j] if delay < len(self._cmd_queue)
+                else self._delay_origin[j]
+                for j, delay in enumerate(self.lag_steps_by_joint)
+            ])
+        elif self.lag_steps > 0:
             self._cmd_queue.append(cmd)
             if len(self._cmd_queue) <= self.lag_steps:
                 delayed = self._last_ctrl.copy()
@@ -220,16 +242,23 @@ def preset_params(preset: str, n: int = 6, fit: Optional[dict] = None,
             tau[j] = tau_ref                # 미측정 관절 응답 = 측정 관절(lift·elbow) 대표값
     gi = names.index("gripper")
     lo[gi] = hi[gi] = k[gi] = tau[gi] = 0.0  # 그리퍼는 GripperModel 소유 (단일 소유자)
+    delays = list(prm.get("lag_s_by_joint", [float(prm.get("lag_s", 0.0))] * n))
+    if len(delays) != n or not np.all(np.isfinite(delays)) or np.any(np.asarray(delays) < 0):
+        raise ValueError("servo_fit lag_s_by_joint must match joints and contain finite nonnegative delays")
+    delays[gi] = 0.0  # GripperModel owns gripper timing, including command delay.
     return {"mode": "play", "band_lo_rad": lo.tolist(), "band_hi_rad": hi.tolist(),
             "grav_k_rad_per_nm": k.tolist(), "lag_s": float(prm.get("lag_s", 0.0)), "resp_tau_s": tau.tolist(),
+            "lag_s_by_joint": delays,
             "gravity_model": fit.get("gravity_model", "models/robot.xml"), "name": preset}
 
 
 def make_servo_model(preset: str, n: int = 6, call_hz: float = 20.0,
-                     fit_path: str | Path | None = None, dynamics: bool = True) -> ServoModelV2:
+                     fit_path: str | Path | None = None, dynamics: bool = True,
+                     joint_delays: bool = True) -> ServoModelV2:
     """프리셋 이름 → ServoModelV2. 'ideal' = 불감대 0 (snap, 기존 ServoModel() 과 비트 동일).
     call_hz: apply 를 부르는 주기 (PC 경로 20, Jetson 틱 경로 control_hz). lag_s × call_hz → lag_steps.
-    dynamics=False 면 띠(불감대)만 쓰고 전달 지연·1차 응답은 끈다 (불감대 효과만 분리할 때)."""
+    dynamics=False 면 전달 지연·1차 응답을 끈다. 기본값은 피팅된 관절별 지연이며,
+    joint_delays=False 는 과거 공통 지연 모델의 결과를 명시적으로 재현할 때만 사용한다."""
     if preset == "ideal":
         return ServoModelV2(name="ideal")
     p = preset_params(preset, n=n, fit_path=fit_path)
@@ -239,8 +268,11 @@ def make_servo_model(preset: str, n: int = 6, call_hz: float = 20.0,
     gfn = GravityModel(gpath, n=n) if np.any(k != 0.0) else None
     lag = int(round(p["lag_s"] * float(call_hz))) if dynamics else 0
     tau = p["resp_tau_s"] if dynamics else 0.0
+    delays = ([int(round(float(v) * float(call_hz))) for v in p["lag_s_by_joint"]]
+              if dynamics and joint_delays else None)
     return ServoModelV2(mode="play", band_lo_rad=p["band_lo_rad"], band_hi_rad=p["band_hi_rad"],
                         grav_k_rad_per_nm=p["grav_k_rad_per_nm"], lag_steps=lag, resp_tau_s=tau,
+                        lag_steps_by_joint=delays,
                         call_dt_s=1.0 / float(call_hz), gravity_fn=gfn, name=preset)
 
 

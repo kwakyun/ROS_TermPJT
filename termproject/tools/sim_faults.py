@@ -780,7 +780,8 @@ def build_servo_preset(faults: dict[str, Any], call_hz: float):
         return None
     from tools.servo_models import make_servo_model
     return make_servo_model(str(faults["servo_preset"]), n=len(JOINT_NAMES), call_hz=float(call_hz),
-                            dynamics=bool(faults.get("servo_dynamics", True)))
+                            dynamics=bool(faults.get("servo_dynamics", True)),
+                            joint_delays=bool(faults.get("servo_joint_delays", True)))
 
 
 def build_fault_components(faults: Optional[dict[str, Any]] = None, servo_call_hz: Optional[float] = None
@@ -871,6 +872,7 @@ TRACE_HEADER = [
 TRACE_HEADER_EXTENDED = [
     *TRACE_HEADER,
     "trim_pan", "trim_wflex", "trim_wroll", "recovery_state", "recovery_count",
+    "policy_a_grip", "release_latched", "hold_open", "release_state", "release_open_confirmed",
 ]
 
 
@@ -1029,6 +1031,11 @@ def run_episode(
                         t0, t3, t4,
                         str(meta.get("recovery_state", "POLICY")),
                         int(meta.get("recovery_count", 0)),
+                        meta.get("policy_a_grip", float(action[4])),
+                        int(bool(meta.get("release_latched", False))),
+                        int(bool(meta.get("hold_open", False))),
+                        meta.get("release_state", "recovery"),
+                        int(bool(meta.get("release_open_confirmed", False))),
                     ])
                 trace_writer.writerow(row)
 

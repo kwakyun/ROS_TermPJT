@@ -1,0 +1,20 @@
+<venv>/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object learning_rate. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(
+<venv>/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object lr_schedule. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(
+Seed  start(x,y,yaw)              result               t[s]  margin[mm]
+   0  (0.308,-0.028, -165.2°)  success                8.9    +7.3
+   1  (0.301,+0.054, -128.1°)  success                9.6    +7.8
+   2  (0.286,-0.024, +113.1°)  success                9.9    +6.3
+   3  (0.275,-0.032, +108.5°)  success               13.5    +7.0
+   4  (0.327,+0.001, +171.4°)  success                8.4    +4.2
+   5  (0.318,+0.037,   +5.5°)  success                8.8    +6.0
+   6  (0.302,-0.019,  -47.1°)  success                8.4    +8.1
+   7  (0.308,+0.048,  +99.2°)  success                9.4    +5.7
+   8  (0.290,+0.058,  -65.3°)  success               12.1    +5.3
+   9  (0.322,-0.026,  +37.1°)  dropped               30.0    +6.3
+official 9/10 (oneshot 9/10)  end_reasons={'success': 9, 'dropped': 1}
+extra 95/100 (95.0%, oneshot 94/100=94.0%)  end_reasons={'success': 95, 'dropped': 2, 'timeout_carrying': 3}
+saved /mnt/c/ROS_TermPJT-main/termproject/runs/A_sym_horiz_p90/eval_goal1211_before

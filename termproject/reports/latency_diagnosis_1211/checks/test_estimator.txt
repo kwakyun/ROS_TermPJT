@@ -1,0 +1,9 @@
+PASS E1_ungrasped_visible
+PASS E2_ungrasped_invisible
+PASS E3_grasped_visible_clamp
+PASS E4_grasped_visible_ema_and_yaw_wrap
+PASS E5_grasped_invisible_offset_init
+PASS E6_grasp_to_ungrasp_empty_close
+PASS E7_day1_replay | {'grasp_start_t': 6.29, 'ungrasp_t': 7.44, 'last_vis_xy': [0.3082, 0.0005], 'grasp_start_gp_xy': [0.30303, -0.00078], 'last_grasp_gp_xy': [0.32052, -0.00078], 'replay_final_xy': [0.32569, 0.0005], 'log_final_xy': [0.3257, 0.0005], 'final_err_mm': 0.0105, 'ungrasp_err_mm': 0.0105, 'drift_from_last_vis_mm': 17.4895, 'max_xy_diff_mm': 0.095, 'max_z_diff_mm': 0.0524, 'rows': 600}
+PASS E8_reset
+SUMMARY: 8/8 passed

@@ -1,0 +1,50 @@
+{
+  "goal_xy_m": [
+    0.39,
+    0.0
+  ],
+  "live_samples": 99,
+  "new_live_median_xy_m": [
+    0.38982598330774665,
+    0.0003763409369755637
+  ],
+  "new_live_error_mm": [
+    -0.1740166922533648,
+    0.3763409369755637
+  ],
+  "new_live_error_norm_mm": 0.4146255057596524,
+  "new_live_xy_std_mm": [
+    0.12202359400681168,
+    0.04716833917849067
+  ],
+  "same_image_old_xy_m": [
+    0.4023596700155331,
+    0.002552280216876749
+  ],
+  "same_image_new_xy_m": [
+    0.3898794206872755,
+    0.0003758194132698414
+  ],
+  "same_image_old_error_norm_mm": 12.62044282893146,
+  "same_image_new_error_norm_mm": 0.3946892474436136,
+  "corners_px": [
+    [
+      269.6889027002071,
+      363.6959228515625
+    ],
+    [
+      286.9163578208942,
+      364.17755126953125
+    ],
+    [
+      287.31239100864957,
+      339.03387451171875
+    ],
+    [
+      270.0849358879625,
+      338.55224609375
+    ]
+  ],
+  "yaw_deg": 1.2915234430336728,
+  "note": "User placed cube at known board target; manual placement scatter and camera height uncertainty remain. No arm motion."
+}

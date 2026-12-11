@@ -1,0 +1,114 @@
+joint_names:
+  - shoulder_pan
+  - shoulder_lift
+  - elbow_flex
+  - wrist_flex
+  - wrist_roll
+  - gripper
+
+servo_id:
+  shoulder_pan: 1
+  shoulder_lift: 2
+  elbow_flex: 3
+  wrist_flex: 4
+  wrist_roll: 5
+  gripper: 6
+
+sign:
+  shoulder_pan: 1
+  shoulder_lift: 1
+  elbow_flex: 1
+  wrist_flex: 1
+  wrist_roll: 1
+  gripper: 1
+
+zero_offset_rad:
+  shoulder_pan: 0.0
+  shoulder_lift: 0.0
+  elbow_flex: 0.0
+  wrist_flex: 0.0
+  wrist_roll: 0.0
+  gripper: 0.0
+
+limit_rad:
+  shoulder_pan: [-1.91986, 1.91986]
+  shoulder_lift: [-1.74533, 1.74533]
+  elbow_flex: [-1.69, 1.69]
+  wrist_flex: [-1.65806, 1.65806]
+  wrist_roll: [-2.74385, 2.84121]
+  gripper: [-0.174533, 1.74533]
+
+max_vel_rad_s:
+  shoulder_pan: 0.35
+  shoulder_lift: 0.35
+  elbow_flex: 0.35
+  wrist_flex: 0.45
+  wrist_roll: 0.55
+  gripper: 0.60
+
+# 램프 속도 제한 방식 (구 docs/24(→ docs/27 §6) Phase 5-4): per_joint = 관절별 clip(기존) | uniform = 아래 묶음 관절을
+# 같은 비율로 축소해 제어점 경로 방향 보존(시뮬 control.joint_rate_limit: uniform 과 같은 계산).
+ramp_mode: per_joint
+ramp_uniform_joints: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex]
+
+device: /dev/ttyACM0
+baudrate: 1000000
+publish_hz: 20.0
+# 제어 루프 주기(50 Hz = 20 ms 틱)로 부드러운 마이크로 웨이포인트 보간을 수행합니다.
+control_hz: 50.0
+# 목표 도달 후에도 마지막 목표를 서보에 다시 보내는 주기입니다.
+heartbeat_hz: 10.0
+
+# 틱 동기 (W8, docs/26 A2 P2, agent/plan24/results/W8.md). PC 20 Hz / Jetson 50 Hz 비정수비(PC 주기당 틱 2/3 교대) 해소.
+#   off         : 틱마다 속도 제한 램프 (기존 동작, 비트 동일).
+#   time_interp : 목표 수신 시각부터 tick_sync_period_s(없으면 1/publish_hz = PC 주기) 동안 선형 보간.
+#                 틱 수와 무관하게 PC 주기당 이동량 = 시뮬 램프 한 걸음. 버스 부하 변화 없음.
+#   기본 off 유지 — 실물 검증(docs/25) 전에는 바꾸지 않는다. 계산: hardware_interface.tick_sync_begin/tick_sync_step.
+tick_sync: "off"
+tick_sync_period_s: null
+# time_interp 에서 틱마다 쓰는 값 = 보간 궤적의 (현재 + tick_sync_lead_ticks 틱) 시각 위치. 1 = 기존 램프와 같은 의미
+# (틱이 "다음 틱까지 갈 위치"를 씀). 0 이면 수신 직후 틱이 한 틱을 버려 늦다.
+tick_sync_lead_ticks: 1.0
+# 틱 소요 시간 통계 로그 주기 [s] (0 = 끔). 평균·p99·주기 초과 횟수를 로그만 한다(제어 동작 불변, docs/26 D4).
+tick_stats_log_s: 10.0
+
+feetech:
+  model: STS3215
+  ticks_per_rev: 4096
+  center_tick: 2048
+  # 서보 내부 속도 제한(tick/s): 기존 3000(~4.6 rad/s)은 틱마다 급출발·급정지 떨림을 유발하므로
+  # 550(~0.84 rad/s, 그리퍼 0.60 rad/s의 ~1.4배 / 팔 0.35 rad/s의 ~2.4배)으로 낮춰 20 ms 틱 간 연속 활주합니다.
+  write_speed: 550
+  # 서보 가속도 레지스터(0~254): 기존 30 대비 완만한 12로 설정해 틱 전환 충격을 줄입니다.
+  write_acceleration: 12
+
+# 서보 불감대 보상 (W6, agent/plan24/results/W6.md). 기본 off = 서보에 쓰는 값 = 램프 명령 (기존과 같음).
+# 단일 소유자: 켜면 PC 러너 trim(real.yaml runner.trim_ki)은 0 으로 둔다 (같은 문제의 이중 보상 금지).
+# 위치: arm_io._control_step 에서 램프(compute_ramp_step) 뒤, 서보 쓰기 앞 (hardware_interface.compute_deadband_comp).
+# mode: off | inverse(A, 대칭 역보상) | dither(B, 2-틱 디더) | directional(A', 방향 제한 역보상)
+#       | stall(C1, 정지 확인 역보상) | adaptive(C2, 적응 역-유격: db 를 측정에서 학습, db_rad 는 상한)
+#   시뮬 비교(W6): inverse/directional/dither 는 실제 불감대가 0 이면 과주행으로 성공률을 깎는다.
+#   stall/adaptive 는 불감대 0 에서 손해가 없다(같은 결과). 실물 켜기 후보 = adaptive (docs/25 3단계).
+# db_rad: 관절별 보상 크기(adaptive 는 상한) [rad] = 실측 불감대 (docs/25 1절 h, tools/servo_step_test.py).
+#   그리퍼는 0(잡은 뒤 계속 미는 것 방지). 아래 값은 시뮬 joint_db_day2 모델값이다.
+# eps_rad: 걸기 문턱. release_rad: 풀기 문턱(inverse/directional/stall).
+# move_eps_rad / stall_samples / max_blocked_samples: stall 의 정지 판정·막힘 보호.
+# learn_up / learn_down / rev_eps_rad / db_init_frac: adaptive 의 학습 비율·방향 반전 히스테리시스·초기값 비율.
+deadband_comp:
+  mode: "off"
+  db_rad:
+    shoulder_pan: 0.015
+    shoulder_lift: 0.030
+    elbow_flex: 0.040
+    wrist_flex: 0.015
+    wrist_roll: 0.015
+    gripper: 0.0
+  eps_rad: 0.008
+  release_rad: 0.002
+  move_eps_rad: 0.002
+  stall_samples: 1
+  max_blocked_samples: 4
+  learn_up: 0.5
+  learn_down: 0.5
+  rev_eps_rad: 0.01
+  db_init_frac: 0.0

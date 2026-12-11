@@ -1,0 +1,1 @@
+SELFTEST PASS servo_step_test: pose_err=0.09mm, elbow_db=0.035 (lag=2), lift_db=0.015 (lag=1), rise=0.3154s

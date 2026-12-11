@@ -1,0 +1,54 @@
+[
+  {
+    "check": "test_arm_io",
+    "exit_code": 0
+  },
+  {
+    "check": "test_adapter",
+    "exit_code": 0
+  },
+  {
+    "check": "test_recovery",
+    "exit_code": 0
+  },
+  {
+    "check": "test_detector",
+    "exit_code": 0
+  },
+  {
+    "check": "test_estimator",
+    "exit_code": 0
+  },
+  {
+    "check": "test_success_rules",
+    "exit_code": 0
+  },
+  {
+    "check": "test_servo_model",
+    "exit_code": 0
+  },
+  {
+    "check": "test_env_servo",
+    "exit_code": 0
+  },
+  {
+    "check": "calibrate_fk_offset",
+    "exit_code": 0
+  },
+  {
+    "check": "lab_occlusion_map",
+    "exit_code": 0
+  },
+  {
+    "check": "servo_step_test",
+    "exit_code": 0
+  },
+  {
+    "check": "gripper_timing",
+    "exit_code": 0
+  },
+  {
+    "check": "parity",
+    "exit_code": 0
+  }
+]

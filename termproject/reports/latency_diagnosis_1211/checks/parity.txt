@@ -1,0 +1,9 @@
+max |obs_core - obs_env| = 0.00e+00
+max |q_core - q_env|     = 0.00e+00
+PARITY OK
+<home>/.venvs/termproject/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object learning_rate. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(
+<home>/.venvs/termproject/lib/python3.10/site-packages/stable_baselines3/common/save_util.py:167: UserWarning: Could not deserialize object lr_schedule. Consider using `custom_objects` argument to replace this object.
+Exception: code expected at most 16 arguments, got 18
+  warnings.warn(

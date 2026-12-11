@@ -1,0 +1,136 @@
+# 실물 실행 설정 (PC에서 cube_detector.py, policy_runner.py 가 읽음)
+ros:
+  domain_id_note: "export ROS_DOMAIN_ID=<조 번호> 를 PC·Jetson 모두에서 같게"
+  image_topic: /top_cam              # Jetson termproject_hw/top_camera_publisher
+  joint_state_topic: /real/joint_states   # Jetson termproject_hw/arm_io
+  joint_target_topic: /joint_targets
+  torque_service: /robot/set_torque
+  cube_topic: /cube_obs              # cube_detector → policy_runner [x, y, yaw, valid, stamp]
+  debug_image_topic: /cube_debug
+
+detector:
+  homography: real/config/homography.yaml
+  # ── 실행 경로 탐지기: YOLOv8n-OBB (docs/28, 조교 공지 12/09: OpenCV 단독 탐지 불가) ──
+  model: real/models/cube_obb.pt     # 실물 미세조정 가중치. 준비 전에는 cube_detector --model real/models/cube_obb_sim.pt
+  imgsz: 416                         # 입력 = ROI 310x360 → 가로 ×unsquash_x = 413x360
+  conf: 0.5                          # 미만은 미검출(가림 프레임에서 틀린 위치보다 놓침, G5)
+  iou: 0.5
+  unsquash_x: 1.3333                 # Jetson 1920x1080→640x480 비등방 축소(가로 1/3, 세로 4/9)를 되돌려 정사각 픽셀로 (전처리, OpenCV)
+  box_area_px: [250, 1200]           # 원본 픽셀 면적 범위 밖 박스 거부 (온전한 큐브 ≈ 370~480 px, 12/07 HSV 실측)
+  device: cpu                        # 추론은 실습 PC CPU (Jetson 은 서보 제어 전용)
+  threads: 4
+  roi_px: [150, 60, 460, 420]        # [x0, y0, x1, y1] 화면 위쪽 로봇 부품 제외 (체커 보정점 px 205~361, 118~370 포함). YOLO 입력 자르기와 공용
+  workspace_xy:                      # 작업판 밖 오검출 차단 (base_link [m])
+    x: [0.18, 0.45]
+    y: [-0.13, 0.13]
+  cube_top_height_m: 0.025           # 시차 보정에 쓰는 '보이는 면' 높이
+  xy_offset_m: [0.0, 0.0]            # 현장 즉석 미세 보정 [dx, dy] [m] (치우침 반대 부호 입력, 예: [-0.004, 0.0])
+  smoothing_alpha: 0.6               # 지수 평활 (1이면 평활 없음)
+  max_jump_m: 0.03                   # 한 프레임에 이보다 크게 튀면 무시(오검출)
+  max_jump_reset_frames: 4           # 연속 N프레임 점프/미검출 시에만 prev 리셋
+  # ── HSV 색 분할: 실행 경로에서 쓰지 않는다. 라벨 초안·HSV Before 비교·시뮬 가림 분석 도구 전용 (vision.detect_cube_hsv) ──
+  label_assist:
+    # 배정 색에 맞게 tune_hsv.py 로 찾은 값 (실습실 1일차 주황 큐브 튜닝값)
+    hsv_ranges:
+      - {low: [3, 100, 110], high: [15, 255, 255]}   # 2회차(12/07): 큐브 H p10=4·면적 250px<min 260 → 검출 15% ⇒ H≥3,S≥100,V≥110 로 40/40 (H 0~2 빨강 케이블 회피). 1일차값 [7,120,120]
+    min_area_px: 260                 # 온전한 큐브 ≈ 370~480 px, 반쯤 가린 큐브·부품 조각 차단
+    max_area_px: 3000
+    max_aspect_ratio: 1.65           # 부분 가림 조각 차단. 1920x1080→640x480 늘림으로 정사각형도 ~1.33, (0.300,0) 에서 1.4~1.5 측정 → 1.45 는 40% 탈락 (12/07)
+    min_fill_ratio: 0.65             # 외접 사각형 대비 면적 비율 하한
+
+runner:
+  run: A_sym_horiz_p90               # runs/<run>/policy_<which>.zip (+90° 가로 파지 전용 정책)
+  # 앞 접근 후보 A_front_v1_r1(final) 으로는 아직 바꾸지 않는다 (W5, 2026-12-08). 러너 경로(아래 by_approach.front_tilt 블록)
+  #   ideal 10/10, ideal_boundary 26/27, occ_real 10/10 는 통과했지만 서보 불감대 joint_db_day2 가 0/10 (관문 ≥ 7/10, p90 7/10).
+  #   전환 조건: (1) 불감대 관문 통과 정책/러너 (2) 실습 공중·무큐브·단일 파지 단계 통과(docs/25). 실습 A/B 는 --run A_front_v1_r1 로 연다.
+  which: final                       # 200k PPO 최종 체크포인트 (official 9/10, extra 93/100, 전체 102/110 = 92.7%; best 는 t=0 BC 동점)
+  rate_hz: 20.0                      # 시뮬레이션 제어 주기와 반드시 같게
+  cube_timeout_s: 0.25               # 이보다 오래된 검출은 '검출 실패'로 처리
+  joint_timeout_s: 0.3               # 관절 상태가 끊기면 정지
+  max_target_jump_rad: 0.35          # 측정값 대비 한 번에 보낼 수 있는 최대 차이(안전)
+  ready_step_rad: 0.15               # /pickplace/ready 1회 호출 시 스텝당 램프 폭
+  # 실물 그리퍼 0점 보정 (1일차 실측: 빈 닫힘 -0.0215, 큐브 파지 +0.244, 0.55 rad 열림 ≈ 40 mm
+  #   ↔ 시뮬 빈 닫힘 -0.08~-0.10). 정책 좌표 = 실물 - offset → 빈 닫힘 ≈ -0.09, 파지 ≈ +0.17
+  gripper_offset_rad: 0.07
+  gripper_open_boost_rad: 0.06       # 2회차(12/07) R1-B#1: 열림 ~40 mm(한쪽 여유 7.5 mm)에서 닫힘 중 x 10.7 mm 어긋나 큐브를 밀어냄 → F.4 규칙으로 0.06 (목표 ≥48 mm)
+  # Plan A 실물 추종·가림·파지 보정 + P0 보정 (2일차 현장 튜닝 가능)
+  trim_ki: 4.5                       # 팔 관절(0..4) 기대 이동 부족분(shortfall) 적분 보상 게인 (0이면 비활성). 2회차(12/07) R0-2: elbow·lift 음방향 불감대 0.03~0.04 rad → F.4 에 따라 3.0→4.5
+  # W6(12/08) trim 정리: 불감대 보상 소유자는 trim 하나로 둔다. Jetson deadband_comp(joints.yaml) 는 off 유지.
+  #   시뮬 p90 joint_db_day2: trim 4.5 = 7/10, trim 끔 + Jetson 보상 = 2~3/10, 둘 다 켬(100 Hz) = 7/10 (이득 없음, 이중 보상).
+  #   Jetson 보상을 켜는 실습 단계(docs/25 6-2)에서만 이 값을 0 으로 둔다. agent/plan24/results/W6.md trim_decision
+  trim_max_rad: 0.10                 # 적분 보상 기본 안전 상한 [rad]. 12/07: 0.14 → 0.06 은 x 오버슈트를 못 줄이고 하강만 0.7 s 지연 → 접근 가드와 함께 0.10
+  trim_max_by_joint:                 # 관절별 적분 보상 상한 [rad] (shoulder_lift 는 하중 정적 오차 0.43 rad 보완을 위해 상향)
+    shoulder_lift: 0.14
+  trim_deadzone_rad: 0.002           # 기대 이동 부족분 무시 구간 [rad]
+  floor_anti_windup_z_m: 0.012       # 이 고도 이하에서 a_dz < -0.1 & 정지 시 하방 trim 누적 정지
+  floor_anti_windup_goal_z_m: 0.007  # 파지 후 목표 4 cm 이내 하강 중에는 바닥 보호 임계 완화 (하중 처짐 보상 허용)
+  # 접근 가드 (12/07 R1-B 관찰: 손가락 끝이 큐브 옆에서 큐브 높이까지 먼저 내려가 앞면을 밀어냄)
+  approach_guard_z_m: 0.055          # 그리퍼 열림 + 큐브와 수평거리 > xy 일 때 목표 grasp_point z 하한. 0 이면 비활성. 12/07 R1-C#1: 0.042 는 무효 — 먼 쪽 '움직이는 조'가 gp 앞 +32~44 mm 로 뻗어 gp z 39~47 mm 접근 중 큐브 윗면을 밀어냄(사람 관찰·raw cube_x +16 mm 이동) → 0.055
+  approach_guard_xy_m: 0.008         # 이 거리 이내로 수평 정렬돼야 하강 허용 (R1-B 수렴 오차 5~7 mm, 손가락 여유 ~10 mm/측)
+  approach_guard_rearm_xy_m: 0.020   # 하강 허용 후 다시 가드를 재무장할 수평 거리 히스테리시스 [m] (경계 플립 방지)
+  approach_guard_z_slew_m: 0.012     # 접근 가드 활성/해제 시 제어점 z 1-틱 변화 상한 [m] (0.28 rad/tick 급변 완화)
+  target_smooth_alpha: 0.70          # 팔 목표(0..4) 지수 평활 계수 (1.0 이면 평활 없음)
+  max_arm_target_delta_rad: 0.04     # 팔 목표(0..4) 1-틱 최대 변화량 [rad] (0 이면 제한 없음)
+  # 팔 목표 1-틱 변화량 제한 방식: per_joint(관절별 clip) | uniform(관절 0..3 같은 비율 축소, 4 는 개별) | auto.
+  # auto = 정책 run_config 의 control.joint_rate_limit 을 따른다(시뮬 학습 제어기와 단일 계약).
+  # 현재 run(A_sym_horiz_p90)은 키가 없어 per_joint 로 해석 → 기존 동작과 동일. 근거: 구 docs/24(→ docs/27 §6) §2.5
+  # (관절별 clip 은 shoulder_lift 만 한계에 걸릴 때 경로를 휘게 해 10 Hz 떨림을 만든다).
+  arm_rate_limit_mode: auto
+  grasp_roll_offset_rad: 0.0         # 가상 roll 오프셋 [rad] (A_sym_horiz_p90 은 ready_wrist_roll_rad: 1.5708 네이티브라 0.0 유지; 0° 정책 전환 시에만 ±1.5708 사용)
+  freeze_vision_dist_m: 0.045        # 그리퍼가 큐브 이 거리 이내 접근 시 부분 가림 전 검출값 고정 (0이면 비활성)
+  freeze_vision_max_z_m: 0.075       # approach_guard_z_m(0.055) 위에서도 접근 중 가림 편향 전 비전 고정이 동작하도록 0.075 적용 (재상승 시 자동 해제)
+  close_hold_q_rad: 0.16             # 닫힘 전환 후 q_gripper가 이 값 이하로 닫힐 때까지 팔 위치 유지 (null이면 비활성)
+  close_hold_max_s: 1.3              # 닫힘 대기 최대 시간 [s]
+  close_hold_stall_s: 0.25           # 그리퍼가 큐브에 물려 정지 시 조기 해제 시간 [s]
+  close_hold_open_thresh: 0.0        # action[4] <= close_hold_open_thresh 시 해제 (기본 0.0 하위호환)
+  open_hold_q_rad: 0.40              # 목표 놓기 시 q_gripper가 이 값 이상 열릴 때까지 팔 위치 유지 (null이면 비활성)
+  open_hold_max_s: 0.85              # 놓기 팔 유지 최대 시간 [s]
+  open_hold_goal_r_m: 0.035          # 놓기 대기·래치 활성화 목표 수평 반경 [m]
+  open_hold_max_z_m: 0.016           # 놓기 대기·래치 활성화 최대 제어점 고도 [m]
+  release_open_thresh: -0.15         # 목표 놓기 대기·래치 진입 action[4] 임계값
+  release_latch_enabled: true        # 목표 놓기 시작 시 조가 열릴 때까지 열림 명령 래치 (경계 채터/재닫힘 방지)
+  release_settle_s: 0.15             # 조가 열린 뒤 래치 해제 전 안정화 대기 시간 [s]
+  estimator_resight_guard: true      # 놓기 래치 중 조 열림 완료 전 부분 가림 비전 검출 억제
+  require_cube_on_start: true        # /pickplace/start 시 신선한 /cube_obs 확인
+  # 파지 상태 그리퍼 관측 보정 (12/07 R1-C#2: 실물 파지 q_grip 0.172 에서 멈춤 ↔ 시뮬은 0.01~0.09 까지 조인 뒤에야 들어올림)
+  grasp_obs_remap_enabled: true      # 정책 관측 obs[5] 만 바꿈 (명령·닫힘대기·trim·복구·로그는 실측값 사용)
+  grasp_obs_band: [0.10, 0.30]       # 닫힘 명령 중 이 범위에서 멈추면 '큐브 파지'로 간주 (빈 닫힘 -0.08 은 범위 밖)
+  grasp_obs_target: 0.02             # 정책에 보여줄 파지 q_grip (오프라인 반사실: ≤0.08 이면 a_dz +1.0)
+  grasp_obs_stall_s: 0.15            # 범위 안에서 |Δq|<0.008/틱 유지 시간
+  grasp_obs_recenter_enabled: true   # 파지 중 obs[16:18](큐브-gp xy) 를 0 또는 고정 조 접촉 오프셋으로 보정
+  grasp_jaw_contact_offset_m: -0.0055  # 가림 운반 시 닫힌 조가 큐브를 고정 조로 밀착시키는 물리 오프셋 [m] (cube_half 12.5 - GRASP_OFFSET.z 18.0 = -5.5 mm, 그리퍼 회전과 함께 강체 회전)
+  grasp_roll_window_rad: 0.785       # 파지 중 wrist_roll 을 파지 시점 ±π/4 로 제한 (블라인드 dyaw 누적으로 roll 한계 -2.74 도달 방지). 실물 미검증
+  grasp_hold_squeeze_rad: 0.04      # 파지 유지 중 그리퍼 명령 = 실측 - squeeze. 12/07: 완전 닫힘 → Overload 반복, 0.08 에서도 간헐 Overload(R1-C#4) → 0.04
+  joint_limit_margin_rad: 0.002      # 발행 명령을 arm_io joints.yaml 한계 - margin 으로 자름 (모델 한계 1.6580627 > arm_io 1.65806 → 메시지 전체 거부로 16 s 정지)
+  # 복구 상태 머신 설정 (empty_close / arm_stall 감지 시 OPEN -> LIFT -> MOVE_READY -> WAIT_DETECT)
+  recovery_enabled: true
+  empty_close_detect_s: 0.3          # 닫힘 명령 중 빈 닫힘 지속 감지 시간 [s]
+  stall_detect_s: 2.5                # 비파지 상태에서 팔 정지 교착 감지 시간 [s]
+  retreat_lift_z_m: 0.08             # 복구 후퇴 상승 목표 Z [m]
+  wait_visible_frames: 5             # ready 복귀 후 재시작 전 연속 가시 프레임 수
+  wait_detect_timeout_s: 4.0         # 재검출 대기 시간 제한 (초과 시 ready 유지 + recovery_reason=wait_detect_timeout)
+  max_retries: 3                     # 에피소드당 최대 복구 재시도 횟수
+  time_limit_s: 30.0
+  log_dir: logs/real
+  # ── 접근 방식별 보정 묶음 (구 docs/24(→ docs/27 §6) Phase 4, W5) ─────────────────────────────────────────────
+  # 정책 run_config 의 control.approach 가 블록을 고른다(policy_runner.select_runner_cfg, sim_faults 동일 경로).
+  # 위의 값은 수직(down) 정책용이고, front_tilt 정책이면 아래 키가 덮어쓴다. runner.run 만 바꾸면 따라온다.
+  by_approach:
+    front_tilt:
+      # 닫는 동안 팔 정지 = 정책 학습 계약(run_config control.close_hold: q_thr 0.04, max 1.3 s, stall 0.25 s, min 0.30 s).
+      # 러너 경로에서는 이 어댑터가 유일한 적용자(env close_hold 는 env.step 경로에만 있음 → 이중 적용 없음).
+      # 실물 파지 q≈0.17 은 q_thr 아래로 안 내려가므로 stall 0.25 s 조건으로 풀린다(빈 닫힘은 q_thr 로 즉시 해제).
+      close_hold_q_rad: contract
+      # 수직 접근 전용 보정 — 앞 접근에서는 근거가 없다(W5 측정은 docs/../W5.md min_compensation_set).
+      approach_guard_z_m: 0.0            # 손끝이 큐브 위를 지나며 밀던 수직 접근 문제용. 앞 접근은 큐브 높이에서 수평 직선 접근 → 가드가 접근 자체를 막음
+      grasp_roll_offset_rad: 0.0         # roll 은 front IK 계약이 정함(프록시 금지, runner_ready_pose 가 거부)
+      grasp_roll_window_rad: 0.0         # dyaw 무시(front_phi_max_deg 0) → 블라인드 roll 누적 없음
+      grasp_obs_recenter_enabled: false  # 잡힘 재매핑 중 관측 xy 0 처리 — 앞 접근 joint_db 반사실에서 효과 0 (W5 recenter1)
+      # grasp_jaw_contact_offset_m 은 위 값(-0.0055) 유지: 그리퍼 좌표계(닫힘축 = site Z) 기하라 접근 방식과 무관하고,
+      # 앞 접근에서도 닫힘축이 수평(φ=0)이다. 0 으로 끄면 occ_real 9/10 → 4/10 (W5 block1/block2).
+      target_smooth_alpha: 1.0           # W1b: uniform 정책에 해로움(ideal·boundary 하락)
+      max_arm_target_delta_rad: 0.0
+      # 복구: 앞 접근 파지 순서(W2 1-4 ⑤) — 열기 → 접근축 뒤로 40 mm·위로 20 mm → 사전자세(ready, pitch 30°) → 재검출 → 재접근 1회
+      retreat_back_m: 0.04
+      retreat_up_m: 0.02
+      max_retries: 1

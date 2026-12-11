@@ -1,0 +1,29 @@
+model: real/models/cube_obb.pt
+frames:
+- logs/yolo/real/20261211/independent_hand_occl_01
+split: all
+n_frames: 132
+latency_ms:
+  p50: 14.0
+  p95: 20.5
+yolo:
+  all:
+    n_pos: 126
+    n_neg: 6
+    recall: 1.0
+    err_mm_med: 0.74
+    err_mm_p95: 0.88
+    yaw_deg_med: 0.76
+    yaw_deg_p95: 1.22
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: 0.0
+  visible:
+    n_pos: 126
+    n_neg: 0
+    recall: 1.0
+    err_mm_med: 0.74
+    err_mm_p95: 0.88
+    yaw_deg_med: 0.76
+    yaw_deg_p95: 1.22
+    wrong_gt10mm_or_fp: 0
+    fp_rate_neg: null

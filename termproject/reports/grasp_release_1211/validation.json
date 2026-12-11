@@ -1,0 +1,97 @@
+[
+  {
+    "check": "tests.test_arm_io",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "tests.test_adapter",
+    "exit_code": 0,
+    "pass_count": 63
+  },
+  {
+    "check": "tests.test_recovery",
+    "exit_code": 0,
+    "pass_count": 15
+  },
+  {
+    "check": "tests.test_detector",
+    "exit_code": 0,
+    "pass_count": 6
+  },
+  {
+    "check": "tests.test_estimator",
+    "exit_code": 0,
+    "pass_count": 8
+  },
+  {
+    "check": "tests.test_success_rules",
+    "exit_code": 0,
+    "pass_count": 6
+  },
+  {
+    "check": "tools.calibrate_fk_offset",
+    "exit_code": 0,
+    "pass_count": 1
+  },
+  {
+    "check": "tools.lab_occlusion_map",
+    "exit_code": 0,
+    "pass_count": 1
+  },
+  {
+    "check": "tools.servo_step_test",
+    "exit_code": 0,
+    "pass_count": 1
+  },
+  {
+    "check": "tools.gripper_timing",
+    "exit_code": 0,
+    "pass_count": 1
+  },
+  {
+    "check": "parity",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "baseline_01",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "legacy_replay_01",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "counterfactual_01",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "baseline_02",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "legacy_replay_02",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "counterfactual_02",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "after_01",
+    "exit_code": 0,
+    "pass_count": 0
+  },
+  {
+    "check": "after_02",
+    "exit_code": 0,
+    "pass_count": 0
+  }
+]

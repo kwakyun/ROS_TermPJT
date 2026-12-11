@@ -9,7 +9,8 @@ S6 단일 소유자: servo_preset 과 joint_deadband_* 동시 사용 금지, pre
 S7 sim.jetson_tick 50: env._tick_physics 가 tools.sim_faults.RealisticSimRobot._jetson_physics 와 궤적 비트 동일
 S8 train 보조식: bc_decay_coef (start → 0, frac 이후 0), servo_ramp_strength (frac 없음 = 1)
 S9 jetson_tick time_interp 경로가 W8 hardware_interface 로 한 회차 진행
-S10 exp_A_front_v2 설정: real_fit + DR + 100 Hz 틱, 평가 덮어쓰기 eval_nominal 은 r1 env 와 궤적 비트 동일, eval_realfit 은 DR 없음
+S10 exp_A_front_v2 설정: 명목 평가는 v2 액션 계약을 보존하며 서보·틱만 제거, eval_realfit은 DR 없음
+S11 관절별 실측 지연을 켠 학습 env와 결함 평가 물리 경로가 20/50/100 Hz에서 비트 동일
 
 실행: python -m tests.test_env_servo
 """
@@ -106,7 +107,8 @@ def _fields(sv) -> dict:
     n = 6
     return {"lo": sv._as_vec(sv.band_lo_rad, n), "hi": sv._as_vec(sv.band_hi_rad, n),
             "k": sv._as_vec(sv.grav_k_rad_per_nm, n), "tau": sv._as_vec(sv.resp_tau_s, n),
-            "lag": np.array([sv.lag_steps]), "dt": np.array([sv.call_dt_s]), "mode": sv.mode}
+            "lag": np.array([sv.lag_steps]), "dt": np.array([sv.call_dt_s]), "mode": sv.mode,
+            "lag_by_joint": np.asarray(sv.lag_steps_by_joint)}
 
 
 def test_S4_dr_scale1_equals_real_fit():
@@ -135,7 +137,24 @@ def test_S4_dr_scale1_equals_real_fit():
         um = base["unmeas"]
         assert np.allclose(f["lo"][um], -f["hi"][um]) and np.all(f["hi"][um] <= base["unit_w"][um] + 1e-12)
         seen.append(f["hi"][um])
-    assert np.ptp(np.asarray(seen), axis=0).min() > 0.3 * base["unit_w"][base["unmeas"]].min(), "미측정 샘플 분산 부족"
+    if np.any(base["unmeas"]):
+        assert np.ptp(np.asarray(seen), axis=0).min() > 0.3 * base["unit_w"][base["unmeas"]].min(), "미측정 샘플 분산 부족"
+    # All arm joints are measured in the current fit. Keep a separate synthetic
+    # unmeasured-joint case so the randomization branch still gets exercised.
+    from unittest.mock import patch
+    from tools import servo_models
+    synthetic = servo_models.load_servo_fit()
+    synthetic["measured"][0] = False
+    with patch.object(servo_models, "load_servo_fit", return_value=synthetic):
+        unmeasured = PickPlaceEnv(config=_cfg(sim__servo_preset="real_fit", randomization__servo_fit_scale=[0.7, 1.3]))
+        values = []
+        for seed in range(20):
+            unmeasured.reset(seed=seed)
+            f = _fields(unmeasured.servo_model)
+            assert f["lo"][0] == -f["hi"][0]
+            values.append(f["hi"][0])
+        assert np.ptp(values) > 0.3 * unmeasured._servo_base["unit_w"][0]
+        unmeasured.close()
 
 
 def test_S5_real_fit_effect_and_gravity():
@@ -215,22 +234,58 @@ def test_S10_v2_configs():
     v2 = load_config(*FRONT, ROOT / "config" / "exp_A_front_v2.yaml")
     env = PickPlaceEnv(config=copy.deepcopy(v2))
     assert env.servo_preset == "real_fit" and env._jet.control_hz == 100.0 and env.servo_fit_scale == [0.7, 1.3]
-    assert v2["curriculum"]["servo_ramp_frac"] == 0.3 and v2["training"]["bc_decay_frac"] == 0.2
+    assert v2["curriculum"]["servo_ramp_frac"] == 0.5 and v2["training"]["bc_decay_frac"] == 0.2
     ev = lambda name: deep_update(v2, yaml.safe_load((ROOT / "config" / name).read_text(encoding="utf-8")))  # noqa: E731
     nom = PickPlaceEnv(config=ev("exp_A_front_v2_eval_nominal.yaml"))
     assert nom.servo_model is None and nom._jet is None
-    assert np.array_equal(_traj(nom, n=40), _traj(PickPlaceEnv(config=_cfg()), n=40))
+    # Nominal removes plant faults, while preserving v2's commanded action
+    # contract. Comparing with r1's measured contract confounds two changes.
+    plain_cfg = copy.deepcopy(v2)
+    plain_cfg["sim"].pop("servo_preset", None)
+    plain_cfg["sim"].pop("jetson_tick", None)
+    plain_cfg["randomization"].pop("servo_fit_scale", None)
+    plain = PickPlaceEnv(config=plain_cfg)
+    try:
+        assert nom.cfg["control"] == v2["control"]
+        assert np.array_equal(_traj(nom, n=40), _traj(plain, n=40))
+    finally:
+        plain.close()
     rf = PickPlaceEnv(config=ev("exp_A_front_v2_eval_realfit.yaml"))
     assert rf.servo_fit_scale is None and rf._jet.control_hz == 100.0
     rf.reset(seed=0)
     assert rf.servo_model.mode == "play" and rf._servo_call_hz == 100.0
 
 
+def test_S11_fitted_delay_contract_env_vs_fault_robot():
+    from tools.servo_models import make_servo_model
+    from tools.sim_faults import JetsonModel, RealisticSimRobot
+    for hz in (20., 50., 100.):
+        cfg = _cfg(sim__servo_preset="real_fit", sim__jetson_tick="off" if hz == 20 else int(hz))
+        env = PickPlaceEnv(config=copy.deepcopy(cfg))
+        rcfg = copy.deepcopy(cfg)
+        rcfg["sim"].pop("jetson_tick")
+        rcfg["sim"].pop("servo_preset")
+        robot = RealisticSimRobot(config=rcfg, servo=make_servo_model("real_fit", call_hz=hz),
+                                 jetson=None if hz == 20 else JetsonModel({"control_hz": hz, "tick_sync": "off"}))
+        try:
+            env.reset(seed=4)
+            robot.reset(seed=4)
+            assert env.servo_model.lag_steps_by_joint == robot.servo.lag_steps_by_joint
+            for action in _actions(50):
+                env.step(action)
+                robot.step_q(env.policy_target, env.grip_closed_cmd)
+                assert np.array_equal(env.data.qpos, robot.data.qpos), (hz, np.max(np.abs(env.data.qpos - robot.data.qpos)))
+                assert np.array_equal(env.data.ctrl, robot.data.ctrl)
+        finally:
+            env.close()
+            robot.close()
+
+
 def main() -> int:
     tests = [test_S1_defaults_unchanged, test_S2_ideal_equals_zero_deadband, test_S3_strength0_equals_ideal,
              test_S4_dr_scale1_equals_real_fit, test_S5_real_fit_effect_and_gravity, test_S6_single_owner,
              test_S7_jetson_tick_matches_sim_faults, test_S8_train_schedules, test_S9_time_interp_runs,
-             test_S10_v2_configs]
+             test_S10_v2_configs, test_S11_fitted_delay_contract_env_vs_fault_robot]
     failed = 0
     for fn in tests:
         try:

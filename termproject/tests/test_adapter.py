@@ -785,7 +785,7 @@ def test_P0_real_yaml_integration_smoke():
     assert rn_cfg["floor_anti_windup_z_m"] == 0.012
     assert rn_cfg["require_cube_on_start"] is True
     assert rn_cfg["recovery_enabled"] is True
-    assert len(CSV_HEADER) == 41 and list(CSV_HEADER[-4:]) == [
+    assert len(CSV_HEADER) == 46 and list(CSV_HEADER[37:41]) == [
         "recovery_reason", "grasp_obs_remap", "grasp_hold_clamp", "grasp_obs_recenter"]
 
     active_run_cfg_path = ROOT / "runs" / rn_cfg["run"] / "run_config.yaml"
@@ -1642,7 +1642,7 @@ def test_OH1_goal_gated_open_hold_and_release_latch():
         _, _, _, _, meta_s = ad.step(t, q_cleared, c_goal, 0.0)
     assert meta_s["release_latched"] is False
 
-    # Timeout path: verify open_hold_max_s (0.85s) terminates hold_open & release_latched even if jaw stalls at 0.25
+    # A stalled jaw times out the arm hold, but must not authorize a new close.
     ad.reset()
     policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
     t = 0.0
@@ -1656,7 +1656,8 @@ def test_OH1_goal_gated_open_hold_and_release_latch():
         if mt["hold_open"]:
             saw_hold = True
         t += dt
-    assert saw_hold and mt["hold_open"] is False and mt["release_latched"] is False
+    assert saw_hold and mt["hold_open"] is False and mt["release_latched"] is True
+    assert mt["release_state"] == "open_timeout" and ad.release_done_t is None
     ad.reset()
     assert ad.open_hold_t0 is None and ad.release_latched is False and ad._was_grasped_for_open is False
 
@@ -1854,6 +1855,69 @@ def test_AO1_adapter_all_off_equals_policy_core_including_release():
         assert np.allclose(info["obs"], info_ref["obs"], atol=1e-7), t
         assert not meta["hold_open"] and not meta["release_latched"] and not meta["hold_close"]
         t += core.dt
+
+
+
+def _release_gate_case():
+    rn = {**BASELINE_SMOOTH_OFF, "trim_ki": 0.0, "approach_guard_z_m": 0.0,
+          "close_hold_q_rad": None, "release_latch_enabled": True,
+          "open_hold_q_rad": 0.40, "open_hold_max_s": 0.85, "release_settle_s": 0.15,
+          "freeze_vision_dist_m": 0.045, "freeze_vision_max_z_m": 0.075}
+    _, _, kin, policy, core, ready, ad = make_env_objects(rn_overrides=rn)
+    q = _solve_pose(kin, ready, [0.39, 0.0, 0.012])
+    q[GRIPPER_INDEX] = 0.172
+    xy = np.array([0.39, 0.0])
+    policy.set_action([0, 0, 0, 0, 1])
+    for i in range(5):
+        ad.step(i * core.dt, q, xy, 0.0)
+    policy.set_action([0, 0, 0, 0, -0.5])
+    _, _, _, _, meta = ad.step(0.25, q, None, None)
+    assert meta["release_latched"]
+    policy.set_action([0, 0, 0, 0, 0.8])
+    return policy, core, ad, q, xy
+
+
+def test_RG1_no_blind_reclose_or_false_regrasp_after_open_feedback():
+    _, core, ad, q, xy = _release_gate_case()
+    q[GRIPPER_INDEX] = 0.45
+    for i in range(60):
+        _, target, action, info, meta = ad.step(0.30 + i * core.dt, q, None, None)
+        assert action[4] == -1 and not core.grip_closed_cmd
+        assert not info["grasped_est"]
+        assert target[GRIPPER_INDEX] == core.mapper.g_open
+        assert meta["release_latched"] and meta["policy_a_grip"] == 0.8
+    assert meta["release_state"] == "awaiting_vision"
+    # Fresh upstream input permits retry even if approach freezing masks it
+    # from the estimator. This must not become a permanent no-retry latch.
+    _, _, action, _, meta = ad.step(3.35, q, xy, 0.0)
+    assert meta["vision_frozen"]
+    assert not meta["release_latched"] and action[4] > 0
+    assert core.grip_closed_cmd
+
+
+def test_RG2_timeout_is_not_open_confirmation_even_with_visible_cube():
+    _, core, ad, q, xy = _release_gate_case()
+    q[GRIPPER_INDEX] = 0.25
+    for i in range(50):
+        _, _, action, _, meta = ad.step(0.30 + i * core.dt, q, xy, 0.0)
+        assert meta["release_latched"] and action[4] < 0
+        assert not meta["release_open_confirmed"]
+    assert meta["release_state"] == "open_timeout" and ad.release_done_t is None
+    # The settling interval starts from measured opening, not elapsed timeout.
+    q[GRIPPER_INDEX] = 0.45
+    _, _, _, _, meta = ad.step(2.85, q, xy, 0.0)
+    assert meta["release_state"] == "settling"
+    _, _, _, _, meta = ad.step(2.95, q, xy, 0.0)
+    assert meta["release_latched"]
+    _, _, action, _, meta = ad.step(3.0, q, xy, 0.0)
+    assert not meta["release_latched"] and action[4] > 0
+    ad.reset()
+    assert ad.release_done_t is None and not ad.release_latched
+
+
+def test_RG3_release_diagnostics_append_preserves_legacy_csv_prefix():
+    assert CSV_HEADER[37:41] == ["recovery_reason", "grasp_obs_remap", "grasp_hold_clamp", "grasp_obs_recenter"]
+    assert CSV_HEADER[41:] == ["policy_a_grip", "release_latched", "hold_open", "release_state", "release_open_confirmed"]
 
 
 if __name__ == "__main__":

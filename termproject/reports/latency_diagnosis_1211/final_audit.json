@@ -1,0 +1,16 @@
+{
+  "no_hardware_calls": true,
+  "legacy_reproduction_equal": true,
+  "nominal_110_rows_equal_to_previous": true,
+  "validation_commands_passed": 13,
+  "step_segments": 7,
+  "reference_metrics_checked": 5,
+  "source_sha256": {
+    "tools/servo_models.py": "ef8185a369954d589803b2bc8669b6b76db101d3d7d2501da2440bb3e9870f3f",
+    "pickplace/env.py": "32fd2c9882cddd91d448bdedba70a2b5174c055686c37c64efe5a66e5f7f1768",
+    "tools/sim_faults.py": "930dbbca7af8960afd18f8c7a700a54fef9d8b18f1b0f367a544f1606b6dd5e4",
+    "tools/validate_servo_fit.py": "d2cb91f545aff05cece70d4199f2b81147c87b72b31f0213f01f9f518c676b5e",
+    "tests/test_servo_model.py": "540bc62eac20419e1c26e8334c611092fc21dd5aed6dcdbcf982de7debd7bae1",
+    "tests/test_env_servo.py": "ab28cd23ee26b643bfa652316d43e23fb7c074fcc061a268b5316897d2cd2e35"
+  }
+}

@@ -1,0 +1,13 @@
+servo_fit: real/config/servo_fit.yaml
+[PASS] S1 snap 대칭·하중0 == ServoModel (비트 동일) — max diff 0.000e+00
+[PASS] S2 play 띠 0 = 이상 서보
+[PASS] S3 play 방향성 띠 (유지/불이동/이동+오프셋/위끝 추종) — True True True True
+[PASS] S4 하중 처짐 띠 이동·호출 주기 무관·tau_g 인자 — [-0.131   -0.15855] vs [-0.131   -0.15855]
+[PASS] S4b 1차 응답 필터·dynamics=False 분리·call_hz — True True
+[PASS] S5 프리셋 (servo_fit.yaml 단일 출처, 미측정 감도, ideal 비트 동일) — real_fit: pan ±0.0075; real_fit_pan0: pan ±0.0075; real_fit_pan_hi: pan ±0.0075; ideal True
+[PASS] S6 계단 재생: 채택 모델 RMSE < day2 (lift, elbow) — shoulder_pan 1.95/3.82 mrad, wrist_flex 1.81/3.07 mrad, wrist_roll 1.60/2.45 mrad, shoulder_lift 5.17/37.25 mrad, elbow_flex 2.50/20.19 mrad; recorded segments=7
+[PASS] S7 RealisticSimRobot 속성 호환
+[PASS] S8 independent delay history, initial state, bounded memory, reset and validation
+[PASS] S9 fitted per-joint delay at each call rate; gripper single owner; explicit legacy replay
+[PASS] S10 empty validation dataset rejected
+ALL PASS

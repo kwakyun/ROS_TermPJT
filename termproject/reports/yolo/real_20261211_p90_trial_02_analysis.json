@@ -1,0 +1,221 @@
+{
+  "summary": {
+    "path": "/mnt/c/ROS_TermPJT-main/termproject/logs/real/20261211_154946_trial1.csv",
+    "rows": 600,
+    "duration_s": 29.95,
+    "vis_pct": 4.833333333333333,
+    "has_plan_a": true,
+    "has_trim5": true,
+    "has_recovery": true,
+    "frozen_cnt": 20,
+    "hold_cnt": 123,
+    "trim_pan_max": 0.0173,
+    "trim_lift_max": 0.0903,
+    "trim_elbow_max": 0.0878,
+    "trim_wflex_max": 0.0664,
+    "trim_wroll_max": 0.0378,
+    "trim_5axis_max": {
+      "pan": 0.0173,
+      "lift": 0.0903,
+      "elbow": 0.0878,
+      "wflex": 0.0664,
+      "wroll": 0.0378
+    },
+    "recovery_count_max": 0,
+    "recovery_state_ticks": {
+      "OPEN": 0,
+      "LIFT_Z08": 0,
+      "MOVE_READY": 0,
+      "WAIT_DETECT": 0
+    },
+    "eff_joint_hz": 19.499999999999723,
+    "drift_mm": 0.3162277660168344,
+    "min_gp_z_mm": 6.38705558739232,
+    "roll_cmd_max": 0.06480000000000019,
+    "roll_moved_ticks": 90,
+    "stall_secs": 0.0,
+    "grasp": {
+      "t": 4.243,
+      "g_start": 0.6019,
+      "g_settle": 0.1708,
+      "g_min": 0.1693,
+      "xy_err_mm": 1.1694006210964214,
+      "grasped_post": true
+    }
+  },
+  "post19_grip_action_sign_flips": 17,
+  "post19_grasp_flag_flips": 17,
+  "last_gp_mm": [
+    398.38921424477263,
+    3.8469694749688252,
+    6.728499322786488
+  ],
+  "configuration": "same PPO/control; new camera calibration",
+  "timeline": [
+    {
+      "t": "0.043",
+      "gp_mm": [
+        239.0,
+        1.9,
+        75.9
+      ],
+      "q_grip": "0.6019",
+      "a_grip": "-0.986",
+      "grasped": "0"
+    },
+    {
+      "t": "2.043",
+      "gp_mm": [
+        261.8,
+        0.3,
+        50.5
+      ],
+      "q_grip": "0.6019",
+      "a_grip": "-1.0",
+      "grasped": "0"
+    },
+    {
+      "t": "4.043",
+      "gp_mm": [
+        285.0,
+        4.6,
+        18.5
+      ],
+      "q_grip": "0.6019",
+      "a_grip": "-0.998",
+      "grasped": "0"
+    },
+    {
+      "t": "6.043",
+      "gp_mm": [
+        289.3,
+        3.8,
+        13.5
+      ],
+      "q_grip": "0.1693",
+      "a_grip": "1.0",
+      "grasped": "1"
+    },
+    {
+      "t": "8.043",
+      "gp_mm": [
+        256.7,
+        2.2,
+        26.4
+      ],
+      "q_grip": "0.1693",
+      "a_grip": "0.893",
+      "grasped": "1"
+    },
+    {
+      "t": "10.043",
+      "gp_mm": [
+        264.5,
+        -0.1,
+        37.3
+      ],
+      "q_grip": "0.1693",
+      "a_grip": "1.0",
+      "grasped": "1"
+    },
+    {
+      "t": "12.043",
+      "gp_mm": [
+        298.5,
+        -1.6,
+        37.7
+      ],
+      "q_grip": "0.1693",
+      "a_grip": "1.0",
+      "grasped": "1"
+    },
+    {
+      "t": "14.043",
+      "gp_mm": [
+        340.3,
+        -3.5,
+        40.8
+      ],
+      "q_grip": "0.1693",
+      "a_grip": "0.993",
+      "grasped": "1"
+    },
+    {
+      "t": "16.043",
+      "gp_mm": [
+        376.4,
+        -5.1,
+        38.1
+      ],
+      "q_grip": "0.1708",
+      "a_grip": "0.955",
+      "grasped": "1"
+    },
+    {
+      "t": "18.043",
+      "gp_mm": [
+        393.7,
+        5.0,
+        9.0
+      ],
+      "q_grip": "0.3396",
+      "a_grip": "-0.871",
+      "grasped": "0"
+    },
+    {
+      "t": "20.043",
+      "gp_mm": [
+        395.4,
+        -0.5,
+        10.8
+      ],
+      "q_grip": "0.4838",
+      "a_grip": "-0.285",
+      "grasped": "0"
+    },
+    {
+      "t": "22.043",
+      "gp_mm": [
+        396.8,
+        -2.1,
+        8.0
+      ],
+      "q_grip": "0.5881",
+      "a_grip": "0.392",
+      "grasped": "1"
+    },
+    {
+      "t": "24.043",
+      "gp_mm": [
+        397.7,
+        2.8,
+        6.9
+      ],
+      "q_grip": "0.4055",
+      "a_grip": "-0.259",
+      "grasped": "0"
+    },
+    {
+      "t": "26.043",
+      "gp_mm": [
+        397.7,
+        3.3,
+        6.9
+      ],
+      "q_grip": "0.2092",
+      "a_grip": "-0.435",
+      "grasped": "0"
+    },
+    {
+      "t": "28.043",
+      "gp_mm": [
+        398.2,
+        3.9,
+        6.4
+      ],
+      "q_grip": "0.2184",
+      "a_grip": "-0.342",
+      "grasped": "0"
+    }
+  ]
+}

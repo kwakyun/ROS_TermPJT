@@ -220,6 +220,7 @@ class PickPlaceEnv(gym.Env):
         n = len(JOINT_NAMES)
         self._servo_call_hz = float(self._jet.control_hz) if self._jet is not None else 1.0 / self.dt
         self._servo_dynamics = bool(sim.get("servo_dynamics", True))
+        self._servo_joint_delays = bool(sim.get("servo_joint_delays", True))
         self._sm = sm
         if self.servo_preset == "ideal":
             self._servo_base = None
@@ -239,7 +240,8 @@ class PickPlaceEnv(gym.Env):
             self._servo_base = {
                 "lo": np.asarray(p["band_lo_rad"], float), "hi": np.asarray(p["band_hi_rad"], float),
                 "k": np.asarray(p["grav_k_rad_per_nm"], float), "tau": np.asarray(p["resp_tau_s"], float),
-                "lag_s": float(p["lag_s"]), "unmeas": unmeas, "unit_w": unit_w,
+                "lag_s": float(p["lag_s"]), "lag_s_by_joint": np.asarray(p["lag_s_by_joint"], float),
+                "unmeas": unmeas, "unit_w": unit_w,
                 "shared_k": float(fit["models"][fit["adopted"]].get("shared_k_rad_per_nm", 0.0)),
                 "unmeas_range": np.asarray(rnd.get("servo_unmeasured_range", [sc[0], sc[-1]]), float).reshape(2),
             }
@@ -283,9 +285,12 @@ class PickPlaceEnv(gym.Env):
             k[um] = np.where(u[um] > 0.0, b["shared_k"], 0.0)
         s = self.servo_strength
         lag = int(round(s * b["lag_s"] * self._servo_call_hz)) if self._servo_dynamics else 0
+        delays = ([int(round(s * v * self._servo_call_hz)) for v in b["lag_s_by_joint"]]
+                  if self._servo_dynamics and self._servo_joint_delays else None)
         tau = s * tau if self._servo_dynamics else np.zeros(n)
         return sm.ServoModelV2(mode="play", band_lo_rad=(s * lo).tolist(), band_hi_rad=(s * hi).tolist(),
                                grav_k_rad_per_nm=(s * k).tolist(), lag_steps=lag, resp_tau_s=tau.tolist(),
+                               lag_steps_by_joint=delays,
                                call_dt_s=1.0 / self._servo_call_hz, name=str(self.servo_preset))
 
     def _gravity_torque(self) -> np.ndarray:
@@ -617,6 +622,14 @@ class PickPlaceEnv(gym.Env):
         hovering = (grasped and self.tracker.ever_lifted and not con["floor"]
                     and float(np.linalg.norm(cpos[:2] - self.goal_xy)) <= float(self.cfg["reward"].get("hover_radius_m", 0.035)))
         self._hover_s = self._hover_s + self.dt if hovering else 0.0
+        # 놓은 뒤(들었던 큐브가 바닥 + 열기 명령) 낮은 높이에서의 수평 이동과 큐브 끌림 (가중치 기본 0 → 보상 불변)
+        post_open = self.tracker.ever_lifted and con["floor"] and not self.grip_closed_cmd
+        clear_z = self.rest_z + float(self.cfg["reward"].get("release_clear_dz_m", 0.035))
+        release_lateral = (float(np.linalg.norm(gp_now[:2] - self._prev_gp[:2]))
+                           if (post_open and gp_now[2] < clear_z) else 0.0)
+        release_disturb = disp if (post_open and con["robot"] and not grasped) else 0.0
+        release_lift = (float(np.clip((gp_now[2] - self.rest_z) / max(clear_z - self.rest_z, 1e-6), 0.0, 1.0))
+                        if post_open else 0.0)
         self._prev_gp = gp_now.copy()
         reward, terms = staged_reward({
             "grasp_point": gp_now, "cube_pos": cpos, "goal_xy": self.goal_xy,
@@ -630,6 +643,8 @@ class PickPlaceEnv(gym.Env):
             "push_displacement": push, "action": action, "success": success, "failure": out,
             "dropped_now": dropped_now, "goal_margin_m": margin,
             "grasp_motion_m": grasp_motion, "finger_push_m": finger_push, "hover_s": self._hover_s,
+            "release_lateral_m": release_lateral, "release_disturb_m": release_disturb,
+            "release_lift_frac": release_lift,
             "prev_action": self._last_action,
         }, self.cfg["reward"], self.rew_variant)
 

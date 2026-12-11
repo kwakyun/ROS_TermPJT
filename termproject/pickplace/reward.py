@@ -83,6 +83,14 @@ def staged_reward(s: dict, cfg: dict, variant: str) -> tuple[float, dict]:
     w_ar = float(cfg.get("action_rate_penalty", 0.0))        # 행동 변화량 ‖a_t − a_{t−1}‖ (이동·회전 4축)
     terms["action_rate"] = (-w_ar * float(np.linalg.norm(np.asarray(s["action"][:4]) - np.asarray(s["prev_action"][:4])))
                             if (w_ar and s.get("prev_action") is not None) else 0.0)
+    # ---- 놓은 뒤 후퇴 (12/11 실물 3회차: 연 직후 낮은 높이 수평 이동이 큐브를 15 mm 끌어 영역 이탈). 기본 0 → 보상 불변
+    w_rl = float(cfg.get("release_lateral_penalty", 0.0))     # 큐브 윗면 근처 높이에서 제어점 수평 이동 (mm/스텝, 3 상한)
+    terms["release_lateral"] = (-w_rl * min(s.get("release_lateral_m", 0.0) / 0.001, 3.0)) if w_rl else 0.0
+    w_rd = float(cfg.get("release_disturb_penalty_per_m", 0.0))  # 놓은 뒤 로봇 접촉으로 큐브가 밀린 거리
+    terms["release_disturb"] = (-w_rd * s.get("release_disturb_m", 0.0)) if w_rd else 0.0
+    w_rlift = float(cfg.get("release_lift_bonus", 0.0))       # 놓은 뒤 제어점 높이 (수직 이탈 유도, 0~1)
+    terms["release_lift"] = (w_rlift * s.get("release_lift_frac", 0.0)
+                             if (w_rlift and s["released"] and s["inside_goal"]) else 0.0)
     terms["success"] = cfg["success_bonus"] if s["success"] else 0.0
     terms["failure"] = -cfg["failure_penalty"] if s["failure"] else 0.0
     terms["_stage_name"] = max(stage, key=stage.get)  # 디버그용(합산 제외)
