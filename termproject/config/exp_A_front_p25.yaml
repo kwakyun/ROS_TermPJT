@@ -1,0 +1,20 @@
+# A_front_p25 (2026-12-11): front approach tilted more steeply — grasp at pitch 25° (65° from vertical).
+# The user picked a 65–70° tilt from vertical by jogging the real arm (= pitch 20–25° below horizontal).
+# --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_v2.yaml config/exp_A_front_v2b.yaml config/exp_A_front_p25.yaml
+# --init-from runs/A_front_v2b/policy_best.zip  (only the pitch contract changes; observation/action/reward are the same as v2b)
+#
+# Feasibility (bracket scene, front_tilt IK, solve_multi; spawn area + goal, grasp height = cube center):
+#   pitch      reachable r (grasp height)   joint margin at nearest spawn (r≈0.231)   floor/cube interference
+#   30 (v2b)   0.18–0.41                    0.42 rad                                  none
+#   25         0.20–0.41                    0.40                                      none   ← chosen
+#   22.5       0.21–0.42                    0.27                                      none   (p22 config)
+#   20         0.22–0.42                    0.15 (wrist_flex near -1.51)              none   (spawn margin 1 cm, so rejected)
+# Below r 0.20, pitch 25 has no solution, so the table raises pitch near the shoulder (same idea as v1).
+# The whole spawn area (r ≥ 0.231), carry and goal (r 0.351) use 25°.
+# Real-arm check (12/11 jog): the arm ends 1.6–3.7° short of the commanded tilt (shoulder_lift sags 0.03–0.045 rad).
+control:
+  front_pitch_deg: 25.0
+  front_pitch_table: [[0.13, 70.0], [0.15, 60.0], [0.17, 50.0], [0.19, 40.0], [0.21, 30.0], [0.22, 25.0], [0.45, 25.0]]
+robot:
+  # The ready control point (0.24, 0, 0.08) is at r≈0.20 → keep the old 30° here. Moving out toward the spawn area follows the table to 25°
+  ready_pitch_deg: 30.0

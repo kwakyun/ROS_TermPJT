@@ -1,0 +1,11 @@
+# Geometry-adaptation stage (2026-12-11): when the approach pitch changes, fine-tune in the nominal environment with servo faults turned off.
+# Put this last in --exp (after exp_A_front_p22/p25). Same values as exp_A_front_v2_eval_nominal.yaml; the control contract (action_base: commanded) is kept.
+# Why: fine-tuning A_front_p22 with v2b's servo real_fit DR (training env success 3–13%) gave nominal 78/110,
+#   no better than zero-shot (31/40). Adapt the geometry first, then add a servo DR stage afterwards.
+sim:
+  servo_preset: null
+  jetson_tick: "off"
+randomization:
+  servo_fit_scale: null
+curriculum:
+  servo_ramp_frac: 0.0

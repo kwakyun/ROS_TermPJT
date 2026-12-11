@@ -1,0 +1,8 @@
+{
+  "run": "A_front_p25n",
+  "algorithm": "ppo",
+  "steps": 153600,
+  "train_seconds": 238.4,
+  "n_envs": 6,
+  "seed": 7
+}
