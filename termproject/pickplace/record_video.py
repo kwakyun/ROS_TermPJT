@@ -18,7 +18,7 @@ import mujoco
 import numpy as np
 import yaml
 
-from .env import ROOT, PickPlaceEnv
+from .env import ROOT, PickPlaceEnv, deep_update
 from .evaluate import load_policy, run_episode
 
 W, H = 640, 480
@@ -79,15 +79,26 @@ class Recorder:
         self.renderer.close()
 
 
+def load_video_config(run_dir: Path, env_exp: list[str] | tuple[str, ...] = ()) -> dict:
+    cfg = yaml.safe_load((run_dir / "run_config.yaml").read_text(encoding="utf-8"))
+    for p in env_exp:
+        path = Path(p)
+        if not path.is_absolute() and not path.exists():
+            path = ROOT / p
+        cfg = deep_update(cfg, yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+    return cfg
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--which", default="best", choices=["best", "final"])
     ap.add_argument("--out", default=None)
     ap.add_argument("--seeds", type=int, nargs="*", default=None)
+    ap.add_argument("--env-exp", nargs="*", default=[], help="평가 환경만 바꿀 설정(예: config/exp_A_front_v2_eval_nominal.yaml)")
     args = ap.parse_args()
     run_dir = ROOT / "runs" / args.run
-    cfg = yaml.safe_load((run_dir / "run_config.yaml").read_text(encoding="utf-8"))
+    cfg = load_video_config(run_dir, args.env_exp)
     model = load_policy(run_dir / f"policy_{args.which}.zip", cfg["training"]["algorithm"])
     env = PickPlaceEnv(config=cfg)
     seeds = args.seeds if args.seeds else cfg["evaluation"]["official_seeds"]

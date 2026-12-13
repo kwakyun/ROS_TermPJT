@@ -789,6 +789,66 @@ def test_R11_hold_open_suppresses_arm_stall():
         assert meta["hold_open"] is True
 
 
+def test_R12_reset_time_fraction_on_retry():
+    _, _, kin, policy, core, q_ready, _, wrapper = make_recovery_env({"recovery_reset_time_fraction": True})
+    assert wrapper.reset_time_on_retry is True
+    dt = core.dt
+    cxy = np.array([0.31, 0.0])
+
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    t = 0.0
+    for _ in range(4):
+        wrapper.step(t, q_ready, cxy, 0.0)
+        t += dt
+    assert core.steps == 4
+
+    t, meta = _run_one_empty_close_recovery(wrapper, kin, policy, q_ready, t, dt)
+    assert meta["recovery_state"] == "POLICY"
+    assert meta["recovery_count"] == 1
+    assert core.steps == 0
+
+    _, _, _, info, meta = wrapper.step(t, q_ready, cxy, 0.0)
+    assert meta["recovery_state"] == "POLICY"
+    assert meta["recovery_count"] == 1
+    assert abs(float(info["obs"][27]) - 1.0) < 1e-6
+
+
+def test_R13_recovery_trim_skipped_for_ref_model_mode():
+    _, _, kin, policy, core, q_ready, adapter, wrapper = make_recovery_env(
+        {
+            "trim_mode": "ref_model",
+            "trim_ki": 3.5,
+            "trim_max_rad": 0.10,
+            "trim_max_by_joint": {"shoulder_lift": 0.14},
+            "trim_deadzone_rad": 0.002,
+        }
+    )
+    assert adapter.trim_mode == "ref_model"
+    assert abs(float(adapter.trim_ki) - 3.5) < 1e-12
+
+    q_meas = q_ready.copy()
+    q_tgt = q_ready.copy()
+    q_tgt[:5] += 0.50
+    for _ in range(40):
+        q_cmd = wrapper._apply_recovery_trim(q_tgt, q_meas)
+    assert np.allclose(wrapper._rec_trim, 0.0, atol=1e-12)
+    assert np.allclose(q_cmd, q_tgt, atol=1e-12)
+
+    adapter.trim_mode = "carry"
+    for _ in range(10):
+        q_cmd_carry = wrapper._apply_recovery_trim(q_tgt, q_meas)
+    assert np.allclose(wrapper._rec_trim, 0.0, atol=1e-12)
+    assert np.allclose(q_cmd_carry, q_tgt, atol=1e-12)
+
+    adapter.trim_mode = "ref_model"
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    dt = core.dt
+    _, meta = _run_one_empty_close_recovery(wrapper, kin, policy, q_ready, 0.0, dt)
+    assert meta["recovery_state"] == "POLICY"
+    assert meta["recovery_count"] == 1
+    assert np.allclose(wrapper._rec_trim, 0.0, atol=1e-12)
+
+
 # ---------------------------------------------------------------------- ROS independence check
 def test_no_rclpy_import_in_recovery_module():
     src = RECOVERY_SRC.read_text(encoding="utf-8")

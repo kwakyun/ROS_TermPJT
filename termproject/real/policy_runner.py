@@ -163,9 +163,10 @@ class RealRunnerAdapter:
         #             q_trim = q_cmd(직전, 팔 0..4) − q_meas. 어느 관절이든 |·| ≥ trim_carry_bound_rad 이면 전부 0(측정 기준 복귀,
         #             controller.action_base 의 bound 규칙과 같음). 불감대 안에서도 정책 증분이 누적돼 빠져나온다.
         #             env 의 control.action_base seam 과 이중 적용하지 않도록, 정책 계약이 commanded 이면 거부한다.
+        #   ref_model: 히스테리시스 모델 기준 서보 추종 보상기 (commanded_base 와 병행 허용).
         self.trim_mode = str(rn_cfg.get("trim_mode", "integral") or "integral")
-        if self.trim_mode not in ("integral", "carry"):
-            raise ValueError(f"runner.trim_mode must be integral|carry, got {self.trim_mode!r}")
+        if self.trim_mode not in ("integral", "carry", "ref_model"):
+            raise ValueError(f"runner.trim_mode must be integral|carry|ref_model, got {self.trim_mode!r}")
         # 정책 계약이 commanded 이면 PolicyCore 의 commanded 기준이 서보 띠 갭의 유일한 적분기다(W11).
         self.commanded_base = str(core.cfg.get("control", {}).get("action_base", "measured")) != "measured"
         if self.trim_mode == "carry" and self.commanded_base:
@@ -178,6 +179,9 @@ class RealRunnerAdapter:
                                          "is the single integrator (W11 single owner)")
             self.trim_ki = 0.0
         self.trim_carry_bound = float(rn_cfg.get("trim_carry_bound_rad", 0.06))
+        self.ref_trim_engage_rad = float(rn_cfg.get("ref_trim_engage_rad", 0.018))
+        self.ref_trim_hold_rad = float(rn_cfg.get("ref_trim_hold_rad", 0.004))
+        self.ref_trim_slew_rad = float(rn_cfg.get("ref_trim_slew_rad", 0.004))
         self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
         raw_floor_goal = rn_cfg.get("floor_anti_windup_goal_z_m", None)
         self.floor_anti_windup_goal_z_m = None if raw_floor_goal is None else float(raw_floor_goal)
@@ -255,6 +259,8 @@ class RealRunnerAdapter:
         self.joint_limit_margin = float(rn_cfg.get("joint_limit_margin_rad", 0.002))
         self.raw_limits = self._load_raw_limits()
         self.ready_step_rad = float(rn_cfg.get("ready_step_rad", 0.15))
+        self.ready_tol_rad = float(rn_cfg.get("ready_tol_rad", 0.05))
+        self.start_ready_tol_rad = float(rn_cfg.get("start_ready_tol_rad", 0.08))
         self.max_jump = float(rn_cfg["max_target_jump_rad"])
         self.step_lim_arm = np.asarray(core.cfg["robot"]["max_joint_vel_rad_s"][:5], dtype=float) * core.dt
         self.reset()
@@ -263,6 +269,8 @@ class RealRunnerAdapter:
         self.core.reset()
         self.q_trim = np.zeros(len(JOINT_NAMES), dtype=float)
         self.q_exp_prev = None
+        self._ref_q: np.ndarray | None = None
+        self._ref_engaged = np.zeros(5, dtype=bool)
         self._q_cmd_prev = None
         self._q_prev_meas = None
         self._last_a_dz = 0.0
@@ -625,6 +633,53 @@ class RealRunnerAdapter:
             if not hold_arm and self._q_cmd_prev is not None:
                 carry = self._q_cmd_prev - q_meas[:5]
                 self.q_trim[:5] = carry if float(np.max(np.abs(carry))) < self.trim_carry_bound else 0.0
+        elif self.trim_mode == "ref_model":
+            if self.trim_ki <= 0.0 or float(np.max(self.trim_max_vec)) <= 0.0:
+                self.q_trim[:5] = 0.0
+                self._ref_q = None
+                self._ref_engaged[:] = False
+            elif self._ref_q is None:
+                self._ref_q = q_meas[:5].copy()
+                self.q_trim[:5] = 0.0
+                self._ref_engaged[:] = False
+            elif hold_arm:
+                # 닫힘/열림 대기 중에는 기존 처짐 보정 q_trim 을 유지하고 기준점만 현재 유지 목표로 고정
+                self._ref_q = q_target[:5].copy()
+            else:
+                err = self._ref_q - q_meas[:5]
+                floor_block = (
+                    eff_floor_z > 0.0
+                    and gp[2] <= eff_floor_z
+                    and self._q_prev_meas is not None
+                    and float(np.max(np.abs(q_meas[:5] - self._q_prev_meas))) < 1e-3
+                    and self._last_a_dz < -0.1
+                )
+                lowers_z = (
+                    self._gp_z_lowering_mask(q_meas, err)
+                    if eff_floor_z > 0.0 and gp[2] <= eff_floor_z
+                    else np.zeros(5, dtype=bool)
+                )
+                for idx in range(5):
+                    cap_i = float(self.trim_max_vec[idx])
+                    if cap_i <= 0.0:
+                        continue
+                    if not self._ref_engaged[idx] and abs(err[idx]) > self.ref_trim_engage_rad:
+                        self._ref_engaged[idx] = True
+                    if self._ref_engaged[idx] and abs(err[idx]) > self.ref_trim_hold_rad:
+                        eff = float(err[idx] - math.copysign(self.ref_trim_hold_rad, err[idx]))
+                        is_rewind = eff * self.q_trim[idx] < 0.0
+                        if (floor_block or lowers_z[idx]) and not is_rewind:
+                            continue
+                        if idx == ROLL_INDEX and roll_at_edge != 0 and eff * roll_at_edge > 0.0:
+                            continue
+                        rate = self.trim_ki * (2.0 if is_rewind else 1.0)
+                        dq = rate * eff * self.core.dt
+                        if self.ref_trim_slew_rad > 0.0:
+                            dq = float(np.clip(dq, -self.ref_trim_slew_rad, self.ref_trim_slew_rad))
+                        self.q_trim[idx] = float(np.clip(self.q_trim[idx] + dq, -cap_i, cap_i))
+                self._ref_q = self._ref_q + rate_limited_delta(
+                    q_target[:5] - self._ref_q, self.step_lim_arm, self.arm_rate_limit_mode
+                )
         elif not hold_arm and self.trim_ki > 0.0 and float(np.max(self.trim_max_vec)) > 0.0 and self.q_exp_prev is not None:
             floor_block = (
                 eff_floor_z > 0.0
@@ -812,7 +867,7 @@ def main() -> None:
             self.create_timer(1.0 / rn["rate_hz"], self.tick)
             self.get_logger().info(
                 f"policy {run}/policy_{rn['which']}.zip loaded, obs={cfg['observation']['variant']}, "
-                f"gripper_offset={adapter.grip_off:+.3f}, trim_ki={adapter.trim_ki:.2f}, "
+                f"gripper_offset={adapter.grip_off:+.3f}, trim_mode={adapter.trim_mode}, trim_ki={adapter.trim_ki:.2f}, "
                 f"freeze_dist={adapter.freeze_dist:.3f}, close_hold_q={adapter.close_hold_q}, "
                 f"roll_offset={adapter.grasp_roll_offset:+.3f}, recovery={runner.recovery_enabled}, "
                 f"approach={core.mapper.ap['approach']}, guard_z={adapter.approach_guard_z:.3f}, "
@@ -865,8 +920,13 @@ def main() -> None:
             if self.q is None or time.monotonic() - self.q_time > rn["joint_timeout_s"]:
                 res.success, res.message = False, "no fresh /real/joint_states"
                 return res
-            if np.max(np.abs(self.q[:5] - q_ready[:5])) > 0.08:
-                res.success, res.message = False, "robot is not at ready pose: call /pickplace/ready first"
+            ready_err = float(np.max(np.abs(self.q[:5] - q_ready[:5])))
+            if ready_err > runner.start_ready_tol_rad:
+                res.success = False
+                res.message = (
+                    f"robot is not at ready pose (max_err={ready_err:.4f} > {runner.start_ready_tol_rad:.3f} rad): "
+                    "call /pickplace/ready first"
+                )
                 return res
             if rn.get("require_cube_on_start", False):
                 if self.cube is None or time.monotonic() - self.cube_time > rn["cube_timeout_s"]:
@@ -912,7 +972,7 @@ def main() -> None:
                     self.get_logger().warn("ready ramp aborted: joint state timeout")
                     return
                 self.send(q_ready, step_limit=runner.ready_step_rad)
-                if ((np.max(np.abs(self.q[:5] - q_ready[:5])) <= 0.05
+                if ((np.max(np.abs(self.q[:5] - q_ready[:5])) <= runner.ready_tol_rad
                         and abs(self.q[runner.grip_idx] - q_ready[runner.grip_idx]) <= 0.12)
                         or (now - self.ready_t0 >= 8.0)):
                     self.moving_ready = False

@@ -134,3 +134,15 @@ runner:
       retreat_back_m: 0.04
       retreat_up_m: 0.02
       max_retries: 1
+      # 재시도 시 정책 입력 time_fraction 을 1.0 으로 초기화해 ready 자세 공중 즉시 닫힘 방지 (30 s 물리 타이머는 불변)
+      recovery_reset_time_fraction: true
+      # 65° 중력 처짐(shoulder_lift 0.01~0.045 rad 실측)으로 인한 ready 8 s 대기·/pickplace/start 거부 방지
+      ready_tol_rad: 0.065
+      start_ready_tol_rad: 0.10
+      # 히스테리시스 모델 기준 서보 추종 보상기: 이상 서보 고유 PD 오차(≤0.017 rad)에서는 무개입(ideal 10/10 유지),
+      # 실물 중력 처짐(0.015~0.045 rad)·불감대(0.04 rad) 진입 시에만 작동해 처짐·불감대 상쇄
+      trim_mode: ref_model
+      trim_ki: 3.5
+      ref_trim_engage_rad: 0.018
+      ref_trim_hold_rad: 0.004
+      ref_trim_slew_rad: 0.004

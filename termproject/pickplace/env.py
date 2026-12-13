@@ -202,6 +202,9 @@ class PickPlaceEnv(gym.Env):
         dbr = (self.cfg.get("randomization") or {}).get("joint_deadband_range")
         self.deadband_range = None if dbr is None else np.asarray(dbr, float).reshape(2, len(JOINT_NAMES))
         self.deadband = None
+        cor = (self.cfg.get("randomization") or {}).get("joint_ctrl_offset_range")
+        self.ctrl_offset_range = None if cor is None else np.asarray(cor, float).reshape(2, len(JOINT_NAMES))
+        self.ctrl_offset = None
         self._init_servo_model(sim)
         self.obs_variant = self.cfg["observation"]["variant"]
         self.include_goal_margin = bool(self.cfg["observation"].get("include_goal_margin", False))
@@ -356,7 +359,8 @@ class PickPlaceEnv(gym.Env):
                 else:
                     self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, lim, self.rate_limit_mode)
                 w = J.tick(self.cmd)
-                self.data.ctrl[self.act] = w if self.servo_model is None else self._servo_ctrl_from(w, servo_lim)
+                ctrl = w if self.servo_model is None else self._servo_ctrl_from(w, servo_lim)
+                self.data.ctrl[self.act] = ctrl if self.ctrl_offset is None else (ctrl + self.ctrl_offset)
             chunk = min(tick_n - c % tick_n, pub_n - c % pub_n, n - done)
             mujoco.mj_step(self.model, self.data, nstep=chunk)
             done += chunk
@@ -475,6 +479,11 @@ class PickPlaceEnv(gym.Env):
             self.deadband = self.np_random.uniform(self.deadband_range[0], self.deadband_range[1])
         else:
             self.deadband = self.deadband_fixed
+        if self.ctrl_offset_range is not None:
+            s = float(self.curriculum_scale)
+            self.ctrl_offset = self.np_random.uniform(self.ctrl_offset_range[0] * s, self.ctrl_offset_range[1] * s)
+        else:
+            self.ctrl_offset = None
         if self.servo_preset:
             self.servo_model = self._sample_servo_model()
         elif self.deadband is not None:
@@ -631,7 +640,8 @@ class PickPlaceEnv(gym.Env):
         else:
             self.cmd = self.cmd + rate_limited_delta(self.policy_target - self.cmd, step_lim, self.rate_limit_mode)
             # 서보: 없으면 이상 서보(램프 명령 그대로), 있으면 ServoModelV2 (snap 불감대 | play 유격 띠)
-            self.data.ctrl[self.act] = self.cmd if self.servo_model is None else self._servo_ctrl_from(self.cmd, step_lim)
+            ctrl = self.cmd if self.servo_model is None else self._servo_ctrl_from(self.cmd, step_lim)
+            self.data.ctrl[self.act] = ctrl if self.ctrl_offset is None else (ctrl + self.ctrl_offset)
             mujoco.mj_step(self.model, self.data, nstep=self.cfg["control"]["frame_skip"])
         self.steps += 1
 

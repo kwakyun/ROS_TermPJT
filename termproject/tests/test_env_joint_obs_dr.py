@@ -25,6 +25,7 @@ FRONT_V2 = ROOT / "config" / "exp_A_front_v2.yaml"
 FRONT_V2_NOM = ROOT / "config" / "exp_A_front_v2_eval_nominal.yaml"
 FRONT_P25 = ROOT / "config" / "exp_A_front_p25.yaml"
 FRONT_P25_S1 = ROOT / "config" / "exp_A_front_p25_stage1.yaml"
+FRONT_P25_S15 = ROOT / "config" / "exp_A_front_p25_stage1_5_phys.yaml"
 FRONT_P25_S2 = ROOT / "config" / "exp_A_front_p25_stage2_servo.yaml"
 
 
@@ -258,6 +259,125 @@ def test_p25_stage_configs_and_demo():
         env_s2.close()
 
 
+def test_joint_ctrl_offset_range_and_stage1_5_demo():
+    # 1) Default joint_ctrl_offset_range=None -> env.ctrl_offset is None and bitwise identical to baseline
+    base_cfg = load_config(FRONT, FRONT_P25)
+    none_cfg = copy.deepcopy(base_cfg)
+    none_cfg.setdefault("randomization", {})["joint_ctrl_offset_range"] = None
+    zero_cfg = copy.deepcopy(base_cfg)
+    zero_cfg.setdefault("randomization", {})["joint_ctrl_offset_range"] = [[0.0] * 6, [0.0] * 6]
+
+    env_base = PickPlaceEnv(config=base_cfg)
+    env_none = PickPlaceEnv(config=none_cfg)
+    env_zero_rng = PickPlaceEnv(config=zero_cfg)
+    try:
+        assert env_base.ctrl_offset_range is None and env_base.ctrl_offset is None
+        assert env_none.ctrl_offset_range is None and env_none.ctrl_offset is None
+        acts = _actions(20, seed=5)
+        for seed in range(3):
+            ob, _ = env_base.reset(seed=seed)
+            on, _ = env_none.reset(seed=seed)
+            oz, _ = env_zero_rng.reset(seed=seed)
+            assert env_base.ctrl_offset is None and env_none.ctrl_offset is None
+            assert np.array_equal(env_zero_rng.ctrl_offset, np.zeros(6))
+            assert np.array_equal(ob, on) and np.array_equal(ob, oz)
+            assert np.array_equal(env_base.data.ctrl[env_base.act], env_none.data.ctrl[env_none.act])
+            assert np.array_equal(env_base.data.ctrl[env_base.act], env_zero_rng.data.ctrl[env_zero_rng.act])
+            for a in acts:
+                ob, _, tb, trb, _ = env_base.step(a)
+                on, _, tn, trn, _ = env_none.step(a)
+                oz, _, tz, trz, _ = env_zero_rng.step(a)
+                assert np.array_equal(ob, on) and np.array_equal(ob, oz)
+                assert tb == tn == tz and trb == trn == trz
+                assert np.array_equal(env_base.data.ctrl[env_base.act], env_none.data.ctrl[env_none.act])
+                assert np.array_equal(env_base.data.ctrl[env_base.act], env_zero_rng.data.ctrl[env_zero_rng.act])
+                if tb or trb:
+                    break
+    finally:
+        env_base.close()
+        env_none.close()
+        env_zero_rng.close()
+
+    # 2) Non-null joint_ctrl_offset_range samples within bounds & offsets data.ctrl by exact ctrl_offset
+    lo = np.array([-0.015, -0.010, -0.015, -0.015, -0.015, 0.0], dtype=float)
+    hi = np.array([0.015, 0.055, 0.040, 0.015, 0.015, 0.0], dtype=float)
+    open_acts = _actions(10, seed=9)
+    open_acts[:, 4] = -1.0  # avoid close_hold so commanded action_base keeps cmd identical across steps
+    for jetson_tick in ("off", 50):
+        cfg_ref = load_config(FRONT, FRONT_P25)
+        cfg_ref["sim"]["jetson_tick"] = jetson_tick
+        cfg_ref["control"]["action_base"] = "commanded"
+        cfg_ref["control"]["action_base_bound_rad"] = 1.0
+        cfg_off = copy.deepcopy(cfg_ref)
+        cfg_off.setdefault("randomization", {})["joint_ctrl_offset_range"] = [lo.tolist(), hi.tolist()]
+
+        env_ref = PickPlaceEnv(config=cfg_ref)
+        env_off = PickPlaceEnv(config=cfg_off)
+        try:
+            offsets = []
+            for seed in range(8):
+                env_ref.reset(seed=seed)
+                env_off.reset(seed=seed)
+                assert env_ref.ctrl_offset is None
+                off = env_off.ctrl_offset
+                assert off is not None and off.shape == (6,)
+                assert np.all(off >= lo - 1e-12) and np.all(off <= hi + 1e-12), off
+                assert off[5] == 0.0
+                offsets.append(off.copy())
+                for a in open_acts:
+                    env_ref.step(a)
+                    env_off.step(a)
+                    diff = env_off.data.ctrl[env_off.act] - env_ref.data.ctrl[env_ref.act]
+                    assert np.allclose(diff, off, atol=1e-12, rtol=0.0), f"tick={jetson_tick} diff={diff} off={off}"
+            assert np.all(np.ptp(np.asarray(offsets), axis=0)[:5] > 0.0)
+
+            env_off.set_curriculum(0.5)
+            env_off.reset(seed=0)
+            assert np.all(env_off.ctrl_offset >= 0.5 * lo - 1e-12)
+            assert np.all(env_off.ctrl_offset <= 0.5 * hi + 1e-12)
+            env_off.set_curriculum(0.0)
+            env_off.reset(seed=0)
+            assert np.array_equal(env_off.ctrl_offset, np.zeros(6))
+        finally:
+            env_ref.close()
+            env_off.close()
+
+    # 3) Stage-1.5 config + front_demo_action with joint_deadband_range popped (as in collect_demo_transitions)
+    s15_raw = yaml.safe_load(FRONT_P25_S15.read_text(encoding="utf-8"))
+    cfg_s15 = load_config(FRONT, FRONT_R1, FRONT_P25, FRONT_P25_S1, FRONT_P25_S15)
+    assert cfg_s15["training"]["total_timesteps"] == s15_raw["training"]["total_timesteps"] == 250000
+    assert cfg_s15["training"]["demo_episodes"] == s15_raw["training"]["demo_episodes"] == 160
+    assert cfg_s15["randomization"]["joint_ctrl_offset_range"] == s15_raw["randomization"]["joint_ctrl_offset_range"]
+    assert cfg_s15["randomization"]["joint_deadband_range"] == s15_raw["randomization"]["joint_deadband_range"]
+
+    env_full = PickPlaceEnv(config=copy.deepcopy(cfg_s15))
+    try:
+        env_full.reset(seed=0)
+        assert env_full.ctrl_offset is not None and env_full.deadband is not None
+        for a in _actions(10):
+            env_full.step(a)
+    finally:
+        env_full.close()
+
+    cfg_demo = copy.deepcopy(cfg_s15)
+    cfg_demo.get("randomization", {}).pop("joint_deadband_range", None)
+    env_demo = PickPlaceEnv(config=cfg_demo)
+    try:
+        assert env_demo.deadband_range is None and env_demo.deadband is None
+        assert env_demo.ctrl_offset_range is not None
+        ok = 0
+        for seed in range(10):
+            env_demo.reset(seed=seed)
+            st, done = new_front_state(), False
+            while not done:
+                _, _, te, tr, info = env_demo.step(front_demo_action(env_demo, st))
+                done = te or tr
+            ok += int(info["is_success"])
+        assert ok >= 8, f"front_demo_action on p25_stage1_5 (deadband popped) succeeded {ok}/10 (< 8)"
+    finally:
+        env_demo.close()
+
+
 def main() -> int:
     tests = [
         test_vec6_helper,
@@ -266,6 +386,7 @@ def main() -> int:
         test_gripper_open_boost_range,
         test_spawn_diag_yaw_prob,
         test_p25_stage_configs_and_demo,
+        test_joint_ctrl_offset_range_and_stage1_5_demo,
     ]
     failed = 0
     for fn in tests:

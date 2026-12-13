@@ -40,6 +40,7 @@ class RecoveryWrapper:
         self.release_hold_guard_s = float(cfg.get("release_hold_guard_s", 2.5))
         # WAIT_DETECT 타임아웃(<=0 이면 비활성). 만료 시 ready 자세 유지 + trigger/reason 표기
         self.wait_detect_timeout_s = float(cfg.get("wait_detect_timeout_s", 4.0))
+        self.reset_time_on_retry = bool(cfg.get("recovery_reset_time_fraction", False))
         # 후퇴 기하: 정책 run_config 의 접근 방식(core.mapper)을 따른다.
         #   down       : 제어점 수직 상승 z = retreat_lift_z_m (기존)
         #   front_tilt : 접근축(수평 성분) 뒤로 retreat_back_m, 위로 retreat_up_m (W2 1-4 파지 순서 ⑤), 같은 pitch 계약 IK
@@ -136,10 +137,12 @@ class RecoveryWrapper:
         self._rec_trim[:] = 0.0
 
     def _finish_wait_detect(self, q_meas: np.ndarray) -> None:
-        # WAIT_DETECT 완료 후 재초기화 시 경과 스텝을 보존해 time_fraction 정합성 유지
+        # recovery_reset_time_fraction=True 이면 정책 입력 time_fraction 만 재시도 기준으로 초기화한다
+        # (실제 30 s 물리 타이머는 policy_runner 의 time.monotonic()-t0 가 별도 소유).
         saved_steps = int(self.core.steps)
         self.adapter.reset()
-        self.core.steps = saved_steps
+        if not self.reset_time_on_retry:
+            self.core.steps = saved_steps
         self.state = "POLICY"
         self.trigger = None
         self.reason = None
@@ -153,6 +156,8 @@ class RecoveryWrapper:
 
     def _apply_recovery_trim(self, q_target: np.ndarray, q_meas: np.ndarray) -> np.ndarray:
         q_cmd = q_target.copy()
+        if getattr(self.adapter, "trim_mode", "integral") != "integral":
+            return q_cmd
         trim_ki = float(getattr(self.adapter, "trim_ki", 0.0))
         trim_max = float(getattr(self.adapter, "trim_max", 0.0))
         trim_max_vec = getattr(self.adapter, "trim_max_vec", None)

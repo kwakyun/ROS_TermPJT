@@ -9,3 +9,5 @@ randomization:
   joint_obs_noise_rad: null
   gripper_open_boost_range: null
   spawn_diag_yaw_prob: 0.0
+  joint_ctrl_offset_range: null
+  joint_deadband_range: null

@@ -249,12 +249,12 @@ def _commanded(cfg_path, bound=0.12):
 def test_F8_commanded_contract_disables_integral_trim():
     """W11 단일 소유: 정책 계약 commanded 이면 commanded 기준이 유일한 적분기 → 러너 integral trim 은 0 으로 강제(사유 기록).
     measured 정책은 real.yaml trim_ki 그대로."""
-    _, rn, _, _, _, _, ad = _make(FRONT_CFG)
+    _, rn, _, _, _, _, ad = _make(FRONT_CFG, {"trim_mode": "integral"})
     assert ad.commanded_base is False and ad.trim_disabled_reason is None
     assert ad.trim_ki == float(rn["trim_ki"]) and ad.trim_ki > 0.0
     p = _commanded(FRONT_CFG)
     try:
-        _, rn2, _, _, _, _, ad2 = _make(p)
+        _, rn2, _, _, _, _, ad2 = _make(p, {"trim_mode": "integral"})
         assert ad2.commanded_base is True
         assert ad2.trim_ki == 0.0 and "single integrator" in ad2.trim_disabled_reason
         assert float(rn2["trim_ki"]) > 0.0, "real.yaml 값 자체는 바꾸지 않는다(공유 블록)"
@@ -306,6 +306,150 @@ def test_F9_commanded_base_matches_env_through_close_hold():
         assert max_d < 1e-9, f"commanded 기준 불일치 max {max_d:.3e}"
     finally:
         p.unlink()
+
+
+def test_F10_front_p25_retry_time_reset_and_ready_tolerances():
+    """front_tilt (A_front_p25_h1) 는 재시도 time_fraction 리셋과 ready/start 허용오차를 켜고, down/미설정은 기본값 유지."""
+    real_rn = _load(REAL_CFG)["runner"]
+    front_p25_cfg_path = ROOT / "runs" / "A_front_p25_h1" / "run_config.yaml"
+    front_p25_cfg = _load(front_p25_cfg_path)
+    rn_front = select_runner_cfg(real_rn, front_p25_cfg)
+    assert rn_front["recovery_reset_time_fraction"] is True
+    assert rn_front["ready_tol_rad"] == 0.065
+    assert rn_front["start_ready_tol_rad"] == 0.10
+
+    _, _, _, _, _, _, ad_front = _make(front_p25_cfg_path)
+    wr_front = RecoveryWrapper(ad_front, rn_front)
+    assert ad_front.ready_tol_rad == 0.065
+    assert ad_front.start_ready_tol_rad == 0.10
+    assert wr_front.reset_time_on_retry is True
+    assert wr_front.ready_tol_rad == 0.065
+    assert wr_front.start_ready_tol_rad == 0.10
+
+    down_v8_cfg_path = ROOT / "runs" / "A_sym_v8" / "run_config.yaml"
+    down_v8_cfg = _load(down_v8_cfg_path)
+    rn_down = select_runner_cfg(real_rn, down_v8_cfg)
+    assert "recovery_reset_time_fraction" not in rn_down
+    assert "ready_tol_rad" not in rn_down
+    assert "start_ready_tol_rad" not in rn_down
+
+    _, _, _, _, _, _, ad_down = _make(down_v8_cfg_path)
+    wr_down = RecoveryWrapper(ad_down, rn_down)
+    assert ad_down.ready_tol_rad == 0.05
+    assert ad_down.start_ready_tol_rad == 0.08
+    assert wr_down.reset_time_on_retry is False
+    assert wr_down.ready_tol_rad == 0.05
+    assert wr_down.start_ready_tol_rad == 0.08
+
+    # 빈 오버라이드(필수 max_target_jump_rad 만 제공 / 빈 dict)에서도 기본값 유지
+    kin_empty = _kin(down_v8_cfg)
+    core_empty = PolicyCore(down_v8_cfg, kin_empty, FakePolicy())
+    q_ready_empty = ready_pose(down_v8_cfg, kin_empty)
+    ad_empty = RealRunnerAdapter(core_empty, kin_empty, q_ready_empty, {"max_target_jump_rad": 0.35})
+    wr_empty = RecoveryWrapper(ad_empty, {})
+    assert ad_empty.ready_tol_rad == 0.05
+    assert ad_empty.start_ready_tol_rad == 0.08
+    assert wr_empty.reset_time_on_retry is False
+    assert wr_empty.ready_tol_rad == 0.05
+    assert wr_empty.start_ready_tol_rad == 0.08
+
+
+def test_F11_ref_model_trim_hysteresis_and_all_off():
+    """front_tilt (A_front_p25_h1) ref_model 트림 계약·히스테리시스·슬루 제한·reset·trim_ki=0 비활성 검증."""
+    front_p25_cfg_path = ROOT / "runs" / "A_front_p25_h1" / "run_config.yaml"
+    real_rn = _load(REAL_CFG)["runner"]
+    rn_front = select_runner_cfg(real_rn, _load(front_p25_cfg_path))
+    assert rn_front["trim_mode"] == "ref_model"
+    assert rn_front["trim_ki"] == 3.5
+
+    _, _, _, _, _, _, ad_cfg = _make(front_p25_cfg_path)
+    assert ad_cfg.trim_mode == "ref_model"
+    assert ad_cfg.trim_ki == 3.5
+    assert ad_cfg.trim_disabled_reason is None
+    assert ad_cfg.ref_trim_engage_rad == 0.018
+    assert ad_cfg.ref_trim_hold_rad == 0.004
+    assert ad_cfg.ref_trim_slew_rad == 0.004
+
+    over = {
+        "close_hold_q_rad": None,
+        "freeze_vision_dist_m": 0.0,
+        "approach_guard_z_m": 0.0,
+        "recovery_enabled": False,
+        "open_hold_q_rad": None,
+        "release_latch_enabled": False,
+        "grasp_obs_remap_enabled": False,
+        "target_smooth_alpha": 1.0,
+        "max_arm_target_delta_rad": 0.0,
+    }
+    _, _, _, _, core, q_ready, ad = _make(front_p25_cfg_path, over, action=(0.0, 0.0, 0.0, 0.0, -1.0))
+    ad.reset()
+    cxy = np.array([0.30, 0.0])
+    dt = core.dt
+
+    # 1) step 0 초기화: _ref_q 설정, q_trim == 0
+    _, _, _, _, m0 = ad.step(0.0, q_ready, cxy, 0.0)
+    assert np.allclose(m0["q_trim"][:5], 0.0)
+    assert ad._ref_q is not None
+    assert not np.any(ad._ref_engaged)
+
+    # 2) 작은 추종 오차(0.012 rad < 0.018): 히스테리시스 미개입 → q_trim[:5] == 0
+    for k in range(1, 6):
+        q_small = q_ready.copy()
+        q_small[:5] = ad._ref_q.copy()
+        q_small[1] -= 0.012
+        _, _, _, _, mk = ad.step(k * dt, q_small, cxy, 0.0)
+        assert not np.any(ad._ref_engaged)
+        assert np.allclose(mk["q_trim"][:5], 0.0)
+
+    # 3) 큰 추종 오차(0.035 rad > 0.018): 히스테리시스 진입 + 틱당 변화량 <= ref_trim_slew_rad(0.004)
+    prev_trim = np.zeros(5, dtype=float)
+    for k in range(6, 10):
+        q_large = q_ready.copy()
+        q_large[:5] = ad._ref_q.copy()
+        q_large[1] -= 0.035
+        _, _, _, _, mk = ad.step(k * dt, q_large, cxy, 0.0)
+        assert ad._ref_engaged[1]
+        delta_trim = mk["q_trim"][:5] - prev_trim
+        assert np.all(np.abs(delta_trim) <= ad.ref_trim_slew_rad + 1e-12)
+        assert delta_trim[1] > 0.0
+        prev_trim = mk["q_trim"][:5].copy()
+    assert prev_trim[1] > 0.0
+
+    # 히스테리시스 유지 구간(0.004 < 0.010 < 0.018): 이미 진입한 관절은 계속 적분, hold 이하(0.003)에서는 정지 유지
+    q_mid = q_ready.copy()
+    q_mid[:5] = ad._ref_q.copy()
+    q_mid[1] -= 0.010
+    _, _, _, _, m_mid = ad.step(10 * dt, q_mid, cxy, 0.0)
+    assert m_mid["q_trim"][1] > prev_trim[1]
+    assert m_mid["q_trim"][1] - prev_trim[1] <= ad.ref_trim_slew_rad + 1e-12
+    prev_mid = m_mid["q_trim"][1]
+
+    q_hold = q_ready.copy()
+    q_hold[:5] = ad._ref_q.copy()
+    q_hold[1] -= 0.003
+    _, _, _, _, m_hold = ad.step(11 * dt, q_hold, cxy, 0.0)
+    assert abs(m_hold["q_trim"][1] - prev_mid) <= 1e-12
+
+    # reset() 으로 q_trim, _ref_q, _ref_engaged 초기화
+    ad.reset()
+    assert np.allclose(ad.q_trim, 0.0)
+    assert ad._ref_q is None
+    assert not np.any(ad._ref_engaged)
+
+    # 4) trim_ki = 0.0 이면 ref_model 비활성(q_trim[:5] == 0)
+    _, _, _, _, core_off, q_ready_off, ad_off = _make(
+        front_p25_cfg_path, dict(over, trim_ki=0.0), action=(0.0, 0.0, 0.0, 0.0, -1.0)
+    )
+    assert ad_off.trim_mode == "ref_model" and ad_off.trim_ki == 0.0
+    ad_off.reset()
+    ad_off.step(0.0, q_ready_off, cxy, 0.0)
+    q_large_off = q_ready_off.copy()
+    q_large_off[1] -= 0.035
+    for k in range(1, 4):
+        _, _, _, _, mo = ad_off.step(k * core_off.dt, q_large_off, cxy, 0.0)
+        assert np.allclose(mo["q_trim"][:5], 0.0)
+        assert ad_off._ref_q is None
+        assert not np.any(ad_off._ref_engaged)
 
 
 if __name__ == "__main__":
