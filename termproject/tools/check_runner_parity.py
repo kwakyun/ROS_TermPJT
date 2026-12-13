@@ -48,6 +48,7 @@ def main() -> None:
     core = PolicyCore(cfg, env.kin, model)
     obs, _ = env.reset(seed=3)
     core.reset()
+    commanded_base = str(cfg.get("control", {}).get("action_base", "measured")) == "commanded"
     max_obs = max_q = 0.0
     for _ in range(args.steps):
         act, _ = model.predict(obs, deterministic=True)
@@ -59,13 +60,13 @@ def main() -> None:
         max_q = max(max_q, float(np.max(np.abs(q_core - q_env))))
         held0 = env.close_hold_steps
         obs, _, term, trunc, _ = env.step(act)
-        if env.close_hold_steps > held0 and base is not None:   # 어댑터 규칙: 대기 목표 = 다음 기준
+        if env.close_hold_steps > held0 and commanded_base:   # 어댑터 규칙: 대기 목표 = 다음 기준
             core.last_target[:5] = env.policy_target[:5]
         # 실물 루프와 같은 입력(관절 측정 + 카메라 측정)만으로 core 가 관측을 다시 만든다
         core.grip_closed_cmd = bool(act[4] > 0)
         core.steps = env.steps
         c = env._obs_cache
-        core_obs = core.observe(env.joint_q(), c["meas_xy"], c["meas_yaw"])
+        core_obs = core.observe(c.get("q_obs", env.joint_q()), c["meas_xy"], c["meas_yaw"])
         max_obs = max(max_obs, float(np.max(np.abs(core_obs - obs))))
         if term or trunc:
             break

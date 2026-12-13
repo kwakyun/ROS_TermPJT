@@ -39,11 +39,11 @@ detector:
     min_fill_ratio: 0.65             # 외접 사각형 대비 면적 비율 하한
 
 runner:
-  run: A_sym_horiz_p90               # runs/<run>/policy_<which>.zip (+90° 가로 파지 전용 정책)
-  # 앞 접근 후보 A_front_v1_r1(final) 으로는 아직 바꾸지 않는다 (W5, 2026-12-08). 러너 경로(아래 by_approach.front_tilt 블록)
-  #   ideal 10/10, ideal_boundary 26/27, occ_real 10/10 는 통과했지만 서보 불감대 joint_db_day2 가 0/10 (관문 ≥ 7/10, p90 7/10).
-  #   전환 조건: (1) 불감대 관문 통과 정책/러너 (2) 실습 공중·무큐브·단일 파지 단계 통과(docs/25). 실습 A/B 는 --run A_front_v1_r1 로 연다.
-  which: final                       # 200k PPO 최종 체크포인트 (official 9/10, extra 93/100, 전체 102/110 = 92.7%; best 는 t=0 BC 동점)
+  run: A_front_p25_h1                # 65° 앞기울기 가로 파지 전용 정책 (front_tilt, pitch 25°, front_branch 1, phi 0°)
+  # 2026-12-13 확정: official 10/10 (min margin +4.69 mm), nominal 101/110 (91.8%), ideal_planA 9/10, occ_real_planA 9/10,
+  #   check_front_gate ALL GATES PASS (wrist_roll ±0.03 rad max_diff=0.0161, trial1 row0 a_dz=-0.7455), PARITY OK.
+  #   실행 시 아래 by_approach.front_tilt 블록이 자동 선택되며 freeze_vision_dist_m: 0.045 유지.
+  which: final                       # 200k PPO 최종 체크포인트 (best 99/110 대비 nominal 101/110, occ_real_nofreeze 7/10 우위)
   rate_hz: 20.0                      # 시뮬레이션 제어 주기와 반드시 같게
   cube_timeout_s: 0.25               # 이보다 오래된 검출은 '검출 실패'로 처리
   joint_timeout_s: 0.3               # 관절 상태가 끊기면 정지

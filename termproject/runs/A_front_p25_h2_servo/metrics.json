@@ -1,0 +1,8 @@
+{
+  "run": "A_front_p25_h2_servo",
+  "algorithm": "ppo",
+  "steps": 204800,
+  "train_seconds": 1063.0,
+  "n_envs": 8,
+  "seed": 7
+}

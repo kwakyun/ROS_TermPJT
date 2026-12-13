@@ -429,7 +429,28 @@ def collect_demo_transitions(
     )
 
 
-def save_folded_ppo(model, vec_norm, path: Path) -> None:
+def obs_norm_min_var(obs_dim: int, spec) -> np.ndarray:
+    """관측 정규화 분산 하한 벡터 (training.obs_norm_min_std: None/False | 'physical' | float > 0)."""
+    if spec is None or (isinstance(spec, (bool, np.bool_)) and not bool(spec)):
+        return np.full(obs_dim, 1e-6, dtype=np.float64)
+    if spec == "physical":
+        var = np.full(obs_dim, 1e-6, dtype=np.float64)
+        var[0:6] = 0.05 ** 2
+        var[9:11] = 0.10 ** 2
+        var[14:16] = 0.10 ** 2
+        var[25:obs_dim] = 0.05 ** 2
+        return var
+    if (
+        isinstance(spec, (int, float, np.integer, np.floating))
+        and not isinstance(spec, (bool, np.bool_))
+        and np.isfinite(float(spec))
+        and float(spec) > 0.0
+    ):
+        return np.full(obs_dim, float(spec) ** 2, dtype=np.float64)
+    raise ValueError(f"invalid obs_norm_min_std: {spec!r}")
+
+
+def save_folded_ppo(model, vec_norm, path: Path, min_var: np.ndarray | None = None) -> None:
     """VecNormalize 통계를 PPO 1층 가중치·편향에 병합해 표준 PPO.load() 호환 파일로 저장한다."""
     import torch
 
@@ -440,6 +461,8 @@ def save_folded_ppo(model, vec_norm, path: Path) -> None:
     orig_state = {k: v.detach().clone() for k, v in model.policy.state_dict().items()}
     mean = torch.as_tensor(vec_norm.obs_rms.mean, dtype=torch.float32, device=model.device)
     var = torch.as_tensor(vec_norm.obs_rms.var, dtype=torch.float32, device=model.device)
+    if min_var is not None:
+        var = torch.maximum(var, torch.as_tensor(min_var, dtype=torch.float32, device=model.device))
     inv_std = 1.0 / torch.sqrt(var + float(vec_norm.epsilon))
 
     try:
@@ -516,6 +539,7 @@ def main() -> None:
 
     algo = tr["algorithm"].lower()
     vec_norm = None
+    obs_min_var = None
     train_env = base_venv
 
     if algo == "sac":
@@ -547,6 +571,7 @@ def main() -> None:
             clip_obs=100.0, clip_reward=10.0, gamma=float(tr["gamma"]),
         )
         train_env = vec_norm
+        obs_min_var = obs_norm_min_var(int(train_env.observation_space.shape[0]), tr.get("obs_norm_min_std"))
         lr_start = float(tr["learning_rate"])
         lr_end = lr_start * 0.2
         lin_lr = lambda rem: float(lr_end + (lr_start - lr_end) * rem)  # noqa: E731
@@ -596,7 +621,7 @@ def main() -> None:
                     recovery_episodes=int(tr.get("recovery_demo_episodes", 0)),
                 )
                 vec_norm.obs_rms.mean = d_obs.mean(axis=0).astype(np.float64)
-                vec_norm.obs_rms.var = np.maximum(d_obs.var(axis=0).astype(np.float64), 1e-6)
+                vec_norm.obs_rms.var = np.maximum(d_obs.var(axis=0).astype(np.float64), obs_min_var)
                 vec_norm.obs_rms.count = 1e9
                 vec_norm.ret_rms.mean = float(d_ret.mean())
                 vec_norm.ret_rms.var = max(float(d_ret.var()), 1.0)
@@ -767,7 +792,7 @@ def main() -> None:
 
         def _save_policy(self, path: Path) -> None:
             if vec_norm is not None:
-                save_folded_ppo(self.model, vec_norm, path)
+                save_folded_ppo(self.model, vec_norm, path, min_var=obs_min_var)
             else:
                 self.model.save(str(path))
 
@@ -843,7 +868,7 @@ def main() -> None:
         if algo == "ppo" and eval_cb.actor_frozen:
             eval_cb.set_actor_grad(True)
         if vec_norm is not None:
-            save_folded_ppo(model, vec_norm, run_dir / "policy_final")
+            save_folded_ppo(model, vec_norm, run_dir / "policy_final", min_var=obs_min_var)
         else:
             model.save(str(run_dir / "policy_final"))
         (run_dir / "metrics.json").write_text(json.dumps({

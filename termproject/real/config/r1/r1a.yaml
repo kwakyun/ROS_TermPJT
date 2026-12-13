@@ -53,7 +53,7 @@ detector:
     max_aspect_ratio: 1.65
     min_fill_ratio: 0.65
 runner:
-  run: A_sym_horiz_p90
+  run: A_front_p25_h1
   which: final
   rate_hz: 20.0
   cube_timeout_s: 0.25

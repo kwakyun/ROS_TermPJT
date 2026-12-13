@@ -60,6 +60,23 @@ def scene_path(cfg: dict) -> Path:
     return p if p.is_absolute() else ROOT / "models" / p
 
 
+def _vec6(val) -> np.ndarray:
+    """None → 0(6), 스칼라 → (6,) 브로드캐스트, 길이 6 시퀀스 → ndarray(6). 그 외 ValueError."""
+    if val is None:
+        return np.zeros(6, dtype=float)
+    if isinstance(val, bool):
+        raise ValueError("expected None, scalar, or length-6 sequence, got bool")
+    try:
+        arr = np.asarray(val, dtype=float)
+    except TypeError as exc:
+        raise ValueError(f"expected None, scalar, or length-6 sequence, got {type(val).__name__}") from exc
+    if arr.ndim == 0:
+        return np.broadcast_to(arr, (6,)).copy()
+    if arr.shape == (6,):
+        return arr.copy()
+    raise ValueError(f"expected None, scalar, or length-6 sequence, got shape {arr.shape}")
+
+
 def deep_update(base: dict, over: dict) -> dict:
     out = copy.deepcopy(base)
     for k, v in (over or {}).items():
@@ -367,7 +384,16 @@ class PickPlaceEnv(gym.Env):
             lo, hi = lo_hi
             mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo) * s
             return self.np_random.uniform(mid - half, mid + half)
-        return np.array([rng(sp["x"]), rng(sp["y"])]), float(rng(sp["yaw"]))
+        xy = np.array([rng(sp["x"]), rng(sp["y"])])
+        yaw = float(rng(sp["yaw"]))
+        diag_p = float((self.cfg.get("randomization") or {}).get("spawn_diag_yaw_prob", 0.0) or 0.0)
+        if diag_p > 0.0 and self.np_random.random() < diag_p:
+            yaw = wrap_pi(
+                int(self.np_random.integers(0, 4)) * (np.pi / 2.0)
+                + np.pi / 4.0
+                + float(self.np_random.uniform(-np.pi / 12.0, np.pi / 12.0))
+            )
+        return xy, yaw
 
     def _ready_pose(self) -> np.ndarray:
         if self._ready_q is None:
@@ -375,7 +401,7 @@ class PickPlaceEnv(gym.Env):
         return self._ready_q.copy()
 
     def _apply_randomization(self) -> None:
-        m, nom, dr = self.model, self._nominal, self.cfg["randomization"]
+        m, nom, dr = self.model, self._nominal, self.cfg.get("randomization") or {}
         m.geom_friction[self.cube_geom] = nom["cube_friction"]
         m.body_mass[self.cube_body] = nom["cube_mass"]
         m.actuator_gainprm[self.act, 0] = nom["kp"]
@@ -383,9 +409,17 @@ class PickPlaceEnv(gym.Env):
         self.vmax = self.vmax_nominal.copy()
         occ_cfg = self.cfg["observation"].get("occlusion_radius_m", 0.0)
         occ_val = float(self.np_random.choice(occ_cfg)) if isinstance(occ_cfg, (list, tuple)) else float(occ_cfg)
-        self._dr = {"bias_xy": np.zeros(2), "bias_yaw": 0.0, "delay": 0,
-                    "noise_xy": 0.0, "noise_yaw": 0.0, "dropout": 0.0,
-                    "occlusion": occ_val}
+        jb = _vec6(dr.get("joint_obs_bias_rad"))
+        boost_rng = dr.get("gripper_open_boost_range")
+        self._dr = {
+            "bias_xy": np.zeros(2), "bias_yaw": 0.0, "delay": 0,
+            "noise_xy": 0.0, "noise_yaw": 0.0, "dropout": 0.0,
+            "occlusion": occ_val,
+            "joint_obs_bias": self.np_random.uniform(-jb, jb) if np.any(jb > 0.0) else np.zeros(6, dtype=float),
+            "joint_obs_noise": _vec6(dr.get("joint_obs_noise_rad")),
+            "grip_open_boost": (float(self.np_random.uniform(float(boost_rng[0]), float(boost_rng[1])))
+                                if boost_rng is not None else 0.0),
+        }
         if not dr.get("enabled", False):
             return
         u = lambda ab: self.np_random.uniform(*ab)  # noqa: E731
@@ -410,6 +444,12 @@ class PickPlaceEnv(gym.Env):
         options = options or {}
         self._apply_randomization()
         q_ready = self._ready_pose()
+        if self._dr["grip_open_boost"] != 0.0:
+            q_ready = q_ready.copy()
+            q_ready[GRIPPER_INDEX] = float(np.clip(
+                q_ready[GRIPPER_INDEX] + self._dr["grip_open_boost"],
+                self.kin.ranges[GRIPPER_INDEX, 0], self.kin.ranges[GRIPPER_INDEX, 1],
+            ))
         for _ in range(50):
             if "cube_xy" in options:
                 xy, yaw = np.asarray(options["cube_xy"], float), float(options.get("cube_yaw", 0.0))
@@ -512,19 +552,26 @@ class PickPlaceEnv(gym.Env):
         return xy, yaw
 
     def _observe(self) -> np.ndarray:
-        q = self.joint_q()
-        f = self.kin.fk(q)
+        q_true = self.joint_q()
+        jb, jn = self._dr["joint_obs_bias"], self._dr["joint_obs_noise"]
+        if np.any(jb != 0.0) or np.any(jn != 0.0):
+            noise = self.np_random.normal(0.0, jn) if np.any(jn > 0.0) else 0.0
+            q_obs = np.clip(q_true + jb + noise, self.kin.ranges[:, 0], self.kin.ranges[:, 1])
+        else:
+            q_obs = q_true
+        f_true = self.kin.fk(q_true)
+        meas_xy, meas_yaw = self._camera_measurement(f_true["grasp_point"])
+        f = f_true if q_obs is q_true else self.kin.fk(q_obs)
         gp = f["grasp_point"]
-        meas_xy, meas_yaw = self._camera_measurement(gp)
-        grasped = self._grasp_flag_from_joint()
+        grasped = bool(self.grip_closed_cmd and q_obs[GRIPPER_INDEX] > self.cfg["robot"]["grasp_detect_rad"])
         cube_xyz, cube_yaw = self.estimator.update(
-            meas_xy, meas_yaw, grasped, gp, f["gripper_yaw"], float(q[GRIPPER_INDEX])
+            meas_xy, meas_yaw, grasped, gp, f["gripper_yaw"], float(q_obs[GRIPPER_INDEX])
         )
         self._obs_cache = {"grasp_point": gp, "gripper_yaw": f["gripper_yaw"],
                            "cube_est": cube_xyz, "cube_yaw_est": cube_yaw, "grasped_est": grasped,
-                           "meas_xy": meas_xy, "meas_yaw": meas_yaw}
+                           "meas_xy": meas_xy, "meas_yaw": meas_yaw, "q_obs": q_obs.copy()}
         return build_observation(
-            variant=self.obs_variant, joint_q=q, grasp_point=gp, gripper_yaw=f["gripper_yaw"],
+            variant=self.obs_variant, joint_q=q_obs, grasp_point=gp, gripper_yaw=f["gripper_yaw"],
             cube_xyz=cube_xyz, cube_yaw=cube_yaw, goal_xyz=self.goal_xyz, grasped=grasped,
             gripper_cmd_closed=self.grip_closed_cmd, cube_visible=meas_xy is not None,
             time_fraction=1.0 - self.steps / self.max_steps,
@@ -569,6 +616,12 @@ class PickPlaceEnv(gym.Env):
         action = np.asarray(action, dtype=np.float64).reshape(5)
         q_meas = self.joint_q()
         self.policy_target, ik_err = self.action_to_joint_target(action, q_meas)
+        if self._dr["grip_open_boost"] != 0.0 and action[4] <= 0.0:
+            self.policy_target = self.policy_target.copy()
+            self.policy_target[GRIPPER_INDEX] = float(np.clip(
+                self.policy_target[GRIPPER_INDEX] + self._dr["grip_open_boost"],
+                self.kin.ranges[GRIPPER_INDEX, 0], self.kin.ranges[GRIPPER_INDEX, 1],
+            ))
         if self.close_hold_cfg is not None:
             self.policy_target = self._apply_close_hold(self.policy_target, action, q_meas)
         self.grip_closed_cmd = bool(action[4] > 0)

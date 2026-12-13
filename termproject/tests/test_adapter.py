@@ -13,9 +13,9 @@ import numpy as np
 import yaml
 
 from pickplace.controller import PolicyCore, ready_pose
-from pickplace.env import DEFAULT_MODEL, rate_limited_delta
+from pickplace.env import DEFAULT_MODEL, rate_limited_delta, scene_path
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics
-from real.policy_runner import CSV_HEADER, RealRunnerAdapter, runner_ready_pose
+from real.policy_runner import CSV_HEADER, RealRunnerAdapter, runner_ready_pose, select_runner_cfg
 from real.recovery import RecoveryWrapper
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -777,7 +777,11 @@ def test_P0_real_yaml_integration_smoke():
     assert ad_chk.grip_off == float(rn_cfg["gripper_offset_rad"])
     assert ad_chk.grip_open_boost == float(rn_cfg.get("gripper_open_boost_rad", 0.0))
     assert 0.0 <= ad_chk.grip_open_boost <= 0.12
-    assert rn_cfg["run"] == "A_sym_horiz_p90" and rn_cfg["which"] == "final"
+    active_run_dir = ROOT / "runs" / rn_cfg["run"]
+    active_run_cfg_path = active_run_dir / "run_config.yaml"
+    active_policy_path = active_run_dir / f"policy_{rn_cfg['which']}.zip"
+    assert active_run_cfg_path.is_file(), f"missing active run_config: {active_run_cfg_path}"
+    assert active_policy_path.is_file(), f"missing active policy: {active_policy_path}"
     assert rn_cfg["freeze_vision_dist_m"] == 0.045
     assert rn_cfg["freeze_vision_max_z_m"] == 0.075
     assert math.isclose(float(rn_cfg["grasp_jaw_contact_offset_m"]), -0.0055, abs_tol=1e-9)
@@ -788,21 +792,26 @@ def test_P0_real_yaml_integration_smoke():
     assert len(CSV_HEADER) == 46 and list(CSV_HEADER[37:41]) == [
         "recovery_reason", "grasp_obs_remap", "grasp_hold_clamp", "grasp_obs_recenter"]
 
-    active_run_cfg_path = ROOT / "runs" / rn_cfg["run"] / "run_config.yaml"
     cfg = yaml.safe_load(active_run_cfg_path.read_text(encoding="utf-8"))
+    eff_rn = select_runner_cfg(rn_cfg, cfg)
     c = cfg["control"]
     kin = ArmKinematics(
-        DEFAULT_MODEL,
+        model_path=scene_path(cfg),
         iterations=c["ik_iterations"],
         damping=c["ik_damping"],
         orientation_weight=c["ik_orientation_weight"],
     )
     policy = FakePolicy(action=[0.0, 0.0, 0.0, 0.0, 1.0])
     core = PolicyCore(cfg, kin, policy)
-    q_ready = runner_ready_pose(cfg, kin, rn_cfg)
-    assert abs(float(q_ready[ROLL_INDEX]) - 1.5708) < 1e-3
-    adapter = RealRunnerAdapter(core, kin, q_ready, rn_cfg)
-    wrapper = RecoveryWrapper(adapter, rn_cfg)
+    q_ready = runner_ready_pose(cfg, kin, eff_rn)
+    if str(c.get("approach", "down")) == "front_tilt":
+        _, rot_r = kin.site_pose(q_ready)
+        assert abs(kin.pitch_of(rot_r) - float(cfg["robot"]["ready_pitch_deg"])) < 1.0
+        assert abs(float(q_ready[ROLL_INDEX])) > 1.0
+    else:
+        assert abs(float(q_ready[ROLL_INDEX]) - 1.5708) < 1e-3
+    adapter = RealRunnerAdapter(core, kin, q_ready, eff_rn)
+    wrapper = RecoveryWrapper(adapter, eff_rn)
     wrapper.reset()
 
     dt = core.dt

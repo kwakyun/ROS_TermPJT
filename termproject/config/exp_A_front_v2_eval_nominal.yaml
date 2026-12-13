@@ -5,3 +5,7 @@ sim:
   jetson_tick: "off"
 randomization:
   servo_fit_scale: null
+  joint_obs_bias_rad: null
+  joint_obs_noise_rad: null
+  gripper_open_boost_range: null
+  spawn_diag_yaw_prob: 0.0
