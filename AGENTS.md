@@ -26,7 +26,7 @@ files_not_to_modify:               # 명시적 수정 금지 경계 (Negative Co
   - "termproject/real/config/homography.yaml"           # 다점 실측 재보정 승인 없이 임의 수정 금지
 reference_docs:
   spec: "docs/TERM_PROJECT.pdf"                         # 공식 과제 규정·채점 기준
-  handover: "docs/38_실습결과_인수인계_1214.md"          # 최신 실물 결과·기각 목록·우선순위
+  handover: "docs/39_실습후속_진단인수인계_1214.md"          # 동결본 검증, 완료 진단, 다음 작업
   frozen_contract: "docs/37_최종실습_인수인계_1214.md"   # 불변 계약 (65° front_tilt, YOLOv8n-OBB)
   collab_state: "agent/collab/STATUS.md"                # 멀티에이전트 진행 상태 (장기 추적은 tasks.json 병행 가능)
   logs_dir: "termproject/logs/"                         # 실측 ground truth CSV
