@@ -1,8 +1,8 @@
 """비교실험 그래프·표 생성 (보고서 '비교실험' 10점용).
 
-예) 비교 A: python -m pickplace.compare --runs A_base_s7 A_sym_s7 --labels base sym --tag nominal --out reports/compare_A
-    비교 B: python -m pickplace.compare --runs A_sym_s7 B_dr_s7 --labels noDR DR --tag noise --out reports/compare_B
-    (학습 seed 여러 개면 --runs A_base_s7 A_base_s8 ... --labels base base ... 처럼 같은 라벨로 묶으면 평균·범위를 그림)
+예) 비교 A: python -m pickplace.compare --runs A_sym_v8 A_front_p25_h1 --labels sym front65 --tag nominal --out reports/compare_A
+    비교 B: python -m pickplace.compare --runs A_sym_v8 A_front_p25_h1 --labels sym front65 --tag noise --out reports/compare_B
+    (학습 seed 여러 개면 --runs run1 run2 ... --labels grp grp ... 처럼 같은 라벨로 묶으면 평균·범위를 그림)
 
 산출물: <out>/success.png, yaw_bins.png, margin.png, learning_curve.png, table.md
 """

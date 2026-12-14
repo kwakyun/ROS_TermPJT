@@ -7,6 +7,7 @@ import dataclasses
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -133,6 +134,8 @@ _BRACE_DOC_RE = re.compile(re.escape(_DOUBLE_OPEN_BRACE) + "|" + re.escape(_DOUB
 _BRACE_PY_RE = re.compile(
     re.escape(_DOUBLE_OPEN_BRACE) + r"[A-Za-z0-9_.-]+" + re.escape(_DOUBLE_CLOSE_BRACE)
 )
+_WIN_GITDIR_RE = re.compile(r"^gitdir:\s*[A-Za-z]:[\\/]")
+_WSL_MNT_RE = re.compile(r"^/mnt/([a-zA-Z])(?:/(.*))?$")
 
 _DOC_BRACE_EXTS = {".md", ".yaml", ".yml", ".txt", ".json"}
 _TEXT_SCAN_EXTS = {".py", ".md", ".yaml", ".yml", ".txt", ".json", ".sh", ".cfg", ".ini", ".toml"}
@@ -198,6 +201,60 @@ def _is_exact_int(val: Any, expected: int) -> bool:
         return int(val) == expected and float(val) == float(expected)
     except (TypeError, ValueError):
         return False
+
+
+def _to_windows_path(path: Path) -> str | None:
+    """Convert a POSIX/WSL path to a Windows path when running under WSL."""
+    wslpath = shutil.which("wslpath")
+    if wslpath:
+        proc = subprocess.run(
+            [wslpath, "-w", str(path)],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        out = proc.stdout.strip()
+        if proc.returncode == 0 and out:
+            return out
+    m = _WSL_MNT_RE.match(str(path))
+    if m:
+        drive = m.group(1).upper()
+        rest = (m.group(2) or "").replace("/", "\\")
+        return f"{drive}:\\{rest}" if rest else f"{drive}:\\"
+    return None
+
+
+def _resolve_git_invocation(root: Path) -> tuple[str, str, list[str]]:
+    """Select git binary and root path, falling back to git.exe for Windows worktrees in WSL."""
+    dot_git = root / ".git"
+    if os.name == "posix" and dot_git.is_file():
+        try:
+            first_line = dot_git.read_text(encoding="utf-8", errors="replace").splitlines()[0].strip()
+        except (IndexError, OSError):
+            first_line = ""
+        if _WIN_GITDIR_RE.match(first_line) and shutil.which("git.exe"):
+            win_root = _to_windows_path(root)
+            if win_root is not None:
+                return ("git.exe", win_root, ["-c", "core.longpaths=true"])
+    return ("git", str(root), [])
+
+
+def _run_git(root: Path, git_args: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    """Run git in root with stdin detached and UTF-8 decoding."""
+    git_exe, git_root, extra_args = _resolve_git_invocation(root)
+    cmd = [git_exe, "-C", git_root, *extra_args, *git_args]
+    return subprocess.run(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
 
 
 def _load_yaml_dict(path: Path) -> dict[str, Any]:
@@ -494,11 +551,9 @@ def check_frozen_files(
             status_map[rel] = "missing"
             failures.append(f"missing frozen path: {rel}")
             continue
-        diff_proc = subprocess.run(
-            ["git", "-C", str(root), "-c", "core.autocrlf=true", "diff", "--quiet", baseline_ref, "--", rel],
-            capture_output=True,
-            text=True,
-            check=False,
+        diff_proc = _run_git(
+            root,
+            ["-c", "core.autocrlf=true", "diff", "--quiet", baseline_ref, "--", rel],
         )
         if diff_proc.returncode == 0:
             status_map[rel] = "clean"
@@ -512,11 +567,9 @@ def check_frozen_files(
 
     jetson_rel = "termproject/jetson_ws"
     if (root / jetson_rel).exists():
-        st_proc = subprocess.run(
+        st_proc = _run_git(
+            root,
             [
-                "git",
-                "-C",
-                str(root),
                 "-c",
                 "core.autocrlf=true",
                 "-c",
@@ -526,9 +579,6 @@ def check_frozen_files(
                 "--",
                 jetson_rel,
             ],
-            capture_output=True,
-            text=True,
-            check=False,
         )
         if st_proc.returncode != 0:
             err_msg = (st_proc.stderr or st_proc.stdout).strip()
@@ -647,12 +697,7 @@ def _is_excluded_dirty_rel(rel: str) -> bool:
 
 
 def _collect_hygiene_scan_paths(root: Path, failures: list[str]) -> list[Path]:
-    ls_proc = subprocess.run(
-        ["git", "-C", str(root), "ls-files"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    ls_proc = _run_git(root, ["-c", "core.quotePath=false", "ls-files"])
     if ls_proc.returncode != 0:
         failures.append(f"git ls-files failed: {(ls_proc.stderr or ls_proc.stdout).strip()}")
     else:
@@ -687,11 +732,9 @@ def _collect_hygiene_scan_paths(root: Path, failures: list[str]) -> list[Path]:
     if dod_reports_dir.is_dir():
         candidates.extend(sorted(dod_reports_dir.glob("*.json")))
 
-    st_proc = subprocess.run(
+    st_proc = _run_git(
+        root,
         [
-            "git",
-            "-C",
-            str(root),
             "-c",
             "core.autocrlf=true",
             "-c",
@@ -700,9 +743,6 @@ def _collect_hygiene_scan_paths(root: Path, failures: list[str]) -> list[Path]:
             "--porcelain",
             "-uall",
         ],
-        capture_output=True,
-        text=True,
-        check=False,
     )
     if st_proc.returncode != 0:
         failures.append(f"git status failed: {(st_proc.stderr or st_proc.stdout).strip()}")
@@ -713,6 +753,8 @@ def _collect_hygiene_scan_paths(root: Path, failures: list[str]) -> list[Path]:
             path_part = line[3:]
             if " -> " in path_part:
                 path_part = path_part.split(" -> ", 1)[1]
+            if len(path_part) >= 2 and path_part[0] == '"' and path_part[-1] == '"':
+                path_part = path_part[1:-1]
             rel = path_part.replace("\\", "/")
             if _is_excluded_dirty_rel(rel):
                 continue

@@ -1,10 +1,8 @@
 """정책 학습 (Stable-Baselines3 PPO 기본 + BC 워밍업 / SAC 선택).
 
-예) python -m pickplace.train --exp config/exp_A_base.yaml --run A_base_v4
-    python -m pickplace.train --exp config/exp_A_sym.yaml  --run A_sym_v4
-    python -m pickplace.train --exp config/exp_B_dr.yaml   --run B_dr_v4
+예) python -m pickplace.train --exp config/exp_A_front_p25_stage1.yaml --run A_front_p25_h1
     빠른 동작 확인: --steps 16384
-    미세조정(docs/26 C): --init-from runs/A_front_v1_r1/policy_best.zip  (가중치 이어받기, 정규화는 1층에 접혀 있음)
+    미세조정: --init-from runs/A_front_v1_r1/policy_best.zip  (가중치 이어받기, 정규화는 1층에 접혀 있음)
 
 새 키 (W10, 기본값 = 기존 동작):
   training.bc_decay_frac       BC 앵커 계수를 bc_anchor_start → 0 으로 전체 스텝의 앞 비율 동안 선형 감쇠 (0/없음 = 기존 start→end)

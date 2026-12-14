@@ -32,8 +32,9 @@ termproject/
 ├── jetson_ws/                           Jetson ROS 2 워크스페이스 (~/termproject_ws)
 │   ├── jetson_env.sh / fastdds_lan.xml  Jetson 환경 및 Fast DDS LAN 프로파일
 │   └── src/termproject_hw               arm_io (50 Hz), top_camera_publisher (20 Hz)
-├── tools/                               정합·게이트·결함 시뮬(sim_faults)·배치·로그 진단 도구
-├── tests/                               단위 시험 (pytest 미사용: python3 -m tests.<모듈>)
+├── tools/                               정합·게이트·DoD 검증(verify_dod)·결함 시뮬(sim_faults)·배치·로그 진단 도구
+├── tests/                               단위 시험 19모듈 (pytest 미사용: python3 -m tests.<모듈>)
+├── reports/dod/                         단일 DoD 검증 기준선 스냅샷 (baseline_2295861.json)
 ├── pc_env.sh                            PC(WSL) 터미널 표준 환경 (ROS → venv → PYTHONPATH → DDS)
 └── requirements.txt
 ```
@@ -42,7 +43,7 @@ termproject/
 
 ```bash
 TEAM_ID=7 source <termproject 경로>/pc_env.sh
-python3 -m tests.test_adapter
+python3 -m tools.verify_dod --profile fast
 python3 -m tools.check_runner_parity --run A_front_p25_h1
 python3 -m tools.check_front_gate --run A_front_p25_h1 --which final
 python3 -m pickplace.evaluate --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml

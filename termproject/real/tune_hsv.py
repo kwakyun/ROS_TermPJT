@@ -1,7 +1,10 @@
-"""배정 색 큐브의 HSV 범위를 슬라이더로 찾는 도구.
+"""오프라인 라벨 초안(`detector.label_assist`)용 HSV 범위 슬라이더 도구 (런타임 미사용).
+
+주의: 실행 경로(`real/cube_detector.py`)는 YOLOv8n-OBB(`cube_obb.pt`) 전용이며 HSV 폴백이 없다.
+이 스크립트는 `tools/yolo_label_assist.py`용 `detector.label_assist.hsv_ranges` 조정 시에만 사용한다.
 
 python3 real/tune_hsv.py --image /tmp/topcam.png
- - 슬라이더를 움직여 큐브만 흰색으로 남게 맞춘 뒤 q 를 누르면 real.yaml 에 붙여 넣을 값을 출력한다.
+ - 슬라이더를 움직여 큐브만 흰색으로 남게 맞춘 뒤 q 를 누르면 real.yaml `detector.label_assist.hsv_ranges`용 값을 출력한다.
  - 조명이 바뀌면(실습실 낮/밤) 다시 맞춘다. 여러 장으로 확인 권장.
 """
 from __future__ import annotations

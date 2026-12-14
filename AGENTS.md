@@ -12,7 +12,10 @@ project_name: "ROS_TermPJT (SO-101 Single-Cube Pick-and-Place)"
 stack: "Python 3.10 / MuJoCo / Stable-Baselines3 (PPO) / ROS 2 Humble (WSL2 PC ↔ Jetson) / YOLOv8n-OBB"
 runtime_env: "termproject/ (PYTHONPATH=$PWD, OMP_NUM_THREADS=1, MKL_NUM_THREADS=1, MUJOCO_GL=glfw)"
 verify_commands:
-  unit_test: "python3 -m tests.{test_arm_io,test_adapter,test_recovery,test_detector,test_estimator,test_success_rules,test_runner_front}"
+  dod_fast: "python3 -m tools.verify_dod --profile fast"
+  dod_candidate: "python3 -m tools.verify_dod --profile candidate --baseline reports/dod/baseline_2295861.json --strict-no-regression"
+  dod_submission: "python3 -m tools.verify_dod --profile submission --zip <submission.zip>"
+  unit_test: "python3 -m tests.{test_arm_io,test_adapter,test_recovery,test_detector,test_estimator,test_success_rules,test_runner_front,test_verify_dod}"
   parity_gate: "python3 -m tools.check_runner_parity --run A_front_p25_h1 && python3 -m tools.check_front_gate --run A_front_p25_h1 --which final"
   selftest: "python3 -m tools.{calibrate_fk_offset,lab_occlusion_map,servo_step_test,gripper_timing} --selftest"
   sim_eval: "python3 -m pickplace.evaluate / tools/sim_faults.py / tools/sim_fault_matrix.py / tools/replay_{counterfactual,real_log}.py"
@@ -28,7 +31,7 @@ reference_docs:
   spec: "docs/TERM_PROJECT.pdf"                         # 공식 과제 규정·채점 기준
   handover: "docs/39_실습후속_진단인수인계_1214.md"          # 동결본 검증, 완료 진단, 다음 작업
   frozen_contract: "docs/37_최종실습_인수인계_1214.md"   # 불변 계약 (65° front_tilt, YOLOv8n-OBB)
-  collab_state: "agent/collab/STATUS.md"                # 멀티에이전트 진행 상태 (장기 추적은 tasks.json 병행 가능)
+  dod_baseline: "termproject/reports/dod/baseline_2295861.json"  # DoD 13조건 + Trial 4 기준선 스냅샷
   logs_dir: "termproject/logs/"                         # 실측 ground truth CSV
 ```
 
@@ -52,7 +55,7 @@ reference_docs:
 3. **계획 수립 및 승인 (Plan → Approve):** 한 줄 오타 수정 이상이면 구현 전 **수정 파일·변경 의도·결합도 영향(3장)·검증 방법**과 3대 기준(**목표와 이유 / 완료 기준(DoD) / 시간·토큰 예산 한도**)을 제시하고 승인받는다.
 4. **격리된 실행 & 상태 외재화:**
    - 병렬 티켓은 파일 충돌 방지를 위해 `git worktree` 등으로 격리한다. 서브에이전트는 **병렬 작업·대용량 로그 격리·편향 없는 독립 리뷰**에만 사용한다.
-   - 컨텍스트는 즉시 실행용, 파일(`agent/collab/STATUS.md` 또는 `tasks.json`의 `"passes": false/true`)은 상태 저장용으로 분리한다.
+   - 컨텍스트는 즉시 실행용, 파일(`tasks.json`의 `"passes": false/true` 등 외재화 상태)은 상태 저장용으로 분리한다.
    - 변경은 작고 되돌리기 쉬운 단위로 유지하되, **사용자의 명시적 요청 없이 `git commit` / `git push`를 실행하지 않는다.**
 5. **결정론적 검증 & 루프 상한 (Deterministic Verification):**
    - 완료 선언 전 `Project Config`의 해당 검증 명령(단위 테스트·parity·front gate·selftest·fault matrix·로그 리플레이)을 직접 실행해 **Before vs After 실측 통과 증거**를 제시한다.
@@ -88,11 +91,11 @@ reference_docs:
 모든 작업 완료 보고는 아래 4항목을 포함한다.
 
 1. **변경 요약:** 무엇을 왜 변경했는지 (3줄 이내)
-2. **검증 증거:** 실행한 명령어(`unit_test`, `parity_gate`, `selftest`, `sim_eval`)와 실제 통과 출력 요약 (Before vs After)
+2. **검증 증거:** 실행한 명령어(`verify_dod --profile fast|candidate|submission`, `unit_test`, `parity_gate`, `selftest`, `sim_eval`)와 실제 통과 출력 요약 (Before vs After)
 3. **머지 위험도 (Merge Danger):**
    - `Two-way door`: 국소적이고 쉽게 되돌릴 수 있는 변경 (경량 리뷰)
    - `One-way door`: 제어/관측 계약, 호모그래피·FK 기준계, Jetson HW 인터페이스, 보안/데이터 삭제 등 되돌리기 어려운 변경 (사람 집중 리뷰 필수)
-4. **스펙·문서·설정 동기화:** `real.yaml`↔`r1/*.yaml`, `docs/38_*`, `agent/collab/STATUS.md`(또는 `tasks.json`), `SPEC.md` 갱신 여부
+4. **스펙·문서·설정 동기화:** `real.yaml`↔`r1/*.yaml`, `docs/39_*`·`docs/37_*`, `reports/dod/baseline_*.json` 갱신 여부
 
 ---
 

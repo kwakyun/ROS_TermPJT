@@ -6,7 +6,7 @@
 - 회차 사이에는 1초 안내 화면(초기화 구간만 줄임), 마지막에 10회 결과·전체 성공률 표
 - 왼쪽: top_view 카메라(작업판 수직 탑뷰, 과제 안내 그림과 같은 방향: 위쪽 +X, 왼쪽 +Y), 오른쪽: 비스듬한 자유 시점
 
-예) python -m pickplace.record_video --run A_sym_s7 --out videos/final_sim_10trials.mp4
+예) python -m pickplace.record_video --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml --out videos/final_sim_10trials.mp4
 """
 from __future__ import annotations
 

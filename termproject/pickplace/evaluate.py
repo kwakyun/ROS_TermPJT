@@ -1,8 +1,8 @@
 """정책 평가 — 공식 Seed 0~9 + 추가 무작위 회차, yaw 구간별 성공률, 놓은 위치 여유.
 
-예) python -m pickplace.evaluate --run A_sym_s7                       # runs/A_sym_s7/policy_best.zip
-    python -m pickplace.evaluate --run A_sym_s7 --env-exp config/eval_noise.yaml --tag noise
-    python -m pickplace.evaluate --policy path/to/policy.zip --exp config/exp_A_sym.yaml
+예) python -m pickplace.evaluate --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml
+    python -m pickplace.evaluate --run A_front_p25_h1 --env-exp config/eval_noise.yaml --tag noise
+    python -m pickplace.evaluate --policy path/to/policy.zip --exp config/exp_A_front_p25_stage1.yaml
 
 산출물 runs/<run>/eval_<tag>/ : episodes.csv (회차별 배치·성공·종료 원인·여유), summary.json
 """
