@@ -222,10 +222,10 @@ class RecoveryWrapper:
     ) -> str | None:
         dt = float(self.core.dt)
         grasped_est = bool(info.get("grasped_est", False))
-        if self._prev_grasped and not grasped_est:
-            self._release_t = float(t)
-        elif grasped_est:
+        if (grasped_est or meta.get("post_place_active", False)):
             self._release_t = None
+        elif self._prev_grasped and not grasped_est:
+            self._release_t = float(t)
         self._prev_grasped = grasped_est
 
         empty_cond = (
@@ -241,7 +241,11 @@ class RecoveryWrapper:
         )
         self._q_prev = q_meas[:5].copy()
 
-        hold_block = bool(meta.get("hold_close", False)) or bool(meta.get("hold_open", False))
+        hold_block = (
+            bool(meta.get("hold_close", False))
+            or bool(meta.get("hold_open", False))
+            or bool(meta.get("post_place_active", False))
+        )
         grasp_block = grasped_est
         release_guard = (
             self._release_t is not None

@@ -132,3 +132,9 @@ runner:
       ref_trim_engage_rad: 0.018
       ref_trim_hold_rad: 0.004
       ref_trim_slew_rad: 0.004
+      carry_max_z_m: 0.058
+      carry_parallax_correction: true
+      grasp_min_z_m: 0.0
+      post_release_slew_rad: 0.0175
+      post_place_auto_ready: true
+      ready_traj_vel_rad_s: 0.35

@@ -36,11 +36,14 @@ from pickplace.controller import PolicyCore, approach_params, ready_pose  # noqa
 from pickplace.env import CLOSE_HOLD_DEFAULTS, DEFAULT_MODEL, RATE_LIMIT_MODES, rate_limited_delta  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics  # noqa: E402
+from pickplace.observation import est_goal_margin  # noqa: E402
 
 try:
     from real.recovery import RecoveryWrapper  # noqa: E402
+    from real.vision import load_homography, reproject_parallax  # noqa: E402
 except ImportError:
     from .recovery import RecoveryWrapper  # noqa: E402
+    from .vision import load_homography, reproject_parallax  # noqa: E402
 
 
 CSV_HEADER = [
@@ -137,6 +140,109 @@ class _ObsGripRemapModel:
         return self.model.predict(o, deterministic=deterministic)
 
 
+class MinJerkTrajectory:
+    """ROS 비의존 5차 최소저크(S-curve) 관절 궤적 생성기.
+
+    모든 관절이 동일 구간 시간 T_k 에 동시 도착하며 시작·종료 속도와 가속도가 0이다.
+    """
+
+    def __init__(
+        self,
+        waypoints: list[np.ndarray],
+        vel_lim: np.ndarray | list[float],
+        min_seg_s: list[float] | float = 0.80,
+        t0: float = 0.0,
+    ) -> None:
+        if len(waypoints) < 2:
+            raise ValueError("waypoints must contain at least 2 points")
+        self.waypoints = [np.asarray(w, dtype=float).copy() for w in waypoints]
+        self.vel_lim = np.maximum(np.asarray(vel_lim, dtype=float), 1e-4)
+        self.t0 = float(t0)
+        n_seg = len(self.waypoints) - 1
+        if isinstance(min_seg_s, (int, float)):
+            mins = [float(min_seg_s)] * n_seg
+        else:
+            mins = [float(x) for x in min_seg_s]
+        if len(mins) != n_seg:
+            raise ValueError(f"min_seg_s length {len(mins)} != {n_seg}")
+        self.seg_durations: list[float] = []
+        for k in range(n_seg):
+            dq = np.abs(self.waypoints[k + 1] - self.waypoints[k])
+            if float(np.max(dq)) <= 1e-9:
+                dur = 0.0
+            else:
+                dur = max(mins[k], 1.875 * float(np.max(dq / self.vel_lim)))
+            self.seg_durations.append(dur)
+        self.total_duration = float(sum(self.seg_durations))
+
+    def eval(self, t: float) -> tuple[np.ndarray, bool]:
+        """시각 t 에서 (목표 관절각, 완료 여부) 반환."""
+        elapsed = float(t) - self.t0
+        if self.total_duration <= 1e-9 or elapsed >= self.total_duration:
+            return self.waypoints[-1].copy(), True
+        if elapsed <= 0.0:
+            return self.waypoints[0].copy(), False
+        acc = 0.0
+        for k, dur in enumerate(self.seg_durations):
+            if dur <= 1e-9:
+                continue
+            if elapsed <= acc + dur or k == len(self.seg_durations) - 1:
+                tau = float(np.clip((elapsed - acc) / dur, 0.0, 1.0))
+                s = tau * tau * tau * (10.0 + tau * (-15.0 + 6.0 * tau))
+                qa, qb = self.waypoints[k], self.waypoints[k + 1]
+                return qa + s * (qb - qa), False
+            acc += dur
+        return self.waypoints[-1].copy(), True
+
+
+def build_ready_trajectory(
+    q_start: np.ndarray,
+    q_ready: np.ndarray,
+    kin: ArmKinematics,
+    mapper,
+    t0: float = 0.0,
+    vel_rad_s: float = 0.35,
+    clear_back_m: float = 0.04,
+    clear_up_m: float = 0.04,
+    clear_min_z_m: float = 0.060,
+    min_seg1_s: float = 0.50,
+    min_seg2_s: float = 0.80,
+    max_vel: np.ndarray | list[float] | None = None,
+) -> MinJerkTrajectory:
+    """놓기 후 큐브 간섭 회피(후·상방 이격 + 그리퍼 열림) 후 ready 까지 2구간 S-curve 생성."""
+    qs = np.asarray(q_start, dtype=float).copy()
+    qr = np.asarray(q_ready, dtype=float).copy()
+    base_vel = (
+        np.asarray(max_vel, dtype=float).copy()
+        if max_vel is not None
+        else np.array([0.35, 0.35, 0.35, 0.45, 0.55, 0.60], dtype=float)
+    )
+    vel_lim = base_vel.copy()
+    vel_lim[:5] = np.minimum(base_vel[:5], float(vel_rad_s))
+    gp0 = kin.fk(qs)["grasp_point"]
+    gp_r = kin.fk(qr)["grasp_point"]
+    if (
+        float(gp0[2]) < float(clear_min_z_m)
+        and float(np.max(np.abs(qs[:5] - qr[:5]))) > 0.08
+        and float(gp0[0]) > float(gp_r[0]) + 0.02
+    ):
+        want = np.array(
+            [
+                float(gp0[0]) - float(clear_back_m),
+                float(gp0[1]),
+                max(float(gp0[2]) + float(clear_up_m), float(clear_min_z_m)),
+            ],
+            dtype=float,
+        )
+        q_new, _, ik_ok = mapper.solve(qs, want)
+        if ik_ok and float(kin.fk(q_new)["grasp_point"][2]) > float(gp0[2]) + 0.01:
+            q_clear = qs.copy()
+            q_clear[:5] = q_new[:5]
+            q_clear[GRIPPER_INDEX] = float(qr[GRIPPER_INDEX])
+            return MinJerkTrajectory([qs, q_clear, qr], vel_lim, [min_seg1_s, min_seg2_s], t0=t0)
+    return MinJerkTrajectory([qs, qr], vel_lim, [min_seg2_s], t0=t0)
+
+
 class RealRunnerAdapter:
     """실물 제어 보정 어댑터(ROS 비의존): 적분 트림·가림 고정·닫힘 대기·그리퍼 오프셋."""
 
@@ -182,6 +288,7 @@ class RealRunnerAdapter:
         self.ref_trim_engage_rad = float(rn_cfg.get("ref_trim_engage_rad", 0.018))
         self.ref_trim_hold_rad = float(rn_cfg.get("ref_trim_hold_rad", 0.004))
         self.ref_trim_slew_rad = float(rn_cfg.get("ref_trim_slew_rad", 0.004))
+        self.ref_trim_rewind_slew_mult = float(rn_cfg.get("ref_trim_rewind_slew_mult", 1.0) or 1.0)
         self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
         raw_floor_goal = rn_cfg.get("floor_anti_windup_goal_z_m", None)
         self.floor_anti_windup_goal_z_m = None if raw_floor_goal is None else float(raw_floor_goal)
@@ -221,6 +328,38 @@ class RealRunnerAdapter:
         self.approach_guard_xy = float(rn_cfg.get("approach_guard_xy_m", 0.006))
         self.approach_guard_rearm_xy = float(rn_cfg.get("approach_guard_rearm_xy_m", self.approach_guard_xy))
         self.approach_guard_z_slew = float(rn_cfg.get("approach_guard_z_slew_m", 0.0) or 0.0)
+        self.carry_max_z = float(rn_cfg.get("carry_max_z_m", 0.0) or 0.0)
+        self.grasp_min_z = float(rn_cfg.get("grasp_min_z_m", 0.0) or 0.0)
+        self.post_release_slew_rad = float(rn_cfg.get("post_release_slew_rad", 0.0) or 0.0)
+        self.post_release_slew_s = float(rn_cfg.get("post_release_slew_s", 0.60) or 0.60)
+        self.post_place_auto_ready = bool(rn_cfg.get("post_place_auto_ready", False))
+        self.post_place_enter_margin = float(rn_cfg.get("post_place_enter_margin_m", 0.0015))
+        self.post_place_hold_margin = float(rn_cfg.get("post_place_hold_margin_m", 0.0010))
+        self.post_place_hold_s = float(rn_cfg.get("post_place_hold_s", 2.2))
+        self.ready_traj_vel_rad_s = float(rn_cfg.get("ready_traj_vel_rad_s", 0.35) or 0.35)
+        self.ready_clear_back_m = float(rn_cfg.get("ready_clear_back_m", 0.04))
+        self.ready_clear_up_m = float(rn_cfg.get("ready_clear_up_m", 0.04))
+        self.ready_clear_min_z_m = float(rn_cfg.get("ready_clear_min_z_m", 0.060))
+        self.carry_parallax_enabled = bool(rn_cfg.get("carry_parallax_correction", False))
+        self.carry_parallax_min_z = float(rn_cfg.get("carry_parallax_min_z_m", 0.015) or 0.015)
+        self.carry_parallax_from_h = float(rn_cfg.get("carry_parallax_ref_height_m", 0.025) or 0.025)
+        self._surface_z = float(core.cfg["task"]["surface_z_m"])
+        self._cube_half = float(core.cfg["task"]["cube_half_size_m"])
+        self._parallax_cam_h = 0.0
+        self._parallax_nadir = np.zeros(2, dtype=float)
+        if self.carry_parallax_enabled:
+            calib = rn_cfg.get("carry_parallax_calib")
+            if calib is None:
+                hpath = Path(str(rn_cfg.get("carry_parallax_homography", "real/config/homography.yaml")))
+                if not hpath.is_absolute():
+                    hpath = ROOT / hpath
+                try:
+                    calib = load_homography(str(hpath))
+                except Exception:
+                    calib = None
+            if isinstance(calib, dict) and float(calib.get("camera_height_m", 0.0) or 0.0) > 0.0:
+                self._parallax_cam_h = float(calib["camera_height_m"])
+                self._parallax_nadir = np.asarray(calib["camera_nadir_xy"], dtype=float)[:2]
         raw_smooth_alpha = rn_cfg.get("target_smooth_alpha", 1.0)
         self.target_smooth_alpha = 1.0 if raw_smooth_alpha is None else float(raw_smooth_alpha)
         self.max_arm_target_delta = float(rn_cfg.get("max_arm_target_delta_rad", 0.0) or 0.0)
@@ -295,6 +434,14 @@ class RealRunnerAdapter:
         self._prev_guard_z: float | None = None
         self._q_target_smooth_prev: np.ndarray | None = None
         self._blind_grasp_t_comp: float | None = None
+        self._post_release_slew_until: float | None = None
+        self._post_release_slew_prev: np.ndarray | None = None
+        self._post_place_traj: MinJerkTrajectory | None = None
+        self._post_place_active = False
+        self._post_place_hold_acc = 0.0
+        self._post_place_outside_streak = 0
+        self._post_place_vis_lost_s = 0.0
+        self._post_place_ready_eligible = False
 
     def _load_raw_limits(self) -> np.ndarray:
         lim = np.array(self.kin.ranges, dtype=float)
@@ -341,6 +488,17 @@ class RealRunnerAdapter:
             qd[idx] += eps
             dz_dq = (float(self.kin.fk(qd)["grasp_point"][2]) - z0) / eps
             mask[idx] = abs(dz_dq) > 1e-4 and dz_dq * float(shortfall[idx]) < 0.0
+        return mask
+
+    def _gp_z_raising_mask(self, q_meas: np.ndarray, shortfall: np.ndarray, eps: float = 1e-3) -> np.ndarray:
+        """관절별: shortfall 방향으로 trim 이 늘면 제어점 z 가 올라가는가(FK 유한차분)."""
+        z0 = float(self.kin.fk(q_meas)["grasp_point"][2])
+        mask = np.zeros(5, dtype=bool)
+        for idx in range(5):
+            qd = np.asarray(q_meas, dtype=float).copy()
+            qd[idx] += eps
+            dz_dq = (float(self.kin.fk(qd)["grasp_point"][2]) - z0) / eps
+            mask[idx] = abs(dz_dq) > 1e-4 and dz_dq * float(shortfall[idx]) > 0.0
         return mask
 
     def raw_to_policy_q(self, q_raw: np.ndarray) -> np.ndarray:
@@ -396,11 +554,158 @@ class RealRunnerAdapter:
         was_grasped_now = bool(
             self.core.grip_closed_cmd and float(q_meas[self.grip_idx]) > float(self.core.grasp_detect)
         )
+        g_now_top = float(q_meas[self.grip_idx])
+        if was_grasped_now or self.grasp_obs_active:
+            self._post_place_ready_eligible = False
+
+        if (
+            self.post_place_auto_ready
+            and not self._post_place_active
+            and self._post_place_ready_eligible
+            and not self.release_latched
+            and not self.core.grip_closed_cmd
+            and g_now_top >= thresh_q
+            and cxy is not None
+        ):
+            yaw_chk = float(cyaw) if cyaw is not None else (math.pi / 4.0)
+            margin_chk = est_goal_margin(
+                np.asarray(cxy, dtype=float),
+                yaw_chk,
+                self.core.goal_xyz[:2],
+                self.core.cube_half,
+                self.core.goal_half,
+            )
+            if margin_chk >= self.post_place_enter_margin:
+                q_start = q_meas.copy()
+                if self._q_cmd_prev is not None:
+                    q_start[:5] = np.clip(self._q_cmd_prev, q_meas[:5] - 0.05, q_meas[:5] + 0.05)
+                self._post_place_traj = build_ready_trajectory(
+                    q_start,
+                    self.q_ready,
+                    self.kin,
+                    self.core.mapper,
+                    t0=float(t),
+                    vel_rad_s=self.ready_traj_vel_rad_s,
+                    clear_back_m=self.ready_clear_back_m,
+                    clear_up_m=self.ready_clear_up_m,
+                    clear_min_z_m=self.ready_clear_min_z_m,
+                    max_vel=self.core.cfg.get("robot", {}).get("max_joint_vel_rad_s"),
+                )
+                self._post_place_active = True
+                self._post_place_hold_acc = 0.0
+                self._post_place_outside_streak = 0
+                self._post_place_vis_lost_s = 0.0
+
+        if self._post_place_active and self._post_place_traj is not None:
+            q_traj, traj_done = self._post_place_traj.eval(float(t))
+            if cxy is not None:
+                self._post_place_vis_lost_s = 0.0
+                yaw_chk = float(cyaw) if cyaw is not None else (math.pi / 4.0)
+                margin_chk = est_goal_margin(
+                    np.asarray(cxy, dtype=float),
+                    yaw_chk,
+                    self.core.goal_xyz[:2],
+                    self.core.cube_half,
+                    self.core.goal_half,
+                )
+                if margin_chk >= self.post_place_hold_margin and g_now_top >= thresh_q:
+                    self._post_place_hold_acc += self.core.dt
+                    self._post_place_outside_streak = 0
+                else:
+                    self._post_place_outside_streak += 1
+            else:
+                self._post_place_vis_lost_s += self.core.dt
+
+            if self._post_place_outside_streak >= 2 or (not traj_done and self._post_place_vis_lost_s > 0.5):
+                prev_tgt = q_traj[:5].copy()
+                self._post_place_active = False
+                self._post_place_traj = None
+                self._post_place_ready_eligible = False
+                self.core.last_target = None
+                self._ref_q = q_meas[:5].copy()
+                self.q_exp_prev = q_meas[:5].copy()
+                self._q_target_smooth_prev = prev_tgt.copy()
+                if self.post_release_slew_rad > 0.0:
+                    self._post_release_slew_until = float(t) + self.post_release_slew_s
+                    self._post_release_slew_prev = prev_tgt.copy()
+            else:
+                f_cur = self.kin.fk(q_meas)
+                cube_xyz, yaw_est = self.core.estimator.update(
+                    cxy, cyaw, False, gp, f_cur["gripper_yaw"], g_now_top
+                )
+                self.core.grip_closed_cmd = False
+                self.core.steps += 1
+                self.core.last_target = q_traj.copy()
+                self.q_exp_prev = q_traj[:5].copy()
+                self._q_prev_meas = q_meas[:5].copy()
+                self._q_cmd_prev = q_traj[:5].copy()
+                self._q_target_smooth_prev = q_traj[:5].copy()
+                if self._ref_q is not None:
+                    self._ref_q = q_traj[:5].copy()
+                self.q_trim[:] = 0.0
+                self._last_a_dz = 0.0
+                ready_reached = bool(
+                    traj_done
+                    and float(np.max(np.abs(q_meas[:5] - self.q_ready[:5]))) <= self.ready_tol_rad
+                    and g_now_top >= thresh_q
+                )
+                post_place_done = bool(
+                    ready_reached and (self._post_place_hold_acc + 1e-9 >= self.post_place_hold_s)
+                )
+                info = {
+                    "grasp_point": gp.copy(),
+                    "gripper_yaw": float(f_cur["gripper_yaw"]),
+                    "cube_est": cube_xyz,
+                    "cube_yaw_est": float(yaw_est),
+                    "grasped_est": False,
+                    "ik_error": 0.0,
+                }
+                meta = {
+                    "vision_frozen": False,
+                    "hold_close": False,
+                    "hold_open": False,
+                    "release_latched": False,
+                    "release_state": "auto_ready",
+                    "policy_a_grip": -1.0,
+                    "release_open_confirmed": True,
+                    "q_trim": self.q_trim.copy(),
+                    "carry_z_clamped": False,
+                    "grasp_min_z_clamped": False,
+                    "grasp_obs_remap": False,
+                    "grasp_hold_clamp": False,
+                    "grasp_obs_recenter": False,
+                    "grasp_roll_clamp": False,
+                    "approach_guard": False,
+                    "approach_guard_ik_fail": False,
+                    "approach_guard_ik_err": 0.0,
+                    "post_place_active": True,
+                    "post_place_done": post_place_done,
+                    "post_place_hold_s": float(self._post_place_hold_acc),
+                }
+                return q_traj.copy(), q_traj.copy(), np.array([0.0, 0.0, 0.0, 0.0, -1.0], dtype=float), info, meta
+
         if was_grasped_now or self.grasp_obs_active:
             if not self.open_hold_done:
                 self._was_grasped_for_open = True
         elif not self.release_latched and self.open_hold_t0 is None:
             self.open_hold_done = False
+
+        if (
+            self.carry_parallax_enabled
+            and cxy_eff is not None
+            and (was_grasped_now or self.grasp_obs_active)
+            and not self.release_latched
+            and float(gp[2]) > self.carry_parallax_min_z
+            and self._parallax_cam_h > 0.0
+        ):
+            h_true = float(gp[2]) - self._surface_z + self._cube_half
+            cxy_eff = reproject_parallax(
+                np.asarray(cxy_eff, dtype=float),
+                self._parallax_nadir,
+                self._parallax_cam_h,
+                self.carry_parallax_from_h,
+                h_true,
+            )
 
         # 판단은 이전 틱의 닫힘 명령 + 실제 q_grip 기준. 재매핑은 정책 관측 obs[5] 에만 적용되고
         # FK·추정기·grasp 판정·IK·닫힘대기·trim·가드·반환/로그·recovery 는 모두 실제 q_meas 를 쓴다.
@@ -502,6 +807,7 @@ class RealRunnerAdapter:
                     self.release_latch_t0 = None
                     self.release_done_t = None
                     self._was_grasped_for_open = False
+                    self._post_place_ready_eligible = True
                 if self.release_latched:
                     if action[4] > 0.0:
                         action = action.copy()
@@ -521,6 +827,43 @@ class RealRunnerAdapter:
                     self.grasp_obs_stall_acc = 0.0
 
         q_target, guard_meta = self._apply_approach_guard(q_target, gp)
+
+        carry_z_clamped = False
+        if (
+            self.carry_max_z > 0.0
+            and (was_grasped_now or self.grasp_obs_active)
+            and not self.release_latched
+        ):
+            tgt_gp = self.kin.fk(q_target)["grasp_point"]
+            if float(tgt_gp[2]) > self.carry_max_z:
+                want = np.array([tgt_gp[0], tgt_gp[1], self.carry_max_z], dtype=float)
+                q_new, _, ik_ok = self.core.mapper.solve(q_target, want)
+                if ik_ok and float(self.kin.fk(q_new)["grasp_point"][2]) < float(tgt_gp[2]):
+                    q_target = q_target.copy()
+                    q_target[:5] = q_new[:5]
+                    carry_z_clamped = True
+                    if self.commanded_base and self.core.last_target is not None:
+                        self.core.last_target = self.core.last_target.copy()
+                        self.core.last_target[:5] = q_target[:5]
+
+        grasp_min_z_clamped = False
+        if (
+            self.grasp_min_z > 0.0
+            and not (was_grasped_now or self.grasp_obs_active)
+            and not self.core.grip_closed_cmd
+            and not self.release_latched
+        ):
+            tgt_gp = self.kin.fk(q_target)["grasp_point"]
+            if float(tgt_gp[2]) < self.grasp_min_z:
+                want = np.array([tgt_gp[0], tgt_gp[1], self.grasp_min_z], dtype=float)
+                q_new, _, ik_ok = self.core.mapper.solve(q_target, want)
+                if ik_ok and float(self.kin.fk(q_new)["grasp_point"][2]) > float(tgt_gp[2]):
+                    q_target = q_target.copy()
+                    q_target[:5] = q_new[:5]
+                    grasp_min_z_clamped = True
+                    if self.commanded_base and self.core.last_target is not None:
+                        self.core.last_target = self.core.last_target.copy()
+                        self.core.last_target[:5] = q_target[:5]
 
         hold_close = False
         if self.close_hold_q is not None and not self.release_latched:
@@ -570,11 +913,21 @@ class RealRunnerAdapter:
                     self.open_hold_arm_q = q_meas[:5].copy()
                 elapsed_o = float(t) - self.open_hold_t0
                 if g_now >= self.open_hold_q or elapsed_o + 1e-9 >= self.open_hold_max_s:
+                    hold_prev = (
+                        self.open_hold_arm_q.copy()
+                        if self.open_hold_arm_q is not None
+                        else q_meas[:5].copy()
+                    )
                     self.open_hold_done = True
                     self.open_hold_t0 = None
                     self.open_hold_arm_q = None
                     if not self.release_latched:
                         self._was_grasped_for_open = False
+                        if g_now >= thresh_q:
+                            self._post_place_ready_eligible = True
+                    if self.post_release_slew_rad > 0.0:
+                        self._post_release_slew_until = float(t) + self.post_release_slew_s
+                        self._post_release_slew_prev = hold_prev
                 else:
                     q_target = q_target.copy()
                     q_target[:5] = self.open_hold_arm_q
@@ -625,9 +978,33 @@ class RealRunnerAdapter:
         else:
             self._q_target_smooth_prev = q_target[:5].copy()
 
+        if (
+            not hold_arm
+            and self.post_release_slew_rad > 0.0
+            and self._post_release_slew_until is not None
+            and float(t) <= self._post_release_slew_until + 1e-9
+            and self._post_release_slew_prev is not None
+        ):
+            q_sl = self._post_release_slew_prev + rate_limited_delta(
+                q_target[:5] - self._post_release_slew_prev,
+                self.post_release_slew_rad,
+                self.arm_rate_limit_mode,
+            )
+            if roll_lo is not None:
+                q_sl[ROLL_INDEX] = float(np.clip(q_sl[ROLL_INDEX], roll_lo, roll_hi))
+            q_target = q_target.copy()
+            q_target[:5] = q_sl
+            self._post_release_slew_prev = q_sl.copy()
+            self._q_target_smooth_prev = q_sl.copy()
+            if self.commanded_base and self.core.last_target is not None:
+                self.core.last_target = self.core.last_target.copy()
+                self.core.last_target[:5] = q_sl
+
         eff_floor_z = self.floor_anti_windup_z_m
         if self.floor_anti_windup_goal_z_m is not None and bool(info.get("grasped_est", False)) and d_goal_est <= 0.04:
             eff_floor_z = self.floor_anti_windup_goal_z_m
+        if self.grasp_min_z > 0.0 and not (was_grasped_now or self.grasp_obs_active) and not self.core.grip_closed_cmd:
+            eff_floor_z = max(eff_floor_z, self.grasp_min_z)
 
         if self.trim_mode == "carry":
             if not hold_arm and self._q_cmd_prev is not None:
@@ -659,6 +1036,14 @@ class RealRunnerAdapter:
                     if eff_floor_z > 0.0 and gp[2] <= eff_floor_z
                     else np.zeros(5, dtype=bool)
                 )
+                raises_z = (
+                    self._gp_z_raising_mask(q_meas, err)
+                    if self.carry_max_z > 0.0
+                    and (was_grasped_now or self.grasp_obs_active)
+                    and not self.release_latched
+                    and float(gp[2]) >= self.carry_max_z
+                    else np.zeros(5, dtype=bool)
+                )
                 for idx in range(5):
                     cap_i = float(self.trim_max_vec[idx])
                     if cap_i <= 0.0:
@@ -668,14 +1053,15 @@ class RealRunnerAdapter:
                     if self._ref_engaged[idx] and abs(err[idx]) > self.ref_trim_hold_rad:
                         eff = float(err[idx] - math.copysign(self.ref_trim_hold_rad, err[idx]))
                         is_rewind = eff * self.q_trim[idx] < 0.0
-                        if (floor_block or lowers_z[idx]) and not is_rewind:
+                        if (floor_block or lowers_z[idx] or raises_z[idx]) and not is_rewind:
                             continue
                         if idx == ROLL_INDEX and roll_at_edge != 0 and eff * roll_at_edge > 0.0:
                             continue
                         rate = self.trim_ki * (2.0 if is_rewind else 1.0)
                         dq = rate * eff * self.core.dt
                         if self.ref_trim_slew_rad > 0.0:
-                            dq = float(np.clip(dq, -self.ref_trim_slew_rad, self.ref_trim_slew_rad))
+                            slew_lim = self.ref_trim_slew_rad * (self.ref_trim_rewind_slew_mult if is_rewind else 1.0)
+                            dq = float(np.clip(dq, -slew_lim, slew_lim))
                         self.q_trim[idx] = float(np.clip(self.q_trim[idx] + dq, -cap_i, cap_i))
                 self._ref_q = self._ref_q + rate_limited_delta(
                     q_target[:5] - self._ref_q, self.step_lim_arm, self.arm_rate_limit_mode
@@ -693,13 +1079,21 @@ class RealRunnerAdapter:
             lowers_z = (self._gp_z_lowering_mask(q_meas, shortfall)
                         if eff_floor_z > 0.0 and gp[2] <= eff_floor_z
                         else np.zeros(5, dtype=bool))
+            raises_z = (
+                self._gp_z_raising_mask(q_meas, shortfall)
+                if self.carry_max_z > 0.0
+                and (was_grasped_now or self.grasp_obs_active)
+                and not self.release_latched
+                and float(gp[2]) >= self.carry_max_z
+                else np.zeros(5, dtype=bool)
+            )
             for idx in range(5):
                 cap_i = float(self.trim_max_vec[idx])
                 if cap_i <= 0.0:
                     continue
                 if abs(shortfall[idx]) > self.trim_dz:
                     is_rewind = shortfall[idx] * self.q_trim[idx] < 0.0
-                    if (floor_block or lowers_z[idx]) and not is_rewind:
+                    if (floor_block or lowers_z[idx] or raises_z[idx]) and not is_rewind:
                         continue
                     # roll 창 경계에 붙은 목표는 바깥 방향으로 trim 을 쌓지 않는다(와인드업 방지)
                     if idx == ROLL_INDEX and roll_at_edge != 0 and shortfall[idx] * roll_at_edge > 0.0:
@@ -740,7 +1134,10 @@ class RealRunnerAdapter:
                 "hold_open": hold_open, "release_latched": self.release_latched,
                 "release_state": release_state, "policy_a_grip": policy_a_grip,
                 "release_open_confirmed": bool(self.release_done_t is not None and g_now >= thresh_q),
-                "q_trim": self.q_trim.copy(),
+                "q_trim": self.q_trim.copy(), "carry_z_clamped": carry_z_clamped,
+                "grasp_min_z_clamped": grasp_min_z_clamped,
+                "post_place_active": False, "post_place_done": False,
+                "post_place_hold_s": float(self._post_place_hold_acc),
                 "grasp_obs_remap": bool(remap), "grasp_hold_clamp": hold_clamp,
                 "grasp_obs_recenter": recenter, "grasp_roll_clamp": roll_lo is not None, **guard_meta}
         return q_cmd, q_target, action, info, meta
@@ -860,6 +1257,7 @@ def main() -> None:
             self.running = False
             self.moving_ready = False
             self.ready_t0 = 0.0
+            self.ready_traj = None
             self.t0 = 0.0
             self.log = None
             self.trial = 0
@@ -909,14 +1307,30 @@ def main() -> None:
                 self.send(q_ready)
                 res.success, res.message = False, "no fresh /real/joint_states (sent q_ready once)"
                 return res
-            self.ready_t0 = time.monotonic()
+            now = time.monotonic()
+            self.ready_t0 = now
             self.moving_ready = True
-            self.send(q_ready, step_limit=runner.ready_step_rad)
-            res.success, res.message = True, "ramping to ready pose (gripper open)"
+            self.ready_traj = build_ready_trajectory(
+                self.q,
+                q_ready,
+                kin,
+                core.mapper,
+                t0=now,
+                vel_rad_s=adapter.ready_traj_vel_rad_s,
+                clear_back_m=adapter.ready_clear_back_m,
+                clear_up_m=adapter.ready_clear_up_m,
+                clear_min_z_m=adapter.ready_clear_min_z_m,
+                max_vel=cfg["robot"]["max_joint_vel_rad_s"],
+            )
+            q_step, _ = self.ready_traj.eval(now)
+            self.send(q_step, step_limit=runner.ready_step_rad)
+            res.success = True
+            res.message = f"s-curve trajectory to ready pose (T={self.ready_traj.total_duration:.2f}s, gripper open)"
             return res
 
         def srv_start(self, req, res):
             self.moving_ready = False
+            self.ready_traj = None
             if self.q is None or time.monotonic() - self.q_time > rn["joint_timeout_s"]:
                 res.success, res.message = False, "no fresh /real/joint_states"
                 return res
@@ -949,14 +1363,17 @@ def main() -> None:
 
         def srv_stop(self, req, res):
             self.moving_ready = False
+            self.ready_traj = None
             self.finish("stopped by service")
             res.success, res.message = True, "stopped"
             return res
 
-        def finish(self, why: str) -> None:
+        def finish(self, why: str, hold_q: np.ndarray | None = None) -> None:
             if self.running:
                 self.running = False
-                if self.q is not None:
+                if hold_q is not None:
+                    self.send(hold_q)
+                elif self.q is not None:
                     self.send(self.q)                 # 현재 자세 유지
                 if self.log:
                     self.log_file.close()
@@ -969,13 +1386,21 @@ def main() -> None:
             if self.moving_ready:
                 if self.q is None or now - self.q_time > rn["joint_timeout_s"]:
                     self.moving_ready = False
+                    self.ready_traj = None
                     self.get_logger().warn("ready ramp aborted: joint state timeout")
                     return
-                self.send(q_ready, step_limit=runner.ready_step_rad)
-                if ((np.max(np.abs(self.q[:5] - q_ready[:5])) <= runner.ready_tol_rad
+                if self.ready_traj is not None:
+                    q_step, traj_done = self.ready_traj.eval(now)
+                    timeout_s = max(12.0, self.ready_traj.total_duration + 3.0)
+                else:
+                    q_step, traj_done = q_ready, True
+                    timeout_s = 8.0
+                self.send(q_step, step_limit=runner.ready_step_rad)
+                if ((traj_done and np.max(np.abs(self.q[:5] - q_ready[:5])) <= runner.ready_tol_rad
                         and abs(self.q[runner.grip_idx] - q_ready[runner.grip_idx]) <= 0.12)
-                        or (now - self.ready_t0 >= 8.0)):
+                        or (now - self.ready_t0 >= timeout_s)):
                     self.moving_ready = False
+                    self.ready_traj = None
                     self.get_logger().info("ready pose reached")
                 return
             if not self.running:
@@ -1019,6 +1444,8 @@ def main() -> None:
                                    int(bool(meta.get("hold_open", False))),
                                    meta.get("release_state", "recovery"),
                                    int(bool(meta.get("release_open_confirmed", False)))])
+            if meta.get("post_place_done", False):
+                self.finish("place success & ready reached", hold_q=q_ready)
 
     rclpy.init(args=ros_args)
     node = PolicyRunner()

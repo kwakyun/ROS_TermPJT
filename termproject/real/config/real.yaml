@@ -146,3 +146,11 @@ runner:
       ref_trim_engage_rad: 0.018
       ref_trim_hold_rad: 0.004
       ref_trim_slew_rad: 0.004
+      # 12/14 trial1 진단: 65° 100% 가시 운반 중 (1) z>=0.075 m OOD hover 방지, (2) 2D 호모그래피 높이 시차 역보정
+      carry_max_z_m: 0.058
+      carry_parallax_correction: true
+      # 12/14 trial2 후속 개선: open_hold 해제 스무딩 + 자동 S-curve 복귀 (grasp_min_z_m>0 은 sim/실물 Trial 4 회귀로 0.0 동결)
+      grasp_min_z_m: 0.0
+      post_release_slew_rad: 0.0175
+      post_place_auto_ready: true
+      ready_traj_vel_rad_s: 0.35

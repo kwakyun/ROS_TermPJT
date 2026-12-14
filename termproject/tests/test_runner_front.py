@@ -281,7 +281,9 @@ def test_F9_commanded_base_matches_env_through_close_hold():
                + [(0.0, -0.2, 0.5, -0.2, 1.0)] * 15)
         over = {"close_hold_q_rad": "contract", "freeze_vision_dist_m": 0.0, "approach_guard_z_m": 0.0,
                 "recovery_enabled": False, "open_hold_q_rad": None, "release_latch_enabled": False,
-                "grasp_obs_remap_enabled": False, "target_smooth_alpha": 1.0, "max_arm_target_delta_rad": 0.0}
+                "grasp_obs_remap_enabled": False, "target_smooth_alpha": 1.0, "max_arm_target_delta_rad": 0.0,
+                "carry_max_z_m": 0.0, "carry_parallax_correction": False,
+                "grasp_min_z_m": 0.0, "post_release_slew_rad": 0.0, "post_place_auto_ready": False}
         rn = select_runner_cfg(_load(REAL_CFG)["runner"], cfg)
         rn.update(over)
         kin = _kin(cfg)

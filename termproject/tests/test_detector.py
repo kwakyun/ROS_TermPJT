@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 
 from real.cube_detector import CubeTrackFilter
-from real.vision import CubeDetection, draw_detection
+from real.vision import CubeDetection, draw_detection, parallax_correct, reproject_parallax
 
 
 def _make_det(x: float, y: float, yaw: float = 0.1) -> CubeDetection:
@@ -180,6 +180,22 @@ def test_D6_import_without_ros() -> None:
         check=False,
     )
     assert proc.returncode == 0, proc.stderr
+
+
+def test_D7_reproject_parallax_roundtrip() -> None:
+    """D7: reproject_parallax는 parallax_correct의 정확한 역변환이고 동일 높이/0높이에서 항등이다."""
+    nadir = [0.327313, 0.040826]
+    h_cam = 0.48
+    xy_table = np.array([0.405, -0.015], dtype=float)
+    xy_h025 = parallax_correct(xy_table, nadir, h_cam, 0.025)
+    xy_h120 = parallax_correct(xy_table, nadir, h_cam, 0.120)
+    # 0.025m 평면에서 보정된 값을 0.120m -> 0.025m 로 재투영하면 0.120m 평면 값과 일치해야 함
+    out_up = reproject_parallax(xy_h120, nadir, h_cam, 0.120, 0.025)
+    assert np.allclose(out_up, xy_h025, atol=1e-12)
+    out_back = reproject_parallax(out_up, nadir, h_cam, 0.025, 0.120)
+    assert np.allclose(out_back, xy_h120, atol=1e-12)
+    assert np.allclose(reproject_parallax(xy_h025, nadir, h_cam, 0.025, 0.025), xy_h025, atol=1e-12)
+    assert np.allclose(reproject_parallax(xy_h025, nadir, 0.0, 0.025, 0.120), xy_h025, atol=1e-12)
 
 
 if __name__ == "__main__":

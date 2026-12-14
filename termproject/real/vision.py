@@ -47,6 +47,25 @@ def parallax_correct(xy: np.ndarray, nadir_xy, cam_height: float, point_height: 
     return nadir + (np.asarray(xy) - nadir) * k
 
 
+def reproject_parallax(
+    xy: np.ndarray,
+    nadir_xy,
+    cam_height: float,
+    from_height: float,
+    to_height: float,
+) -> np.ndarray:
+    """Reproject a parallax-corrected 2D point from `from_height` to `to_height`."""
+    arr = np.asarray(xy, dtype=float)
+    if cam_height <= 0.0:
+        return arr.copy()
+    denom = 1.0 - float(from_height) / float(cam_height)
+    if abs(denom) < 1e-6:
+        return arr.copy()
+    nadir = np.asarray(nadir_xy, dtype=float)
+    scale = (1.0 - float(to_height) / float(cam_height)) / denom
+    return nadir + (arr - nadir) * scale
+
+
 def color_mask(bgr: np.ndarray, hsv_ranges: list) -> np.ndarray:
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
     mask = np.zeros(hsv.shape[:2], np.uint8)

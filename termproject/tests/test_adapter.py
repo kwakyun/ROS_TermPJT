@@ -15,7 +15,7 @@ import yaml
 from pickplace.controller import PolicyCore, ready_pose
 from pickplace.env import DEFAULT_MODEL, rate_limited_delta, scene_path
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ROLL_INDEX, ArmKinematics
-from real.policy_runner import CSV_HEADER, RealRunnerAdapter, runner_ready_pose, select_runner_cfg
+from real.policy_runner import CSV_HEADER, MinJerkTrajectory, RealRunnerAdapter, build_ready_trajectory, runner_ready_pose, select_runner_cfg
 from real.recovery import RecoveryWrapper
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1927,6 +1927,297 @@ def test_RG2_timeout_is_not_open_confirmation_even_with_visible_cube():
 def test_RG3_release_diagnostics_append_preserves_legacy_csv_prefix():
     assert CSV_HEADER[37:41] == ["recovery_reason", "grasp_obs_remap", "grasp_hold_clamp", "grasp_obs_recenter"]
     assert CSV_HEADER[41:] == ["policy_a_grip", "release_latched", "hold_open", "release_state", "release_open_confirmed"]
+
+
+def test_CP1_carry_parallax_deprojection_when_grasped_and_lifted():
+    """CP1: carry_parallax_correction 활성 시 파지·상승 중에만 2D 높이 시차를 역보정한다."""
+    from real.vision import reproject_parallax
+    calib = {"camera_height_m": 0.48, "camera_nadir_xy": [0.327313, 0.040826]}
+
+    # 기본값은 비활성(하위호환)
+    _, _, _, _, _, q_ready, ad_off = make_env_objects(rn_overrides={
+        **BASELINE_SMOOTH_OFF, "trim_ki": 0.0, "approach_guard_z_m": 0.0, "close_hold_q_rad": None,
+    })
+    assert ad_off.carry_parallax_enabled is False and ad_off.carry_max_z == 0.0
+
+    rn_cp = {
+        **BASELINE_SMOOTH_OFF,
+        "freeze_vision_dist_m": 0.0,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_ki": 0.0,
+        "carry_parallax_correction": True,
+        "carry_parallax_calib": calib,
+        "carry_parallax_min_z_m": 0.015,
+        "carry_parallax_ref_height_m": 0.025,
+    }
+    cfg, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn_cp, action=[0.0, 0.0, 0.0, 0.0, 1.0])
+    q_high = _solve_pose(kin, q_ready, [0.385, 0.015, 0.110])
+    q_high[GRIPPER_INDEX] = 0.162
+    gp_high = kin.fk(q_high)["grasp_point"]
+    true_xy = np.array([0.385, 0.015], dtype=float)
+    h_true = float(gp_high[2]) - float(cfg["task"]["surface_z_m"]) + float(cfg["task"]["cube_half_size_m"])
+    raw_cxy = reproject_parallax(true_xy, calib["camera_nadir_xy"], 0.48, h_true, 0.025)
+
+    # 1) 비파지 상태에서는 시차 보정 안 함
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    q_open = q_high.copy()
+    q_open[GRIPPER_INDEX] = 0.55
+    _, _, _, info_open, _ = ad.step(0.0, q_open, raw_cxy, 0.0)
+    assert np.allclose(info_open["cube_est"][:2], raw_cxy, atol=1e-6)
+
+    # 2) 파지 + 상승 시에는 true_xy 로 정확히 역보정되어 추정됨
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    ad.step(0.05, q_high, raw_cxy, 0.0)  # grip_closed_cmd=True 진입
+    _, _, _, info_grasp, _ = ad.step(0.10, q_high, raw_cxy, 0.0)
+    assert np.linalg.norm(np.asarray(info_grasp["cube_est"][:2]) - true_xy) < 1e-4
+
+    # 3) 테이블 고도(gp_z <= 0.015 m)에서는 보정 안 함
+    ad.reset()
+    q_low = _solve_pose(kin, q_ready, [0.30, 0.0, 0.010])
+    q_low[GRIPPER_INDEX] = 0.162
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    ad.step(0.0, q_low, np.array([0.30, 0.0]), 0.0)
+    _, _, _, info_low, _ = ad.step(0.05, q_low, np.array([0.30, 0.0]), 0.0)
+    assert np.allclose(info_low["cube_est"][:2], [0.30, 0.0], atol=1e-4)
+
+
+def test_CZ1_carry_max_z_clamps_target_and_blocks_upward_trim():
+    """CZ1: carry_max_z_m 초과 시 파지 목표 고도를 상한으로 제한하고 상승 ref_model trim 누적을 막는다."""
+    rn_cz = {
+        **BASELINE_SMOOTH_OFF,
+        "freeze_vision_dist_m": 0.0,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_mode": "ref_model",
+        "trim_ki": 3.5,
+        "ref_trim_engage_rad": 0.010,
+        "ref_trim_hold_rad": 0.002,
+        "ref_trim_slew_rad": 0.004,
+        "carry_max_z_m": 0.058,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn_cz, action=[0.0, 0.0, 1.0, 0.0, 1.0])
+    # 상승 액션(+z)으로 이미 carry_max_z(0.058) 부근에 있는 파지 상태 모사
+    q_carry = _solve_pose(kin, q_ready, [0.36, 0.0, 0.060])
+    q_carry[GRIPPER_INDEX] = 0.162
+    cxy = np.array([0.36, 0.0])
+
+    # 1틱째 grip_closed_cmd=True 진입, 2틱째부터 was_grasped_now=True + 상승 명령
+    for i in range(15):
+        q_cmd, q_tgt, _, _, meta = ad.step(i * core.dt, q_carry, cxy, 0.0)
+    assert meta["carry_z_clamped"] is True
+    assert float(kin.fk(q_tgt)["grasp_point"][2]) <= 0.058 + 1e-3
+    # 상승 방향으로 trim 이 무한정 누적되지 않았는지 확인 (gp_z(q_meas + q_trim) <= gp_z(q_meas) + 2mm)
+    gp_meas_z = float(kin.fk(q_carry)["grasp_point"][2])
+    q_trimmed = q_carry.copy()
+    q_trimmed[:5] += meta["q_trim"][:5]
+    assert float(kin.fk(q_trimmed)["grasp_point"][2]) <= gp_meas_z + 0.002
+
+
+def test_GM1_grasp_min_z_clamps_pregrasp_only():
+    """GM1: grasp_min_z_m 은 비파지·열림 접근에서만 목표 Z 하한을 올리고 파지·놓기에서는 개입하지 않는다."""
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "freeze_vision_dist_m": 0.0,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_ki": 0.0,
+        "grasp_min_z_m": 0.009,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn, action=[0.0, 0.0, -1.0, 0.0, -1.0])
+    q_low = _solve_pose(kin, q_ready, [0.30, 0.0, 0.005])
+    q_low[GRIPPER_INDEX] = 0.55
+    _, q_tgt, _, _, meta = ad.step(0.0, q_low, np.array([0.30, 0.0]), 0.0)
+    assert meta["grasp_min_z_clamped"] is True
+    assert float(kin.fk(q_tgt)["grasp_point"][2]) >= 0.009 - 1e-3
+
+    # 파지 닫힘(grip_closed_cmd=True) 상태에서는 grasp_min_z_m 미적용
+    policy.set_action([0.0, 0.0, -1.0, 0.0, 1.0])
+    q_hold = q_low.copy()
+    q_hold[GRIPPER_INDEX] = 0.16
+    ad.step(core.dt, q_hold, np.array([0.30, 0.0]), 0.0)
+    _, _, _, _, meta_g = ad.step(2 * core.dt, q_hold, np.array([0.30, 0.0]), 0.0)
+    assert meta_g["grasp_min_z_clamped"] is False
+
+
+def test_MJ1_min_jerk_trajectory_and_build_ready_2seg():
+    """MJ1: MinJerkTrajectory 시작/끝 속도 0·속도 제한 준수 및 2구간 큐브 회피 ready 궤적 검증."""
+    cfg = yaml.safe_load((ROOT / "runs" / "A_front_p25_h1" / "run_config.yaml").read_text(encoding="utf-8"))
+    rcfg = yaml.safe_load(REAL_CFG_PATH.read_text(encoding="utf-8"))
+    rn = select_runner_cfg(rcfg["runner"], cfg)
+    c = cfg["control"]
+    kin = ArmKinematics(DEFAULT_MODEL, iterations=c["ik_iterations"], damping=c["ik_damping"],
+                        orientation_weight=c["ik_orientation_weight"])
+    core = PolicyCore(cfg, kin, FakePolicy())
+    q_ready = runner_ready_pose(cfg, kin, rn)
+    q_place, _, ok = core.mapper.solve(q_ready, np.array([0.39, 0.0, 0.014]))
+    assert ok
+    q_place[GRIPPER_INDEX] = 0.42
+
+    traj = build_ready_trajectory(q_place, q_ready, kin, core.mapper, t0=10.0, vel_rad_s=0.35)
+    assert len(traj.waypoints) == 3  # 2 segments (clearance + ready)
+    q0, d0 = traj.eval(10.0)
+    q_end, d_end = traj.eval(10.0 + traj.total_duration + 0.1)
+    assert np.allclose(q0, q_place) and d0 is False
+    assert np.allclose(q_end, q_ready) and d_end is True
+    # Seg1 종료 시 그리퍼 이미 열림 + 고도 상승
+    assert abs(float(traj.waypoints[1][GRIPPER_INDEX]) - float(q_ready[GRIPPER_INDEX])) < 1e-6
+    assert float(kin.fk(traj.waypoints[1])["grasp_point"][2]) >= 0.055
+
+    # 20 Hz 전 구간 최대 틱 변화량 <= vel_lim * 0.05 + 1e-6
+    dt = 0.05
+    prev = q_place.copy()
+    ts = np.arange(10.0 + dt, 10.0 + traj.total_duration + dt, dt)
+    for t in ts:
+        qk, _ = traj.eval(float(t))
+        dq = np.abs(qk[:5] - prev[:5]) / dt
+        assert np.all(dq <= traj.vel_lim[:5] + 1e-6), dq
+        prev = qk.copy()
+    # 시작/종료 속도 ≈ 0
+    q_first, _ = traj.eval(10.0 + dt)
+    assert np.max(np.abs(q_first[:5] - q_place[:5])) < 0.002
+
+
+def test_PR1_post_release_slew_suppresses_open_hold_exit_jump():
+    """PR1: open_hold 해제 직후 post_release_slew_rad 가 1틱 급변을 제한한다."""
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "trim_ki": 0.0,
+        "approach_guard_z_m": 0.0,
+        "close_hold_q_rad": None,
+        "release_latch_enabled": True,
+        "open_hold_q_rad": 0.40,
+        "open_hold_max_s": 0.85,
+        "release_settle_s": 0.15,
+        "post_release_slew_rad": 0.0175,
+        "post_release_slew_s": 0.50,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn)
+    q = _solve_pose(kin, q_ready, [0.39, 0.0, 0.014])
+    q[GRIPPER_INDEX] = 0.172
+    xy = np.array([0.39, 0.0])
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    for i in range(4):
+        ad.step(i * core.dt, q, xy, 0.0)
+    # open_hold 진입 (release_latched=True)
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    _, q_prev, _, _, m0 = ad.step(0.20, q, xy, 0.0)
+    assert m0["hold_open"] is True
+    # 조가 열리며 open_hold 해제 + 큰 자세 변화(+Z/-X) 명령해도 target jump <= 0.0175 + 1e-9
+    q_open = q.copy()
+    q_open[GRIPPER_INDEX] = 0.45
+    policy.set_action([-1.0, 1.0, 1.0, 0.0, -1.0])
+    _, q_tgt, _, _, m1 = ad.step(0.25, q_open, xy, 0.0)
+    assert m1["hold_open"] is False
+    assert float(np.max(np.abs(q_tgt[:5] - q_prev[:5]))) <= 0.0175 + 1e-9
+
+
+def test_AR1_post_place_auto_ready_lifecycle_and_goal_gate():
+    """AR1: 목표 내 완전 해제 시 2구간 S-curve 자동 복귀가 켜지고 목표 이탈 시 취소, 목표 밖에서는 미동작."""
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "trim_ki": 0.0,
+        "approach_guard_z_m": 0.0,
+        "close_hold_q_rad": None,
+        "release_latch_enabled": True,
+        "open_hold_q_rad": 0.40,
+        "open_hold_max_s": 0.85,
+        "release_settle_s": 0.10,
+        "post_release_slew_rad": 0.0175,
+        "post_place_auto_ready": True,
+        "post_place_enter_margin_m": 0.0015,
+        "post_place_hold_margin_m": 0.0010,
+        "post_place_hold_s": 0.25,
+        "ready_traj_vel_rad_s": 0.35,
+    }
+    _, _, kin, policy, core, q_ready, ad = make_env_objects(rn_overrides=rn)
+    q = _solve_pose(kin, q_ready, [0.39, 0.0, 0.014])
+    q[GRIPPER_INDEX] = 0.172
+    xy_in = np.array([0.39, 0.0])
+
+    # 1) 목표 밖(0.370, 0.0) 에서 놓기 완료돼도 AUTO_READY 미진입
+    xy_out = np.array([0.370, 0.0])
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    for i in range(4):
+        ad.step(i * core.dt, q, xy_out, 0.0)
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    ad.step(0.20, q, xy_out, 0.0)
+    q_open = q.copy()
+    q_open[GRIPPER_INDEX] = 0.45
+    ad.step(0.25, q_open, xy_out, 0.0)
+    ad.step(0.35, q_open, xy_out, 0.0)  # settling 완료 (latched -> False)
+    _, _, _, _, m_out = ad.step(0.40, q_open, xy_out, 0.0)
+    assert m_out["post_place_active"] is False
+
+    # 2) 목표 정중앙(0.390, 0.0) 놓기 완료 시 AUTO_READY 진입 -> ready 도달 후 완료
+    ad.reset()
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    for i in range(4):
+        ad.step(i * core.dt, q, xy_in, 0.0)
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    ad.step(0.20, q, xy_in, 0.0)
+    ad.step(0.25, q_open, xy_in, 0.0)
+    ad.step(0.35, q_open, xy_in, 0.0)  # settling 완료
+    q_cmd, _, _, _, m_ar = ad.step(0.40, q_open, xy_in, 0.0)
+    assert m_ar["post_place_active"] is True and m_ar["release_state"] == "auto_ready"
+    # 궤적 종료까지 진행 (목표 내 유지)
+    t_cur = 0.40
+    m_cur = m_ar
+    for _ in range(300):
+        t_cur += core.dt
+        q_sim = q_cmd.copy()
+        q_cmd, _, _, _, m_cur = ad.step(t_cur, q_sim, xy_in, 0.0)
+        if m_cur["post_place_done"]:
+            break
+    assert m_cur["post_place_done"] is True
+    assert np.max(np.abs(q_cmd[:5] - q_ready[:5])) < 1e-4
+
+    # 3) AUTO_READY 진행 중 큐브가 2틱 연속 목표 밖으로 나가면 취소하고 POLICY 복귀
+    ad.reset()
+    policy.set_action([0.0, 0.0, 0.0, 0.0, 1.0])
+    for i in range(4):
+        ad.step(i * core.dt, q, xy_in, 0.0)
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    ad.step(0.20, q, xy_in, 0.0)
+    ad.step(0.25, q_open, xy_in, 0.0)
+    ad.step(0.35, q_open, xy_in, 0.0)
+    _, _, _, _, m_start = ad.step(0.40, q_open, xy_in, 0.0)
+    assert m_start["post_place_active"] is True
+    ad.step(0.45, q_open, xy_out, 0.0)
+    _, _, _, _, m_cancel = ad.step(0.50, q_open, xy_out, 0.0)
+    assert m_cancel["post_place_active"] is False and m_cancel["release_state"] == "policy"
+
+
+def test_RW1_ref_trim_rewind_slew_mult_unwinds_faster():
+    """RW1: ref_trim_rewind_slew_mult > 1 은 반전 해소를 가속하고 정방향 누적은 ref_trim_slew_rad 로 제한한다."""
+    rn = {
+        **BASELINE_SMOOTH_OFF,
+        "freeze_vision_dist_m": 0.0,
+        "close_hold_q_rad": None,
+        "approach_guard_z_m": 0.0,
+        "trim_mode": "ref_model",
+        "trim_ki": 3.5,
+        "ref_trim_engage_rad": 0.010,
+        "ref_trim_hold_rad": 0.002,
+        "ref_trim_slew_rad": 0.004,
+        "ref_trim_rewind_slew_mult": 3.0,
+    }
+    _, _, _, _, core, q_ready, ad = make_env_objects(rn_overrides=rn)
+    ad.reset()
+    ad._ref_q = q_ready[:5].copy()
+    ad._ref_q[2] += 0.08
+    q_meas = q_ready.copy()
+    ad._q_prev_meas = q_meas[:5].copy()
+    # 정방향 누적은 1틱당 <= 0.004 rad
+    _, _, _, _, m_wind = ad.step(0.0, q_meas, np.array([0.30, 0.0]), 0.0)
+    assert 0.0 < float(m_wind["q_trim"][2]) <= 0.004 + 1e-9
+    # 이미 큰 양(+) 트림이 있을 때 반대방향(-0.08) 오차가 생기면 <= 0.012 rad/tick 으로 빠르게 해소
+    ad.q_trim[2] = 0.080
+    ad._ref_engaged[2] = True
+    ad._ref_q[2] = q_ready[2] - 0.08
+    _, _, _, _, m_rew = ad.step(core.dt, q_meas, np.array([0.30, 0.0]), 0.0)
+    unwound = 0.080 - float(m_rew["q_trim"][2])
+    assert 0.008 < unwound <= 0.012 + 1e-9
 
 
 if __name__ == "__main__":

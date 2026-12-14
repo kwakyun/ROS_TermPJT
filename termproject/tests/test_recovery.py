@@ -849,6 +849,29 @@ def test_R13_recovery_trim_skipped_for_ref_model_mode():
     assert np.allclose(wrapper._rec_trim, 0.0, atol=1e-12)
 
 
+# ---------------------------------------------------------------------- R14
+def test_R14_post_place_active_suppresses_arm_stall():
+    """post_place_active=True 구간(S-curve 시작/종료 저속)에서는 arm_stall 복구가 오작동하지 않아야 한다."""
+    _, _, _, policy, core, q_ready, adapter, _ = make_recovery_env()
+    orig_step = adapter.step
+
+    def step_with_post_place(ts, qm, cx, cy):
+        qc, qt, act, inf, mt = orig_step(ts, qm, cx, cy)
+        mt = dict(mt)
+        mt["post_place_active"] = True
+        mt["release_state"] = "auto_ready"
+        return qc + 0.1, qt + 0.1, act, inf, mt
+
+    adapter.step = step_with_post_place
+    wrapper = RecoveryWrapper(adapter, {"recovery_enabled": True, "stall_detect_s": 0.5})
+    policy.set_action([0.0, 0.0, 0.0, 0.0, -1.0])
+    cxy = np.array([0.39, 0.0])
+    for i in range(40):
+        _, _, _, _, meta = wrapper.step(i * core.dt, q_ready, cxy, 0.0)
+        assert meta["recovery_state"] == "POLICY"
+        assert meta["recovery_count"] == 0
+
+
 # ---------------------------------------------------------------------- ROS independence check
 def test_no_rclpy_import_in_recovery_module():
     src = RECOVERY_SRC.read_text(encoding="utf-8")

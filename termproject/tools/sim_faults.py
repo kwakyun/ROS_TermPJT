@@ -366,6 +366,10 @@ class CameraModel:
     smoothing_alpha: float = 1.0
     occlusion_max_z_m: Optional[float] = None
     occlusion_yaml_path: Optional[Path] = None
+    lifted_parallax_calib: Optional[dict] = None
+    lifted_parallax_ref_h: float = 0.025
+    surface_z_m: float = -0.0048495945
+    cube_half_size_m: float = 0.0125
 
     def __post_init__(self) -> None:
         self._occ = load_occlusion_params(self.occlusion, self.occlusion_yaml_path)
@@ -413,6 +417,7 @@ class CameraModel:
         grasp_point: Sequence[float],
         arm_links: Optional[Sequence[Sequence[float]]] = None,
         rng: Optional[np.random.Generator] = None,
+        cube_z: Optional[float] = None,
     ) -> tuple[Optional[np.ndarray], Optional[float]]:
         """참값 큐브 pose 와 grasp_point 로부터 실물 cube_detector 와 같은 순서로 (xy, yaw) 반환."""
         _ = arm_links
@@ -420,8 +425,18 @@ class CameraModel:
         cxy = np.asarray(cube_xy, dtype=float)[:2]
         gp = np.asarray(grasp_point, dtype=float)
 
-        # 1) 기본 편향 + 잡음 + 지연 큐
-        xy_raw = cxy + np.asarray(self.bias_xy_m, dtype=float)
+        # 1) 기본 편향 + 잡음 + 지연 큐 (+ 선택적 상승 큐브 2D 호모그래피 시차)
+        xy_proj = cxy
+        if self.lifted_parallax_calib is not None and cube_z is not None:
+            h_cam = float(self.lifted_parallax_calib.get("camera_height_m", 0.0) or 0.0)
+            if h_cam > 0.0:
+                from real.vision import reproject_parallax
+                h_cube_top = float(cube_z) - float(self.surface_z_m) + float(self.cube_half_size_m)
+                xy_proj = reproject_parallax(
+                    cxy, self.lifted_parallax_calib["camera_nadir_xy"],
+                    h_cam, h_cube_top, float(self.lifted_parallax_ref_h),
+                )
+        xy_raw = xy_proj + np.asarray(self.bias_xy_m, dtype=float)
         yaw_raw = float(cube_yaw) + float(self.bias_yaw_rad)
         if self.noise_xy_m > 0.0:
             xy_raw = xy_raw + rng.normal(0.0, self.noise_xy_m, size=2)
@@ -746,6 +761,11 @@ ADAPTER_ALL_OFF: dict[str, Any] = {
     "release_latch_enabled": False,
     "estimator_resight_guard": False,
     "floor_anti_windup_goal_z_m": None,
+    "carry_max_z_m": 0.0,
+    "carry_parallax_correction": False,
+    "grasp_min_z_m": 0.0,
+    "post_release_slew_rad": 0.0,
+    "post_place_auto_ready": False,
     "recovery_enabled": False,
 }
 
@@ -828,6 +848,8 @@ def build_fault_components(faults: Optional[dict[str, Any]] = None, servo_call_h
         smoothing_alpha=float(f.get("smoothing_alpha", 1.0)),
         occlusion_max_z_m=f.get("occlusion_max_z_m", None),
         occlusion_yaml_path=f.get("occlusion_yaml_path", None),
+        lifted_parallax_calib=f.get("lifted_parallax_calib", None),
+        lifted_parallax_ref_h=float(f.get("lifted_parallax_ref_h", 0.025)),
     )
     return servo, gripper, camera
 
@@ -845,6 +867,11 @@ def build_adapter_cfg(faults: Optional[dict[str, Any]] = None,
         base = select_runner_cfg(base, run_cfg)
     else:
         base.pop("by_approach", None)
+    # CameraModel only injects 2D height parallax when lifted_parallax_calib is set.
+    # Avoid applying inverse parallax to true 3D sim coordinates unless explicitly overridden.
+    if (faults or {}).get("lifted_parallax_calib") is None:
+        if adapter_cfg is None or "carry_parallax_correction" not in adapter_cfg:
+            base["carry_parallax_correction"] = False
     plan_a = bool((faults or {}).get("plan_a", False))
     if adapter_cfg is None:
         if not plan_a:
@@ -983,7 +1010,8 @@ def run_episode(
             q_pol_in = adapter.raw_to_policy_q(q_raw_in)
 
             gp = robot.kin.fk(q_pol_in)["grasp_point"]
-            cxy, cyaw = camera.measure(robot.cube_pos()[:2], robot.cube_yaw(), gp, rng=rng)
+            cube_pos = robot.cube_pos()
+            cxy, cyaw = camera.measure(cube_pos[:2], robot.cube_yaw(), gp, rng=rng, cube_z=float(cube_pos[2]))
             if cxy is not None:
                 visible_count += 1
 
