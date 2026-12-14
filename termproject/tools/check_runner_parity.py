@@ -12,6 +12,7 @@ commanded 는 core.last_target 을 기준으로 쓰고, 대기(close_hold)가 �
 from __future__ import annotations
 
 import argparse
+import sys
 
 import numpy as np
 import yaml
@@ -34,12 +35,13 @@ class LinearPolicy:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=None)
+    ap.add_argument("--which", default="best", choices=["best", "final"])
     ap.add_argument("--exp", nargs="*", default=["config/exp_A_sym.yaml"])
     ap.add_argument("--steps", type=int, default=200)
     args = ap.parse_args()
     if args.run:
         cfg = yaml.safe_load((ROOT / "runs" / args.run / "run_config.yaml").read_text(encoding="utf-8"))
-        model = load_policy(ROOT / "runs" / args.run / "policy_best.zip", cfg["training"]["algorithm"])
+        model = load_policy(ROOT / "runs" / args.run / f"policy_{args.which}.zip", cfg["training"]["algorithm"])
     else:
         cfg = load_config(*args.exp)
         model = None
@@ -72,7 +74,9 @@ def main() -> None:
             break
     print(f"max |obs_core - obs_env| = {max_obs:.2e}")
     print(f"max |q_core - q_env|     = {max_q:.2e}")
-    print("PARITY OK" if max_obs < 1e-5 and max_q < 1e-9 else "PARITY MISMATCH")
+    ok = max_obs < 1e-5 and max_q < 1e-9
+    print("PARITY OK" if ok else "PARITY MISMATCH")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":
