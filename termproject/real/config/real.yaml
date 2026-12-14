@@ -40,7 +40,7 @@ detector:
 
 runner:
   run: A_front_p25_h1                # 65° 앞기울기 가로 파지 전용 정책 (front_tilt, pitch 25°, front_branch 1, phi 0°)
-  # 2026-12-13 확정: official 10/10 (min margin +4.69 mm), nominal 101/110 (91.8%), ideal_planA 9/10, occ_real_planA 9/10,
+  # 2026-12-14 동결(2295861): official 10/10 (min margin +4.69 mm), nominal 101/110 (91.8%), 13조건 Fault Matrix 80/130,
   #   check_front_gate ALL GATES PASS (wrist_roll ±0.03 rad max_diff=0.0161, trial1 row0 a_dz=-0.7455), PARITY OK.
   #   실행 시 아래 by_approach.front_tilt 블록이 자동 선택되며 freeze_vision_dist_m: 0.045 유지.
   which: final                       # 200k PPO 최종 체크포인트 (best 99/110 대비 nominal 101/110, occ_real_nofreeze 7/10 우위)
@@ -55,9 +55,7 @@ runner:
   gripper_open_boost_rad: 0.06       # 2회차(12/07) R1-B#1: 열림 ~40 mm(한쪽 여유 7.5 mm)에서 닫힘 중 x 10.7 mm 어긋나 큐브를 밀어냄 → F.4 규칙으로 0.06 (목표 ≥48 mm)
   # Plan A 실물 추종·가림·파지 보정 + P0 보정 (2일차 현장 튜닝 가능)
   trim_ki: 4.5                       # 팔 관절(0..4) 기대 이동 부족분(shortfall) 적분 보상 게인 (0이면 비활성). 2회차(12/07) R0-2: elbow·lift 음방향 불감대 0.03~0.04 rad → F.4 에 따라 3.0→4.5
-  # W6(12/08) trim 정리: 불감대 보상 소유자는 trim 하나로 둔다. Jetson deadband_comp(joints.yaml) 는 off 유지.
-  #   시뮬 p90 joint_db_day2: trim 4.5 = 7/10, trim 끔 + Jetson 보상 = 2~3/10, 둘 다 켬(100 Hz) = 7/10 (이득 없음, 이중 보상).
-  #   Jetson 보상을 켜는 실습 단계(docs/25 6-2)에서만 이 값을 0 으로 둔다. agent/plan24/results/W6.md trim_decision
+  # 불감대 보상 단일 소유자 원칙: Jetson deadband_comp(joints.yaml) 는 off 유지 (front_tilt 는 아래 ref_model 사용).
   trim_max_rad: 0.10                 # 적분 보상 기본 안전 상한 [rad]. 12/07: 0.14 → 0.06 은 x 오버슈트를 못 줄이고 하강만 0.7 s 지연 → 접근 가드와 함께 0.10
   trim_max_by_joint:                 # 관절별 적분 보상 상한 [rad] (shoulder_lift 는 하중 정적 오차 0.43 rad 보완을 위해 상향)
     shoulder_lift: 0.14
@@ -72,11 +70,10 @@ runner:
   target_smooth_alpha: 0.70          # 팔 목표(0..4) 지수 평활 계수 (1.0 이면 평활 없음)
   max_arm_target_delta_rad: 0.04     # 팔 목표(0..4) 1-틱 최대 변화량 [rad] (0 이면 제한 없음)
   # 팔 목표 1-틱 변화량 제한 방식: per_joint(관절별 clip) | uniform(관절 0..3 같은 비율 축소, 4 는 개별) | auto.
-  # auto = 정책 run_config 의 control.joint_rate_limit 을 따른다(시뮬 학습 제어기와 단일 계약).
-  # 현재 run(A_sym_horiz_p90)은 키가 없어 per_joint 로 해석 → 기존 동작과 동일. 근거: 구 docs/24(→ docs/27 §6) §2.5
+  # auto = 정책 run_config 의 control.joint_rate_limit 을 따른다(현재 A_front_p25_h1 은 uniform, 구 A_sym_v8/p90 은 per_joint).
   # (관절별 clip 은 shoulder_lift 만 한계에 걸릴 때 경로를 휘게 해 10 Hz 떨림을 만든다).
   arm_rate_limit_mode: auto
-  grasp_roll_offset_rad: 0.0         # 가상 roll 오프셋 [rad] (A_sym_horiz_p90 은 ready_wrist_roll_rad: 1.5708 네이티브라 0.0 유지; 0° 정책 전환 시에만 ±1.5708 사용)
+  grasp_roll_offset_rad: 0.0         # 가상 roll 오프셋 [rad] (1.5708 네이티브/front_tilt 는 0.0 유지; r1/* 등 legacy 0° 비교 시에만 ±1.5708)
   freeze_vision_dist_m: 0.045        # 그리퍼가 큐브 이 거리 이내 접근 시 부분 가림 전 검출값 고정 (0이면 비활성)
   freeze_vision_max_z_m: 0.075       # approach_guard_z_m(0.055) 위에서도 접근 중 가림 편향 전 비전 고정이 동작하도록 0.075 적용 (재상승 시 자동 해제)
   close_hold_q_rad: 0.16             # 닫힘 전환 후 q_gripper가 이 값 이하로 닫힐 때까지 팔 위치 유지 (null이면 비활성)
@@ -112,7 +109,7 @@ runner:
   max_retries: 3                     # 에피소드당 최대 복구 재시도 횟수
   time_limit_s: 30.0
   log_dir: logs/real
-  # ── 접근 방식별 보정 묶음 (구 docs/24(→ docs/27 §6) Phase 4, W5) ─────────────────────────────────────────────
+  # ── 접근 방식별 보정 묶음 ──────────────────────────────────────────────────────────────────────────────
   # 정책 run_config 의 control.approach 가 블록을 고른다(policy_runner.select_runner_cfg, sim_faults 동일 경로).
   # 위의 값은 수직(down) 정책용이고, front_tilt 정책이면 아래 키가 덮어쓴다. runner.run 만 바꾸면 따라온다.
   by_approach:
@@ -121,7 +118,7 @@ runner:
       # 러너 경로에서는 이 어댑터가 유일한 적용자(env close_hold 는 env.step 경로에만 있음 → 이중 적용 없음).
       # 실물 파지 q≈0.17 은 q_thr 아래로 안 내려가므로 stall 0.25 s 조건으로 풀린다(빈 닫힘은 q_thr 로 즉시 해제).
       close_hold_q_rad: contract
-      # 수직 접근 전용 보정 — 앞 접근에서는 근거가 없다(W5 측정은 docs/../W5.md min_compensation_set).
+      # 수직 접근 전용 보정 — front_tilt 에서는 비활성.
       approach_guard_z_m: 0.0            # 손끝이 큐브 위를 지나며 밀던 수직 접근 문제용. 앞 접근은 큐브 높이에서 수평 직선 접근 → 가드가 접근 자체를 막음
       grasp_roll_offset_rad: 0.0         # roll 은 front IK 계약이 정함(프록시 금지, runner_ready_pose 가 거부)
       grasp_roll_window_rad: 0.0         # dyaw 무시(front_phi_max_deg 0) → 블라인드 roll 누적 없음

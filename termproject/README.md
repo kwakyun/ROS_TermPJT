@@ -1,60 +1,55 @@
-# 7조 임베디드 시스템 텀프로젝트 — Advanced 단일 큐브 Pick-and-place
+# 7조 임베디드 시스템 텀프로젝트 — SO-101 단일 큐브 Pick-and-Place
 
-RL(PPO)로 무작위 시작 배치(X 0.270~0.330, Y ±0.060, yaw ±π)의 25 mm 큐브를
-집기 → 들어 올리기 → 운반 → 내려놓기 → 완전 해제 → (0.390, 0.000) 50×50 mm 영역 안 2초 유지까지 수행한다.
+PPO 정책(`A_front_p25_h1/final`, 65° 가로 파지)과 `YOLOv8n-OBB`(`real/models/cube_obb.pt`)로 무작위 시작 배치(`X 0.270~0.330 m`, `Y ±0.060 m`, `yaw ±π`)의 25 mm 큐브를 집기 → 들어 올리기 → 운반 → 내려놓기 → 완전 해제 → `(0.390, 0.000)` 중심 50×50 mm 영역 안 2초 유지까지 수행한다.
 
-자세한 기록은 `../docs/` 를 본다.
-
-| 문서 | 내용 |
-|---|---|
-| `docs/90_과거기록_요약.md` | 과제 규정, 하드웨어·센서 실측값, 학습 이력(v1~v8) 요약 (옛 01~14 문서 압축본) |
-| `docs/` 의 최신 번호 문서 | 현재 진행 중인 계획·실습 절차 |
+운영 절차와 현재 후속 과제는 `../docs/`([`39_실습후속_진단인수인계_1214.md`](../docs/39_실습후속_진단인수인계_1214.md), [`38_실습결과_인수인계_1214.md`](../docs/38_실습결과_인수인계_1214.md), [`37_최종실습_인수인계_1214.md`](../docs/37_최종실습_인수인계_1214.md))를 본다.
 
 ## 폴더 구조
 
 ```text
 termproject/
 ├── config/
-│   ├── task.yaml          공통 설정 (시작·성공 조건, 제어, 보상, DR, 학습)
-│   ├── exp_A_base.yaml    비교 A 기본: (sin θ, cos θ)
-│   ├── exp_A_sym.yaml     비교 A 개선: (sin 4θ, cos 4θ) + 정렬 오차 + 정렬 보상
-│   ├── exp_B_dr.yaml      비교 B 개선: A 개선 + Domain Randomization
-│   └── eval_noise.yaml    비교 B 평가 전용 노이즈 시험 환경
-├── models/                11주차 제공 로봇·작업판 모델 + pickplace_scene.xml(큐브 1개·목표 영역)
-├── pickplace/             시뮬레이션·RL (ROS 불필요)
-│   ├── env.py             Gymnasium 환경 (시작 조건, 성공 판정, DR)
-│   ├── geometry.py        yaw 대칭 인코딩, 밑면 꼭짓점·영역 판정, SuccessTracker
-│   ├── kinematics.py      FK/IK (sim·real 공용)
-│   ├── controller.py      Action→관절 목표, PolicyCore (sim·real 공용)
-│   ├── observation.py     관측 벡터·큐브 추정기 (sim·real 공용)
-│   ├── reward.py          단계형 보상
-│   ├── train.py / evaluate.py / record_video.py / compare.py
-├── real/                  실물 (ROS 2 Humble)
-│   ├── vision.py          색 검출·호모그래피·시차 보정
-│   ├── calibrate_homography.py, tune_hsv.py
-│   ├── cube_detector.py   /top_cam → /cube_obs
-│   ├── policy_runner.py   /real/joint_states + /cube_obs → 정책 → /joint_targets
-│   └── config/real.yaml
-├── jetson_ws/             Jetson ROS 2 워크스페이스 (~/termproject_ws 로 복사·빌드)
-│   ├── jetson_env.sh      Jetson 터미널 표준 환경
-│   └── src/termproject_hw arm_io(/real/joint_states, /joint_targets, /robot/set_torque), top_camera_publisher(/top_cam)
-├── tools/                 검증·R0 실측·진단 도구
-├── tests/                 단위 시험 (test_adapter, test_recovery, test_detector 등)
-├── pc_env.sh              PC(WSL) 터미널 표준 환경 (source 1줄)
+│   ├── task.yaml                        공통 환경·판정·제어·학습 설정
+│   ├── exp_A_front_p25_stage1.yaml      채택 정책 A_front_p25_h1 학습 설정 (65° front_tilt)
+│   └── exp_A_front_v2_eval_nominal.yaml 공칭 평가·영상 녹화용 오버라이드 (DR 비활성)
+├── models/                              로봇·작업판·큐브 MuJoCo 모델
+├── pickplace/                           시뮬레이션·RL (ROS 불필요)
+│   ├── env.py                           Gymnasium 환경 (시작 조건, 성공 판정, DR)
+│   ├── geometry.py                      yaw 대칭 인코딩, 밑면 꼭짓점·영역 판정, SuccessTracker
+│   ├── kinematics.py                    FK/IK (sim·real 공용, front_tilt 포함)
+│   ├── controller.py                    Action→관절 목표, PolicyCore (sim·real 공용)
+│   ├── observation.py                   관측 벡터·큐브 추정기 (sim·real 공용)
+│   ├── reward.py                        단계형 보상
+│   └── train.py / evaluate.py / record_video.py / compare.py / rl.py
+├── real/                                실물 노드 (ROS 2 Humble)
+│   ├── cube_detector.py                 /top_cam → /cube_obs (YOLOv8n-OBB 전용, HSV 런타임 폴백 금지)
+│   ├── vision_yolo.py                   YoloCubeDetector (전처리 ROI·unsquash + 후처리)
+│   ├── vision.py                        호모그래피 투영, 시차 보정(reproject_parallax), 오프라인 라벨 보조
+│   ├── policy_runner.py                 /real/joint_states + /cube_obs → ref_model·S-curve·복귀 → /joint_targets
+│   ├── recovery.py                      빈 닫힘 / 팔 정지 복구 상태 머신
+│   ├── models/cube_obb.pt               동결 YOLOv8n-OBB 가중치
+│   └── config/                          real.yaml, homography.yaml, servo_fit.yaml, r1/*.yaml
+├── jetson_ws/                           Jetson ROS 2 워크스페이스 (~/termproject_ws)
+│   ├── jetson_env.sh / fastdds_lan.xml  Jetson 환경 및 Fast DDS LAN 프로파일
+│   └── src/termproject_hw               arm_io (50 Hz), top_camera_publisher (20 Hz)
+├── tools/                               정합·게이트·결함 시뮬(sim_faults)·배치·로그 진단 도구
+├── tests/                               단위 시험 (pytest 미사용: python3 -m tests.<모듈>)
+├── pc_env.sh                            PC(WSL) 터미널 표준 환경 (ROS → venv → PYTHONPATH → DDS)
 └── requirements.txt
 ```
 
-## 빠른 실행
+## 빠른 실행 (WSL)
 
 ```bash
-source <termproject 경로>/pc_env.sh                 # ROS → venv → PYTHONPATH → DDS (docs/25 §0-1)
-python -m tests.test_success_rules                 # 판정 규칙
-python -m tools.scripted_check                     # 환경이 과제를 수행 가능한지 (10/10 기대)
-python -m pickplace.train --exp config/exp_A_sym.yaml --run A_sym_v8
-python -m pickplace.evaluate --run A_sym_v8
-MUJOCO_GL=egl python -m pickplace.record_video --run A_sym_v8
+TEAM_ID=7 source <termproject 경로>/pc_env.sh
+python3 -m tests.test_adapter
+python3 -m tools.check_runner_parity --run A_front_p25_h1
+python3 -m tools.check_front_gate --run A_front_p25_h1 --which final
+python3 -m pickplace.evaluate --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml
+MUJOCO_GL=glfw python3 -m pickplace.record_video --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml --out videos/final_sim_10trials.mp4
 ```
 
 ## AI 활용 표기
-환경·IK·판정·학습·실물 노드 코드의 초안은 Claude(Anthropic)와 함께 작성했고,
+
+환경·IK·판정·학습·실물 노드 코드의 초안은 AI 어시스턴트와 함께 작성했고,
 팀이 실행·검증·수정한 내역은 보고서 '문제 해결' 절과 커밋 기록에 남긴다.
