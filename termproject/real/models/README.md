@@ -1,4 +1,4 @@
-# real/models — 큐브 탐지 YOLO 가중치와 설치 (docs/28)
+# real/models — 큐브 탐지 YOLO 가중치와 설치 (운영 절차: docs/37_최종실습_인수인계_1214.md)
 
 | 파일 | 커밋 | 내용 |
 |---|---|---|
@@ -10,7 +10,7 @@
 
 ## 고정 버전
 ultralytics 8.4.231, torch 2.9.1+cpu, torchvision 0.24.1+cpu, numpy 1.26.4, opencv-python 4.11.0.86.
-numpy 는 1.x 로 고정한다(2.x 는 ROS cv_bridge·rclpy 확장과 충돌 위험, docs/28 §6).
+numpy 는 1.x 로 고정한다(2.x 는 ROS cv_bridge·rclpy 확장과 충돌 위험, docs/37_최종실습_인수인계_1214.md 참조).
 
 ## 실습 PC (Ubuntu 22.04, ROS 2 Humble, venv `~/.venvs/termproject`)
 인터넷이 되면:

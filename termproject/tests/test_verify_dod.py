@@ -17,6 +17,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from unittest.mock import patch
+
 import cv2
 import numpy as np
 import yaml
@@ -30,6 +32,8 @@ from tools.dod_checks_sim import CONDITIONS_13_ORDER, evaluate_fault_13_results 
 from tools.dod_checks_static import (  # noqa: E402
     EXPECTED_CSV_HEADER,
     REQUIRED_ARCHIVE_FILES,
+    _resolve_git_invocation,
+    _to_windows_path,
     check_contract,
     check_csv_schema,
     check_hygiene,
@@ -662,6 +666,34 @@ def test_hygiene_rejects_forbidden_tokens() -> None:
             assert res_bad.actual["violations"] >= 1
 
 
+def test_resolve_git_invocation_wsl_windows_worktree() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / ".git").mkdir()
+        assert _resolve_git_invocation(root) == ("git", str(root), [])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        wt_root = Path(tmp)
+        (wt_root / ".git").write_text(
+            "gitdir: X:/fake/repo/.git/worktrees/w1\n",
+            encoding="utf-8",
+        )
+        with (
+            patch("tools.dod_checks_static.os.name", "posix"),
+            patch("tools.dod_checks_static.shutil.which", side_effect=lambda cmd: f"/bin/{cmd}" if cmd == "git.exe" else None),
+            patch("tools.dod_checks_static._to_windows_path", return_value="X:\\fake\\worktree"),
+        ):
+            assert _resolve_git_invocation(wt_root) == (
+                "git.exe",
+                "X:\\fake\\worktree",
+                ["-c", "core.longpaths=true"],
+            )
+
+    with patch("tools.dod_checks_static.shutil.which", return_value=None):
+        assert _to_windows_path(Path("/mnt/d/work/repo")) == "D:\\work\\repo"
+        assert _to_windows_path(Path("/mnt/e")) == "E:\\"
+
+
 ALL_TESTS = (
     test_parity_nonzero_exit_on_mismatch,
     test_contract_fails_on_vertical_or_hsv_or_min_z,
@@ -672,6 +704,7 @@ ALL_TESTS = (
     test_real_trials_gate_pass_and_fail,
     test_archive_gate_rejects_forbidden_paths,
     test_hygiene_rejects_forbidden_tokens,
+    test_resolve_git_invocation_wsl_windows_worktree,
 )
 
 

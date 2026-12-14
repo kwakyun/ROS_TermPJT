@@ -10,8 +10,8 @@ ros:
 
 detector:
   homography: real/config/homography.yaml
-  # ── 실행 경로 탐지기: YOLOv8n-OBB (docs/28, 조교 공지 12/09: OpenCV 단독 탐지 불가) ──
-  model: real/models/cube_obb.pt     # 실물 미세조정 가중치. 준비 전에는 cube_detector --model real/models/cube_obb_sim.pt
+  # ── 실행 경로 탐지기: YOLOv8n-OBB (docs/37, 조교 공지 12/09: OpenCV 단독 탐지 불가) ──
+  model: real/models/cube_obb.pt     # 동결 실물 미세조정 가중치 (cub_obb.pt 고정)
   imgsz: 416                         # 입력 = ROI 310x360 → 가로 ×unsquash_x = 413x360
   conf: 0.5                          # 미만은 미검출(가림 프레임에서 틀린 위치보다 놓침, G5)
   iou: 0.5
@@ -30,7 +30,7 @@ detector:
   max_jump_reset_frames: 4           # 연속 N프레임 점프/미검출 시에만 prev 리셋
   # ── HSV 색 분할: 실행 경로에서 쓰지 않는다. 라벨 초안·HSV Before 비교·시뮬 가림 분석 도구 전용 (vision.detect_cube_hsv) ──
   label_assist:
-    # 배정 색에 맞게 tune_hsv.py 로 찾은 값 (실습실 1일차 주황 큐브 튜닝값)
+    # 오프라인 라벨 초안 전용(런타임 미사용). 배정 색에 맞게 tune_hsv.py 로 찾은 주황 큐브 값
     hsv_ranges:
       - {low: [3, 100, 110], high: [15, 255, 255]}   # 2회차(12/07): 큐브 H p10=4·면적 250px<min 260 → 검출 15% ⇒ H≥3,S≥100,V≥110 로 40/40 (H 0~2 빨강 케이블 회피). 1일차값 [7,120,120]
     min_area_px: 260                 # 온전한 큐브 ≈ 370~480 px, 반쯤 가린 큐브·부품 조각 차단

@@ -11,7 +11,7 @@
 실행:
   source /opt/ros/humble/setup.bash && source ~/termproject/.venv/bin/activate
   export ROS_DOMAIN_ID=<조 번호>
-  python3 real/policy_runner.py --config real/config/real.yaml [--run A_sym_s7]
+  python3 real/policy_runner.py --config real/config/real.yaml [--run A_front_p25_h1]
   ros2 service call /robot/set_torque std_srvs/srv/SetBool "{data: true}"
   ros2 service call /pickplace/ready std_srvs/srv/Trigger
   ros2 service call /pickplace/start std_srvs/srv/Trigger

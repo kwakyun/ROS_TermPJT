@@ -31,4 +31,4 @@ TEAM_ID=7 source termproject/pc_env.sh
 TEAM_ID=7 source ~/termproject_ws/jetson_env.sh
 ```
 
-코드 구조·테스트·평가·영상 녹화 명령은 [`termproject/README.md`](termproject/README.md)를 참조한다.
+코드 구조·테스트·DoD 검증(`python3 -m tools.verify_dod --profile fast`)·평가·영상 녹화 명령은 [`termproject/README.md`](termproject/README.md)를 참조한다.

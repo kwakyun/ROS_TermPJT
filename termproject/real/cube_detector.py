@@ -1,6 +1,6 @@
 """ROS 2 노드: /top_cam 이미지 → YOLOv8-OBB 탐지 → 큐브 base_link (x, y, yaw) → /cube_obs
 
-탐지는 YOLO 하나다(vision_yolo.YoloCubeDetector, docs/28). HSV 대체 경로는 두지 않는다(조교 공지 12/09).
+탐지는 YOLO 하나다(vision_yolo.YoloCubeDetector, docs/37). HSV 대체 경로는 두지 않는다(조교 공지 12/09).
 
 실행(PC, ROS 2 Humble + venv):  python3 real/cube_detector.py [--config real/config/real.yaml]
 발행: /cube_obs  std_msgs/Float64MultiArray  data = [x, y, yaw, valid(0/1), stamp_sec]
