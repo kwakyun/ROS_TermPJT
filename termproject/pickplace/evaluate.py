@@ -8,6 +8,11 @@
 """
 from __future__ import annotations
 
+import os
+
+for _env_key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_env_key, "1")
+
 import argparse
 import csv
 import json
@@ -20,6 +25,13 @@ from .env import ROOT, PickPlaceEnv, deep_update, load_config
 
 
 def load_policy(path: Path, algo: str):
+    try:
+        import torch
+
+        torch.set_num_threads(1)
+        torch.use_deterministic_algorithms(True, warn_only=True)
+    except Exception:
+        pass
     from stable_baselines3 import PPO, SAC
     return (SAC if algo == "sac" else PPO).load(str(path), device="cpu")
 
@@ -39,6 +51,7 @@ def run_episode(model, env: PickPlaceEnv, seed: int, frame_cb=None) -> dict:
         "seed": seed, "start_x": info["start_xy"][0], "start_y": info["start_xy"][1],
         "start_yaw_deg": float(np.degrees(info["start_yaw"])), "success": bool(info["is_success"]),
         "end_reason": info["end_reason"], "max_stage": info["max_stage"], "drops": info["drops"],
+        "steps": int(env.steps),
         "sim_time_s": round(info["sim_time"], 2), "final_margin_mm": round(info["goal_margin_m"] * 1000, 2),
         "final_yaw_deg": float(np.degrees(info["cube_yaw"])),
         "events": ";".join(f"{t}:{n}" for t, n in env.tracker.events),

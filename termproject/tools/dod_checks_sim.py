@@ -106,8 +106,8 @@ def build_13_conditions(homography_path: Path | str | None = None) -> dict[str, 
     return {name: specs[name] for name in CONDITIONS_13_ORDER}
 
 
-def _worker_init() -> None:
-    """Pin BLAS and PyTorch worker threads to 1 for deterministic multiprocessing."""
+def configure_deterministic_runtime() -> None:
+    """Pin BLAS/Torch threads and deterministic algorithms for repeatable simulation."""
     for env_key in (
         "OMP_NUM_THREADS",
         "MKL_NUM_THREADS",
@@ -123,8 +123,17 @@ def _worker_init() -> None:
             torch.set_num_interop_threads(1)
         except RuntimeError:
             pass
+        try:
+            torch.use_deterministic_algorithms(True, warn_only=True)
+        except Exception:
+            pass
     except Exception:
         pass
+
+
+def _worker_init() -> None:
+    """Pin BLAS and PyTorch worker threads to 1 for deterministic multiprocessing."""
+    configure_deterministic_runtime()
 
 
 class _ObservingSimRobot(_ORIG_REALISTIC_SIM_ROBOT):

@@ -32,7 +32,7 @@ from pickplace.reward import staged_reward  # noqa: E402
 REAL_CONFIG_PATH = ROOT / "real" / "config" / "real.yaml"
 HW_PKG_ROOT = ROOT / "jetson_ws" / "src" / "termproject_hw"
 JOINTS_YAML_PATH = HW_PKG_ROOT / "config" / "joints.yaml"
-OCCLUSION_MODEL_PATH = ROOT / "reports" / "occlusion" / "occlusion_model.yaml"
+OCCLUSION_MODEL_PATH = ROOT / "real" / "config" / "occlusion_model.yaml"
 
 # A4 산출물(occlusion_model.yaml)이 없을 때 사용하는 day1_facts 기반 기본값
 DEFAULT_OCCLUSION_PARAMS: dict[str, dict[str, Any]] = {
@@ -60,7 +60,7 @@ def load_real_config(path: Path | str | None = None) -> dict:
 
 def load_occlusion_params(profile: str | dict | None = "recommended",
                           yaml_path: Path | str | None = None) -> dict[str, Any]:
-    """가림 모델 파라미터 로드. occlusion_model.yaml 이 있으면 읽고 없으면 day1_facts 기본값 사용."""
+    """가림 모델 파라미터 로드. real/config/occlusion_model.yaml 을 읽으며 명명된 프로파일에서 파일 누락 시 즉시 실패한다."""
     if profile is None or profile == "none":
         return {"bias_start_m": 0.0, "loss_dist_m": 0.0, "bias_max_m": 0.0, "bias_dir": "+x"}
     if isinstance(profile, dict):
@@ -73,20 +73,20 @@ def load_occlusion_params(profile: str | dict | None = "recommended",
         key = "sim"
 
     p = Path(yaml_path) if yaml_path is not None else OCCLUSION_MODEL_PATH
-    data = None
-    if p.exists():
-        with open(p, encoding="utf-8") as f:
-            data = yaml.safe_load(f) or {}
+    if not p.is_file():
+        raise FileNotFoundError(f"missing occlusion calibration file: {p}")
+    with open(p, encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
     if key == "recommended":
-        key = (data or {}).get("recommended_for_harness", "real")
+        key = data.get("recommended_for_harness", "real")
         if key == "sim_render":
             key = "sim"
 
-    if data and isinstance(data.get(key), dict):
+    if isinstance(data.get(key), dict):
         params = copy.deepcopy(DEFAULT_OCCLUSION_PARAMS.get(key, DEFAULT_OCCLUSION_PARAMS["real"]))
         params.update(data[key])
         return params
-    return copy.deepcopy(DEFAULT_OCCLUSION_PARAMS.get(key, DEFAULT_OCCLUSION_PARAMS["real"]))
+    raise KeyError(f"missing occlusion profile {key!r} in calibration file: {p}")
 
 
 @dataclass

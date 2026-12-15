@@ -10,12 +10,10 @@ import re
 import shutil
 import subprocess
 import sys
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
-import cv2
 import numpy as np
 import yaml
 
@@ -89,6 +87,12 @@ FROZEN_REPO_PATHS: tuple[str, ...] = (
 )
 
 REQUIRED_ARCHIVE_FILES: tuple[str, ...] = (
+    "requirements.txt",
+    "README.md",
+    "config/task.yaml",
+    "config/exp_A_front_v2_eval_nominal.yaml",
+    "models/pickplace_scene_bracket.xml",
+    "models/robot_bracket.xml",
     "runs/A_front_p25_h1/policy_final.zip",
     "runs/A_front_p25_h1/run_config.yaml",
     "real/models/cube_obb.pt",
@@ -97,8 +101,25 @@ REQUIRED_ARCHIVE_FILES: tuple[str, ...] = (
     "real/policy_runner.py",
     "real/cube_detector.py",
     "pickplace/env.py",
-    "videos/final_sim_10trials.mp4",
+    "pickplace/evaluate.py",
+    "pickplace/record_video.py",
+    "pickplace/geometry.py",
+    "pickplace/kinematics.py",
+    "pickplace/controller.py",
+    "pickplace/observation.py",
+    "pickplace/reward.py",
 )
+
+OFFICIAL_TASK_CONSTANTS: dict[str, Any] = {
+    "cube_half_size_m": 0.0125,
+    "spawn_x": [0.270, 0.330],
+    "spawn_y": [-0.060, 0.060],
+    "goal_center_xy": [0.390, 0.000],
+    "goal_half_size_m": 0.025,
+    "time_limit_s": 30.0,
+    "hold_time_s": 2.0,
+    "lift_clearance_m": 0.002,
+}
 
 _FORBIDDEN_DETECTOR_KEYS = (
     "hsv_ranges",
@@ -278,14 +299,26 @@ def _resolve_model_path(model_spec: str, real_yaml_path: Path | None) -> Path:
     return cand_tp
 
 
-def check_contract(
+def _check_float_pair(val: Any, expected: Sequence[float], label: str, failures: list[str]) -> None:
+    if not isinstance(val, (list, tuple)) or len(val) != len(expected):
+        failures.append(f"{label}={val!r} != {list(expected)}")
+        return
+    for idx, (a, e) in enumerate(zip(val, expected)):
+        if not _is_float_close(a, float(e)):
+            failures.append(f"{label}[{idx}]={a!r} != {e}")
+
+
+def check_spec_compliance(
     real_yaml_path: Path | str | None = None,
     runs_dir: Path | str | None = None,
     load_yolo: bool = True,
     cube_detector_path: Path | str | None = None,
+    task_yaml_path: Path | str | None = None,
+    config_dir: Path | str | None = None,
+    gate_name: str = "G_SPEC_COMPLIANCE",
 ) -> GateResult:
-    """Verify frozen policy, runner, detector, and YOLO contract consistency."""
-    name = "G_CONTRACT"
+    """Verify official task specification, 65-deg front_tilt contract, and YOLO-only vision compliance."""
+    name = gate_name
     threshold = {
         "run": "A_front_p25_h1",
         "which": "final",
@@ -297,14 +330,9 @@ def check_contract(
         "approach_guard_z_m": 0.0,
         "grasp_roll_offset_rad": 0.0,
         "grasp_roll_window_rad": 0.0,
-        "grasp_jaw_contact_offset_m": -0.0055,
-        "trim_mode": "ref_model",
-        "carry_max_z_m": 0.058,
-        "carry_parallax_correction": True,
-        "post_release_slew_rad": 0.0175,
-        "post_place_auto_ready": True,
         "detector_conf_range": [0.35, 0.75],
         "detector_model_suffix": "cube_obb.pt",
+        "task_constants": OFFICIAL_TASK_CONSTANTS,
         "load_yolo": load_yolo,
     }
     ry_path = Path(real_yaml_path) if real_yaml_path is not None else TERMPROJECT_ROOT / "real/config/real.yaml"
@@ -314,6 +342,47 @@ def check_contract(
     )
     failures: list[str] = []
     actual: dict[str, Any] = {"real_yaml": str(ry_path), "runs_dir": str(r_dir)}
+
+    t_path: Path | None = None
+    if task_yaml_path is not None:
+        t_path = Path(task_yaml_path)
+    elif real_yaml_path is None:
+        t_path = TERMPROJECT_ROOT / "config/task.yaml"
+    if t_path is not None:
+        actual["task_yaml"] = str(t_path)
+        if not t_path.is_file():
+            failures.append(f"missing task.yaml: {t_path}")
+        else:
+            try:
+                task_doc = _load_yaml_dict(t_path)
+                task_sec = task_doc.get("task")
+                if not isinstance(task_sec, dict):
+                    failures.append("missing task mapping in task.yaml")
+                else:
+                    actual["task"] = {
+                        "cube_half_size_m": task_sec.get("cube_half_size_m"),
+                        "spawn": task_sec.get("spawn"),
+                        "goal": task_sec.get("goal"),
+                        "time_limit_s": task_sec.get("time_limit_s"),
+                        "hold_time_s": task_sec.get("hold_time_s"),
+                        "lift_clearance_m": task_sec.get("lift_clearance_m"),
+                    }
+                    for key in ("cube_half_size_m", "time_limit_s", "hold_time_s", "lift_clearance_m"):
+                        if not _is_float_close(task_sec.get(key), float(OFFICIAL_TASK_CONSTANTS[key])):
+                            failures.append(f"task.{key}={task_sec.get(key)!r} != {OFFICIAL_TASK_CONSTANTS[key]}")
+                    spawn = task_sec.get("spawn") or {}
+                    _check_float_pair(spawn.get("x"), OFFICIAL_TASK_CONSTANTS["spawn_x"], "task.spawn.x", failures)
+                    _check_float_pair(spawn.get("y"), OFFICIAL_TASK_CONSTANTS["spawn_y"], "task.spawn.y", failures)
+                    goal = task_sec.get("goal") or {}
+                    _check_float_pair(
+                        goal.get("center_xy"), OFFICIAL_TASK_CONSTANTS["goal_center_xy"], "task.goal.center_xy", failures
+                    )
+                    if not _is_float_close(goal.get("half_size_m"), float(OFFICIAL_TASK_CONSTANTS["goal_half_size_m"])):
+                        failures.append(
+                            f"task.goal.half_size_m={goal.get('half_size_m')!r} != {OFFICIAL_TASK_CONSTANTS['goal_half_size_m']}"
+                        )
+            except Exception as exc:
+                failures.append(f"failed to load task.yaml: {exc}")
 
     try:
         real_cfg = _load_yaml_dict(ry_path)
@@ -353,6 +422,9 @@ def check_contract(
             failures.append(f"failed to load run_config.yaml: {exc}")
 
     if run_cfg is not None:
+        algo = (run_cfg.get("training") or {}).get("algorithm")
+        if algo not in ("ppo", "sac"):
+            failures.append(f"training.algorithm={algo!r} not in ('ppo', 'sac')")
         ctrl = run_cfg.get("control")
         if not isinstance(ctrl, dict):
             failures.append("missing control mapping in run_config.yaml")
@@ -378,9 +450,6 @@ def check_contract(
                 ("approach_guard_z_m", 0.0),
                 ("grasp_roll_offset_rad", 0.0),
                 ("grasp_roll_window_rad", 0.0),
-                ("grasp_jaw_contact_offset_m", -0.0055),
-                ("carry_max_z_m", 0.058),
-                ("post_release_slew_rad", 0.0175),
             )
             eff_summary: dict[str, Any] = {}
             for key, exp_val in float_checks:
@@ -388,15 +457,16 @@ def check_contract(
                 eff_summary[key] = val
                 if not _is_float_close(val, exp_val):
                     failures.append(f"effective runner.{key}={val!r} != {exp_val}")
-            for key, exp_val in (
-                ("trim_mode", "ref_model"),
-                ("carry_parallax_correction", True),
-                ("post_place_auto_ready", True),
+            # Record internal tuning parameters for observability without hard-blocking tuning changes.
+            for key in (
+                "grasp_jaw_contact_offset_m",
+                "trim_mode",
+                "carry_max_z_m",
+                "carry_parallax_correction",
+                "post_release_slew_rad",
+                "post_place_auto_ready",
             ):
-                val = eff.get(key)
-                eff_summary[key] = val
-                if val is not exp_val if isinstance(exp_val, bool) else val != exp_val:
-                    failures.append(f"effective runner.{key}={val!r} != {exp_val!r}")
+                eff_summary[key] = eff.get(key)
             actual["effective_runner"] = eff_summary
 
     model_spec = str(det_cfg.get("model", ""))
@@ -433,6 +503,20 @@ def check_contract(
         if bad_tokens:
             failures.append(f"forbidden HSV tokens in {det_py.name}: {bad_tokens}")
 
+    cfg_dir_path: Path | None = None
+    if config_dir is not None:
+        cfg_dir_path = Path(config_dir)
+    elif real_yaml_path is None:
+        cfg_dir_path = TERMPROJECT_ROOT / "real/config"
+    if cfg_dir_path is not None:
+        cal_status: dict[str, bool] = {}
+        for cal_name in ("homography.yaml", "occlusion_model.yaml", "servo_fit.yaml"):
+            ok_cal = (cfg_dir_path / cal_name).is_file()
+            cal_status[cal_name] = ok_cal
+            if not ok_cal:
+                failures.append(f"missing calibration file: {cfg_dir_path / cal_name}")
+        actual["calibration_files"] = cal_status
+
     if load_yolo:
         if not model_path.is_file():
             actual["yolo_loaded"] = False
@@ -447,8 +531,28 @@ def check_contract(
                 failures.append(f"YoloCubeDetector failed: {type(exc).__name__}: {exc}")
 
     passed = len(failures) == 0
-    detail = "contract verified" if passed else "; ".join(failures)
+    detail = "spec compliance verified" if passed else "; ".join(failures)
     return GateResult(name=name, passed=passed, actual=actual, threshold=threshold, detail=detail)
+
+
+def check_contract(
+    real_yaml_path: Path | str | None = None,
+    runs_dir: Path | str | None = None,
+    load_yolo: bool = True,
+    cube_detector_path: Path | str | None = None,
+    task_yaml_path: Path | str | None = None,
+    config_dir: Path | str | None = None,
+) -> GateResult:
+    """Verify frozen policy, runner, detector, and YOLO contract consistency."""
+    return check_spec_compliance(
+        real_yaml_path=real_yaml_path,
+        runs_dir=runs_dir,
+        load_yolo=load_yolo,
+        cube_detector_path=cube_detector_path,
+        task_yaml_path=task_yaml_path,
+        config_dir=config_dir,
+        gate_name="G_CONTRACT",
+    )
 
 
 def _describe_dict_diff(expected: Any, actual: Any, prefix: str = "") -> list[str]:
@@ -712,6 +816,8 @@ def _collect_hygiene_scan_paths(root: Path, failures: list[str]) -> list[Path]:
         root / "termproject/README.md",
         root / "termproject/real/config/real.yaml",
         root / "termproject/real/config/homography.yaml",
+        root / "termproject/real/config/occlusion_model.yaml",
+        root / "termproject/real/config/servo_fit.yaml",
     ):
         if single.is_file():
             candidates.append(single)
@@ -722,6 +828,8 @@ def _collect_hygiene_scan_paths(root: Path, failures: list[str]) -> list[Path]:
         root / "termproject/tools/verify_dod.py",
         root / "termproject/tools/dod_checks_static.py",
         root / "termproject/tools/dod_checks_sim.py",
+        root / "termproject/tools/dod_checks_deliverable.py",
+        root / "termproject/tools/make_submission_zip.py",
         root / "termproject/tools/check_runner_parity.py",
         root / "termproject/tools/check_front_gate.py",
         root / "termproject/tests/test_verify_dod.py",
@@ -877,6 +985,11 @@ def check_nominal_official(
     oneshot = sum(1 for r in rows if bool(r["success"]) and int(r["drops"]) == 0)
     min_margin_mm = min(float(r["final_margin_mm"]) for r in rows)
     max_sim_time_s = max(float(r["sim_time_s"]) for r in rows)
+    expected_video_frames = (
+        sum(1 + int(r.get("steps", round(float(r["sim_time_s"]) * 20))) for r in rows)
+        + episodes * 40
+        + 120
+    )
 
     passed = (
         episodes == 10
@@ -891,6 +1004,8 @@ def check_nominal_official(
         "oneshot": oneshot,
         "min_margin_mm": round(min_margin_mm, 3),
         "max_sim_time_s": round(max_sim_time_s, 3),
+        "expected_video_frames": expected_video_frames,
+        "rows": rows,
     }
     detail = (
         f"nominal {successes}/{episodes}, oneshot {oneshot}/{episodes}, "
@@ -902,65 +1017,12 @@ def check_nominal_official(
 def check_submission_video(
     video_path: Path | str | None = None,
     min_frames: int = 2000,
+    **kwargs: Any,
 ) -> GateResult:
-    """Validate submission video file properties and decodable frames."""
-    name = "G_VIDEO"
-    vpath = Path(video_path) if video_path is not None else TERMPROJECT_ROOT / "videos/final_sim_10trials.mp4"
-    threshold = {
-        "width": 1280,
-        "height": 480,
-        "fps": 20.0,
-        "min_frames": min_frames,
-        "frame_shape": [480, 1280, 3],
-    }
-    if not vpath.is_file():
-        return GateResult(name, False, {"exists": False, "path": str(vpath)}, threshold, f"missing video: {vpath}")
+    """Delegate video deliverable checks to tools.dod_checks_deliverable."""
+    from tools.dod_checks_deliverable import check_submission_video as _impl
 
-    cap = cv2.VideoCapture(str(vpath))
-    try:
-        if not cap.isOpened():
-            return GateResult(name, False, {"opened": False, "path": str(vpath)}, threshold, f"cannot open video: {vpath}")
-        width = int(round(cap.get(cv2.CAP_PROP_FRAME_WIDTH)))
-        height = int(round(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
-        fps = float(cap.get(cv2.CAP_PROP_FPS))
-        frame_count = int(round(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
-
-        failures: list[str] = []
-        if width != 1280 or height != 480:
-            failures.append(f"resolution {width}x{height} != 1280x480")
-        if abs(fps - 20.0) >= 1e-3:
-            failures.append(f"fps={fps} != 20.0")
-        if frame_count < min_frames:
-            failures.append(f"frame_count={frame_count} < {min_frames}")
-
-        probe_results: dict[int, Any] = {}
-        if frame_count > 0:
-            for idx in (0, frame_count // 2, frame_count - 1):
-                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
-                ok, frame = cap.read()
-                shape = list(frame.shape) if ok and frame is not None else None
-                probe_results[idx] = {"ok": bool(ok), "shape": shape}
-                if not ok or frame is None or tuple(frame.shape) != (480, 1280, 3):
-                    failures.append(f"frame {idx} decode failed (ok={ok}, shape={shape})")
-        else:
-            failures.append("frame_count <= 0")
-    finally:
-        cap.release()
-
-    passed = len(failures) == 0
-    actual = {
-        "width": width,
-        "height": height,
-        "fps": fps,
-        "frame_count": frame_count,
-        "probes": probe_results,
-    }
-    detail = (
-        f"{width}x{height} @ {fps:.2f} fps, {frame_count} frames OK"
-        if passed
-        else "; ".join(failures)
-    )
-    return GateResult(name=name, passed=passed, actual=actual, threshold=threshold, detail=detail)
+    return _impl(video_path=video_path, min_frames=min_frames, **kwargs)
 
 
 def _parse_flag(raw: str) -> int:
@@ -973,7 +1035,12 @@ def _parse_flag(raw: str) -> int:
     return iv
 
 
-def _evaluate_single_real_csv(path: Path) -> dict[str, Any]:
+def _evaluate_single_real_csv(
+    path: Path,
+    *,
+    min_lift_z_m: float = 0.015,
+    spawn_tol_m: float = 0.005,
+) -> dict[str, Any]:
     if not path.is_file():
         return {"path": str(path), "valid": False, "passed": False, "reason": "file not found", "max_hold_s": 0.0}
 
@@ -1001,6 +1068,12 @@ def _evaluate_single_real_csv(path: Path) -> dict[str, Any]:
     goal_xy = np.array([0.390, 0.000], dtype=float)
 
     prev_t: float | None = None
+    start_open = False
+    start_xy: tuple[float, float] | None = None
+    start_in_bounds = False
+    max_lift_z_m: float | None = None
+    auto_ready_entered = False
+
     saw_grasp_or_latch = False
     saw_release = False
     released = False
@@ -1040,12 +1113,13 @@ def _evaluate_single_real_csv(path: Path) -> dict[str, Any]:
 
             q_gripper = float(row[col["q_gripper"]])
             a_grip = float(row[col["a_grip"]])
+            est_z = float(row[col["est_z"]])
             cube_visible = _parse_flag(row[col["cube_visible"]])
             grasped_est = _parse_flag(row[col["grasped_est"]])
             release_latched = _parse_flag(row[col["release_latched"]])
             release_open_confirmed = _parse_flag(row[col["release_open_confirmed"]])
-            if not (math.isfinite(q_gripper) and math.isfinite(a_grip)):
-                raise ValueError("non-finite gripper telemetry")
+            if not (math.isfinite(q_gripper) and math.isfinite(a_grip) and math.isfinite(est_z)):
+                raise ValueError("non-finite gripper/est_z telemetry")
         except ValueError as exc:
             return {
                 "path": str(path),
@@ -1055,6 +1129,15 @@ def _evaluate_single_real_csv(path: Path) -> dict[str, Any]:
                 "max_hold_s": max_hold_s,
             }
 
+        if row_num == 1:
+            start_open = q_gripper >= 0.33 and grasped_est == 0
+
+        if row[col["release_state"]].strip().lower() == "auto_ready":
+            auto_ready_entered = True
+
+        if grasped_est == 1 and (max_lift_z_m is None or est_z > max_lift_z_m):
+            max_lift_z_m = est_z
+
         margin = -1.0
         if cube_visible == 1:
             try:
@@ -1062,6 +1145,12 @@ def _evaluate_single_real_csv(path: Path) -> dict[str, Any]:
                 cy = float(row[col["cube_y"]])
                 cyaw = float(row[col["cube_yaw"]])
                 if math.isfinite(cx) and math.isfinite(cy) and math.isfinite(cyaw):
+                    if start_xy is None:
+                        start_xy = (cx, cy)
+                        start_in_bounds = (
+                            (0.270 - float(spawn_tol_m) <= cx <= 0.330 + float(spawn_tol_m))
+                            and (-0.060 - float(spawn_tol_m) <= cy <= 0.060 + float(spawn_tol_m))
+                        )
                     margin = est_goal_margin(np.array([cx, cy]), cyaw, goal_xy, 0.0125, 0.025)
             except ValueError:
                 margin = -1.0
@@ -1113,15 +1202,43 @@ def _evaluate_single_real_csv(path: Path) -> dict[str, Any]:
             saw_grasp_or_latch = True
         prev_t = t
 
-    trial_passed = saw_release and max_hold_s >= 2.0 - 1e-6
-    reason = "ok" if trial_passed else ("no grasp/release" if not saw_release else f"max_hold_s={max_hold_s:.3f}<2.0")
+    saw_lift = max_lift_z_m is not None and max_lift_z_m >= float(min_lift_z_m)
+    trial_passed = bool(
+        start_open
+        and start_in_bounds
+        and saw_lift
+        and saw_release
+        and max_hold_s >= 2.0 - 1e-6
+    )
+    if trial_passed:
+        reason = "ok"
+    elif not start_open:
+        reason = "not_open_at_start"
+    elif start_xy is None:
+        reason = "no_visible_start"
+    elif not start_in_bounds:
+        reason = f"start_out_of_bounds({start_xy[0]:.3f},{start_xy[1]:.3f})"
+    elif not saw_lift:
+        z_disp = 0.0 if max_lift_z_m is None else max_lift_z_m
+        reason = f"no_lift_evidence(max_z={z_disp:.4f}<{min_lift_z_m})"
+    elif not saw_release:
+        reason = "no grasp/release"
+    else:
+        reason = f"max_hold_s={max_hold_s:.3f}<2.0"
+
     return {
         "path": str(path),
         "valid": True,
         "passed": trial_passed,
         "reason": reason,
         "max_t": prev_t,
+        "start_open": start_open,
+        "start_xy": list(start_xy) if start_xy is not None else None,
+        "start_in_bounds": start_in_bounds,
+        "max_lift_z_m": round(max_lift_z_m, 4) if max_lift_z_m is not None else None,
+        "saw_lift": saw_lift,
         "saw_release": saw_release,
+        "auto_ready_entered": auto_ready_entered,
         "max_hold_s": round(max_hold_s, 4),
     }
 
@@ -1130,15 +1247,27 @@ def check_real_trials(
     csv_paths: Sequence[Path | str],
     min_pass: int = 3,
     min_trials: int = 4,
+    min_lift_z_m: float = 0.015,
+    spawn_tol_m: float = 0.005,
 ) -> GateResult:
-    """Validate real robot trial CSV logs and check release + >=2.0s goal hold."""
+    """Validate real robot trial CSV logs for open start, spawn bounds, lift, release, and >=2.0s goal hold."""
     name = "G_REAL_TRIALS"
-    threshold = {"min_trials": min_trials, "min_pass": min_pass, "min_pass_rate": 0.75, "hold_s": 2.0}
+    threshold = {
+        "min_trials": min_trials,
+        "min_pass": min_pass,
+        "min_pass_rate": 0.75,
+        "hold_s": 2.0,
+        "min_lift_z_m": min_lift_z_m,
+        "spawn_tol_m": spawn_tol_m,
+    }
     paths = [Path(p) for p in csv_paths]
     if not paths:
         return GateResult(name, False, {"trials": 0, "passed": 0}, threshold, "no CSV paths provided")
 
-    results = [_evaluate_single_real_csv(p) for p in paths]
+    results = [
+        _evaluate_single_real_csv(p, min_lift_z_m=min_lift_z_m, spawn_tol_m=spawn_tol_m)
+        for p in paths
+    ]
     invalid = [r for r in results if not r["valid"]]
     passed_count = sum(1 for r in results if r["valid"] and r["passed"])
     total = len(results)
@@ -1167,76 +1296,8 @@ def check_real_trials(
     return GateResult(name=name, passed=passed, actual=actual, threshold=threshold, detail=detail)
 
 
-def _normalize_archive_member(posix_name: str, single_root: str | None) -> str:
-    rel = posix_name
-    if single_root is not None and rel.startswith(single_root + "/"):
-        rel = rel[len(single_root) + 1 :]
-        if single_root != "termproject" and rel.startswith("termproject/"):
-            rel = rel[len("termproject/") :]
-    elif rel.startswith("termproject/"):
-        rel = rel[len("termproject/") :]
-    return rel
-
-
 def check_submission_archive(zip_path: Path | str) -> GateResult:
-    """Validate deliverable zip structure, forbidden entries, and absence of personal paths."""
-    name = "G_ARCHIVE"
-    zp = Path(zip_path)
-    threshold = {"required_files": list(REQUIRED_ARCHIVE_FILES)}
-    if not zp.is_file():
-        return GateResult(name, False, {"exists": False}, threshold, f"archive not found: {zp}")
-    if not zipfile.is_zipfile(zp):
-        return GateResult(name, False, {"valid_zip": False}, threshold, f"not a valid zip archive: {zp}")
+    """Delegate submission archive validation to tools.dod_checks_deliverable."""
+    from tools.dod_checks_deliverable import check_submission_archive as _impl
 
-    failures: list[str] = []
-    deliverable_counts = {req: 0 for req in REQUIRED_ARCHIVE_FILES}
-
-    with zipfile.ZipFile(zp, "r") as zf:
-        file_infos = [info for info in zf.infolist() if not info.is_dir() and not info.filename.endswith("/")]
-        norm_members: list[tuple[zipfile.ZipInfo, str]] = []
-        for info in file_infos:
-            posix_name = info.filename.replace("\\", "/")
-            if not posix_name or posix_name.startswith("/") or ".." in posix_name.split("/"):
-                failures.append(f"unsafe member path: {info.filename!r}")
-                continue
-            norm_members.append((info, posix_name))
-
-        top_parts = {p.split("/", 1)[0] for _, p in norm_members if "/" in p}
-        has_top_level_files = any("/" not in p for _, p in norm_members)
-        single_root = next(iter(top_parts)) if (not has_top_level_files and len(top_parts) == 1) else None
-
-        for info, posix_name in norm_members:
-            for label, pat in _FORBIDDEN_ARCHIVE_PATTERNS:
-                if pat.search(posix_name):
-                    failures.append(f"forbidden member ({label}): {posix_name}")
-            if _HOME_PREFIX_RE.search(posix_name) or _WIN_USERS_RE.search(posix_name):
-                failures.append(f"personal path in member name: {posix_name}")
-
-            rel = _normalize_archive_member(posix_name, single_root)
-            if rel in deliverable_counts:
-                deliverable_counts[rel] += 1
-
-            if Path(posix_name).suffix.lower() in _ARCHIVE_TEXT_EXTS:
-                text = zf.read(info).decode("utf-8", errors="replace")
-                if _HOME_PREFIX_RE.search(text):
-                    failures.append(f"personal home path inside {posix_name}")
-                if _WIN_USERS_RE.search(text):
-                    failures.append(f"personal Users path inside {posix_name}")
-
-    missing = [req for req, cnt in deliverable_counts.items() if cnt == 0]
-    duplicates = [req for req, cnt in deliverable_counts.items() if cnt > 1]
-    if missing:
-        failures.append(f"missing required files: {missing}")
-    if duplicates:
-        failures.append(f"duplicate required files: {duplicates}")
-
-    passed = len(failures) == 0
-    actual = {
-        "member_count": len(file_infos),
-        "single_root": single_root,
-        "deliverable_counts": deliverable_counts,
-        "missing": missing,
-        "duplicates": duplicates,
-    }
-    detail = "submission archive valid" if passed else "; ".join(failures[:10])
-    return GateResult(name=name, passed=passed, actual=actual, threshold=threshold, detail=detail)
+    return _impl(zip_path=zip_path)

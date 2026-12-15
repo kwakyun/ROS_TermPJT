@@ -10,7 +10,14 @@
 """
 from __future__ import annotations
 
+import os
+
+for _env_key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_env_key, "1")
+
 import argparse
+import hashlib
+import json
 from pathlib import Path
 
 import cv2
@@ -42,6 +49,7 @@ class Recorder:
         self.free.lookat[:] = [0.33, 0.0, 0.02]
         self.free.distance, self.free.azimuth, self.free.elevation = 0.55, 145.0, -32.0
         self.trial = self.seed = 0
+        self.frame_count = 0
 
     def _render(self, cam) -> np.ndarray:
         self.renderer.update_scene(self.env.data, camera=cam)
@@ -63,6 +71,7 @@ class Recorder:
               (12, H - 14), 0.5)
         _text(img, "goal: 50x50 mm @ (0.390, 0.000)  |  real-time 1x (20 Hz)", (W + 12, H - 14), 0.5)
         self.writer.write(img)
+        self.frame_count += 1
 
     def card(self, lines: list[str], seconds: float, colors=None) -> None:
         img = np.full((H, 2 * W, 3), 30, np.uint8)
@@ -73,6 +82,7 @@ class Recorder:
             _text(img, s, (60, 50 + step * i), scale, c, 2)
         for _ in range(int(seconds * self.fps)):
             self.writer.write(img)
+            self.frame_count += 1
 
     def close(self) -> None:
         self.writer.release()
@@ -89,6 +99,14 @@ def load_video_config(run_dir: Path, env_exp: list[str] | tuple[str, ...] = ()) 
     return cfg
 
 
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -96,15 +114,21 @@ def main() -> None:
     ap.add_argument("--out", default=None)
     ap.add_argument("--seeds", type=int, nargs="*", default=None)
     ap.add_argument("--env-exp", nargs="*", default=[], help="평가 환경만 바꿀 설정(예: config/exp_A_front_v2_eval_nominal.yaml)")
+    ap.add_argument("--no-manifest", action="store_true", help="사이드카 manifest JSON 생성 생략")
     args = ap.parse_args()
     run_dir = ROOT / "runs" / args.run
     cfg = load_video_config(run_dir, args.env_exp)
-    model = load_policy(run_dir / f"policy_{args.which}.zip", cfg["training"]["algorithm"])
+    policy_path = run_dir / f"policy_{args.which}.zip"
+    run_cfg_path = run_dir / "run_config.yaml"
+    model = load_policy(policy_path, cfg["training"]["algorithm"])
     env = PickPlaceEnv(config=cfg)
     seeds = args.seeds if args.seeds else cfg["evaluation"]["official_seeds"]
     out = Path(args.out) if args.out else ROOT / "videos" / f"{args.run}_10trials.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
     rec = Recorder(env, out, env.metadata["render_fps"])
+    intro_frames = int(1.0 * rec.fps)
+    outro_frames = int(1.0 * rec.fps)
+    summary_frames = int(6.0 * rec.fps)
     rows = []
     for k, s in enumerate(seeds, start=1):
         rec.trial, rec.seed = k, s
@@ -123,7 +147,46 @@ def main() -> None:
     ] + [f"success rate {n}/{len(rows)} = {100 * n / len(rows):.0f} %"]
     colors = [(0, 255, 255)] + [(0, 255, 0) if r["success"] else (0, 0, 255) for r in rows] + [(0, 255, 255)]
     rec.card(lines, 6.0, colors)
+    total_frames = int(rec.frame_count)
+    fps = int(rec.fps)
     rec.close()
+    expected_frames = (
+        sum(1 + int(r["steps"]) for r in rows)
+        + len(rows) * (intro_frames + outro_frames)
+        + summary_frames
+    )
+    if not args.no_manifest:
+        manifest = {
+            "schema_version": 1,
+            "run": args.run,
+            "which": args.which,
+            "env_exp": list(args.env_exp),
+            "policy_sha256": _sha256(policy_path),
+            "run_config_sha256": _sha256(run_cfg_path),
+            "width": 2 * W,
+            "height": H,
+            "fps": fps,
+            "total_frames": total_frames,
+            "expected_frames": expected_frames,
+            "episodes": len(rows),
+            "successes": int(n),
+            "rows": [
+                {
+                    "seed": int(r["seed"]),
+                    "start_x": float(r["start_x"]),
+                    "start_y": float(r["start_y"]),
+                    "start_yaw_deg": float(r["start_yaw_deg"]),
+                    "steps": int(r["steps"]),
+                    "sim_time_s": float(r["sim_time_s"]),
+                    "final_margin_mm": float(r["final_margin_mm"]),
+                    "success": bool(r["success"]),
+                    "end_reason": str(r["end_reason"]),
+                }
+                for r in rows
+            ],
+        }
+        manifest_path = Path(f"{out}.manifest.json")
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"saved {out}  ({n}/{len(rows)})")
 
 
