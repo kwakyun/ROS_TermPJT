@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "profile": "fast",
+  "passed": true,
+  "verdict": "DOD PASS",
+  "timestamp_utc": "2026-12-16T02:48:46Z",
+  "git_head": "2e85e3ca73eca207ab0dd8dfc35c5ae63075bee1",
+  "baseline_ref": "HEAD",
+  "artifact_hashes": {
+    "runs/A_front_p25_h1/policy_final.zip": "c7ba1be31041a08cddcd92e6cc79626f48e04821e4011f46e7e703c03e9b38a0",
+    "runs/A_front_p25_h1/run_config.yaml": "21944a947ca7e670f047153aa131a4ce1d008cd02686944079f804ea46839589",
+    "real/models/cube_obb.pt": "26af25d603684a0306e4c6249941a348435ce26170870f42c15acffb93af379e",
+    "real/config/real.yaml": "b865fcd508e9817f24eca090fc38640c86a57256eff5d94eceeba5755a901a2e",
+    "real/config/homography.yaml": "cc6f3fd6dcda3c7225d1d506ec13b245443ca1df9d20896c283855bc13d014e6",
+    "real/config/occlusion_model.yaml": "ed5e85ee9a8588eeb54c0306734397d5035cdee334a181fda196f5451e442439",
+    "real/config/servo_fit.yaml": "9a5938c19abec2918551029beb59269539772c27d1f0fb5b7193892e929a87d7"
+  },
+  "gates": [
+    {
+      "name": "G_CONTRACT",
+      "passed": true,
+      "actual": {
+        "real_yaml": "/mnt/c/Users/\ub0b4\ubb38\uc11c/orca/workspaces/ROS_TermPJT/mandarin/termproject/real/config/real.yaml",
+        "runs_dir": "/mnt/c/Users/\ub0b4\ubb38\uc11c/orca/workspaces/ROS_TermPJT/mandarin/termproject/runs",
+        "task_yaml": "/mnt/c/Users/\ub0b4\ubb38\uc11c/orca/workspaces/ROS_TermPJT/mandarin/termproject/config/task.yaml",
+        "task": {
+          "cube_half_size_m": 0.0125,
+          "spawn": {
+            "x": [
+              0.27,
+              0.33
+            ],
+            "y": [
+              -0.06,
+              0.06
+            ],
+            "yaw": [
+              -3.14159265,
+              3.14159265
+            ]
+          },
+          "goal": {
+            "center_xy": [
+              0.39,
+              0.0
+            ],
+            "half_size_m": 0.025
+          },
+          "time_limit_s": 30.0,
+          "hold_time_s": 2.0,
+          "lift_clearance_m": 0.002
+        },
+        "run": "A_front_p25_h1",
+        "which": "final",
+        "policy_exists": true,
+        "control": {
+          "approach": "front_tilt",
+          "front_pitch_deg": 25.0,
+          "front_branch": 1,
+          "front_phi_max_deg": 0.0
+        },
+        "effective_runner": {
+          "grasp_min_z_m": 0.0,
+          "approach_guard_z_m": 0.0,
+          "grasp_roll_offset_rad": 0.0,
+          "grasp_roll_window_rad": 0.0,
+          "grasp_jaw_contact_offset_m": -0.0055,
+          "trim_mode": "ref_model",
+          "carry_max_z_m": 0.058,
+          "carry_parallax_correction": true,
+          "post_release_slew_rad": 0.0175,
+          "post_place_auto_ready": true
+        },
+        "detector_model": "real/models/cube_obb.pt",
+        "detector_model_exists": true,
+        "detector_conf": 0.5,
+        "cube_detector_forbidden_tokens": [],
+        "calibration_files": {
+          "homography.yaml": true,
+          "occlusion_model.yaml": true,
+          "servo_fit.yaml": true
+        },
+        "yolo_loaded": true
+      },
+      "threshold": {
+        "run": "A_front_p25_h1",
+        "which": "final",
+        "approach": "front_tilt",
+        "front_pitch_deg": 25.0,
+        "front_branch": 1,
+        "front_phi_max_deg": 0.0,
+        "grasp_min_z_m": 0.0,
+        "approach_guard_z_m": 0.0,
+        "grasp_roll_offset_rad": 0.0,
+        "grasp_roll_window_rad": 0.0,
+        "detector_conf_range": [
+          0.35,
+          0.75
+        ],
+        "detector_model_suffix": "cube_obb.pt",
+        "task_constants": {
+          "cube_half_size_m": 0.0125,
+          "spawn_x": [
+            0.27,
+            0.33
+          ],
+          "spawn_y": [
+            -0.06,
+            0.06
+          ],
+          "goal_center_xy": [
+            0.39,
+            0.0
+          ],
+          "goal_half_size_m": 0.025,
+          "time_limit_s": 30.0,
+          "hold_time_s": 2.0,
+          "lift_clearance_m": 0.002
+        },
+        "load_yolo": true
+      },
+      "detail": "spec compliance verified"
+    },
+    {
+      "name": "G_R1_SYNC",
+      "passed": true,
+      "actual": [
+        "r1a",
+        "r1b",
+        "r1c"
+      ],
+      "threshold": [
+        "r1a",
+        "r1b",
+        "r1c"
+      ],
+      "detail": "all 3 r1 configs in sync"
+    },
+    {
+      "name": "G_CSV_SCHEMA",
+      "passed": true,
+      "actual": {
+        "length": 46,
+        "exact_match": true
+      },
+      "threshold": {
+        "length": 46,
+        "columns": [
+          "t",
+          "q_shoulder_pan",
+          "q_shoulder_lift",
+          "q_elbow_flex",
+          "q_wrist_flex",
+          "q_wrist_roll",
+          "q_gripper",
+          "cube_visible",
+          "cube_x",
+          "cube_y",
+          "cube_yaw",
+          "est_x",
+          "est_y",
+          "est_z",
+          "grasped_est",
+          "a_dx",
+          "a_dy",
+          "a_dz",
+          "a_dyaw",
+          "a_grip",
+          "tgt_shoulder_pan",
+          "tgt_shoulder_lift",
+          "tgt_elbow_flex",
+          "tgt_wrist_flex",
+          "tgt_wrist_roll",
+          "tgt_gripper",
+          "ik_error",
+          "vision_frozen",
+          "hold_close",
+          "trim_lift",
+          "trim_elbow",
+          "trim_pan",
+          "trim_wflex",
+          "trim_wroll",
+          "recovery_state",
+          "recovery_count",
+          "approach_guard",
+          "recovery_reason",
+          "grasp_obs_remap",
+          "grasp_hold_clamp",
+          "grasp_obs_recenter",
+          "policy_a_grip",
+          "release_latched",
+          "hold_open",
+          "release_state",
+          "release_open_confirmed"
+        ]
+      },
+      "detail": "46-column schema exact match"
+    },
+    {
+      "name": "G_FROZEN",
+      "passed": true,
+      "actual": {
+        "termproject/runs/A_front_p25_h1/policy_final.zip": "clean",
+        "termproject/real/models/cube_obb.pt": "clean",
+        "termproject/real/config/homography.yaml": "clean",
+        "termproject/jetson_ws": "clean"
+      },
+      "threshold": {
+        "baseline_ref": "HEAD",
+        "paths": [
+          "termproject/runs/A_front_p25_h1/policy_final.zip",
+          "termproject/real/models/cube_obb.pt",
+          "termproject/real/config/homography.yaml",
+          "termproject/jetson_ws"
+        ]
+      },
+      "detail": "all frozen paths clean"
+    },
+    {
+      "name": "G_PARITY_FRONT",
+      "passed": true,
+      "actual": {
+        "parity_rc": 0,
+        "parity_ok": true,
+        "front_rc": 0,
+        "front_ok": true
+      },
+      "threshold": {
+        "run": "A_front_p25_h1",
+        "which": "final",
+        "parity": "PARITY OK",
+        "front_gate": "ALL GATES PASS"
+      },
+      "detail": "parity and front gate passed"
+    },
+    {
+      "name": "G_TESTS",
+      "passed": true,
+      "actual": {
+        "total": 23,
+        "passed": 23,
+        "failed": 0
+      },
+      "threshold": {
+        "failed": 0
+      },
+      "detail": "all 23 suites passed"
+    },
+    {
+      "name": "G_HYGIENE",
+      "passed": true,
+      "actual": {
+        "scanned_files": 44,
+        "violations": 0
+      },
+      "threshold": {
+        "violations": 0
+      },
+      "detail": "hygiene clean (44 files)"
+    },
+    {
+      "name": "G_DETERMINISM",
+      "passed": true,
+      "actual": {
+        "seed": 0,
+        "nominal_match": true,
+        "faulted_match": true,
+        "nominal": {
+          "success": true,
+          "end_reason": "success",
+          "steps": 272,
+          "sim_time_s": 13.6,
+          "final_margin_mm": 9.87
+        },
+        "faulted": {
+          "success": false,
+          "end_reason": "grasp_fail",
+          "sim_time_s": 30.0,
+          "final_margin_mm": 1.54
+        }
+      },
+      "threshold": {
+        "exact_repeat_match": true,
+        "seed": 0
+      },
+      "detail": "exact repeat match (nominal & day1_planA_par)"
+    }
+  ],
+  "fault_13": null,
+  "trial_4": null,
+  "baseline_saved": false,
+  "baseline_save_path": null,
+  "baseline_save_note": null
+}

@@ -1,0 +1,152 @@
+ M termproject/real/config/r1/r1a.yaml
+ M termproject/real/config/r1/r1b.yaml
+ M termproject/real/config/r1/r1c.yaml
+ M termproject/real/config/real.yaml
+ M termproject/real/policy_runner.py
+ M termproject/tests/test_runner_front.py
+ M termproject/tools/sim_faults.py
+warning: in the working copy of 'termproject/real/config/r1/r1a.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/config/r1/r1b.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/config/r1/r1c.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/config/real.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/tests/test_runner_front.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/tools/sim_faults.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/termproject/real/config/r1/r1a.yaml b/termproject/real/config/r1/r1a.yaml
+index 278b5e4..eb28baa 100644
+--- a/termproject/real/config/r1/r1a.yaml
++++ b/termproject/real/config/r1/r1a.yaml
+@@ -132,6 +132,7 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      freeze_vision_unfreeze_dy_m: 0.003
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+       grasp_min_z_m: 0.0
+diff --git a/termproject/real/config/r1/r1b.yaml b/termproject/real/config/r1/r1b.yaml
+index bd3d2de..bcce567 100644
+--- a/termproject/real/config/r1/r1b.yaml
++++ b/termproject/real/config/r1/r1b.yaml
+@@ -132,6 +132,7 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      freeze_vision_unfreeze_dy_m: 0.003
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+       grasp_min_z_m: 0.0
+diff --git a/termproject/real/config/r1/r1c.yaml b/termproject/real/config/r1/r1c.yaml
+index 778c9f8..e79a015 100644
+--- a/termproject/real/config/r1/r1c.yaml
++++ b/termproject/real/config/r1/r1c.yaml
+@@ -132,6 +132,7 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      freeze_vision_unfreeze_dy_m: 0.003
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+       grasp_min_z_m: 0.0
+diff --git a/termproject/real/config/real.yaml b/termproject/real/config/real.yaml
+index e992e9c..b703409 100644
+--- a/termproject/real/config/real.yaml
++++ b/termproject/real/config/real.yaml
+@@ -143,6 +143,8 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      # Loop2 r2a: 동결 중 신선 검출 Y 가 추정 Y 에서 3 mm 이상 벗어나면(shoulder_pan 불감대에 의한 횡방향 밀림) 동결 해제
++      freeze_vision_unfreeze_dy_m: 0.0030
+       # 12/14 trial1 진단: 65° 100% 가시 운반 중 (1) z>=0.075 m OOD hover 방지, (2) 2D 호모그래피 높이 시차 역보정
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+diff --git a/termproject/real/policy_runner.py b/termproject/real/policy_runner.py
+index dd32cef..f5c60c1 100644
+--- a/termproject/real/policy_runner.py
++++ b/termproject/real/policy_runner.py
+@@ -294,6 +294,9 @@ class RealRunnerAdapter:
+         self.floor_anti_windup_goal_z_m = None if raw_floor_goal is None else float(raw_floor_goal)
+         self.freeze_dist = float(rn_cfg.get("freeze_vision_dist_m", 0.0))
+         self.freeze_max_z = float(rn_cfg.get("freeze_vision_max_z_m", 0.065))
++        # 동결 중 횡방향(Y) 밀림 해제 임계 [m] (0 이면 비활성). 신선 검출 Y 가 추정 Y 에서 이 값 이상 벗어나면
++        # 그 틱은 동결하지 않고 추정기를 갱신한다. +X 부분가림 편향(X 축)은 계속 차단하고 실제 횡방향 밀림만 통과시킨다.
++        self.freeze_unfreeze_dy = float(rn_cfg.get("freeze_vision_unfreeze_dy_m", 0.0) or 0.0)
+         raw_hold = rn_cfg.get("close_hold_q_rad", None)
+         if raw_hold == CONTRACT:
+             # 닫는 동안 팔 정지의 단일 계약 = 정책 run_config control.close_hold (env._apply_close_hold 와 같은 값).
+@@ -535,7 +538,15 @@ class RealRunnerAdapter:
+             and not self.core.grip_closed_cmd
+             and self.core.estimator.xy is not None
+         ):
+-            if np.linalg.norm(gp[:2] - self.core.estimator.xy) < self.freeze_dist and gp[2] < self.freeze_max_z:
++            pushed_y = (
++                self.freeze_unfreeze_dy > 0.0
++                and abs(float(cxy[1]) - float(self.core.estimator.xy[1])) >= self.freeze_unfreeze_dy
++            )
++            if (
++                np.linalg.norm(gp[:2] - self.core.estimator.xy) < self.freeze_dist
++                and gp[2] < self.freeze_max_z
++                and not pushed_y
++            ):
+                 cxy_eff, cyaw_eff = None, None
+                 vision_frozen = True
+         if cxy is not None:
+diff --git a/termproject/tests/test_runner_front.py b/termproject/tests/test_runner_front.py
+index a1fa00a..5ccc619 100644
+--- a/termproject/tests/test_runner_front.py
++++ b/termproject/tests/test_runner_front.py
+@@ -454,6 +454,42 @@ def test_F11_ref_model_trim_hysteresis_and_all_off():
+         assert not np.any(ad_off._ref_engaged)
+ 
+ 
++def test_F12_freeze_vision_unfreeze_dy():
++    """r2a: 동결 구역 안에서 신선 검출 Y 가 추정 Y 에서 freeze_vision_unfreeze_dy_m 이상 벗어날 때만 동결 해제."""
++    front_p25_cfg_path = ROOT / "runs" / "A_front_p25_h1" / "run_config.yaml"
++    rn_front = select_runner_cfg(_load(REAL_CFG)["runner"], _load(front_p25_cfg_path))
++    assert 0.0020 <= rn_front["freeze_vision_unfreeze_dy_m"] <= 0.0040  # docs/39 §5 탐색 범위
++    assert rn_front["freeze_vision_dist_m"] == 0.045
++
++    def run(dy_thr):
++        over = {"freeze_vision_dist_m": 0.045, "freeze_vision_max_z_m": 1.0, "freeze_vision_unfreeze_dy_m": dy_thr,
++                "close_hold_q_rad": None, "recovery_enabled": False, "approach_guard_z_m": 0.0}
++        _, _, kin, _, core, q_ready, ad = _make(front_p25_cfg_path, over, action=(0.0, 0.0, 0.0, 0.0, -1.0))
++        ad.reset()
++        gp_xy = kin.fk(q_ready)["grasp_point"][:2].copy()
++        ad.step(0.0, q_ready, gp_xy.copy(), 0.0)  # 신선 검출 1회 → _saw_fresh_det
++        core.estimator.xy = gp_xy.copy()
++        dt = core.dt
++        # +X 부분가림 편향(X 만 10 mm): 항상 동결 유지
++        _, _, _, _, m_x = ad.step(dt, q_ready, gp_xy + np.array([0.010, 0.0]), 0.0)
++        assert m_x["vision_frozen"] is True
++        assert np.allclose(core.estimator.xy, gp_xy)
++        # 임계 미만 횡방향(2 mm): 동결 유지
++        _, _, _, _, m_small = ad.step(2 * dt, q_ready, gp_xy + np.array([0.0, 0.002]), 0.0)
++        assert m_small["vision_frozen"] is True
++        # 횡방향 밀림 4 mm
++        _, _, _, _, m_y = ad.step(3 * dt, q_ready, gp_xy + np.array([0.0, 0.004]), 0.0)
++        return m_y, core, gp_xy
++
++    m_on, core_on, gp_on = run(0.0030)
++    assert m_on["vision_frozen"] is False
++    assert float(core_on.estimator.xy[1]) > float(gp_on[1]) + 1e-4  # 횡방향 밀림이 추정기에 반영
++    assert abs(float(core_on.estimator.xy[0]) - float(gp_on[0])) < 0.010  # X 는 동결 구간 값에서 크게 튀지 않음
++    m_off, core_off, gp_off = run(0.0)
++    assert m_off["vision_frozen"] is True  # 기본 0.0 = 기존 동결 동작 불변
++    assert np.allclose(core_off.estimator.xy, gp_off)
++
++
+ if __name__ == "__main__":
+     n = 0
+     for name, fn in list(globals().items()):
+diff --git a/termproject/tools/sim_faults.py b/termproject/tools/sim_faults.py
+index d8eec6a..ea02447 100644
+--- a/termproject/tools/sim_faults.py
++++ b/termproject/tools/sim_faults.py
+@@ -749,6 +749,7 @@ ADAPTER_ALL_OFF: dict[str, Any] = {
+     "grasp_roll_offset_rad": 0.0,
+     "trim_ki": 0.0,
+     "freeze_vision_dist_m": 0.0,
++    "freeze_vision_unfreeze_dy_m": 0.0,
+     "close_hold_q_rad": None,
+     "gripper_open_boost_rad": 0.0,
+     "approach_guard_z_m": 0.0,

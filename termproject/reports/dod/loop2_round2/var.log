@@ -1,0 +1,11 @@
+[12:26:05] start r2b_v2
+147:      ref_trim_engage_by_joint: {shoulder_pan: 0.010}
+148:      ref_trim_slew_by_joint: {shoulder_pan: 0.008}
+[12:30:35] done r2b_v2: EXIT=1
+[12:30:36] start r2b_v3
+147:      ref_trim_engage_by_joint: {shoulder_pan: 0.014}
+148:      ref_trim_slew_by_joint: {shoulder_pan: 0.012}
+[12:35:23] done r2b_v3: EXIT=1
+[12:35:23] start r2a_v2
+147:      freeze_vision_unfreeze_dy_m: 0.0040
+[12:40:12] done r2a_v2: EXIT=1

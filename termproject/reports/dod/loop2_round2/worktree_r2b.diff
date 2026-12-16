@@ -1,0 +1,212 @@
+ M termproject/real/config/r1/r1a.yaml
+ M termproject/real/config/r1/r1b.yaml
+ M termproject/real/config/r1/r1c.yaml
+ M termproject/real/config/real.yaml
+ M termproject/real/policy_runner.py
+ M termproject/tests/test_runner_front.py
+ M termproject/tools/sim_faults.py
+warning: in the working copy of 'termproject/real/config/r1/r1a.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/config/r1/r1b.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/config/r1/r1c.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/config/real.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/real/policy_runner.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/tests/test_runner_front.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'termproject/tools/sim_faults.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/termproject/real/config/r1/r1a.yaml b/termproject/real/config/r1/r1a.yaml
+index 278b5e4..b974aeb 100644
+--- a/termproject/real/config/r1/r1a.yaml
++++ b/termproject/real/config/r1/r1a.yaml
+@@ -132,6 +132,10 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      ref_trim_engage_by_joint:
++        shoulder_pan: 0.01
++      ref_trim_slew_by_joint:
++        shoulder_pan: 0.012
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+       grasp_min_z_m: 0.0
+diff --git a/termproject/real/config/r1/r1b.yaml b/termproject/real/config/r1/r1b.yaml
+index bd3d2de..ede5bf9 100644
+--- a/termproject/real/config/r1/r1b.yaml
++++ b/termproject/real/config/r1/r1b.yaml
+@@ -132,6 +132,10 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      ref_trim_engage_by_joint:
++        shoulder_pan: 0.01
++      ref_trim_slew_by_joint:
++        shoulder_pan: 0.012
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+       grasp_min_z_m: 0.0
+diff --git a/termproject/real/config/r1/r1c.yaml b/termproject/real/config/r1/r1c.yaml
+index 778c9f8..0859d89 100644
+--- a/termproject/real/config/r1/r1c.yaml
++++ b/termproject/real/config/r1/r1c.yaml
+@@ -132,6 +132,10 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      ref_trim_engage_by_joint:
++        shoulder_pan: 0.01
++      ref_trim_slew_by_joint:
++        shoulder_pan: 0.012
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+       grasp_min_z_m: 0.0
+diff --git a/termproject/real/config/real.yaml b/termproject/real/config/real.yaml
+index e992e9c..8017de9 100644
+--- a/termproject/real/config/real.yaml
++++ b/termproject/real/config/real.yaml
+@@ -143,6 +143,9 @@ runner:
+       ref_trim_engage_rad: 0.018
+       ref_trim_hold_rad: 0.004
+       ref_trim_slew_rad: 0.004
++      # Loop2 r2b: 무중력 수직축 shoulder_pan 만 0.04 rad 불감대 탈출을 앞당김 (전역 engage/slew·trim_ki 불변)
++      ref_trim_engage_by_joint: {shoulder_pan: 0.010}
++      ref_trim_slew_by_joint: {shoulder_pan: 0.012}
+       # 12/14 trial1 진단: 65° 100% 가시 운반 중 (1) z>=0.075 m OOD hover 방지, (2) 2D 호모그래피 높이 시차 역보정
+       carry_max_z_m: 0.058
+       carry_parallax_correction: true
+diff --git a/termproject/real/policy_runner.py b/termproject/real/policy_runner.py
+index dd32cef..289f4e4 100644
+--- a/termproject/real/policy_runner.py
++++ b/termproject/real/policy_runner.py
+@@ -243,6 +243,21 @@ def build_ready_trajectory(
+     return MinJerkTrajectory([qs, qr], vel_lim, [min_seg2_s], t0=t0)
+ 
+ 
++def _per_joint_vec(rn_cfg: dict, key: str, default: float) -> np.ndarray:
++    """팔 관절(0..4) 벡터: 전역 기본값 + rn_cfg[key] = {joint_name: value} 오버라이드 (미지 관절명은 즉시 거부)."""
++    vec = np.full(5, float(default), dtype=float)
++    over = rn_cfg.get(key)
++    if over is None:
++        return vec
++    if not isinstance(over, dict):
++        raise ValueError(f"runner.{key} must be a mapping {{joint_name: value}}, got {over!r}")
++    for jname, jval in over.items():
++        if jname not in JOINT_NAMES[:5]:
++            raise ValueError(f"runner.{key}: unknown arm joint {jname!r} (expected one of {JOINT_NAMES[:5]})")
++        vec[JOINT_NAMES[:5].index(jname)] = float(jval)
++    return vec
++
++
+ class RealRunnerAdapter:
+     """실물 제어 보정 어댑터(ROS 비의존): 적분 트림·가림 고정·닫힘 대기·그리퍼 오프셋."""
+ 
+@@ -289,6 +304,10 @@ class RealRunnerAdapter:
+         self.ref_trim_hold_rad = float(rn_cfg.get("ref_trim_hold_rad", 0.004))
+         self.ref_trim_slew_rad = float(rn_cfg.get("ref_trim_slew_rad", 0.004))
+         self.ref_trim_rewind_slew_mult = float(rn_cfg.get("ref_trim_rewind_slew_mult", 1.0) or 1.0)
++        # 관절별 히스테리시스 진입·슬루 오버라이드 (기본 None = 전역 스칼라와 동일). front_tilt 는 무중력 수직축
++        # shoulder_pan 만 0.04 rad 불감대 탈출을 앞당기고, 중력 관절은 전역 0.018/0.004 유지(ideal 무개입 계약 보존).
++        self.ref_trim_engage_vec = _per_joint_vec(rn_cfg, "ref_trim_engage_by_joint", self.ref_trim_engage_rad)
++        self.ref_trim_slew_vec = _per_joint_vec(rn_cfg, "ref_trim_slew_by_joint", self.ref_trim_slew_rad)
+         self.floor_anti_windup_z_m = float(rn_cfg.get("floor_anti_windup_z_m", 0.012))
+         raw_floor_goal = rn_cfg.get("floor_anti_windup_goal_z_m", None)
+         self.floor_anti_windup_goal_z_m = None if raw_floor_goal is None else float(raw_floor_goal)
+@@ -1048,7 +1067,7 @@ class RealRunnerAdapter:
+                     cap_i = float(self.trim_max_vec[idx])
+                     if cap_i <= 0.0:
+                         continue
+-                    if not self._ref_engaged[idx] and abs(err[idx]) > self.ref_trim_engage_rad:
++                    if not self._ref_engaged[idx] and abs(err[idx]) > float(self.ref_trim_engage_vec[idx]):
+                         self._ref_engaged[idx] = True
+                     if self._ref_engaged[idx] and abs(err[idx]) > self.ref_trim_hold_rad:
+                         eff = float(err[idx] - math.copysign(self.ref_trim_hold_rad, err[idx]))
+@@ -1059,8 +1078,9 @@ class RealRunnerAdapter:
+                             continue
+                         rate = self.trim_ki * (2.0 if is_rewind else 1.0)
+                         dq = rate * eff * self.core.dt
+-                        if self.ref_trim_slew_rad > 0.0:
+-                            slew_lim = self.ref_trim_slew_rad * (self.ref_trim_rewind_slew_mult if is_rewind else 1.0)
++                        slew_i = float(self.ref_trim_slew_vec[idx])
++                        if slew_i > 0.0:
++                            slew_lim = slew_i * (self.ref_trim_rewind_slew_mult if is_rewind else 1.0)
+                             dq = float(np.clip(dq, -slew_lim, slew_lim))
+                         self.q_trim[idx] = float(np.clip(self.q_trim[idx] + dq, -cap_i, cap_i))
+                 self._ref_q = self._ref_q + rate_limited_delta(
+diff --git a/termproject/tests/test_runner_front.py b/termproject/tests/test_runner_front.py
+index a1fa00a..745c817 100644
+--- a/termproject/tests/test_runner_front.py
++++ b/termproject/tests/test_runner_front.py
+@@ -454,6 +454,63 @@ def test_F11_ref_model_trim_hysteresis_and_all_off():
+         assert not np.any(ad_off._ref_engaged)
+ 
+ 
++def test_RM_PJ1_ref_trim_engage_slew_by_joint():
++    """r2b: shoulder_pan 만 engage 0.010 / slew 0.012, 나머지 관절은 전역 0.018 / 0.004 유지."""
++    front_p25_cfg_path = ROOT / "runs" / "A_front_p25_h1" / "run_config.yaml"
++    rn_front = select_runner_cfg(_load(REAL_CFG)["runner"], _load(front_p25_cfg_path))
++    # 설정 계약: shoulder_pan 만 오버라이드, 값은 docs/39 §5 탐색 범위 내
++    assert set(rn_front["ref_trim_engage_by_joint"]) == {"shoulder_pan"}
++    assert set(rn_front["ref_trim_slew_by_joint"]) == {"shoulder_pan"}
++    assert 0.010 <= rn_front["ref_trim_engage_by_joint"]["shoulder_pan"] <= 0.016
++    assert 0.008 <= rn_front["ref_trim_slew_by_joint"]["shoulder_pan"] <= 0.016
++    assert rn_front["ref_trim_engage_rad"] == 0.018 and rn_front["ref_trim_slew_rad"] == 0.004
++    assert rn_front["trim_ki"] == 3.5
++
++    over = {
++        "close_hold_q_rad": None, "freeze_vision_dist_m": 0.0, "approach_guard_z_m": 0.0,
++        "recovery_enabled": False, "open_hold_q_rad": None, "release_latch_enabled": False,
++        "grasp_obs_remap_enabled": False, "target_smooth_alpha": 1.0, "max_arm_target_delta_rad": 0.0,
++    }
++    # 기본 None → 전역 스칼라와 동일 벡터
++    _, _, _, _, _, _, ad_def = _make(front_p25_cfg_path, dict(over, ref_trim_engage_by_joint=None,
++                                                               ref_trim_slew_by_joint=None))
++    assert np.allclose(ad_def.ref_trim_engage_vec, 0.018) and np.allclose(ad_def.ref_trim_slew_vec, 0.004)
++    try:
++        _make(front_p25_cfg_path, dict(over, ref_trim_engage_by_joint={"gripper": 0.01}))
++        raise AssertionError("unknown joint must be rejected")
++    except ValueError:
++        pass
++
++    # 메커니즘 검증은 명시적 오버라이드로 고정 (탐색 중 설정 값과 독립)
++    over = dict(over, ref_trim_engage_by_joint={"shoulder_pan": 0.010}, ref_trim_slew_by_joint={"shoulder_pan": 0.012})
++    _, _, _, _, core, q_ready, ad = _make(front_p25_cfg_path, over, action=(0.0, 0.0, 0.0, 0.0, -1.0))
++    assert np.allclose(ad.ref_trim_engage_vec, [0.010, 0.018, 0.018, 0.018, 0.018])
++    assert np.allclose(ad.ref_trim_slew_vec, [0.012, 0.004, 0.004, 0.004, 0.004])
++    ad.reset()
++    cxy = np.array([0.30, 0.0])
++    dt = core.dt
++    ad.step(0.0, q_ready, cxy, 0.0)
++    # 0.012 rad: pan(0.010) 진입, lift(0.018) 미진입
++    for k in range(1, 4):
++        q = q_ready.copy()
++        q[:5] = ad._ref_q.copy()
++        q[0] -= 0.012
++        q[1] -= 0.012
++        _, _, _, _, m = ad.step(k * dt, q, cxy, 0.0)
++    assert ad._ref_engaged[0] and not ad._ref_engaged[1]
++    assert m["q_trim"][0] > 0.0 and m["q_trim"][1] == 0.0
++    # 큰 오차 0.10 rad: pan 틱당 변화 ≤ 0.012 이고 전역 0.004 초과, lift 는 ≤ 0.004
++    prev = m["q_trim"][:5].copy()
++    q = q_ready.copy()
++    q[:5] = ad._ref_q.copy()
++    q[0] -= 0.10
++    q[1] -= 0.10
++    _, _, _, _, m2 = ad.step(4 * dt, q, cxy, 0.0)
++    d = m2["q_trim"][:5] - prev
++    assert 0.004 < d[0] <= 0.012 + 1e-12
++    assert 0.0 < d[1] <= 0.004 + 1e-12
++
++
+ if __name__ == "__main__":
+     n = 0
+     for name, fn in list(globals().items()):
+diff --git a/termproject/tools/sim_faults.py b/termproject/tools/sim_faults.py
+index d8eec6a..e593269 100644
+--- a/termproject/tools/sim_faults.py
++++ b/termproject/tools/sim_faults.py
+@@ -749,6 +749,8 @@ ADAPTER_ALL_OFF: dict[str, Any] = {
+     "grasp_roll_offset_rad": 0.0,
+     "trim_ki": 0.0,
+     "freeze_vision_dist_m": 0.0,
++    "ref_trim_engage_by_joint": None,
++    "ref_trim_slew_by_joint": None,
+     "close_hold_q_rad": None,
+     "gripper_open_boost_rad": 0.0,
+     "approach_guard_z_m": 0.0,

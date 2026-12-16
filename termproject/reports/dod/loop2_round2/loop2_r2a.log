@@ -1,0 +1,37 @@
+DoD Verification Summary (profile=candidate)
+STATUS | GATE           | ACTUAL                           | THRESHOLD                         | DETAIL
+-------+----------------+----------------------------------+-----------------------------------+-------------------------
+PASS   | G_CONTRACT     | A_front_p25_h1/final, yolo=True  | A_front_p25_h1/final, front_tilt  | spec compliance verified
+PASS   | G_R1_SYNC      | r1a,r1b,r1c                      | r1a,r1b,r1c                       | all 3 r1 configs in sync
+PASS   | G_CSV_SCHEMA   | len=46, match=True               | len=46, exact                     | 46-column schema exact match
+PASS   | G_FROZEN       | clean=4/4                        | ref=HEAD                          | all frozen paths clean
+PASS   | G_PARITY_FRONT | parity=True, front=True          | PARITY OK & ALL GATES PASS        | parity and front gate passed
+PASS   | G_TESTS        | 23/23 (fail=0)                   | failed=0                          | all 23 suites passed
+PASS   | G_HYGIENE      | files=46, viol=0                 | viol=0                            | hygiene clean (46 files)
+FAIL   | G_FAULT_13     | 80/130, id=9, sag=4, d1=6, reg=1 | >=80, id>=9, sag>=4, d1>=5, reg=0 | 80/130 (ideal_planA_parallax=9/10, sag_n025_parallax=4/10, day1_planA_par=6/10), regressions=1, improvements=0
+PASS   | G_TRIAL4       | lift=2, succ=4/10                | lift>=1, succ>=3                  | trial4 4/10 success (first_contact=10/10, first_lift=2/10, ever_lifted=5/10)
+PASS   | G_DETERMINISM  | nom=True, flt=True               | repeat_match=True                 | exact repeat match (nominal & day1_planA_par)
+
+Fault-13 Per-Condition Counts (total=80/130):
+  ideal_planA           : 10/10
+  ideal_planA_parallax  : 9/10
+  occ_real_noise03      : 9/10
+  sag_n015              : 5/10
+  sag_n025              : 4/10
+  sag_n025_parallax     : 4/10
+  sag_n045              : 0/10
+  jetson_off            : 6/10
+  jetson_off_parallax   : 6/10
+  jetson_ti             : 8/10
+  jetson_ti_parallax    : 9/10
+  day1_planA            : 4/10
+  day1_planA_par        : 6/10
+
+Baseline Comparison: n_regressions=1, n_improvements=0, common_n=80, delta_mean_dx_mm=0.027, gt2_n=12, gt2_delta_mean_dx_mm=0.0
+  Regressions:
+    - condition=occ_real_noise03, seed=8, baseline_end_reason=success, current_end_reason=outside_goal
+
+Trial 4 Summary: first_contact=10/10, first_lift=2/10, ever_lifted=5/10, final_success=4/10
+[Report] wrote /mnt/c/Users/내문서/AppData/Roaming/orca/chat-scratch/a18e7cc176fdd5deaae72d23d971f8b4/loop2_r2a.json
+DOD FAIL
+EXIT=1
