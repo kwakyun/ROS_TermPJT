@@ -33,7 +33,7 @@ detector:
     - 0.13
   cube_top_height_m: 0.025
   xy_offset_m:
-  - 0.0
+  - 0.008
   - 0.0
   smoothing_alpha: 0.6
   max_jump_m: 0.03
