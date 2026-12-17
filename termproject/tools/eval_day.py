@@ -4,11 +4,14 @@
   python3 -m tools.eval_day                # pc_env.sh 를 이미 source 한 터미널에서
   python3 -m tools.eval_day --resume       # 도중에 꺼졌을 때: 점검을 건너뛰고 바로 회차로
   python3 -m tools.eval_day --selftest     # 로봇 없이 판정 로직 자체 점검 (12/17 실물 CSV 재생)
+  python3 -m tools.eval_day --rescore logs/real/<...>_trial*.csv   # 지난 회차 결과표 다시 만들기
 
 순서: ① 사전 점검(자동) → ② 탐지기·러너 새로 기동 → ③ 카메라 정렬 확인 → ④ 토크 ON
       → ⑤ 회차 1~4 (ready → 큐브 배치 → start → 자동 판정) → ⑥ 종료(토크 OFF)
 로봇을 움직이는 호출(토크·ready·start)은 사람이 Enter 를 눌렀을 때만 보낸다. 정책·러너·설정은 바꾸지 않는다.
 시험 중 Ctrl+C 는 비상 정지(/pickplace/stop)다.
+회차 종료는 러너 콘솔의 'trial N end:' 줄로만 판정한다(CSV 는 버퍼링돼 크기로 보면 시험 도중에 끝났다고 오판함).
+기록: 결과표 logs/real/eval_*_results.md, 회차 CSV, 프레임 logs/yolo/real/<날짜>/eval_*, 화면 사본 logs/real/console/eval_day_*.log
 """
 from __future__ import annotations
 
@@ -184,7 +187,10 @@ def summarize_trial(csv_path: Path, offset_xy) -> dict:
            "margin_mm": None, "hold_s": 0.0, "success": False}
     if not rows:
         return res
-    max_z = max((f(r, "est_z") for r in rows if flag(r, "grasped_est")), default=0.0)
+    # 들기: 닫힘이 끝나(hold_close=0) 조가 큐브에 걸린 상태(빈 닫힘 ≈ -0.06, 실물 파지 ≈ 0.14~0.17)에서 추정 높이 ≥ 15 mm.
+    #       닫힘 직후 추정기는 빈 닫힘이어도 파지로 가정하므로 grasped_est·est_z 만으로는 판단하지 않는다.
+    max_z = max((f(r, "est_z") for r in rows if flag(r, "grasped_est") and not flag(r, "hold_close")
+                 and 0.08 <= f(r, "q_gripper") <= 0.35), default=0.0)
     res["lift"] = max_z >= 0.015
     hold = best = 0.0
     prev_t = None
@@ -528,7 +534,42 @@ def _live_placement(ros: Ros, off: np.ndarray) -> bool:
             bad("큐브가 보이지 않습니다. 큐브 위치를 확인하세요.")
 
 
-def _run_trial(ros: Ros, n: int, runner_log: Path | None) -> Path | None:
+def runner_trial_info(log_text: str, csv_name: str) -> dict | None:
+    """러너 콘솔에서 이 CSV 회차의 번호·종료 사유·복구 트리거를 찾는다 (종료 전이면 end=None)."""
+    m = re.search(r"trial (\d+) started, log " + re.escape(csv_name), log_text)
+    if not m:
+        return None
+    n = int(m.group(1))
+    rest = log_text[m.end():]
+    e = re.search(rf"trial {n} end: ([^\n]+)", rest)
+    seg = rest[: e.start()] if e else rest
+    trig = re.findall(r"recovery state: \S+ -> \S+ \(count=\d+, trigger=(\w+)\)", seg)
+    return {"n": n, "end": e.group(1).strip() if e else None,
+            "recovery": sorted({t for t in trig if t != "None"})}
+
+
+def _read(p: Path | None) -> str:
+    return "" if p is None or not p.exists() else p.read_text(encoding="utf-8", errors="replace")
+
+
+def _start_frames(stamp: str) -> str | None:
+    """시험 프레임 저장(5 Hz, 40 s) — 실패 원인을 눈으로 확인하기 위함. 로봇 명령 없음."""
+    session = f"eval_{stamp}"
+    CONSOLE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        with (CONSOLE_DIR / f"frames_{stamp}.log").open("w", encoding="utf-8") as fh:
+            subprocess.Popen([sys.executable, "real/lab/capture_frames.py", "--session", session, "--tag", "trial",
+                              "--hz", "5", "--sec", "40"], cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT,
+                             stdin=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        return None
+    return f"logs/yolo/real/{datetime.now():%Y%m%d}/{session}"
+
+
+MIN_TRIAL_S = 31.0          # 러너 로그를 모를 때: 30 s 상한 + 여유가 지나기 전에는 절대 끝났다고 보지 않는다
+
+
+def _run_trial(ros: Ros, runner_log: Path | None) -> Path | None:
     res = ros.trigger("/pickplace/start")
     if res is None or not res.success:
         bad(f"/pickplace/start 거부: {None if res is None else res.message}")
@@ -543,64 +584,92 @@ def _run_trial(ros: Ros, n: int, runner_log: Path | None) -> Path | None:
 
     old = signal.signal(signal.SIGINT, on_int)
     try:
-        last_size, still_since, t0 = -1, None, time.time()
+        t0 = time.time()
+        last_size, still_since = -1, time.time()
         while True:
+            elapsed = time.time() - t0
             if stopped["v"]:
                 ros.trigger("/pickplace/stop")
                 print()
                 bad("비상 정지(/pickplace/stop) — 팔은 현재 자세 유지")
                 break
-            size = path.stat().st_size if path and path.exists() else 0
-            if size != last_size:
-                last_size, still_since = size, time.time()
-            elapsed = time.time() - t0
-            print(f"\r  시험 진행 중… {elapsed:5.1f} s  (Ctrl+C = 비상 정지)", end="", flush=True)
-            if elapsed > 3.0 and still_since is not None and time.time() - still_since > 1.5:
+            info = runner_trial_info(_read(runner_log), path.name) if path is not None else None
+            if info is not None:
+                if info["end"] is not None:
+                    print()
+                    break
+            elif runner_log is None or elapsed > 3.0:
+                # 러너 로그를 모르거나 이 회차 시작 줄이 없을 때: 31 s 이후 CSV 가 2 s 이상 안 자라면 종료
+                size = path.stat().st_size if path and path.exists() else 0
+                if size != last_size:
+                    last_size, still_since = size, time.time()
+                if elapsed >= MIN_TRIAL_S and time.time() - still_since > 2.0:
+                    print()
+                    break
+            if elapsed > 60.0:
                 print()
+                bad("러너 종료 기록을 60 s 동안 찾지 못했습니다. 러너 콘솔을 확인하세요.")
                 break
-            if elapsed > 45.0:
-                print()
-                break
+            print(f"\r  시험 진행 중… {elapsed:5.1f} s  (끝날 때까지 기다림, Ctrl+C = 비상 정지)", end="", flush=True)
             time.sleep(0.2)
     finally:
         signal.signal(signal.SIGINT, old)
+    time.sleep(0.5)                     # 러너가 CSV 를 닫은 뒤 읽는다
     return path
-
-
-def end_reason(runner_log: Path | None, n_trial_csv: str) -> str:
-    if runner_log is None or not runner_log.exists():
-        return "-"
-    text = runner_log.read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"trial (\d+) started, log " + re.escape(n_trial_csv), text)
-    if not m:
-        return "-"
-    e = re.search(rf"trial {m.group(1)} end: ([^\n]+)", text[m.end():])
-    return e.group(1).strip() if e else "-"
 
 
 def _fmt(v, spec: str) -> str:
     return "-" if v is None else format(v, spec)
 
 
+def score(csv_path: Path, off, runner_text: str) -> dict:
+    s = summarize_trial(csv_path, off)
+    info = runner_trial_info(runner_text, csv_path.name) or {}
+    s["runner_n"] = info.get("n")
+    s["reason"] = info.get("end") or "-"
+    s["recovery"] = info.get("recovery") or []
+    s.setdefault("frames", "-")
+    return s
+
+
 def write_results(path: Path, rows: list[dict]) -> None:
-    head = ("| 회차 | 시작 (x, y, 표시 yaw) | 범위 | 들기 | 개방 확인 t | 최종 위치 | 여유 mm | 2초 유지 | 준비 복귀 | 판정 | 종료 사유 | CSV |\n"
-            "|:-:|---|:-:|:-:|:-:|---|--:|:-:|:-:|---|---|---|\n")
+    head = ("| 순서 | 러너 회차 | 시작 (x, y, 표시 yaw) | 범위 | 들기 | 개방 확인 t | 최종 위치 | 여유 mm | 2초 유지 | 준비 복귀 "
+            "| 복구 | 판정 | 종료 사유 | CSV | 프레임 |\n"
+            "|:-:|:-:|---|:-:|:-:|:-:|---|--:|:-:|:-:|---|---|---|---|---|\n")
     body = ""
     for i, s in enumerate(rows, 1):
-        st = s["start"]
-        fin = s["final"]
-        body += (f"| {i} | {'-' if st is None else f'({st[0]:.3f}, {st[1]:+.3f}, {st[2]:+.0f}°)'} | "
+        st, fin = s["start"], s["final"]
+        body += (f"| {i} | {_fmt(s['runner_n'], 'd')} | "
+                 f"{'-' if st is None else f'({st[0]:.3f}, {st[1]:+.3f}, {st[2]:+.0f}°)'} | "
                  f"{'O' if s['start_in_range'] else 'X'} | {'O' if s['lift'] else 'X'} | "
                  f"{_fmt(s['open_t'], '.1f')} | "
                  f"{'-' if fin is None else f'({fin[0]:.3f}, {fin[1]:+.3f})'} | "
                  f"{_fmt(s['margin_mm'], '+.1f')} | {s['hold_s']:.1f} s | "
-                 f"{'O' if 'ready reached' in s['reason'] else 'X'} | {stage_text(s)} | {s['reason']} | {s['csv']} |\n")
-    path.write_text(f"# 검사 회차 기록 {datetime.now():%Y-%m-%d %H:%M}\n\n" + head + body, encoding="utf-8")
+                 f"{'O' if 'ready reached' in s['reason'] else 'X'} | {', '.join(s['recovery']) or '-'} | "
+                 f"{stage_text(s)} | {s['reason']} | {s['csv']} | {s['frames']} |\n")
+    n_ok = sum(1 for s in rows if s["success"])
+    path.write_text(f"# 검사 회차 기록 {datetime.now():%Y-%m-%d %H:%M}\n\n" + head + body
+                    + f"\n성공(밑면 전체 목표 안 + 해제 + 2초 유지) {n_ok}/{len(rows)}\n", encoding="utf-8")
 
 
-def step_trials(ros: Ros, off: np.ndarray, runner_log: Path | None, n: int) -> list[dict]:
+def show_result(s: dict, i: int) -> None:
+    title(f"회차 {i} (러너 {_fmt(s['runner_n'], 'd')}) 결과: {stage_text(s)}")
+    (ok if s["lift"] else bad)("들어 올림")
+    (ok if s["open_t"] is not None else bad)(f"그리퍼 개방 확인 t={_fmt(s['open_t'], '.1f')} s")
+    if s["margin_mm"] is not None:
+        (ok if s["margin_mm"] > 0 else bad)(
+            f"최종 위치 ({s['final'][0]:.3f}, {s['final'][1]:+.3f}), 목표 경계 여유 {s['margin_mm']:+.1f} mm")
+    (ok if s["hold_s"] >= 2.0 else bad)(f"놓은 뒤 목표 안 유지 {s['hold_s']:.1f} s (기준 2.0 s)")
+    if s["recovery"]:
+        note(f"복구 동작 발생: {', '.join(s['recovery'])}")
+    note(f"종료 사유: {s['reason']}  /  프레임: {s['frames']}")
+
+
+def step_trials(ros: Ros, off: np.ndarray, runner_log: Path | None, n: int, frames: bool) -> list[dict]:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     out_md = LOG_DIR / f"eval_{datetime.now():%Y%m%d_%H%M%S}_results.md"
+    if runner_log is None:
+        note("러너 콘솔 로그를 모릅니다 → 회차마다 31 s 이상 기다린 뒤 결과를 판정합니다.")
     rows: list[dict] = []
     i = 0
     while True:
@@ -614,26 +683,32 @@ def step_trials(ros: Ros, off: np.ndarray, runner_log: Path | None, n: int) -> l
         if not _live_placement(ros, off):
             continue
         enter(f"회차 {i} 시작 — 이후 30초 동안 아무것도 만지지 않습니다")
-        path = _run_trial(ros, i, runner_log)
+        fdir = _start_frames(f"{datetime.now():%H%M%S}") if frames else None
+        path = _run_trial(ros, runner_log)
         if path is None or not path.exists():
             note("시작되지 않았습니다. 같은 회차를 처음부터 다시 진행합니다.")
             i -= 1
             continue
-        time.sleep(0.5)
-        s = summarize_trial(path, off)
-        s["reason"] = end_reason(runner_log, path.name)
+        s = score(path, off, _read(runner_log))
+        s["frames"] = fdir or "-"
         rows.append(s)
         write_results(out_md, rows)
-        title(f"회차 {i} 결과: {stage_text(s)}")
-        (ok if s["lift"] else bad)("들어 올림")
-        (ok if s["open_t"] is not None else bad)(f"그리퍼 개방 확인 t={_fmt(s['open_t'], '.1f')} s")
-        if s["margin_mm"] is not None:
-            (ok if s["margin_mm"] > 0 else bad)(f"최종 위치 ({s['final'][0]:.3f}, {s['final'][1]:+.3f}), 목표 경계 여유 {s['margin_mm']:+.1f} mm")
-        (ok if s["hold_s"] >= 2.0 else bad)(f"놓은 뒤 목표 안 유지 {s['hold_s']:.1f} s (기준 2.0 s)")
-        note(f"종료 사유: {s['reason']}  /  기록: {out_md.relative_to(ROOT)}")
+        show_result(s, i)
+        note(f"기록: {out_md.relative_to(ROOT)}")
         if i >= n and not yes("추가 회차를 진행할까요?", default=False):
             break
     return rows
+
+
+def rescore(csvs: list[str], off) -> Path:
+    """사후 재판정: 지정 CSV 들을 콘솔 로그 전체와 대조해 결과표를 다시 쓴다 (ROS 불필요)."""
+    text = "\n".join(_read(p) for p in sorted(CONSOLE_DIR.glob("runner_*.log")))
+    rows = [score(Path(c), off, text) for c in csvs]
+    out = LOG_DIR / f"eval_rescore_{datetime.now():%Y%m%d_%H%M%S}_results.md"
+    write_results(out, rows)
+    for i, s in enumerate(rows, 1):
+        show_result(s, i)
+    return out
 
 
 def step_finish(ros: Ros) -> None:
@@ -648,18 +723,40 @@ def step_finish(ros: Ros) -> None:
     note("Jetson 노드는 docs/40 §0 순서대로 정리합니다.")
 
 
+class Tee:
+    """화면 출력을 그대로 보여 주면서 색 코드를 뺀 사본을 파일에 남긴다."""
+
+    def __init__(self, stream, path: Path) -> None:
+        self.stream, self.fh = stream, path.open("a", encoding="utf-8")
+
+    def write(self, s: str) -> int:
+        self.stream.write(s)
+        self.fh.write(re.sub(r"\033\[[0-9;]*m", "", s).replace("\r", "\n"))
+        self.fh.flush()
+        return len(s)
+
+    def flush(self) -> None:
+        self.stream.flush()
+
+    def isatty(self) -> bool:
+        return self.stream.isatty()
+
+    def fileno(self) -> int:
+        return self.stream.fileno()
+
+
 # ---------------------------------------------------------------- 자체 점검
 def selftest() -> int:
-    """로봇 없이: 설정 점검 + 12/17 실물 CSV 판정이 docs/41 §4-2 기록과 맞는지."""
+    """로봇 없이: 설정 점검 + 12/17 실물 CSV 판정 + 러너 콘솔 파싱(종료 판정의 근거)."""
     fails = []
     for name, passed, detail in check_files():
         print(("PASS " if passed else "FAIL ") + f"{name}: {detail}")
         if not passed:
             fails.append(name)
-    # 12/17 회차 4 = 보정 전(미개방), 5 = 보정 후 미개방, 6~10 = 안착 성공(docs/41 §4-2)
+    # 12/17 오후 회차 4 = 보정 전(미개방), 5 = 보정 후 미개방, 6~10 = 안착 성공(docs/41 §4-2)
     expect = {4: False, 5: False, 6: True, 7: True, 8: True, 9: True, 10: True}
     for n, want in expect.items():
-        p = next(LOG_DIR.glob(f"20261217_*_trial{n}.csv"), None)
+        p = next(iter(sorted(LOG_DIR.glob(f"20261217_17*_trial{n}.csv"))), None)
         if p is None:
             print(f"SKIP trial{n}: CSV 없음")
             continue
@@ -668,15 +765,21 @@ def selftest() -> int:
         print(("PASS " if good else "FAIL ") + f"trial{n}: {stage_text(s)}, margin={s['margin_mm']}, hold={s['hold_s']:.1f}s")
         if not good:
             fails.append(f"trial{n}")
-    rl = "trial 7 started, log 20261217_172015_trial7.csv\n...\n[INFO] trial 7 end: place success & ready reached\n"
-    tmp = CONSOLE_DIR / "_selftest_runner.log"
-    CONSOLE_DIR.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(rl, encoding="utf-8")
-    r = end_reason(tmp, "20261217_172015_trial7.csv")
-    tmp.unlink()
-    print(("PASS " if r == "place success & ready reached" else "FAIL ") + f"end_reason 파싱: {r}")
-    if r != "place success & ready reached":
-        fails.append("end_reason")
+    log = ("[INFO] trial 3 started, log a_trial3.csv\n[INFO] trial 3 end: place success & ready reached\n"
+           "[INFO] trial 4 started, log b_trial4.csv\n"
+           "[INFO] recovery state: POLICY -> OPEN (count=1, trigger=empty_close)\n"
+           "[INFO] recovery state: WAIT_DETECT -> POLICY (count=1, trigger=None)\n")
+    cases = [
+        (runner_trial_info(log, "a_trial3.csv"), {"n": 3, "end": "place success & ready reached", "recovery": []}),
+        (runner_trial_info(log, "b_trial4.csv"), {"n": 4, "end": None, "recovery": ["empty_close"]}),  # 진행 중 → 종료 아님
+        (runner_trial_info(log + "[INFO] trial 4 end: time limit 30 s\n", "b_trial4.csv"),
+         {"n": 4, "end": "time limit 30 s", "recovery": ["empty_close"]}),
+        (runner_trial_info(log, "c_trial5.csv"), None),
+    ]
+    for k, (got, want) in enumerate(cases, 1):
+        print(("PASS " if got == want else "FAIL ") + f"러너 콘솔 파싱 {k}: {got}")
+        if got != want:
+            fails.append(f"parse{k}")
     print("SELFTEST " + ("PASS" if not fails else f"FAIL {fails}"))
     return 0 if not fails else 1
 
@@ -686,11 +789,19 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--resume", action="store_true", help="점검·기동·카메라·토크를 건너뛰고 회차부터")
     ap.add_argument("--trials", type=int, default=4)
+    ap.add_argument("--no-frames", action="store_true", help="회차 프레임 저장 끄기")
+    ap.add_argument("--rescore", nargs="+", metavar="CSV", help="지난 회차 CSV 를 다시 판정해 결과표 작성 (ROS 불필요)")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-
     off = xy_offset(load_real_cfg())
+    if args.rescore:
+        out = rescore(args.rescore, off)
+        print(f"\n결과표: {out.relative_to(ROOT)}")
+        return 0
+
+    CONSOLE_DIR.mkdir(parents=True, exist_ok=True)
+    sys.stdout = Tee(sys.stdout, CONSOLE_DIR / f"eval_day_{datetime.now():%Y%m%d_%H%M%S}.log")
     print(f"{B}검사 당일 진행 도우미{N} — 안내대로 Enter 를 누르면 됩니다. 언제든 q 로 종료, 시험 중 Ctrl+C 는 비상 정지.")
     ros = Ros()
     runner_log = None
@@ -705,12 +816,14 @@ def main() -> int:
             if not step_torque(ros):
                 return 1
         else:
-            logs = sorted(CONSOLE_DIR.glob("runner_*.log"))
-            runner_log = logs[-1] if logs else None
             if not ros.services_up():
                 bad("러너가 떠 있지 않습니다. --resume 없이 처음부터 실행하세요.")
                 return 1
-        step_trials(ros, off, runner_log, args.trials)
+            logs = sorted(CONSOLE_DIR.glob("runner_*.log"), key=lambda p: p.stat().st_mtime)
+            runner_log = logs[-1] if logs else None
+            if runner_log is not None:
+                note(f"러너 콘솔 로그: {runner_log.relative_to(ROOT)}")
+        step_trials(ros, off, runner_log, args.trials, frames=not args.no_frames)
         step_finish(ros)
     except (Quit, EOFError):
         print("\n종료합니다. 팔은 현재 자세를 유지합니다. 다시 이어서 하려면: bash eval_day.sh --resume")
