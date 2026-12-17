@@ -6,7 +6,7 @@
   python3 -m tools.eval_day --selftest     # 로봇 없이 판정 로직 자체 점검 (12/17 실물 CSV 재생)
   python3 -m tools.eval_day --rescore logs/real/<...>_trial*.csv   # 지난 회차 결과표 다시 만들기
 
-순서: ① 사전 점검(자동) → ② 탐지기·러너 새로 기동 → ③ 카메라 정렬 확인 → ④ 토크 ON
+순서: ① 사전 점검(자동) → ② 탐지기·러너 새로 기동 → ③ 토크 ON → ④ 준비 자세 + 카메라 정렬 확인
       → ⑤ 회차 1~4 (ready → 큐브 배치 → start → 자동 판정) → ⑥ 종료(토크 OFF)
 로봇을 움직이는 호출(토크·ready·start)은 사람이 Enter 를 눌렀을 때만 보낸다. 정책·러너·설정은 바꾸지 않는다.
 시험 중 Ctrl+C 는 비상 정지(/pickplace/stop)다.
@@ -231,6 +231,11 @@ def summarize_trial(csv_path: Path, offset_xy) -> dict:
     if last_vis is not None:
         res["final"] = (float(last_vis[0][0]), float(last_vis[0][1]))
         res["margin_mm"] = _margin(last_vis) * 1e3
+    # 손 안 종료: 해제 없이 조가 큐브에 걸린 채(들기와 같은 q_gripper 범위) 끝남 → 최종 위치는 공중 위치라 안착 판정 대상이 아니다.
+    last = rows[-1]
+    res["in_hand"] = (res["open_t"] is None and flag(last, "grasped_est")
+                      and 0.08 <= f(last, "q_gripper") <= 0.35)
+    res["final_z_mm"] = f(last, "est_z") * 1e3
     res["hold_s"] = best
     res["success"] = bool(res["lift"] and res["open_t"] is not None and best >= 2.0)
     return res
@@ -401,8 +406,14 @@ def step_launch(ros: Ros) -> Path | None:
 
 
 def step_camera(ros: Ros, off: np.ndarray) -> bool:
-    title("③ 카메라 정렬 확인 (12/17 실패 원인)")
-    note("팔은 준비 자세 또는 화면 밖, 작업판에 큐브 외 물건이 없게 합니다.")
+    # 토크 OFF 휴식 자세의 팔은 판 가운데(목표 영역 포함)를 덮는다(12/17 2차 리허설: 목표 중심 점검 '큐브 미검출',
+    # 보정점 6개 가림). 그래서 토크 ON 뒤 준비 자세에서 사진·yaw·목표 중심을 본다(회차 시작 화면과 같은 조건).
+    title("④ 준비 자세 + 카메라 정렬 확인 (12/17 실패 원인)")
+    note("작업판에 큐브 외 물건이 없게 합니다. 팔을 준비 자세로 올려 판을 비운 뒤 사진을 찍습니다.")
+    while True:
+        enter("팔을 준비 자세로 보냅니다 (팔 주변 비우기)")
+        if _ready(ros):
+            break
     while True:
         if _camera_overlay(ros) and _camera_yaw(ros):
             break
@@ -458,16 +469,20 @@ def _camera_yaw(ros: Ros) -> bool:
 
 def _goal_center_check(ros: Ros, off: np.ndarray) -> None:
     if yes("목표 중심 점검도 할까요? (큐브를 목표 중심 (0.390, 0.000)에 두고 위치 오차 확인)"):
-        enter("큐브를 목표 영역 중심(빨간 점에서 위로 두 칸 꼭짓점)에 놓았으면")
-        c = None
-        for _ in range(6):
-            c = ros.fresh_cube() or c
-        if c is None:
-            bad("큐브 미검출")
-        else:
-            x, y = c[0] - off[0], c[1] - off[1]
-            err = math.hypot(x - GOAL_XY[0], y - GOAL_XY[1]) * 1e3
-            (ok if err <= 3.0 else bad)(f"목표 중심 판독 ({x:.4f}, {y:+.4f}), 오차 {err:.1f} mm (기준 ≤ 3 mm)")
+        while True:
+            enter("큐브를 목표 영역 중심(빨간 점에서 위로 두 칸 꼭짓점)에 놓았으면")
+            xs = [c for c in (ros.fresh_cube() for _ in range(6)) if c is not None]
+            if xs:
+                break
+            bad("큐브 미검출 (3 s 동안 유효 검출 0) — 팔·손이 목표 영역을 가리지 않는지, 큐브가 판 위에 있는지 확인")
+            if not yes("다시 점검할까요?"):
+                return
+        x = float(np.median([c[0] for c in xs])) - off[0]
+        y = float(np.median([c[1] for c in xs])) - off[1]
+        err = math.hypot(x - GOAL_XY[0], y - GOAL_XY[1]) * 1e3
+        (ok if err <= 3.0 else bad)(
+            f"목표 중심 판독 ({x:.4f}, {y:+.4f}), 오차 {err:.1f} mm (기준 ≤ 3 mm, 검출 {len(xs)}/6)")
+    note("확인이 끝나면 큐브를 판에서 치웁니다. 팔은 준비 자세를 유지합니다.")
 
 
 def _open_image(p: Path) -> None:
@@ -479,7 +494,7 @@ def _open_image(p: Path) -> None:
 
 
 def step_torque(ros: Ros) -> bool:
-    title("④ 토크 ON")
+    title("③ 토크 ON")
     note("팔 주변에 손·물건이 없게 합니다. 켜는 순간 팔은 현재 자세를 유지합니다.")
     enter("토크를 켭니다")
     for attempt in (1, 2):
@@ -643,8 +658,9 @@ def write_results(path: Path, rows: list[dict]) -> None:
                  f"{'-' if st is None else f'({st[0]:.3f}, {st[1]:+.3f}, {st[2]:+.0f}°)'} | "
                  f"{'O' if s['start_in_range'] else 'X'} | {'O' if s['lift'] else 'X'} | "
                  f"{_fmt(s['open_t'], '.1f')} | "
-                 f"{'-' if fin is None else f'({fin[0]:.3f}, {fin[1]:+.3f})'} | "
-                 f"{_fmt(s['margin_mm'], '+.1f')} | {s['hold_s']:.1f} s | "
+                 f"{'-' if fin is None else f'({fin[0]:.3f}, {fin[1]:+.3f})'}"
+                 f"{' 손 안' if s.get('in_hand') else ''} | "
+                 f"{'-' if s.get('in_hand') else _fmt(s['margin_mm'], '+.1f')} | {s['hold_s']:.1f} s | "
                  f"{'O' if 'ready reached' in s['reason'] else 'X'} | {', '.join(s['recovery']) or '-'} | "
                  f"{stage_text(s)} | {s['reason']} | {s['csv']} | {s['frames']} |\n")
     n_ok = sum(1 for s in rows if s["success"])
@@ -656,7 +672,10 @@ def show_result(s: dict, i: int) -> None:
     title(f"회차 {i} (러너 {_fmt(s['runner_n'], 'd')}) 결과: {stage_text(s)}")
     (ok if s["lift"] else bad)("들어 올림")
     (ok if s["open_t"] is not None else bad)(f"그리퍼 개방 확인 t={_fmt(s['open_t'], '.1f')} s")
-    if s["margin_mm"] is not None:
+    if s.get("in_hand") and s["final"] is not None:
+        bad(f"최종 위치 ({s['final'][0]:.3f}, {s['final'][1]:+.3f}): 큐브를 손에 쥔 채 종료"
+            f"(추정 높이 {s['final_z_mm']:.0f} mm) — 놓지 않아 안착 판정 대상 아님")
+    elif s["margin_mm"] is not None:
         (ok if s["margin_mm"] > 0 else bad)(
             f"최종 위치 ({s['final'][0]:.3f}, {s['final'][1]:+.3f}), 목표 경계 여유 {s['margin_mm']:+.1f} mm")
     (ok if s["hold_s"] >= 2.0 else bad)(f"놓은 뒤 목표 안 유지 {s['hold_s']:.1f} s (기준 2.0 s)")
@@ -765,6 +784,19 @@ def selftest() -> int:
         print(("PASS " if good else "FAIL ") + f"trial{n}: {stage_text(s)}, margin={s['margin_mm']}, hold={s['hold_s']:.1f}s")
         if not good:
             fails.append(f"trial{n}")
+    # 12/17 2차 리허설(18:30): 1 = 완전 성공, 2·4 = 큐브를 쥔 채 30 s 종료(손 안 → 안착 여유를 ✔로 보이면 안 됨)
+    expect2 = {1: (True, False), 2: (False, True), 4: (False, True)}
+    for n, (want, want_hand) in expect2.items():
+        p = next(iter(sorted(LOG_DIR.glob(f"20261217_183*_trial{n}.csv"))), None)
+        if p is None:
+            print(f"SKIP 2차 trial{n}: CSV 없음")
+            continue
+        s = summarize_trial(p, EXPECTED_XY_OFFSET)
+        good = s["success"] == want and s["lift"] and s["in_hand"] == want_hand
+        print(("PASS " if good else "FAIL ") + f"2차 trial{n}: {stage_text(s)}, in_hand={s['in_hand']}, "
+              f"z={s['final_z_mm']:.0f}mm")
+        if not good:
+            fails.append(f"r2trial{n}")
     log = ("[INFO] trial 3 started, log a_trial3.csv\n[INFO] trial 3 end: place success & ready reached\n"
            "[INFO] trial 4 started, log b_trial4.csv\n"
            "[INFO] recovery state: POLICY -> OPEN (count=1, trigger=empty_close)\n"
@@ -812,9 +844,9 @@ def main() -> int:
             runner_log = step_launch(ros)
             if runner_log is None:
                 return 1
-            step_camera(ros, off)
             if not step_torque(ros):
                 return 1
+            step_camera(ros, off)
         else:
             if not ros.services_up():
                 bad("러너가 떠 있지 않습니다. --resume 없이 처음부터 실행하세요.")
