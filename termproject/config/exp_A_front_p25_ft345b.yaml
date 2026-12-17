@@ -1,0 +1,10 @@
+# A_front_p25_ft345b (2026-12-17): ft345 2차 시도. ft345(시작 x 0.345, 앵커 0.5→0.1, lr 2e-5)는 가장자리 x 0.338 0/12 그대로.
+# 전문가 시연은 x 0.338/0.345 에서 12/12 성공 → 물리 한계가 아니라 정책이 시연 동작을 따라가지 못함.
+# 변경: 시연 300회(가장자리 표본 증가), BC 앵커 1.0→0.3, lr 5e-5. 시작 범위는 ft345 와 같음.
+# --exp ... config/exp_A_front_p25_ft345.yaml config/exp_A_front_p25_ft345b.yaml --init-from runs/A_front_p25_h1/policy_final.zip
+training:
+  learning_rate: 0.00005
+  demo_episodes: 300
+  ppo:
+    bc_anchor_start: 1.0
+    bc_anchor_end: 0.3

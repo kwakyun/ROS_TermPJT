@@ -1,0 +1,11 @@
+# A_front_p25_ft345 (2026-12-17): 동결본 A_front_p25_h1/policy_final.zip 에서 시작 범위만 넓혀 미세조정.
+# 이유(docs/42 §4-3): 실기 detector.xy_offset_m +0.008 때문에 정책은 실제 x > 0.322 큐브를 학습 범위(x ≤ 0.330) 밖으로 본다.
+#   12/17 실물 x ≥ 0.324 첫 파지 0/5, 시뮬 동결 정책 x=0.338 0/12. → 관측이 닿는 x 0.345 까지 학습 분포에 넣는다.
+# 관측·행동·보상·접근 계약(65° front_tilt)은 동결본과 같다. 바뀌는 것은 시작 x 상한뿐.
+# python3 -m pickplace.train --run A_front_p25_ft345 \
+#   --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_p25.yaml \
+#         config/exp_A_front_p25_stage1.yaml config/exp_A_front_p25_ft345.yaml \
+#   --init-from runs/A_front_p25_h1/policy_final.zip
+task:
+  spawn:
+    x: [0.270, 0.345]

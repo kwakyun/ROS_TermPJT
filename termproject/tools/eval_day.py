@@ -7,6 +7,7 @@
   python3 -m tools.eval_day --rescore logs/real/<...>_trial*.csv   # 지난 회차 결과표 다시 만들기
 
 순서: ① 사전 점검(자동) → ② 탐지기·러너 새로 기동 → ③ 토크 ON → ④ 준비 자세 + 카메라 정렬 확인
+      → (선택, 리허설) 판독 오차 지도
       → ⑤ 회차 1~4 (ready → 큐브 배치 → start → 자동 판정) → ⑥ 종료(토크 OFF)
 로봇을 움직이는 호출(토크·ready·start)은 사람이 Enter 를 눌렀을 때만 보낸다. 정책·러너·설정은 바꾸지 않는다.
 시험 중 Ctrl+C 는 비상 정지(/pickplace/stop)다.
@@ -42,12 +43,18 @@ HOMOGRAPHY = ROOT / "real/config/homography.yaml"
 LOG_DIR = ROOT / "logs/real"
 CONSOLE_DIR = LOG_DIR / "console"          # 콘솔 로그(개인 경로 포함 가능) — .gitignore 대상
 GOAL_XY = np.array([0.39, 0.0])
+MAP_GOAL_LIMIT_MM = 2.0
 SPAWN_X, SPAWN_Y, SPAWN_TOL = (0.270, 0.330), (-0.060, 0.060), 0.005
+# 정책은 보정 오프셋이 더해진 좌표를 본다. 학습 시작 범위(run_config spawn, 규정 범위와 같음) 밖으로 보이면
+# 동결 정책 성공률이 급락한다(시뮬 x=0.330 4/12, 0.338 0/12, 12/17 실물 x≥0.324 첫 파지 0/5 — docs/42 §4-3).
+def obs_outside(raw_x: float, raw_y: float) -> bool:
+    return not (SPAWN_X[0] <= raw_x <= SPAWN_X[1] and SPAWN_Y[0] <= raw_y <= SPAWN_Y[1])
 EXPECTED_SHA256 = {
     "runs/A_front_p25_h1/policy_final.zip": "c7ba1be31041a08cddcd92e6cc79626f48e04821e4011f46e7e703c03e9b38a0",
     "real/models/cube_obb.pt": "26af25d603684a0306e4c6249941a348435ce26170870f42c15acffb93af379e",
 }
-EXPECTED_XY_OFFSET = [0.008, 0.0]           # 12/17 현장 보정 (docs/41 §5)
+EXPECTED_XY_OFFSET = [0.008, 0.0]           # 12/17 현장 보정 (docs/41 §5). 0.004 시험(5차 리허설 1/4, 가운데 빈 닫힘)은 되돌림 (docs/42 §4-7)
+LOG_OFFSET_1217 = [0.008, 0.0]              # 12/17 회차 5~10·리허설 1~3 CSV 가 기록될 때의 값 (selftest 재생용)
 EXPECTED_RUNNER = {"grasp_min_z_m": 0.0, "approach_guard_z_m": 0.0, "trim_ki": 3.5,
                    "carry_max_z_m": 0.058, "post_place_auto_ready": True}
 JETSON_HOST = os.environ.get("JETSON_HOST", "mon@192.168.5.6")
@@ -175,6 +182,20 @@ def pids(pattern: str) -> list[int]:
     return [int(x) for x in p.stdout.split() if int(x) != os.getpid()]
 
 
+def stale_nodes(cfg_mtime: float, now: float | None = None) -> list[str]:
+    """real.yaml 이 마지막으로 바뀐 뒤에 시작되지 않은(=옛 설정으로 도는) 탐지기·러너 이름.
+    12/17 4차 리허설: --resume 으로 이어 해서 xy_offset 0.004 변경이 탐지기에 들어가지 않았다(18:41 기동, 19:26 변경)."""
+    now = time.time() if now is None else now
+    out = []
+    for name, pat in (("탐지기", "real/cube_detector.py"), ("러너", "real/policy_runner.py")):
+        for pid in pids(pat):
+            r = subprocess.run(["ps", "-o", "etimes=", "-p", str(pid)], capture_output=True, text=True)
+            if r.stdout.strip().isdigit() and now - int(r.stdout.strip()) < cfg_mtime - 2.0:
+                out.append(name)
+                break
+    return out
+
+
 # ---------------------------------------------------------------- 회차 CSV 판정 (순수 함수)
 def summarize_trial(csv_path: Path, offset_xy) -> dict:
     """러너 CSV → 단계별 판정. 큐브 좌표는 보정 오프셋을 빼서 실제 좌표로 본다."""
@@ -184,7 +205,7 @@ def summarize_trial(csv_path: Path, offset_xy) -> dict:
     flag = lambda r, k: r[k].strip() in ("1", "1.0", "True", "true")
     res = {"csv": csv_path.name, "t_end": f(rows[-1], "t") if rows else 0.0, "start": None, "start_in_range": False,
            "lift": False, "latch_t": None, "open_t": None, "auto_ready": False, "final": None,
-           "margin_mm": None, "hold_s": 0.0, "success": False}
+           "margin_mm": None, "hold_s": 0.0, "success": False, "obs_outside": False}
     if not rows:
         return res
     # 들기: 닫힘이 끝나(hold_close=0) 조가 큐브에 걸린 상태(빈 닫힘 ≈ -0.06, 실물 파지 ≈ 0.14~0.17)에서 추정 높이 ≥ 15 mm.
@@ -204,6 +225,7 @@ def summarize_trial(csv_path: Path, offset_xy) -> dict:
             yaw = f(r, "cube_yaw")
             if res["start"] is None:
                 res["start"] = (float(xy[0]), float(xy[1]), math.degrees(yaw))
+                res["obs_outside"] = obs_outside(f(r, "cube_x"), f(r, "cube_y"))
             last_vis = (xy, yaw)
         if res["latch_t"] is None and flag(r, "release_latched"):
             res["latch_t"] = t
@@ -271,6 +293,8 @@ class Ros:
         rclpy.init()
         self.node = rclpy.create_node("eval_day")
         self.cube: list[float] | None = None
+        self._cube_lock = threading.Lock()
+        self._cube_samples: list[list[float]] | None = None
         self.counts = {"/cube_obs": 0, "/real/joint_states": 0, "/top_cam": 0}
         self.node.create_subscription(Float64MultiArray, "/cube_obs", self._on_cube, 10)
         self.node.create_subscription(JointState, "/real/joint_states", lambda m: self._count("/real/joint_states"), 10)
@@ -283,8 +307,24 @@ class Ros:
         self.counts[k] += 1
 
     def _on_cube(self, m) -> None:
+        cube = list(m.data)
+        with self._cube_lock:
+            if self._cube_samples is not None:
+                self._cube_samples.append(cube)
         self.counts["/cube_obs"] += 1
-        self.cube = list(m.data)
+        self.cube = cube
+
+    def sample_cube(self, sec: float = 3.0) -> list[list[float]]:
+        """수집을 시작한 뒤 구독 콜백에 들어오는 메시지만 모은다."""
+        samples: list[list[float]] = []
+        with self._cube_lock:
+            self._cube_samples = samples
+        try:
+            time.sleep(sec)
+        finally:
+            with self._cube_lock:
+                self._cube_samples = None
+        return samples
 
     def rates(self, sec: float = 3.0, with_image: bool = True) -> dict[str, float]:
         from rclpy.qos import qos_profile_sensor_data
@@ -414,11 +454,21 @@ def step_camera(ros: Ros, off: np.ndarray) -> bool:
         enter("팔을 준비 자세로 보냅니다 (팔 주변 비우기)")
         if _ready(ros):
             break
+    measure_map = None
     while True:
-        if _camera_overlay(ros) and _camera_yaw(ros):
-            break
-    _goal_center_check(ros, off)
-    return True
+        if not (_camera_overlay(ros) and _camera_yaw(ros)):
+            continue
+        if measure_map is None:
+            measure_map = yes("리허설용 판독 오차 지도를 잴까요? (목표 중심 기준 ≤ 2 mm)", default=False)
+        if not measure_map:
+            _goal_center_check(ros, off)
+            allow_trials = True
+        else:
+            allow_trials = _reading_error_map(ros, off)
+            if allow_trials is None:
+                continue
+        note("확인이 끝나면 큐브를 판에서 치웁니다. 팔은 준비 자세를 유지합니다.")
+        return allow_trials
 
 
 def _camera_overlay(ros: Ros) -> bool:
@@ -482,7 +532,120 @@ def _goal_center_check(ros: Ros, off: np.ndarray) -> None:
         err = math.hypot(x - GOAL_XY[0], y - GOAL_XY[1]) * 1e3
         (ok if err <= 3.0 else bad)(
             f"목표 중심 판독 ({x:.4f}, {y:+.4f}), 오차 {err:.1f} mm (기준 ≤ 3 mm, 검출 {len(xs)}/6)")
-    note("확인이 끝나면 큐브를 판에서 치웁니다. 팔은 준비 자세를 유지합니다.")
+
+
+def reading_map_points(calibration: dict) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """목표 중심을 먼저 재고, 같은 Y에서 X별 오차를 비교할 수 있게 점을 고른다."""
+    pixels = {tuple(np.round(xy, 6)): tuple(uv) for xy, uv in
+              zip(calibration["points_base"], calibration["points_px"], strict=True)}
+    # 가까운 쪽 −Y 꼭짓점은 보정점 목록에 없다. 실제 위치는 체커 격자로 정하고,
+    # 역변환은 안내 이미지에서 그 꼭짓점에 표시할 픽셀을 구할 때만 쓴다.
+    near_minus_y = (0.27, -0.06)
+    if near_minus_y not in pixels:
+        uvw = np.linalg.solve(np.asarray(calibration["H"]), [*near_minus_y, 1.0])
+        pixels[near_minus_y] = tuple(uvw[:2] / uvw[2])
+    ordered_xy = [(0.39, 0.0), near_minus_y, (0.27, 0.06),
+                  (0.33, -0.06), (0.33, 0.0), (0.33, 0.06), (0.39, -0.06), (0.39, 0.06)]
+    return [(xy, pixels[xy]) for xy in ordered_xy]
+
+
+def reading_error(samples, actual_xy, off) -> tuple[np.ndarray, np.ndarray, int] | None:
+    """유효 검출의 축별 중앙값에서 정책 오프셋을 빼고 판독−실제 오차를 구한다."""
+    valid_xy = [c[:2] for c in samples if len(c) >= 4 and c[3] >= 0.5 and
+                math.isfinite(c[3]) and all(map(math.isfinite, c[:2]))]
+    if not valid_xy:
+        return None
+    observed = np.median(valid_xy, axis=0) - off
+    return observed, (observed - actual_xy) * 1e3, len(valid_xy)
+
+
+def reading_error_row(number: int, actual_xy, result, received: int) -> str:
+    x, y = actual_xy
+    if result is None:
+        return f"| {number} | {x:.3f} | {y:+.3f} | — | — | — | — | — | 0/{received} |"
+    (obs_x, obs_y), (dx, dy), valid = result
+    return (f"| {number} | {x:.3f} | {y:+.3f} | {obs_x:.4f} | {obs_y:+.4f} | "
+            f"{dx:+.2f} | {dy:+.2f} | {math.hypot(dx, dy):.2f} | {valid}/{received} |")
+
+
+def _reading_map_guide(ros: Ros, points, stamp: str) -> None:
+    import cv2
+    from cv_bridge import CvBridge
+
+    img = CvBridge().imgmsg_to_cv2(ros.img, "bgr8").copy()
+    for number, (_, (u, v)) in enumerate(points, 1):
+        px, py = round(u), round(v)
+        cv2.circle(img, (px, py), 5, (0, 255, 255), 2)
+        cv2.putText(img, str(number), (px + 7, py - 5), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.55, (0, 255, 255), 2, cv2.LINE_AA)
+    out = CONSOLE_DIR / f"reading_map_{stamp}.png"
+    if cv2.imwrite(str(out), img):
+        _open_image(out)
+        note(f"번호로 표시한 체커 꼭짓점 사진: {out.relative_to(ROOT)}")
+
+
+def _measure_reading_point(ros: Ros, number: int, actual_xy, off):
+    x, y = actual_xy
+    location = {1: "목표 중심", 2: "4번에서 로봇 쪽으로 체커 1칸"}.get(number)
+    label = f" · {location}" if location else ""
+    while True:
+        enter(f"{number}번 ({x:.3f}, {y:+.3f}) m{label} 위에 큐브 중심을 맞추고 손을 뺐으면")
+        samples = ros.sample_cube()
+        result = reading_error(samples, actual_xy, off)
+        if result is not None:
+            (obs_x, obs_y), (dx, dy), valid = result
+            note(f"{number}번 판독 ({obs_x:.4f}, {obs_y:+.4f}) m · "
+                 f"Δx {dx:+.2f}, Δy {dy:+.2f} mm · 거리 {math.hypot(dx, dy):.3f} mm · 검출 {valid}/{len(samples)}")
+            if yes("큐브가 안내한 꼭짓점에 놓였으면 이 측정을 기록할까요? (n=재배치·재측정)"):
+                return result, len(samples)
+        else:
+            bad(f"3 s 동안 유효 검출 0/{len(samples)} — 손·팔 가림과 큐브 위치를 확인하세요.")
+            if not yes("이 점을 다시 잴까요?"):
+                return None, len(samples)
+
+
+def _reading_error_map(ros: Ros, off: np.ndarray) -> bool | None:
+    """True면 시험으로 진행, False면 진단 지도 작성 후 종료, None이면 재정렬."""
+    title("④ 리허설용 판독 오차 지도")
+    points = reading_map_points(yaml.safe_load(HOMOGRAPHY.read_text(encoding="utf-8")))
+    stamp = f"{datetime.now():%Y%m%d_%H%M%S_%f}"
+    _reading_map_guide(ros, points, stamp)
+    note("큐브를 체커 줄과 나란히 두고, 큐브 중심을 번호가 있는 실제 꼭짓점에 맞춥니다.")
+    goal_xy = points[0][0]
+    goal, received = _measure_reading_point(ros, 1, goal_xy, off)
+    if goal is None:
+        note("목표 중심 판독을 확인할 수 없습니다. 보정점 사진부터 다시 확인합니다.")
+        return None
+    _, delta, _ = goal
+    err = math.hypot(*delta)
+    within_limit = err <= MAP_GOAL_LIMIT_MM or math.isclose(err, MAP_GOAL_LIMIT_MM, rel_tol=0.0, abs_tol=1e-9)
+    (ok if within_limit else bad)(
+        f"목표 중심 기준 ≤ {MAP_GOAL_LIMIT_MM:g} mm {'통과' if within_limit else '초과'}")
+    if not within_limit:
+        if not yes("현재 정렬 상태에서 진단용 8점 지도만 저장하고 종료할까요? (Enter=재정렬)", default=False):
+            note("큐브 중심과 카메라 보정점 정렬을 확인한 뒤 재측정합니다.")
+            return None
+
+    path = LOG_DIR / f"eval_{stamp}_reading_error_map.md"
+    note(f"판독 오차 지도: {path.relative_to(ROOT)}")
+    goal_status = "통과" if within_limit else "기준 초과 · 진단용"
+    with path.open("x", encoding="utf-8") as report:
+        report.write("# 판독 오차 지도\n\n"
+                     f"- 목표 중심 거리 오차: {err:.3f} mm (기준 ≤ {MAP_GOAL_LIMIT_MM:g} mm) — {goal_status}\n"
+                     f"- 제거한 detector.xy_offset_m: [{off[0]:.6f}, {off[1]:.6f}]\n"
+                     "- 점마다 3 s 수집. Δ = 오프셋을 제거한 판독값 − 체커 실제 좌표.\n\n"
+                     "| 점 | 실제 x (m) | 실제 y (m) | 판독 x (m) | 판독 y (m) | "
+                     "Δx (mm) | Δy (mm) | 거리 오차 (mm) | 유효/수신 |\n"
+                     "|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+        report.write(reading_error_row(1, goal_xy, goal, received) + "\n")
+        report.flush()
+        for number, (actual_xy, _) in enumerate(points[1:], 2):
+            result, received = _measure_reading_point(ros, number, actual_xy, off)
+            report.write(reading_error_row(number, actual_xy, result, received) + "\n")
+            report.flush()
+    if not within_limit:
+        note("진단용 지도를 저장했습니다. 목표 중심 기준 초과로 시험 회차 전에 종료합니다.")
+    return within_limit
 
 
 def _open_image(p: Path) -> None:
@@ -540,7 +703,9 @@ def _live_placement(ros: Ros, off: np.ndarray) -> bool:
                    and SPAWN_Y[0] - SPAWN_TOL <= y <= SPAWN_Y[1] + SPAWN_TOL)
             seen = True
             line = (f"x={x:.3f} y={y:+.3f} 표시yaw={math.degrees(c[2]):+5.1f}°  "
-                    + (f"{G}시작 범위 안{N}" if inr else f"{Y}시작 범위 밖(X 0.27~0.33, Y ±0.06){N}"))
+                    + (f"{G}시작 범위 안{N}" if inr else f"{Y}시작 범위 밖(X 0.27~0.33, Y ±0.06){N}")
+                    + (f" {Y}· 정책 관측 ({c[0]:.3f}, {c[1]:+.3f})이 학습 범위 밖(성공률 낮음){N}"
+                       if inr and obs_outside(c[0], c[1]) else ""))
         print(f"\r  {line}            ", end="", flush=True)
         if enter_pressed():
             print()
@@ -647,7 +812,7 @@ def score(csv_path: Path, off, runner_text: str) -> dict:
     return s
 
 
-def write_results(path: Path, rows: list[dict]) -> None:
+def write_results(path: Path, rows: list[dict], off) -> None:
     head = ("| 순서 | 러너 회차 | 시작 (x, y, 표시 yaw) | 범위 | 들기 | 개방 확인 t | 최종 위치 | 여유 mm | 2초 유지 | 준비 복귀 "
             "| 복구 | 판정 | 종료 사유 | CSV | 프레임 |\n"
             "|:-:|:-:|---|:-:|:-:|:-:|---|--:|:-:|:-:|---|---|---|---|---|\n")
@@ -656,7 +821,8 @@ def write_results(path: Path, rows: list[dict]) -> None:
         st, fin = s["start"], s["final"]
         body += (f"| {i} | {_fmt(s['runner_n'], 'd')} | "
                  f"{'-' if st is None else f'({st[0]:.3f}, {st[1]:+.3f}, {st[2]:+.0f}°)'} | "
-                 f"{'O' if s['start_in_range'] else 'X'} | {'O' if s['lift'] else 'X'} | "
+                 f"{('O' if s['start_in_range'] else 'X') + (' 관측밖' if s.get('obs_outside') else '')} | "
+                 f"{'O' if s['lift'] else 'X'} | "
                  f"{_fmt(s['open_t'], '.1f')} | "
                  f"{'-' if fin is None else f'({fin[0]:.3f}, {fin[1]:+.3f})'}"
                  f"{' 손 안' if s.get('in_hand') else ''} | "
@@ -664,12 +830,15 @@ def write_results(path: Path, rows: list[dict]) -> None:
                  f"{'O' if 'ready reached' in s['reason'] else 'X'} | {', '.join(s['recovery']) or '-'} | "
                  f"{stage_text(s)} | {s['reason']} | {s['csv']} | {s['frames']} |\n")
     n_ok = sum(1 for s in rows if s["success"])
-    path.write_text(f"# 검사 회차 기록 {datetime.now():%Y-%m-%d %H:%M}\n\n" + head + body
+    path.write_text(f"# 검사 회차 기록 {datetime.now():%Y-%m-%d %H:%M}\n\n"
+                    f"판정에 쓴 detector.xy_offset_m: [{off[0]:.3f}, {off[1]:.3f}] (CSV 좌표에서 빼서 실제 좌표로 봄)\n\n" + head + body
                     + f"\n성공(밑면 전체 목표 안 + 해제 + 2초 유지) {n_ok}/{len(rows)}\n", encoding="utf-8")
 
 
 def show_result(s: dict, i: int) -> None:
     title(f"회차 {i} (러너 {_fmt(s['runner_n'], 'd')}) 결과: {stage_text(s)}")
+    if s.get("obs_outside"):
+        note("시작 위치가 정책 관측으로는 학습 범위 밖이었습니다(보정 오프셋 포함) — docs/42 §4-3")
     (ok if s["lift"] else bad)("들어 올림")
     (ok if s["open_t"] is not None else bad)(f"그리퍼 개방 확인 t={_fmt(s['open_t'], '.1f')} s")
     if s.get("in_hand") and s["final"] is not None:
@@ -711,7 +880,7 @@ def step_trials(ros: Ros, off: np.ndarray, runner_log: Path | None, n: int, fram
         s = score(path, off, _read(runner_log))
         s["frames"] = fdir or "-"
         rows.append(s)
-        write_results(out_md, rows)
+        write_results(out_md, rows, off)
         show_result(s, i)
         note(f"기록: {out_md.relative_to(ROOT)}")
         if i >= n and not yes("추가 회차를 진행할까요?", default=False):
@@ -724,7 +893,7 @@ def rescore(csvs: list[str], off) -> Path:
     text = "\n".join(_read(p) for p in sorted(CONSOLE_DIR.glob("runner_*.log")))
     rows = [score(Path(c), off, text) for c in csvs]
     out = LOG_DIR / f"eval_rescore_{datetime.now():%Y%m%d_%H%M%S}_results.md"
-    write_results(out, rows)
+    write_results(out, rows, off)
     for i, s in enumerate(rows, 1):
         show_result(s, i)
     return out
@@ -779,7 +948,7 @@ def selftest() -> int:
         if p is None:
             print(f"SKIP trial{n}: CSV 없음")
             continue
-        s = summarize_trial(p, [0.0, 0.0] if n <= 4 else EXPECTED_XY_OFFSET)
+        s = summarize_trial(p, [0.0, 0.0] if n <= 4 else LOG_OFFSET_1217)
         good = s["success"] == want and s["lift"] and (not want or (s["margin_mm"] or -1) > 5.0)
         print(("PASS " if good else "FAIL ") + f"trial{n}: {stage_text(s)}, margin={s['margin_mm']}, hold={s['hold_s']:.1f}s")
         if not good:
@@ -791,12 +960,24 @@ def selftest() -> int:
         if p is None:
             print(f"SKIP 2차 trial{n}: CSV 없음")
             continue
-        s = summarize_trial(p, EXPECTED_XY_OFFSET)
+        s = summarize_trial(p, LOG_OFFSET_1217)
         good = s["success"] == want and s["lift"] and s["in_hand"] == want_hand
         print(("PASS " if good else "FAIL ") + f"2차 trial{n}: {stage_text(s)}, in_hand={s['in_hand']}, "
               f"z={s['final_z_mm']:.0f}mm")
         if not good:
             fails.append(f"r2trial{n}")
+    # 12/17 3차 리허설(18:42): 1 = 완전 성공(관측 안), 2·4 = 실제 x 0.329 → 관측 0.337 (학습 범위 밖)
+    expect3 = {1: (True, False), 2: (False, True), 4: (False, True)}
+    for n, (want, want_out) in expect3.items():
+        p = next(iter(sorted(LOG_DIR.glob(f"20261217_184*_trial{n}.csv"))), None)
+        if p is None:
+            print(f"SKIP 3차 trial{n}: CSV 없음")
+            continue
+        s = summarize_trial(p, LOG_OFFSET_1217)
+        good = s["success"] == want and s["obs_outside"] == want_out
+        print(("PASS " if good else "FAIL ") + f"3차 trial{n}: {stage_text(s)}, obs_outside={s['obs_outside']}")
+        if not good:
+            fails.append(f"r3trial{n}")
     log = ("[INFO] trial 3 started, log a_trial3.csv\n[INFO] trial 3 end: place success & ready reached\n"
            "[INFO] trial 4 started, log b_trial4.csv\n"
            "[INFO] recovery state: POLICY -> OPEN (count=1, trigger=empty_close)\n"
@@ -812,6 +993,18 @@ def selftest() -> int:
         print(("PASS " if got == want else "FAIL ") + f"러너 콘솔 파싱 {k}: {got}")
         if got != want:
             fails.append(f"parse{k}")
+    samples = [(0.330, -0.063, 0.0, 1.0), (0.341, -0.062, 0.0, 1.0),
+               (0.342, -0.090, 0.0, 1.0), (0.0, 0.0, 0.0, 0.0),
+               (float("nan"), 0.0, 0.0, 1.0), (0.0,)]
+    actual = (0.33, -0.06)
+    off = (0.008, -0.001)
+    row = reading_error_row(4, actual, reading_error(samples, actual, off), len(samples))
+    missing = reading_error_row(4, actual, reading_error(samples[3:], actual, off), 3)
+    map_ok = (row == "| 4 | 0.330 | -0.060 | 0.3330 | -0.0620 | +3.00 | -2.00 | 3.61 | 3/6 |" and
+              missing == "| 4 | 0.330 | -0.060 | — | — | — | — | — | 0/3 |")
+    print(("PASS " if map_ok else "FAIL ") + f"판독 오차 지도 계산: {row}; 미검출 {missing}")
+    if not map_ok:
+        fails.append("reading_error_map")
     print("SELFTEST " + ("PASS" if not fails else f"FAIL {fails}"))
     return 0 if not fails else 1
 
@@ -823,11 +1016,15 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=4)
     ap.add_argument("--no-frames", action="store_true", help="회차 프레임 저장 끄기")
     ap.add_argument("--rescore", nargs="+", metavar="CSV", help="지난 회차 CSV 를 다시 판정해 결과표 작성 (ROS 불필요)")
+    ap.add_argument("--offset", nargs=2, type=float, metavar=("DX", "DY"),
+                    help="--rescore 때 그 CSV 를 기록할 당시의 xy_offset_m (기본: 지금 real.yaml 값). 12/17 리허설 1~3 은 0.008 0")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
     off = xy_offset(load_real_cfg())
     if args.rescore:
+        if args.offset:
+            off = np.asarray(args.offset, dtype=float)
         out = rescore(args.rescore, off)
         print(f"\n결과표: {out.relative_to(ROOT)}")
         return 0
@@ -846,11 +1043,22 @@ def main() -> int:
                 return 1
             if not step_torque(ros):
                 return 1
-            step_camera(ros, off)
+            if not step_camera(ros, off):
+                return 0
         else:
             if not ros.services_up():
                 bad("러너가 떠 있지 않습니다. --resume 없이 처음부터 실행하세요.")
                 return 1
+            stale = stale_nodes(REAL_YAML.stat().st_mtime)
+            if stale:
+                bad(f"{'·'.join(stale)}가 real.yaml 을 바꾸기 전에 시작됐습니다 → 바뀐 설정이 적용되지 않은 상태입니다.")
+                note("--resume 없이 `bash eval_day.sh` 로 다시 실행해 ② 단계에서 재기동하세요(팔은 토크 유지).")
+                return 1
+            ok_files = [c for c in check_files() if c[0].startswith("real.yaml detector.xy_offset_m")]
+            for name, passed, detail in ok_files:
+                (ok if passed else bad)(f"{name}: {detail}")
+                if not passed:
+                    return 1
             logs = sorted(CONSOLE_DIR.glob("runner_*.log"), key=lambda p: p.stat().st_mtime)
             runner_log = logs[-1] if logs else None
             if runner_log is not None:
