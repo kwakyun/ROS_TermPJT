@@ -1,0 +1,725 @@
+"""검사 당일(12/21) 진행 도우미 — 화면 안내대로 Enter 만 누르면 점검부터 4회 시험까지 진행한다.
+
+  bash eval_day.sh                         # 권장: 환경 로드 + 이 도구 실행 (termproject/ 에서)
+  python3 -m tools.eval_day                # pc_env.sh 를 이미 source 한 터미널에서
+  python3 -m tools.eval_day --resume       # 도중에 꺼졌을 때: 점검을 건너뛰고 바로 회차로
+  python3 -m tools.eval_day --selftest     # 로봇 없이 판정 로직 자체 점검 (12/17 실물 CSV 재생)
+
+순서: ① 사전 점검(자동) → ② 탐지기·러너 새로 기동 → ③ 카메라 정렬 확인 → ④ 토크 ON
+      → ⑤ 회차 1~4 (ready → 큐브 배치 → start → 자동 판정) → ⑥ 종료(토크 OFF)
+로봇을 움직이는 호출(토크·ready·start)은 사람이 Enter 를 눌렀을 때만 보낸다. 정책·러너·설정은 바꾸지 않는다.
+시험 중 Ctrl+C 는 비상 정지(/pickplace/stop)다.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import math
+import os
+import re
+import select
+import signal
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+REAL_YAML = ROOT / "real/config/real.yaml"
+HOMOGRAPHY = ROOT / "real/config/homography.yaml"
+LOG_DIR = ROOT / "logs/real"
+CONSOLE_DIR = LOG_DIR / "console"          # 콘솔 로그(개인 경로 포함 가능) — .gitignore 대상
+GOAL_XY = np.array([0.39, 0.0])
+SPAWN_X, SPAWN_Y, SPAWN_TOL = (0.270, 0.330), (-0.060, 0.060), 0.005
+EXPECTED_SHA256 = {
+    "runs/A_front_p25_h1/policy_final.zip": "c7ba1be31041a08cddcd92e6cc79626f48e04821e4011f46e7e703c03e9b38a0",
+    "real/models/cube_obb.pt": "26af25d603684a0306e4c6249941a348435ce26170870f42c15acffb93af379e",
+}
+EXPECTED_XY_OFFSET = [0.008, 0.0]           # 12/17 현장 보정 (docs/41 §5)
+EXPECTED_RUNNER = {"grasp_min_z_m": 0.0, "approach_guard_z_m": 0.0, "trim_ki": 3.5,
+                   "carry_max_z_m": 0.058, "post_place_auto_ready": True}
+JETSON_HOST = os.environ.get("JETSON_HOST", "mon@192.168.5.6")
+RUNNER_CMD = ["real/policy_runner.py", "--config", "real/config/real.yaml"]
+DETECTOR_CMD = ["real/cube_detector.py", "--config", "real/config/real.yaml"]
+
+# ---------------------------------------------------------------- 화면 출력
+G, R, Y, B, N = "\033[32m", "\033[31m", "\033[33m", "\033[1m", "\033[0m"
+
+
+def title(s: str) -> None:
+    print(f"\n{B}━━━━ {s} ━━━━{N}", flush=True)
+
+
+def ok(s: str) -> None:
+    print(f"  {G}✔{N} {s}", flush=True)
+
+
+def bad(s: str) -> None:
+    print(f"  {R}✘ {s}{N}", flush=True)
+
+
+def note(s: str) -> None:
+    print(f"  {Y}→{N} {s}", flush=True)
+
+
+class Quit(Exception):
+    pass
+
+
+def enter(prompt: str) -> None:
+    """Enter 를 기다린다. q 입력 시 도구 종료."""
+    ans = input(f"\n  {B}▶ {prompt}{N} [Enter=진행, q=종료] ").strip().lower()
+    if ans == "q":
+        raise Quit
+
+
+def yes(prompt: str, default: bool = True) -> bool:
+    d = "Y/n" if default else "y/N"
+    ans = input(f"\n  {B}▶ {prompt}{N} [{d}] ").strip().lower()
+    if ans == "q":
+        raise Quit
+    return default if not ans else ans.startswith("y")
+
+
+def enter_pressed() -> bool:
+    """비차단 Enter 확인 (실시간 표시 중)."""
+    r, _, _ = select.select([sys.stdin], [], [], 0)
+    if r:
+        line = sys.stdin.readline().strip().lower()
+        if line == "q":
+            raise Quit
+        return True
+    return False
+
+
+# ---------------------------------------------------------------- 설정·파일 점검 (ROS 불필요)
+def load_real_cfg() -> dict:
+    return yaml.safe_load(REAL_YAML.read_text(encoding="utf-8"))
+
+
+def xy_offset(cfg: dict) -> np.ndarray:
+    return np.asarray(cfg["detector"].get("xy_offset_m", [0.0, 0.0]), dtype=float)
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_files() -> list[tuple[str, bool, str]]:
+    """(항목, 통과, 설명) 목록. 정책·YOLO 해시, 동결 파일, xy_offset, 러너 실효값, r1 동기화."""
+    from real.policy_runner import select_runner_cfg
+    from tools.dod_checks_static import check_frozen_files, check_r1_sync
+
+    out: list[tuple[str, bool, str]] = []
+    for rel, exp in EXPECTED_SHA256.items():
+        got = sha256(ROOT / rel)
+        out.append((f"{Path(rel).name} 해시", got == exp, got[:12]))
+    fz = check_frozen_files()
+    out.append(("동결 파일(정책·YOLO·호모그래피·jetson_ws) git 변경 없음", fz.passed, fz.detail))
+    cfg = load_real_cfg()
+    off = list(map(float, xy_offset(cfg)))
+    out.append(("real.yaml detector.xy_offset_m", off == EXPECTED_XY_OFFSET, str(off)))
+    rn = cfg["runner"]
+    run_cfg = yaml.safe_load((ROOT / "runs" / rn["run"] / "run_config.yaml").read_text(encoding="utf-8"))
+    eff = select_runner_cfg(rn, run_cfg)
+    approach = run_cfg["control"].get("approach")
+    bad_keys = {k: eff.get(k) for k, v in EXPECTED_RUNNER.items() if eff.get(k) != v}
+    out.append(("러너 실효값(front_tilt 블록)", not bad_keys and approach == "front_tilt" and rn.get("which") == "final",
+                f"approach={approach}, which={rn.get('which')}" + (f", 다름: {bad_keys}" if bad_keys else "")))
+    r1 = check_r1_sync()
+    out.append(("r1/*.yaml 동기화", r1.passed, r1.detail))
+    return out
+
+
+def check_clock() -> list[tuple[str, bool, str]]:
+    out = []
+    st = subprocess.run(["systemctl", "is-active", "systemd-timesyncd"], capture_output=True, text=True).stdout.strip()
+    out.append(("WSL 시간 동기화 꺼짐(timesyncd inactive)", st != "active", st or "?"))
+    m0, r0 = time.monotonic(), time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
+    time.sleep(2.0)
+    m1, r1 = time.monotonic(), time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
+    ratio = (m1 - m0) / (r1 - r0)
+    out.append(("WSL 시계 속도(monotonic/RAW 0.999~1.001)", 0.999 <= ratio <= 1.001, f"{ratio:.6f}"))
+    return out
+
+
+def check_jetson() -> tuple[bool, str]:
+    try:
+        p = subprocess.run(["ssh", "-o", "ConnectTimeout=5", "-o", "BatchMode=yes", JETSON_HOST,
+                            'pgrep -af "[l]ib/termproject_hw/"'], capture_output=True, text=True, timeout=15)
+    except subprocess.TimeoutExpired:
+        return False, "SSH 응답 없음"
+    names = {n for n in ("arm_io", "top_camera_publisher") if n in p.stdout}
+    missing = {"arm_io", "top_camera_publisher"} - names
+    return not missing, ("둘 다 실행 중" if not missing else f"없음: {', '.join(sorted(missing))}")
+
+
+def pids(pattern: str) -> list[int]:
+    p = subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True)
+    return [int(x) for x in p.stdout.split() if int(x) != os.getpid()]
+
+
+# ---------------------------------------------------------------- 회차 CSV 판정 (순수 함수)
+def summarize_trial(csv_path: Path, offset_xy) -> dict:
+    """러너 CSV → 단계별 판정. 큐브 좌표는 보정 오프셋을 빼서 실제 좌표로 본다."""
+    off = np.asarray(offset_xy, dtype=float)
+    rows = list(csv.DictReader(csv_path.open(encoding="utf-8")))
+    f = lambda r, k: float(r[k])
+    flag = lambda r, k: r[k].strip() in ("1", "1.0", "True", "true")
+    res = {"csv": csv_path.name, "t_end": f(rows[-1], "t") if rows else 0.0, "start": None, "start_in_range": False,
+           "lift": False, "latch_t": None, "open_t": None, "auto_ready": False, "final": None,
+           "margin_mm": None, "hold_s": 0.0, "success": False}
+    if not rows:
+        return res
+    max_z = max((f(r, "est_z") for r in rows if flag(r, "grasped_est")), default=0.0)
+    res["lift"] = max_z >= 0.015
+    hold = best = 0.0
+    prev_t = None
+    released = hold_on = False
+    last_vis = None
+    for r in rows:
+        t = f(r, "t")
+        vis = flag(r, "cube_visible")
+        if vis:
+            xy = np.array([f(r, "cube_x"), f(r, "cube_y")]) - off
+            yaw = f(r, "cube_yaw")
+            if res["start"] is None:
+                res["start"] = (float(xy[0]), float(xy[1]), math.degrees(yaw))
+            last_vis = (xy, yaw)
+        if res["latch_t"] is None and flag(r, "release_latched"):
+            res["latch_t"] = t
+        if res["open_t"] is None and flag(r, "release_open_confirmed"):
+            res["open_t"] = t
+            released = True
+        if r["release_state"].strip() == "auto_ready":
+            res["auto_ready"] = True
+        if released:
+            inside = vis and _margin(last_vis) > 0.0
+            free = f(r, "q_gripper") >= 0.33 and f(r, "a_grip") <= 0.0 and not flag(r, "grasped_est")
+            if inside and free:
+                hold = hold + (t - prev_t) if prev_t is not None and hold_on else 0.0
+                hold_on = True
+                best = max(best, hold)
+            else:
+                hold, hold_on = 0.0, False
+        else:
+            hold_on = False
+        prev_t = t
+    if res["start"] is not None:
+        x, y, _ = res["start"]
+        res["start_in_range"] = (SPAWN_X[0] - SPAWN_TOL <= x <= SPAWN_X[1] + SPAWN_TOL
+                                 and SPAWN_Y[0] - SPAWN_TOL <= y <= SPAWN_Y[1] + SPAWN_TOL)
+    if last_vis is not None:
+        res["final"] = (float(last_vis[0][0]), float(last_vis[0][1]))
+        res["margin_mm"] = _margin(last_vis) * 1e3
+    res["hold_s"] = best
+    res["success"] = bool(res["lift"] and res["open_t"] is not None and best >= 2.0)
+    return res
+
+
+def _margin(vis) -> float:
+    from pickplace.observation import est_goal_margin
+
+    return -1.0 if vis is None else est_goal_margin(vis[0], vis[1], GOAL_XY)
+
+
+def stage_text(s: dict) -> str:
+    """평가표의 '어디까지 수행했는가' 한 줄."""
+    if s["success"]:
+        return "완전 성공 (집기→들기→운반→놓기→해제→2초 유지)"
+    if s["open_t"] is not None:
+        return "놓기·해제까지 (2초 유지/목표 안 미충족)"
+    if s["lift"]:
+        return "집기·들기·운반까지 (놓기 미완)"
+    return "접근·파지 시도 (들어 올림 없음)"
+
+
+# ---------------------------------------------------------------- ROS 연결
+class Ros:
+    def __init__(self) -> None:
+        import rclpy
+        from rclpy.executors import MultiThreadedExecutor
+        from sensor_msgs.msg import Image, JointState
+        from std_msgs.msg import Float64MultiArray
+        from std_srvs.srv import SetBool, Trigger
+
+        self.rclpy, self.Image, self.Trigger, self.SetBool = rclpy, Image, Trigger, SetBool
+        rclpy.init()
+        self.node = rclpy.create_node("eval_day")
+        self.cube: list[float] | None = None
+        self.counts = {"/cube_obs": 0, "/real/joint_states": 0, "/top_cam": 0}
+        self.node.create_subscription(Float64MultiArray, "/cube_obs", self._on_cube, 10)
+        self.node.create_subscription(JointState, "/real/joint_states", lambda m: self._count("/real/joint_states"), 10)
+        self.img = None
+        self.ex = MultiThreadedExecutor(2)
+        self.ex.add_node(self.node)
+        threading.Thread(target=self.ex.spin, daemon=True).start()
+
+    def _count(self, k: str) -> None:
+        self.counts[k] += 1
+
+    def _on_cube(self, m) -> None:
+        self.counts["/cube_obs"] += 1
+        self.cube = list(m.data)
+
+    def rates(self, sec: float = 3.0, with_image: bool = True) -> dict[str, float]:
+        from rclpy.qos import qos_profile_sensor_data
+
+        sub = None
+        if with_image:
+            sub = self.node.create_subscription(self.Image, "/top_cam", self._on_img, qos_profile_sensor_data)
+        c0 = dict(self.counts)
+        time.sleep(sec)
+        out = {k: (self.counts[k] - c0[k]) / sec for k in self.counts}
+        if sub is not None:
+            self.node.destroy_subscription(sub)
+        return out
+
+    def _on_img(self, m) -> None:
+        self.counts["/top_cam"] += 1
+        self.img = m
+
+    def call(self, name: str, srv, req, timeout: float = 10.0):
+        cli = self.node.create_client(srv, name)
+        try:
+            if not cli.wait_for_service(timeout_sec=3.0):
+                return None
+            fut = cli.call_async(req)
+            t0 = time.monotonic()
+            while not fut.done() and time.monotonic() - t0 < timeout:
+                time.sleep(0.05)
+            return fut.result() if fut.done() else None
+        finally:
+            self.node.destroy_client(cli)
+
+    def trigger(self, name: str):
+        return self.call(name, self.Trigger, self.Trigger.Request())
+
+    def services_up(self) -> bool:
+        names = {n for n, _ in self.node.get_service_names_and_types()}
+        return {"/pickplace/ready", "/pickplace/start", "/pickplace/stop"} <= names
+
+    def fresh_cube(self, max_age: float = 0.5):
+        """[x, y, yaw, valid, stamp] 중 유효 검출만. (수신 시각 대신 카운터 증가로 신선도 판단)"""
+        c0 = self.counts["/cube_obs"]
+        time.sleep(max_age)
+        if self.counts["/cube_obs"] == c0 or self.cube is None or self.cube[3] < 0.5:
+            return None
+        return self.cube
+
+
+# ---------------------------------------------------------------- 단계들
+def step_preflight(ros: Ros) -> bool:
+    title("① 사전 점검 (자동)")
+    allok = True
+    for name, passed, detail in check_files() + check_clock():
+        (ok if passed else bad)(f"{name}: {detail}")
+        allok &= passed
+    j_ok, j_msg = check_jetson()
+    (ok if j_ok else bad)(f"Jetson 노드({JETSON_HOST}): {j_msg}")
+    if not j_ok:
+        note("Jetson 에서: TEAM_ID=7 source ~/termproject_ws/jetson_env.sh 후 빠진 노드만 setsid nohup 으로 기동 (docs/37 §3 Step 1-2)")
+        note("arm_io 를 새로 띄우거나 끌 때는 반드시 팔을 손으로 받친다")
+    allok &= j_ok
+    rate = ros.rates(3.0)
+    for k in ("/top_cam", "/real/joint_states"):
+        r_ok = rate[k] >= 19.5
+        (ok if r_ok else bad)(f"{k} {rate[k]:.1f} Hz (기준 ≥ 19.5)")
+        allok &= r_ok
+    if not allok:
+        note("✘ 항목을 해결한 뒤 다시 실행하세요. 시간 동기화가 켜져 있으면: sudo systemctl disable --now systemd-timesyncd")
+    return allok
+
+
+def _start(cmd: list[str], name: str) -> tuple[subprocess.Popen, Path]:
+    CONSOLE_DIR.mkdir(parents=True, exist_ok=True)
+    log = CONSOLE_DIR / f"{name}_{datetime.now():%Y%m%d_%H%M%S}.log"
+    fh = log.open("w", encoding="utf-8")
+    p = subprocess.Popen([sys.executable, "-u", *cmd], cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT,
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+    return p, log
+
+
+def _stop_pids(pp: list[int]) -> None:
+    for pid in pp:
+        try:
+            os.kill(pid, signal.SIGINT)
+        except ProcessLookupError:
+            pass
+    t0 = time.time()
+    while time.time() - t0 < 8 and any(Path(f"/proc/{p}").exists() for p in pp):
+        time.sleep(0.2)
+    for pid in pp:
+        if Path(f"/proc/{pid}").exists():
+            os.kill(pid, signal.SIGKILL)
+
+
+def step_launch(ros: Ros) -> Path | None:
+    title("② 탐지기·러너 새로 기동")
+    note("러너를 꺼도 팔은 Jetson arm_io 가 현재 자세로 붙잡고 있다(토크 유지).")
+    old = pids("real/policy_runner.py") + pids("real/cube_detector.py")
+    if old:
+        enter(f"이미 떠 있는 탐지기/러너(pid {old})를 끄고 새로 띄웁니다")
+        _stop_pids(old)
+    _, det_log = _start(DETECTOR_CMD, "detector")
+    _, run_log = _start(RUNNER_CMD, "runner")
+    note(f"콘솔 로그: {det_log.relative_to(ROOT)}, {run_log.relative_to(ROOT)}")
+    t0 = time.time()
+    while time.time() - t0 < 60:
+        if ros.services_up() and ros.counts["/cube_obs"] > 0:
+            break
+        time.sleep(1.0)
+    rate = ros.rates(3.0, with_image=False)
+    first = run_log.read_text(encoding="utf-8", errors="replace")
+    loaded = "trim_ki=3.50" in first and "approach=front_tilt" in first
+    (ok if ros.services_up() else bad)("러너 서비스 /pickplace/{ready,start,stop}")
+    (ok if loaded else bad)("러너 시작 로그 trim_ki=3.50, approach=front_tilt")
+    (ok if rate["/cube_obs"] >= 19.5 else bad)(f"/cube_obs {rate['/cube_obs']:.1f} Hz (기준 ≥ 19.5)")
+    if not (ros.services_up() and loaded and rate["/cube_obs"] >= 19.5):
+        note(f"로그를 확인하세요: tail -n 30 {run_log.relative_to(ROOT)}")
+        return None
+    return run_log
+
+
+def step_camera(ros: Ros, off: np.ndarray) -> bool:
+    title("③ 카메라 정렬 확인 (12/17 실패 원인)")
+    note("팔은 준비 자세 또는 화면 밖, 작업판에 큐브 외 물건이 없게 합니다.")
+    while True:
+        if _camera_overlay(ros) and _camera_yaw(ros):
+            break
+    _goal_center_check(ros, off)
+    return True
+
+
+def _camera_overlay(ros: Ros) -> bool:
+    import cv2
+    from cv_bridge import CvBridge
+
+    while True:
+        enter("카메라 사진을 찍어 보정점을 겹쳐 봅니다")
+        ros.img = None
+        ros.rates(1.5)
+        if ros.img is None:
+            bad("/top_cam 영상을 받지 못했습니다")
+            continue
+        img = CvBridge().imgmsg_to_cv2(ros.img, "bgr8")
+        pts = yaml.safe_load(HOMOGRAPHY.read_text(encoding="utf-8"))["points_px"]
+        for u, v in pts:
+            cv2.circle(img, (int(round(u)), int(round(v))), 5, (0, 0, 255), 1)
+            cv2.circle(img, (int(round(u)), int(round(v))), 1, (0, 0, 255), -1)
+        CONSOLE_DIR.mkdir(parents=True, exist_ok=True)
+        out = CONSOLE_DIR / f"camera_check_{datetime.now():%Y%m%d_%H%M%S}.png"
+        cv2.imwrite(str(out), img)
+        _open_image(out)
+        note(f"사진: {out.relative_to(ROOT)} (자동으로 열리지 않으면 직접 여세요)")
+        if yes("빨간 동그라미 24개가 모두 체커 칸의 꼭짓점(흑백 교차점)에 놓여 있나요?"):
+            return True
+        bad("카메라가 보정 때 자세에서 틀어졌습니다. 카메라를 손으로 조금씩 움직여 동그라미가 꼭짓점에 맞게 하세요.")
+        note("homography.yaml 은 절대 수정하지 않습니다. 맞출 때까지 이 단계를 반복합니다.")
+
+
+def _camera_yaw(ros: Ros) -> bool:
+    while True:
+        enter("큐브를 체커 줄과 나란히(돌리지 않고) 시작 영역 아무 데나 놓았으면")
+        yaws = []
+        for _ in range(6):
+            c = ros.fresh_cube()
+            if c is not None:
+                yaws.append(math.degrees(c[2]))
+        if not yaws:
+            bad("큐브가 검출되지 않습니다. 위치를 확인하세요.")
+            continue
+        yaw = float(np.median(yaws))
+        if abs(yaw) <= 5.0:
+            ok(f"나란한 큐브가 yaw {yaw:+.1f}° 로 읽힘 (기준 ±5°)")
+            return True
+        bad(f"나란한 큐브가 yaw {yaw:+.1f}° 로 읽힘 → 카메라가 틀어짐. 사진 단계부터 다시 맞춥니다.")
+        return False
+
+
+def _goal_center_check(ros: Ros, off: np.ndarray) -> None:
+    if yes("목표 중심 점검도 할까요? (큐브를 목표 중심 (0.390, 0.000)에 두고 위치 오차 확인)"):
+        enter("큐브를 목표 영역 중심(빨간 점에서 위로 두 칸 꼭짓점)에 놓았으면")
+        c = None
+        for _ in range(6):
+            c = ros.fresh_cube() or c
+        if c is None:
+            bad("큐브 미검출")
+        else:
+            x, y = c[0] - off[0], c[1] - off[1]
+            err = math.hypot(x - GOAL_XY[0], y - GOAL_XY[1]) * 1e3
+            (ok if err <= 3.0 else bad)(f"목표 중심 판독 ({x:.4f}, {y:+.4f}), 오차 {err:.1f} mm (기준 ≤ 3 mm)")
+
+
+def _open_image(p: Path) -> None:
+    try:
+        w = subprocess.run(["wslpath", "-w", str(p)], capture_output=True, text=True).stdout.strip()
+        subprocess.Popen(["explorer.exe", w], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        pass
+
+
+def step_torque(ros: Ros) -> bool:
+    title("④ 토크 ON")
+    note("팔 주변에 손·물건이 없게 합니다. 켜는 순간 팔은 현재 자세를 유지합니다.")
+    enter("토크를 켭니다")
+    for attempt in (1, 2):
+        res = ros.call("/robot/set_torque", ros.SetBool, ros.SetBool.Request(data=True))
+        if res is not None and res.success:
+            ok(f"토크 ON ({res.message})")
+            return True
+        msg = "서비스 응답 없음" if res is None else res.message
+        bad(f"토크 ON 실패 ({attempt}/2): {msg}")
+        if attempt == 1:
+            note("첫 켜기에서 'servo 5' 실패는 12/17에도 있었고 재시도로 해결됐습니다(docs/41 §6). 1회만 재시도합니다.")
+            time.sleep(1.0)
+    note("두 번 실패: wrist_roll(서보 5) 케이블·전원을 점검한 뒤 도구를 다시 실행하세요.")
+    return False
+
+
+def _ready(ros: Ros) -> bool:
+    res = ros.trigger("/pickplace/ready")
+    if res is None or not res.success:
+        bad(f"/pickplace/ready 실패: {None if res is None else res.message}")
+        return False
+    m = re.search(r"T=([\d.]+)s", res.message)
+    wait = (float(m.group(1)) if m else 6.0) + 1.0
+    t0 = time.time()
+    while time.time() - t0 < wait:
+        print(f"\r  준비 자세로 이동 중… {wait - (time.time() - t0):4.1f} s ", end="", flush=True)
+        time.sleep(0.2)
+    print()
+    ok("준비 자세 도착 (그리퍼 열림)")
+    return True
+
+
+def _live_placement(ros: Ros, off: np.ndarray) -> bool:
+    print("  평가자가 큐브를 놓는 동안 실시간 판독을 보여 줍니다. 놓은 뒤 Enter (q=종료).", flush=True)
+    seen = False
+    while True:
+        c = ros.fresh_cube(0.3)
+        if c is None:
+            line = f"{R}큐브 미검출{N}"
+        else:
+            x, y = c[0] - off[0], c[1] - off[1]
+            inr = (SPAWN_X[0] - SPAWN_TOL <= x <= SPAWN_X[1] + SPAWN_TOL
+                   and SPAWN_Y[0] - SPAWN_TOL <= y <= SPAWN_Y[1] + SPAWN_TOL)
+            seen = True
+            line = (f"x={x:.3f} y={y:+.3f} 표시yaw={math.degrees(c[2]):+5.1f}°  "
+                    + (f"{G}시작 범위 안{N}" if inr else f"{Y}시작 범위 밖(X 0.27~0.33, Y ±0.06){N}"))
+        print(f"\r  {line}            ", end="", flush=True)
+        if enter_pressed():
+            print()
+            if seen and c is not None:
+                return True
+            bad("큐브가 보이지 않습니다. 큐브 위치를 확인하세요.")
+
+
+def _run_trial(ros: Ros, n: int, runner_log: Path | None) -> Path | None:
+    res = ros.trigger("/pickplace/start")
+    if res is None or not res.success:
+        bad(f"/pickplace/start 거부: {None if res is None else res.message}")
+        return None
+    m = re.search(r"log (\S+\.csv)", res.message)
+    path = LOG_DIR / m.group(1) if m else None
+    ok(res.message)
+    stopped = {"v": False}
+
+    def on_int(*_):
+        stopped["v"] = True
+
+    old = signal.signal(signal.SIGINT, on_int)
+    try:
+        last_size, still_since, t0 = -1, None, time.time()
+        while True:
+            if stopped["v"]:
+                ros.trigger("/pickplace/stop")
+                print()
+                bad("비상 정지(/pickplace/stop) — 팔은 현재 자세 유지")
+                break
+            size = path.stat().st_size if path and path.exists() else 0
+            if size != last_size:
+                last_size, still_since = size, time.time()
+            elapsed = time.time() - t0
+            print(f"\r  시험 진행 중… {elapsed:5.1f} s  (Ctrl+C = 비상 정지)", end="", flush=True)
+            if elapsed > 3.0 and still_since is not None and time.time() - still_since > 1.5:
+                print()
+                break
+            if elapsed > 45.0:
+                print()
+                break
+            time.sleep(0.2)
+    finally:
+        signal.signal(signal.SIGINT, old)
+    return path
+
+
+def end_reason(runner_log: Path | None, n_trial_csv: str) -> str:
+    if runner_log is None or not runner_log.exists():
+        return "-"
+    text = runner_log.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"trial (\d+) started, log " + re.escape(n_trial_csv), text)
+    if not m:
+        return "-"
+    e = re.search(rf"trial {m.group(1)} end: ([^\n]+)", text[m.end():])
+    return e.group(1).strip() if e else "-"
+
+
+def _fmt(v, spec: str) -> str:
+    return "-" if v is None else format(v, spec)
+
+
+def write_results(path: Path, rows: list[dict]) -> None:
+    head = ("| 회차 | 시작 (x, y, 표시 yaw) | 범위 | 들기 | 개방 확인 t | 최종 위치 | 여유 mm | 2초 유지 | 준비 복귀 | 판정 | 종료 사유 | CSV |\n"
+            "|:-:|---|:-:|:-:|:-:|---|--:|:-:|:-:|---|---|---|\n")
+    body = ""
+    for i, s in enumerate(rows, 1):
+        st = s["start"]
+        fin = s["final"]
+        body += (f"| {i} | {'-' if st is None else f'({st[0]:.3f}, {st[1]:+.3f}, {st[2]:+.0f}°)'} | "
+                 f"{'O' if s['start_in_range'] else 'X'} | {'O' if s['lift'] else 'X'} | "
+                 f"{_fmt(s['open_t'], '.1f')} | "
+                 f"{'-' if fin is None else f'({fin[0]:.3f}, {fin[1]:+.3f})'} | "
+                 f"{_fmt(s['margin_mm'], '+.1f')} | {s['hold_s']:.1f} s | "
+                 f"{'O' if 'ready reached' in s['reason'] else 'X'} | {stage_text(s)} | {s['reason']} | {s['csv']} |\n")
+    path.write_text(f"# 검사 회차 기록 {datetime.now():%Y-%m-%d %H:%M}\n\n" + head + body, encoding="utf-8")
+
+
+def step_trials(ros: Ros, off: np.ndarray, runner_log: Path | None, n: int) -> list[dict]:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    out_md = LOG_DIR / f"eval_{datetime.now():%Y%m%d_%H%M%S}_results.md"
+    rows: list[dict] = []
+    i = 0
+    while True:
+        i += 1
+        title(f"⑤ 회차 {i}" + (f" / {n}" if i <= n else " (추가)"))
+        enter("팔을 준비 자세로 보냅니다 (팔 주변 비우기)")
+        if not _ready(ros):
+            note("다시 시도하려면 Enter")
+            i -= 1
+            continue
+        if not _live_placement(ros, off):
+            continue
+        enter(f"회차 {i} 시작 — 이후 30초 동안 아무것도 만지지 않습니다")
+        path = _run_trial(ros, i, runner_log)
+        if path is None or not path.exists():
+            note("시작되지 않았습니다. 같은 회차를 처음부터 다시 진행합니다.")
+            i -= 1
+            continue
+        time.sleep(0.5)
+        s = summarize_trial(path, off)
+        s["reason"] = end_reason(runner_log, path.name)
+        rows.append(s)
+        write_results(out_md, rows)
+        title(f"회차 {i} 결과: {stage_text(s)}")
+        (ok if s["lift"] else bad)("들어 올림")
+        (ok if s["open_t"] is not None else bad)(f"그리퍼 개방 확인 t={_fmt(s['open_t'], '.1f')} s")
+        if s["margin_mm"] is not None:
+            (ok if s["margin_mm"] > 0 else bad)(f"최종 위치 ({s['final'][0]:.3f}, {s['final'][1]:+.3f}), 목표 경계 여유 {s['margin_mm']:+.1f} mm")
+        (ok if s["hold_s"] >= 2.0 else bad)(f"놓은 뒤 목표 안 유지 {s['hold_s']:.1f} s (기준 2.0 s)")
+        note(f"종료 사유: {s['reason']}  /  기록: {out_md.relative_to(ROOT)}")
+        if i >= n and not yes("추가 회차를 진행할까요?", default=False):
+            break
+    return rows
+
+
+def step_finish(ros: Ros) -> None:
+    title("⑥ 종료")
+    if yes("토크를 끌까요? (먼저 한 손으로 팔을 받치세요 — 토크가 풀리면 팔이 떨어집니다)", default=False):
+        ros.trigger("/pickplace/stop")
+        res = ros.call("/robot/set_torque", ros.SetBool, ros.SetBool.Request(data=False))
+        (ok if res is not None and res.success else bad)("토크 OFF")
+    if yes("PC 의 탐지기·러너를 끌까요?", default=False):
+        _stop_pids(pids("real/policy_runner.py") + pids("real/cube_detector.py"))
+        ok("탐지기·러너 종료")
+    note("Jetson 노드는 docs/40 §0 순서대로 정리합니다.")
+
+
+# ---------------------------------------------------------------- 자체 점검
+def selftest() -> int:
+    """로봇 없이: 설정 점검 + 12/17 실물 CSV 판정이 docs/41 §4-2 기록과 맞는지."""
+    fails = []
+    for name, passed, detail in check_files():
+        print(("PASS " if passed else "FAIL ") + f"{name}: {detail}")
+        if not passed:
+            fails.append(name)
+    # 12/17 회차 4 = 보정 전(미개방), 5 = 보정 후 미개방, 6~10 = 안착 성공(docs/41 §4-2)
+    expect = {4: False, 5: False, 6: True, 7: True, 8: True, 9: True, 10: True}
+    for n, want in expect.items():
+        p = next(LOG_DIR.glob(f"20261217_*_trial{n}.csv"), None)
+        if p is None:
+            print(f"SKIP trial{n}: CSV 없음")
+            continue
+        s = summarize_trial(p, [0.0, 0.0] if n <= 4 else EXPECTED_XY_OFFSET)
+        good = s["success"] == want and s["lift"] and (not want or (s["margin_mm"] or -1) > 5.0)
+        print(("PASS " if good else "FAIL ") + f"trial{n}: {stage_text(s)}, margin={s['margin_mm']}, hold={s['hold_s']:.1f}s")
+        if not good:
+            fails.append(f"trial{n}")
+    rl = "trial 7 started, log 20261217_172015_trial7.csv\n...\n[INFO] trial 7 end: place success & ready reached\n"
+    tmp = CONSOLE_DIR / "_selftest_runner.log"
+    CONSOLE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp.write_text(rl, encoding="utf-8")
+    r = end_reason(tmp, "20261217_172015_trial7.csv")
+    tmp.unlink()
+    print(("PASS " if r == "place success & ready reached" else "FAIL ") + f"end_reason 파싱: {r}")
+    if r != "place success & ready reached":
+        fails.append("end_reason")
+    print("SELFTEST " + ("PASS" if not fails else f"FAIL {fails}"))
+    return 0 if not fails else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="점검·기동·카메라·토크를 건너뛰고 회차부터")
+    ap.add_argument("--trials", type=int, default=4)
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+
+    off = xy_offset(load_real_cfg())
+    print(f"{B}검사 당일 진행 도우미{N} — 안내대로 Enter 를 누르면 됩니다. 언제든 q 로 종료, 시험 중 Ctrl+C 는 비상 정지.")
+    ros = Ros()
+    runner_log = None
+    try:
+        if not args.resume:
+            if not step_preflight(ros):
+                return 1
+            runner_log = step_launch(ros)
+            if runner_log is None:
+                return 1
+            step_camera(ros, off)
+            if not step_torque(ros):
+                return 1
+        else:
+            logs = sorted(CONSOLE_DIR.glob("runner_*.log"))
+            runner_log = logs[-1] if logs else None
+            if not ros.services_up():
+                bad("러너가 떠 있지 않습니다. --resume 없이 처음부터 실행하세요.")
+                return 1
+        step_trials(ros, off, runner_log, args.trials)
+        step_finish(ros)
+    except (Quit, EOFError):
+        print("\n종료합니다. 팔은 현재 자세를 유지합니다. 다시 이어서 하려면: bash eval_day.sh --resume")
+    finally:
+        ros.ex.shutdown()
+        ros.node.destroy_node()
+        ros.rclpy.try_shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -47,3 +47,8 @@ termproject/logs/yolo/
 termproject/real/models/offline_wheels/
 termproject/real/models/yolov8n-obb.pt
 termproject/runs_yolo/
+
+# 최종 제출물 출력 폴더 (ZIP·PDF·영상 사본, 커밋 금지)
+/submission/
+# 검사 도우미 콘솔 로그·카메라 사진 (개인 경로 포함 가능, 커밋 금지)
+termproject/logs/real/console/
