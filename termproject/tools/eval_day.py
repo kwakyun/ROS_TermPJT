@@ -54,6 +54,7 @@ EXPECTED_SHA256 = {
     "real/models/cube_obb.pt": "26af25d603684a0306e4c6249941a348435ce26170870f42c15acffb93af379e",
 }
 EXPECTED_XY_OFFSET = [0.008, 0.0]           # 12/17 현장 보정 (docs/41 §5). 0.004 시험(5차 리허설 1/4, 가운데 빈 닫힘)은 되돌림 (docs/42 §4-7)
+EXPECTED_INHAND_MODE = "none"               # runner.inhand_height_mode. comp 를 켜기로 확정하면 여기도 함께 바꾼다 (docs/46 §4)
 LOG_OFFSET_1217 = [0.008, 0.0]              # 12/17 회차 5~10·리허설 1~3 CSV 가 기록될 때의 값 (selftest 재생용)
 EXPECTED_RUNNER = {"grasp_min_z_m": 0.0, "approach_guard_z_m": 0.0, "trim_ki": 3.5,
                    "carry_max_z_m": 0.058, "post_place_auto_ready": True}
@@ -149,6 +150,8 @@ def check_files() -> list[tuple[str, bool, str]]:
     bad_keys = {k: eff.get(k) for k, v in EXPECTED_RUNNER.items() if eff.get(k) != v}
     out.append(("러너 실효값(front_tilt 블록)", not bad_keys and approach == "front_tilt" and rn.get("which") == "final",
                 f"approach={approach}, which={rn.get('which')}" + (f", 다름: {bad_keys}" if bad_keys else "")))
+    mode = str(eff.get("inhand_height_mode", "none") or "none")
+    out.append(("러너 inhand_height_mode", mode == EXPECTED_INHAND_MODE, f"{mode} (기대 {EXPECTED_INHAND_MODE})"))
     r1 = check_r1_sync()
     out.append(("r1/*.yaml 동기화", r1.passed, r1.detail))
     return out

@@ -134,6 +134,12 @@ runner:
       ref_trim_slew_rad: 0.004
       carry_max_z_m: 0.058
       carry_parallax_correction: true
+      inhand_height_mode: none
+      inhand_height_min_z_m: 0.015
+      inhand_height_full_z_m: 0.025
+      inhand_height_comp_xy_m:
+      - 0.01
+      - 0.0
       grasp_min_z_m: 0.0
       post_release_slew_rad: 0.0175
       post_place_auto_ready: true

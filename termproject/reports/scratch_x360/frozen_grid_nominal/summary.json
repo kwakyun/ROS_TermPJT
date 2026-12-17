@@ -1,0 +1,169 @@
+{
+  "policy": "runs/A_front_p25_h1/policy_final.zip",
+  "run": "A_front_p25_h1",
+  "exp": [],
+  "env_exp": [],
+  "tag": "nominal",
+  "seed": 0,
+  "seed_mode": "per_pose",
+  "y": [
+    -0.055,
+    0.0,
+    0.055
+  ],
+  "yaw_deg": [
+    0.0,
+    25.0,
+    44.0,
+    -44.0
+  ],
+  "obs_bias_xy": [
+    0.0,
+    0.0
+  ],
+  "obs_bias_mode": "replace",
+  "randomization_enabled": false,
+  "mujoco_version": "3.11.0",
+  "by_x": {
+    "0.270": {
+      "n": 12,
+      "success": 7,
+      "end_reasons": {
+        "timeout_not_released": 1,
+        "success": 7,
+        "grasp_fail": 2,
+        "dropped": 1,
+        "out_of_area": 1
+      },
+      "closed": 12,
+      "lifted": 10,
+      "empty_close": 2,
+      "opened": 7,
+      "held_no_open": 3,
+      "released": 7,
+      "hold_2s": 7,
+      "dropped": 2,
+      "success_margin_mm_min": 7.01,
+      "success_margin_mm_mean": 9.697142857142856
+    },
+    "0.285": {
+      "n": 12,
+      "success": 10,
+      "end_reasons": {
+        "success": 10,
+        "outside_goal": 1,
+        "dropped": 1
+      },
+      "closed": 12,
+      "lifted": 12,
+      "empty_close": 0,
+      "opened": 12,
+      "held_no_open": 0,
+      "released": 11,
+      "hold_2s": 10,
+      "dropped": 1,
+      "success_margin_mm_min": 3.57,
+      "success_margin_mm_mean": 9.117999999999999
+    },
+    "0.300": {
+      "n": 12,
+      "success": 8,
+      "end_reasons": {
+        "success": 8,
+        "out_of_area": 3,
+        "dropped": 1
+      },
+      "closed": 12,
+      "lifted": 12,
+      "empty_close": 0,
+      "opened": 9,
+      "held_no_open": 3,
+      "released": 8,
+      "hold_2s": 8,
+      "dropped": 3,
+      "success_margin_mm_min": 7.47,
+      "success_margin_mm_mean": 9.4925
+    },
+    "0.320": {
+      "n": 12,
+      "success": 7,
+      "end_reasons": {
+        "success": 7,
+        "dropped": 3,
+        "grasp_fail": 2
+      },
+      "closed": 12,
+      "lifted": 10,
+      "empty_close": 2,
+      "opened": 8,
+      "held_no_open": 2,
+      "released": 7,
+      "hold_2s": 7,
+      "dropped": 3,
+      "success_margin_mm_min": 7.66,
+      "success_margin_mm_mean": 9.095714285714285
+    },
+    "0.330": {
+      "n": 12,
+      "success": 5,
+      "end_reasons": {
+        "grasp_fail": 3,
+        "success": 5,
+        "out_of_area": 1,
+        "dropped": 3
+      },
+      "closed": 12,
+      "lifted": 8,
+      "empty_close": 4,
+      "opened": 8,
+      "held_no_open": 0,
+      "released": 5,
+      "hold_2s": 5,
+      "dropped": 3,
+      "success_margin_mm_min": 8.34,
+      "success_margin_mm_mean": 9.788
+    },
+    "0.338": {
+      "n": 12,
+      "success": 0,
+      "end_reasons": {
+        "grasp_fail": 10,
+        "timeout_carrying": 2
+      },
+      "closed": 7,
+      "lifted": 2,
+      "empty_close": 5,
+      "opened": 0,
+      "held_no_open": 2,
+      "released": 0,
+      "hold_2s": 0,
+      "dropped": 0,
+      "success_margin_mm_min": null,
+      "success_margin_mm_mean": null
+    },
+    "0.345": {
+      "n": 12,
+      "success": 1,
+      "end_reasons": {
+        "grasp_fail": 7,
+        "dropped": 3,
+        "lift_fail": 1,
+        "success": 1
+      },
+      "closed": 9,
+      "lifted": 5,
+      "empty_close": 4,
+      "opened": 1,
+      "held_no_open": 4,
+      "released": 1,
+      "hold_2s": 1,
+      "dropped": 4,
+      "success_margin_mm_min": 5.56,
+      "success_margin_mm_mean": 5.56
+    }
+  },
+  "total": {
+    "n": 84,
+    "success": 38
+  }
+}

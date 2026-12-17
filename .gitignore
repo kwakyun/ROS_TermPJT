@@ -52,3 +52,8 @@ termproject/runs_yolo/
 /submission/
 # 검사 도우미 콘솔 로그·카메라 사진 (개인 경로 포함 가능, 커밋 금지)
 termproject/logs/real/console/
+
+# 12/18 확장 재학습 기각 후보 run 과 평가 중간 산출물 (로컬 전용, docs/45)
+termproject/runs/A_front_p25_scratch_x360_*/
+termproject/reports/scratch_x360/frozen_eval/policy_final.zip
+termproject/reports/scratch_x360/frozen_eval/parts/

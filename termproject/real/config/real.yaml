@@ -146,6 +146,12 @@ runner:
       # 12/14 trial1 진단: 65° 100% 가시 운반 중 (1) z>=0.075 m OOD hover 방지, (2) 2D 호모그래피 높이 시차 역보정
       carry_max_z_m: 0.058
       carry_parallax_correction: true
+      # 12/18 W10 대안 A (실물 미검증, 기본 none = 기존 동작): 쥔 동안 운반 높이 손 안 판독 −X 편향 대책.
+      # none | hold(z>min 판독 무시, 판 근처 오프셋+FK) | comp(판독 + w(z)·comp_xy). 근거·켜는 법: reports/real_inrange/inhand_hold_result.md
+      inhand_height_mode: none
+      inhand_height_min_z_m: 0.015
+      inhand_height_full_z_m: 0.025
+      inhand_height_comp_xy_m: [0.010, 0.0]
       # 12/14 trial2 후속 개선: open_hold 해제 스무딩 + 자동 S-curve 복귀 (grasp_min_z_m>0 은 sim/실물 Trial 4 회귀로 0.0 동결)
       grasp_min_z_m: 0.0
       post_release_slew_rad: 0.0175

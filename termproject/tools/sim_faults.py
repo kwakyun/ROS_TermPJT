@@ -368,6 +368,11 @@ class CameraModel:
     occlusion_yaml_path: Optional[Path] = None
     lifted_parallax_calib: Optional[dict] = None
     lifted_parallax_ref_h: float = 0.025
+    # 높이 의존 손 안 판독 편향 (12/17 실물: 운반 높이 판독이 판 근처보다 −X 9~13 mm, reports/real_inrange/no_release_diag.md §4).
+    # 큐브가 판에서 inhand_lift_min_m 이상 들렸을 때만, 그립점 z 가 z0→z1 사이에서 0→1 선형 가중으로 더한다. 기본 0 = 비활성.
+    inhand_height_bias_xy_m: tuple[float, float] = (0.0, 0.0)
+    inhand_height_bias_z_m: tuple[float, float] = (0.015, 0.025)
+    inhand_lift_min_m: float = 0.003
     surface_z_m: float = -0.0048495945
     cube_half_size_m: float = 0.0125
 
@@ -437,6 +442,13 @@ class CameraModel:
                     h_cam, h_cube_top, float(self.lifted_parallax_ref_h),
                 )
         xy_raw = xy_proj + np.asarray(self.bias_xy_m, dtype=float)
+        hb = np.asarray(self.inhand_height_bias_xy_m, dtype=float)
+        if np.any(hb != 0.0) and cube_z is not None:
+            lift = float(cube_z) - (float(self.surface_z_m) + float(self.cube_half_size_m))
+            if lift >= float(self.inhand_lift_min_m):
+                z0, z1 = (float(v) for v in self.inhand_height_bias_z_m)
+                w = float(np.clip((float(gp[2]) - z0) / max(z1 - z0, 1e-9), 0.0, 1.0))
+                xy_raw = xy_raw + w * hb
         yaw_raw = float(cube_yaw) + float(self.bias_yaw_rad)
         if self.noise_xy_m > 0.0:
             xy_raw = xy_raw + rng.normal(0.0, self.noise_xy_m, size=2)
@@ -850,6 +862,9 @@ def build_fault_components(faults: Optional[dict[str, Any]] = None, servo_call_h
         occlusion_yaml_path=f.get("occlusion_yaml_path", None),
         lifted_parallax_calib=f.get("lifted_parallax_calib", None),
         lifted_parallax_ref_h=float(f.get("lifted_parallax_ref_h", 0.025)),
+        inhand_height_bias_xy_m=tuple(f.get("inhand_height_bias_xy_m", (0.0, 0.0))),
+        inhand_height_bias_z_m=tuple(f.get("inhand_height_bias_z_m", (0.015, 0.025))),
+        inhand_lift_min_m=float(f.get("inhand_lift_min_m", 0.003)),
     )
     return servo, gripper, camera
 
