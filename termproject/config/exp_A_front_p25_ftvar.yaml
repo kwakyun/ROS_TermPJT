@@ -1,0 +1,8 @@
+# 2026-12-18 병렬 미세조정 변형 공통(동결본 policy_final 에서 시작, 30분 탐색용). 개별 변형은 --exp 뒤 오버레이로 준다.
+# ftsoft : 대각 0.6 만(보상 불변), lr 1e-5 → 분포만 옮김
+# ftphys : 실물형 관절 오프셋·불감대 DR(stage1_5_phys) 만 → 놓기(미개방) 대상
+# ftfc2  : 대각 0.6 + 첫 닫힘 감점 2.0(ftdiag 5.0 의 완화판)
+training:
+  total_timesteps: 200000
+  n_envs: 4
+  learning_rate: 0.00001

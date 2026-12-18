@@ -497,6 +497,7 @@ class PickPlaceEnv(gym.Env):
         self.cmd = q_ready.copy()            # arm_io 램프 상태(실제로 서보에 보내는 목표)
         self.policy_target = q_ready.copy()  # 정책이 요청한 목표
         self.grip_closed_cmd = False
+        self._close_onset = False
         self.steps = 0
         self.tracker.reset()
         self.estimator.reset()
@@ -633,6 +634,7 @@ class PickPlaceEnv(gym.Env):
             ))
         if self.close_hold_cfg is not None:
             self.policy_target = self._apply_close_hold(self.policy_target, action, q_meas)
+        self._close_onset = bool(action[4] > 0) and not self.grip_closed_cmd   # 열림→닫힘 지령 전환 스텝
         self.grip_closed_cmd = bool(action[4] > 0)
         step_lim = self.vmax * self.dt
         if self._jet is not None:
@@ -700,7 +702,7 @@ class PickPlaceEnv(gym.Env):
             "inside_goal": margin >= 0.0, "released": (not con["robot"]) and gripper_open,
             "ever_lifted": self.tracker.ever_lifted,
             "hold_fraction": self.tracker.hold_elapsed / self.tracker.hold_time,
-            "grip_closed_cmd": self.grip_closed_cmd,
+            "grip_closed_cmd": self.grip_closed_cmd, "close_onset": self._close_onset,
             "gripper_open_frac": float(np.clip(q[GRIPPER_INDEX] / (0.6 * self.cfg["robot"]["gripper_open_rad"]), 0.0, 1.0)),
             "cube_yaw": self.cube_yaw(), "gripper_yaw": self.kin.fk(q)["gripper_yaw"],
             "push_displacement": push, "action": action, "success": success, "failure": out,

@@ -1,0 +1,6 @@
+# ftfar: 시작 x 를 먼 쪽 0.29~0.33 으로 좁히고 대각 0.6 (보상·DR 불변, 규정 범위 안)
+task:
+  spawn:
+    x: [0.290, 0.330]
+randomization:
+  spawn_diag_yaw_prob: 0.6

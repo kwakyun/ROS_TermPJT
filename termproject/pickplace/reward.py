@@ -91,6 +91,15 @@ def staged_reward(s: dict, cfg: dict, variant: str) -> tuple[float, dict]:
     w_rlift = float(cfg.get("release_lift_bonus", 0.0))       # 놓은 뒤 제어점 높이 (수직 이탈 유도, 0~1)
     terms["release_lift"] = (w_rlift * s.get("release_lift_frac", 0.0)
                              if (w_rlift and s["released"] and s["inside_goal"]) else 0.0)
+    # ---- 12/18 첫 닫힘 정렬 (실물 빈 닫힘: 그립점이 큐브 중심보다 10~20 mm 짧고 옆으로 10~20 mm 어긋난 채 닫음).
+    # 들기 전 닫힘 지령 전환 순간의 그립점–큐브 중심 수평 거리가 tol 을 넘으면 1회 감점(full 에서 최대). 기본 0 → 보상 불변
+    w_fc = float(cfg.get("first_close_penalty", 0.0))
+    if w_fc and s.get("close_onset", False) and not s["ever_lifted"]:
+        d_xy = float(np.linalg.norm(np.asarray(s["grasp_point"][:2]) - np.asarray(s["cube_pos"][:2])))
+        tol, full = float(cfg.get("first_close_tol_m", 0.005)), float(cfg.get("first_close_full_m", 0.015))
+        terms["first_close"] = -w_fc * float(np.clip((d_xy - tol) / max(full - tol, 1e-6), 0.0, 1.0))
+    else:
+        terms["first_close"] = 0.0
     terms["success"] = cfg["success_bonus"] if s["success"] else 0.0
     terms["failure"] = -cfg["failure_penalty"] if s["failure"] else 0.0
     terms["_stage_name"] = max(stage, key=stage.get)  # 디버그용(합산 제외)
