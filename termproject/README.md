@@ -28,7 +28,7 @@ termproject/
 │   ├── policy_runner.py                 /real/joint_states + /cube_obs → ref_model·S-curve·복귀 → /joint_targets
 │   ├── recovery.py                      빈 닫힘 / 팔 정지 복구 상태 머신
 │   ├── models/cube_obb.pt               동결 YOLOv8n-OBB 가중치
-│   └── config/                          real.yaml, homography.yaml, servo_fit.yaml, r1/*.yaml
+│   └── config/                          real.yaml, homography.yaml, occlusion_model.yaml, servo_fit.yaml, r1/*.yaml
 ├── jetson_ws/                           Jetson ROS 2 워크스페이스 (~/termproject_ws)
 │   ├── jetson_env.sh / fastdds_lan.xml  Jetson 환경 및 Fast DDS LAN 프로파일
 │   └── src/termproject_hw               arm_io (50 Hz), top_camera_publisher (20 Hz)
@@ -48,6 +48,8 @@ python3 -m tools.check_runner_parity --run A_front_p25_h1
 python3 -m tools.check_front_gate --run A_front_p25_h1 --which final
 python3 -m pickplace.evaluate --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml
 MUJOCO_GL=glfw python3 -m pickplace.record_video --run A_front_p25_h1 --which final --env-exp config/exp_A_front_v2_eval_nominal.yaml --out videos/final_sim_10trials.mp4
+python3 -m tools.make_submission_zip --out <submission.zip> --verify
+python3 -m tools.verify_dod --profile deliverable --zip <submission.zip> --report <report.pdf>
 ```
 
 ## AI 활용 표기

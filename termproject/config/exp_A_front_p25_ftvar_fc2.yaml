@@ -1,0 +1,7 @@
+# ftfc2: 대각 0.6 + 첫 닫힘 정렬 감점 2.0 (ftdiag 의 5.0 보다 완화)
+randomization:
+  spawn_diag_yaw_prob: 0.6
+reward:
+  first_close_penalty: 2.0
+  first_close_tol_m: 0.005
+  first_close_full_m: 0.015

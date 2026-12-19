@@ -1,0 +1,679 @@
+{
+ "camera_height_m": 0.48,
+ "nadir_xy": [
+  0.32731308825167293,
+  0.040826245018556855
+ ],
+ "groups": {
+  "no_release": {
+   "d_raw": {
+    "-10-15mm": [
+     683,
+     2.6
+    ],
+    "15-25mm": [
+     257,
+     3.0
+    ],
+    "25-40mm": [
+     478,
+     -2.7
+    ],
+    "40-70mm": [
+     1488,
+     -0.5
+    ]
+   },
+   "d_corr": {
+    "-10-15mm": [
+     683,
+     2.6
+    ],
+    "15-25mm": [
+     257,
+     1.4
+    ],
+    "25-40mm": [
+     478,
+     -6.1
+    ],
+    "40-70mm": [
+     1488,
+     -6.5
+    ]
+   },
+   "d_est": {
+    "-10-15mm": [
+     683,
+     0.9
+    ],
+    "15-25mm": [
+     257,
+     -0.5
+    ],
+    "25-40mm": [
+     478,
+     -5.9
+    ],
+    "40-70mm": [
+     1488,
+     -6.5
+    ]
+   },
+   "near_goal_only_d_corr": {
+    "-10-15mm": [
+     317,
+     1.6
+    ],
+    "15-25mm": [
+     93,
+     -7.5
+    ],
+    "25-40mm": [
+     289,
+     -7.2
+    ],
+    "40-70mm": [
+     1044,
+     -7.2
+    ]
+   }
+  },
+  "success": {
+   "d_raw": {
+    "-10-15mm": [
+     689,
+     4.7
+    ],
+    "15-25mm": [
+     369,
+     -1.5
+    ],
+    "25-40mm": [
+     687,
+     -6.2
+    ],
+    "40-70mm": [
+     1131,
+     -4.4
+    ]
+   },
+   "d_corr": {
+    "-10-15mm": [
+     689,
+     4.7
+    ],
+    "15-25mm": [
+     369,
+     -0.3
+    ],
+    "25-40mm": [
+     687,
+     -8.4
+    ],
+    "40-70mm": [
+     1131,
+     -6.5
+    ]
+   },
+   "d_est": {
+    "-10-15mm": [
+     689,
+     4.7
+    ],
+    "15-25mm": [
+     369,
+     -0.4
+    ],
+    "25-40mm": [
+     687,
+     -8.4
+    ],
+    "40-70mm": [
+     1131,
+     -6.5
+    ]
+   },
+   "near_goal_only_d_corr": {
+    "-10-15mm": [
+     5,
+     -2.3
+    ],
+    "15-25mm": [
+     102,
+     -6.7
+    ],
+    "25-40mm": [
+     423,
+     -11.2
+    ],
+    "40-70mm": [
+     515,
+     -10.5
+    ]
+   }
+  }
+ },
+ "per_trial": {
+  "no_release#4": {
+   "early_d_corr_med": 9.8,
+   "early_gp_z_med_mm": 5.6,
+   "lowgoal_n": 57,
+   "lowgoal_d_corr_med": 6.8,
+   "lowgoal_gp_x_med": 0.4025,
+   "lowgoal_est_real_x_max": 0.4211,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     111,
+     7.3
+    ],
+    "15-25mm": [
+     38,
+     7.6
+    ],
+    "25-40mm": [
+     101,
+     -1.8
+    ],
+    "40-70mm": [
+     240,
+     -1.6
+    ]
+   }
+  },
+  "no_release#5": {
+   "early_d_corr_med": -3.3,
+   "early_gp_z_med_mm": 6.0,
+   "lowgoal_n": 115,
+   "lowgoal_d_corr_med": -7.5,
+   "lowgoal_gp_x_med": 0.4046,
+   "lowgoal_est_real_x_max": 0.4119,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     139,
+     -6.7
+    ],
+    "15-25mm": [
+     57,
+     -8.8
+    ],
+    "25-40mm": [
+     83,
+     -15.4
+    ],
+    "40-70mm": [
+     215,
+     -13.0
+    ]
+   }
+  },
+  "no_release#16": {
+   "early_d_corr_med": -0.7,
+   "early_gp_z_med_mm": -1.6,
+   "lowgoal_n": 61,
+   "lowgoal_d_corr_med": -10.4,
+   "lowgoal_gp_x_med": 0.4012,
+   "lowgoal_est_real_x_max": 0.3924,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     105,
+     -8.7
+    ],
+    "15-25mm": [
+     28,
+     -10.4
+    ],
+    "25-40mm": [
+     76,
+     -17.5
+    ],
+    "40-70mm": [
+     284,
+     -16.1
+    ]
+   }
+  },
+  "no_release#20": {
+   "early_d_corr_med": 4.5,
+   "early_gp_z_med_mm": 8.3,
+   "lowgoal_n": 57,
+   "lowgoal_d_corr_med": 1.7,
+   "lowgoal_gp_x_med": 0.4025,
+   "lowgoal_est_real_x_max": 0.4118,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     127,
+     2.5
+    ],
+    "15-25mm": [
+     54,
+     4.0
+    ],
+    "25-40mm": [
+     45,
+     -6.7
+    ],
+    "40-70mm": [
+     259,
+     -6.8
+    ]
+   }
+  },
+  "no_release#36": {
+   "early_d_corr_med": 8.8,
+   "early_gp_z_med_mm": 5.2,
+   "lowgoal_n": 55,
+   "lowgoal_d_corr_med": 3.4,
+   "lowgoal_gp_x_med": 0.4034,
+   "lowgoal_est_real_x_max": 0.4113,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     76,
+     6.7
+    ],
+    "15-25mm": [
+     46,
+     3.0
+    ],
+    "25-40mm": [
+     98,
+     -2.3
+    ],
+    "40-70mm": [
+     254,
+     -1.5
+    ]
+   }
+  },
+  "no_release#40": {
+   "early_d_corr_med": 9.0,
+   "early_gp_z_med_mm": 7.4,
+   "lowgoal_n": 65,
+   "lowgoal_d_corr_med": 3.0,
+   "lowgoal_gp_x_med": 0.3995,
+   "lowgoal_est_real_x_max": 0.4126,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     125,
+     3.3
+    ],
+    "15-25mm": [
+     34,
+     1.8
+    ],
+    "25-40mm": [
+     75,
+     -5.9
+    ],
+    "40-70mm": [
+     236,
+     -4.5
+    ]
+   }
+  },
+  "success#6": {
+   "early_d_corr_med": 5.5,
+   "early_gp_z_med_mm": -1.9,
+   "lowgoal_n": 33,
+   "lowgoal_d_corr_med": -7.8,
+   "lowgoal_gp_x_med": 0.4041,
+   "lowgoal_est_real_x_max": 0.3989,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     67,
+     5.1
+    ],
+    "15-25mm": [
+     59,
+     -6.4
+    ],
+    "25-40mm": [
+     50,
+     -10.9
+    ],
+    "40-70mm": [
+     131,
+     -8.7
+    ]
+   }
+  },
+  "success#7": {
+   "early_d_corr_med": -0.6,
+   "early_gp_z_med_mm": 7.7,
+   "lowgoal_n": 12,
+   "lowgoal_d_corr_med": -10.4,
+   "lowgoal_gp_x_med": 0.3964,
+   "lowgoal_est_real_x_max": 0.3879,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     40,
+     -0.9
+    ],
+    "15-25mm": [
+     28,
+     -3.0
+    ],
+    "25-40mm": [
+     37,
+     -11.9
+    ],
+    "40-70mm": [
+     112,
+     -9.1
+    ]
+   }
+  },
+  "success#8": {
+   "early_d_corr_med": 12.9,
+   "early_gp_z_med_mm": 6.8,
+   "lowgoal_n": 2,
+   "lowgoal_d_corr_med": 2.4,
+   "lowgoal_gp_x_med": 0.3815,
+   "lowgoal_est_real_x_max": 0.3838,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     46,
+     13.0
+    ],
+    "15-25mm": [
+     20,
+     12.7
+    ],
+    "25-40mm": [
+     48,
+     3.7
+    ],
+    "40-70mm": [
+     75,
+     1.7
+    ]
+   }
+  },
+  "success#9": {
+   "early_d_corr_med": 0.6,
+   "early_gp_z_med_mm": 9.7,
+   "lowgoal_n": 0,
+   "lowgoal_d_corr_med": null,
+   "lowgoal_gp_x_med": null,
+   "lowgoal_est_real_x_max": null,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     42,
+     2.5
+    ],
+    "15-25mm": [
+     9,
+     3.6
+    ],
+    "25-40mm": [
+     55,
+     -9.6
+    ],
+    "40-70mm": [
+     53,
+     -7.7
+    ]
+   }
+  },
+  "success#10": {
+   "early_d_corr_med": 0.8,
+   "early_gp_z_med_mm": 4.9,
+   "lowgoal_n": 33,
+   "lowgoal_d_corr_med": -5.4,
+   "lowgoal_gp_x_med": 0.3991,
+   "lowgoal_est_real_x_max": 0.3976,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     54,
+     1.0
+    ],
+    "15-25mm": [
+     39,
+     -5.1
+    ],
+    "25-40mm": [
+     80,
+     -10.4
+    ],
+    "40-70mm": [
+     42,
+     -7.8
+    ]
+   }
+  },
+  "success#11": {
+   "early_d_corr_med": 6.4,
+   "early_gp_z_med_mm": 7.5,
+   "lowgoal_n": 8,
+   "lowgoal_d_corr_med": -0.1,
+   "lowgoal_gp_x_med": 0.3922,
+   "lowgoal_est_real_x_max": 0.3921,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     43,
+     5.5
+    ],
+    "15-25mm": [
+     24,
+     3.2
+    ],
+    "25-40mm": [
+     31,
+     -4.4
+    ],
+    "40-70mm": [
+     57,
+     -2.3
+    ]
+   }
+  },
+  "success#12": {
+   "early_d_corr_med": 7.2,
+   "early_gp_z_med_mm": 5.2,
+   "lowgoal_n": 2,
+   "lowgoal_d_corr_med": -4.2,
+   "lowgoal_gp_x_med": 0.3961,
+   "lowgoal_est_real_x_max": 0.3917,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     44,
+     7.5
+    ],
+    "15-25mm": [
+     24,
+     6.7
+    ],
+    "25-40mm": [
+     44,
+     -8.5
+    ],
+    "40-70mm": [
+     64,
+     -2.4
+    ]
+   }
+  },
+  "success#13": {
+   "early_d_corr_med": 8.5,
+   "early_gp_z_med_mm": 3.3,
+   "lowgoal_n": 1,
+   "lowgoal_d_corr_med": -1.2,
+   "lowgoal_gp_x_med": 0.3844,
+   "lowgoal_est_real_x_max": 0.3829,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     48,
+     6.9
+    ],
+    "15-25mm": [
+     15,
+     3.3
+    ],
+    "25-40mm": [
+     52,
+     -2.7
+    ],
+    "40-70mm": [
+     63,
+     -1.8
+    ]
+   }
+  },
+  "success#15": {
+   "early_d_corr_med": -9.3,
+   "early_gp_z_med_mm": 3.9,
+   "lowgoal_n": 4,
+   "lowgoal_d_corr_med": -21.4,
+   "lowgoal_gp_x_med": 0.4085,
+   "lowgoal_est_real_x_max": 0.3886,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     57,
+     -11.1
+    ],
+    "15-25mm": [
+     31,
+     -13.0
+    ],
+    "25-40mm": [
+     61,
+     -19.6
+    ],
+    "40-70mm": [
+     113,
+     -20.0
+    ]
+   }
+  },
+  "success#17": {
+   "early_d_corr_med": -8.0,
+   "early_gp_z_med_mm": 8.5,
+   "lowgoal_n": 5,
+   "lowgoal_d_corr_med": -14.3,
+   "lowgoal_gp_x_med": 0.3984,
+   "lowgoal_est_real_x_max": 0.3843,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     58,
+     -7.6
+    ],
+    "15-25mm": [
+     46,
+     -7.7
+    ],
+    "25-40mm": [
+     76,
+     -15.9
+    ],
+    "40-70mm": [
+     124,
+     -13.9
+    ]
+   }
+  },
+  "success#21": {
+   "early_d_corr_med": 8.3,
+   "early_gp_z_med_mm": 6.3,
+   "lowgoal_n": 3,
+   "lowgoal_d_corr_med": 4.5,
+   "lowgoal_gp_x_med": 0.3765,
+   "lowgoal_est_real_x_max": 0.3817,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     48,
+     8.5
+    ],
+    "15-25mm": [
+     15,
+     8.0
+    ],
+    "25-40mm": [
+     37,
+     3.7
+    ],
+    "40-70mm": [
+     71,
+     1.6
+    ]
+   }
+  },
+  "success#30": {
+   "early_d_corr_med": 9.7,
+   "early_gp_z_med_mm": 6.7,
+   "lowgoal_n": 3,
+   "lowgoal_d_corr_med": -1.5,
+   "lowgoal_gp_x_med": 0.39,
+   "lowgoal_est_real_x_max": 0.3886,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     40,
+     9.8
+    ],
+    "15-25mm": [
+     20,
+     9.9
+    ],
+    "25-40mm": [
+     30,
+     -2.8
+    ],
+    "40-70mm": [
+     93,
+     -2.1
+    ]
+   }
+  },
+  "success#35": {
+   "early_d_corr_med": 3.8,
+   "early_gp_z_med_mm": 9.1,
+   "lowgoal_n": 1,
+   "lowgoal_d_corr_med": -5.9,
+   "lowgoal_gp_x_med": 0.3968,
+   "lowgoal_est_real_x_max": 0.3902,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     56,
+     4.0
+    ],
+    "15-25mm": [
+     29,
+     3.7
+    ],
+    "25-40mm": [
+     33,
+     -11.1
+    ],
+    "40-70mm": [
+     72,
+     -2.0
+    ]
+   }
+  },
+  "success#41": {
+   "early_d_corr_med": 7.1,
+   "early_gp_z_med_mm": 6.8,
+   "lowgoal_n": 0,
+   "lowgoal_d_corr_med": null,
+   "lowgoal_gp_x_med": null,
+   "lowgoal_est_real_x_max": null,
+   "by_z_d_corr": {
+    "-10-15mm": [
+     46,
+     5.3
+    ],
+    "15-25mm": [
+     10,
+     2.2
+    ],
+    "25-40mm": [
+     53,
+     -2.4
+    ],
+    "40-70mm": [
+     61,
+     -5.0
+    ]
+   }
+  }
+ }
+}

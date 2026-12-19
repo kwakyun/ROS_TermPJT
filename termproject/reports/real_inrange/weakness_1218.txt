@@ -1,0 +1,30 @@
+trials (+8 mm config): 68
+overall: {'NO_OPEN': 9, 'OK': 28, 'EMPTY': 28, 'NO_CLOSE': 1, '개방 후 유지 실패': 2}
+-- by x
+   x0.295-0.315   n=26  OK 10 ( 38%)  EMPTY 13  NO_OPEN  2  other 1
+   x<0.295        n=27  OK 15 ( 56%)  EMPTY  5  NO_OPEN  6  other 1
+   x>=0.315       n=15  OK  3 ( 20%)  EMPTY 10  NO_OPEN  1  other 1
+-- by |y|
+   |y|<0.025      n=19  OK 12 ( 63%)  EMPTY  3  NO_OPEN  3  other 1
+   |y|>=0.025     n=49  OK 16 ( 33%)  EMPTY 25  NO_OPEN  6  other 2
+-- by yaw
+   diag           n=29  OK 10 ( 34%)  EMPTY 12  NO_OPEN  5  other 2
+   flat           n=39  OK 18 ( 46%)  EMPTY 16  NO_OPEN  4  other 1
+-- x by yaw
+   x0.295-0.315   diag  n=10 OK  4 ( 40%) EMPTY  6 NO_OPEN  0
+   x0.295-0.315   flat  n=16 OK  6 ( 38%) EMPTY  7 NO_OPEN  2
+   x<0.295        diag  n= 8 OK  3 ( 38%) EMPTY  0 NO_OPEN  4
+   x<0.295        flat  n=19 OK 12 ( 63%) EMPTY  5 NO_OPEN  2
+   x>=0.315       diag  n=11 OK  3 ( 27%) EMPTY  6 NO_OPEN  1
+   x>=0.315       flat  n= 4 OK  0 (  0%) EMPTY  4 NO_OPEN  0
+-- success grasps: n=37  short-of-center x median +5.7 (range -12..+14) mm,  dy median +2.8 (range -10..+10), dy>0 26/37
+-- first-close empty: n=30  short-of-center x median +12.3 (range -43..+46) mm,  dy median +12.8 (range -3..+26), dy>0 29/30
+-- after first empty close: later success 0/30
+-- once lifted: success 28/42, no-open 9
+-- by y sign
+   y<-0.025     n=25 OK  7 ( 28%) EMPTY 17 NO_OPEN  1
+   y>+0.025     n=24 OK  9 ( 38%) EMPTY  8 NO_OPEN  5
+   |y|<=0.025   n=19 OK 12 ( 63%) EMPTY  3 NO_OPEN  3
+-- by date
+   20261217     n=34 OK 13 ( 38%) EMPTY 14 NO_OPEN  6
+   20261218     n=34 OK 15 ( 44%) EMPTY 14 NO_OPEN  3

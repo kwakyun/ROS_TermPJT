@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "run": "A_front_p25_h1",
+  "which": "final",
+  "env_exp": [
+    "config/exp_A_front_v2_eval_nominal.yaml"
+  ],
+  "policy_sha256": "c7ba1be31041a08cddcd92e6cc79626f48e04821e4011f46e7e703c03e9b38a0",
+  "run_config_sha256": "21944a947ca7e670f047153aa131a4ce1d008cd02686944079f804ea46839589",
+  "width": 1280,
+  "height": 480,
+  "fps": 20,
+  "total_frames": 3274,
+  "expected_frames": 3274,
+  "episodes": 10,
+  "successes": 10,
+  "rows": [
+    {
+      "seed": 0,
+      "start_x": 0.3082177012392873,
+      "start_y": -0.027625594348335558,
+      "start_yaw_deg": -165.2495311941448,
+      "steps": 272,
+      "sim_time_s": 13.6,
+      "final_margin_mm": 9.86,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 1,
+      "start_x": 0.30070929748201547,
+      "start_y": 0.05405564355911223,
+      "start_yaw_deg": -128.10253927455338,
+      "steps": 275,
+      "sim_time_s": 13.75,
+      "final_margin_mm": 6.56,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 2,
+      "start_x": 0.285696728054959,
+      "start_y": -0.0241810627903052,
+      "start_yaw_deg": 113.12126648468107,
+      "steps": 280,
+      "sim_time_s": 14.0,
+      "final_margin_mm": 8.69,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 3,
+      "start_x": 0.2751389500286175,
+      "start_y": -0.03158273920846803,
+      "start_yaw_deg": 108.45880735037058,
+      "steps": 285,
+      "sim_time_s": 14.25,
+      "final_margin_mm": 9.19,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 4,
+      "start_x": 0.32658336633434215,
+      "start_y": 0.0013593063377233885,
+      "start_yaw_deg": 171.44773385886594,
+      "steps": 264,
+      "sim_time_s": 13.2,
+      "final_margin_mm": 10.01,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 5,
+      "start_x": 0.3183001754247229,
+      "start_y": 0.03695289476837925,
+      "start_yaw_deg": 5.5172019688667895,
+      "steps": 263,
+      "sim_time_s": 13.15,
+      "final_margin_mm": 9.61,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 6,
+      "start_x": 0.3022898610883166,
+      "start_y": -0.01880749562239939,
+      "start_yaw_deg": -47.135793619803344,
+      "steps": 280,
+      "sim_time_s": 14.0,
+      "final_margin_mm": 4.69,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 7,
+      "start_x": 0.30750572799628006,
+      "start_y": 0.047665656116349056,
+      "start_yaw_deg": 99.24684837486357,
+      "steps": 273,
+      "sim_time_s": 13.65,
+      "final_margin_mm": 10.7,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 8,
+      "start_x": 0.2896183365963337,
+      "start_y": 0.05847322120055107,
+      "start_yaw_deg": -65.26409807063888,
+      "steps": 284,
+      "sim_time_s": 14.2,
+      "final_margin_mm": 9.41,
+      "success": true,
+      "end_reason": "success"
+    },
+    {
+      "seed": 9,
+      "start_x": 0.3222149522382051,
+      "start_y": -0.025581934909493356,
+      "start_yaw_deg": 37.13333397613124,
+      "steps": 268,
+      "sim_time_s": 13.4,
+      "final_margin_mm": 4.92,
+      "success": true,
+      "end_reason": "success"
+    }
+  ]
+}

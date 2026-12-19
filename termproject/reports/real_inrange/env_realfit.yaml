@@ -1,0 +1,7 @@
+# W8 진단 전용 평가 환경 오버레이(학습·실물 설정 아님): 실물형 서보 띠·지연(real_fit) + Jetson 100 Hz 틱.
+# config/exp_A_front_v2_eval_realfit.yaml 과 같은 값. reports/real_inrange/empty_close_diag.py sim --env-exp 로만 쓴다.
+sim:
+  servo_preset: real_fit
+  jetson_tick: 100
+randomization:
+  servo_fit_scale: null

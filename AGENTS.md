@@ -14,7 +14,9 @@ runtime_env: "termproject/ (PYTHONPATH=$PWD, OMP_NUM_THREADS=1, MKL_NUM_THREADS=
 verify_commands:
   dod_fast: "python3 -m tools.verify_dod --profile fast"
   dod_candidate: "python3 -m tools.verify_dod --profile candidate --baseline reports/dod/baseline_2295861.json --strict-no-regression"
-  dod_submission: "python3 -m tools.verify_dod --profile submission --zip <submission.zip>"
+  dod_deliverable: "python3 -m tools.verify_dod --profile deliverable --zip <submission.zip> --report <report.pdf>"
+  dod_submission: "python3 -m tools.verify_dod --profile submission --zip <submission.zip> --report <report.pdf>"
+  pack_submission: "python3 -m tools.make_submission_zip --out <submission.zip> --verify"
   unit_test: "python3 -m tests.{test_arm_io,test_adapter,test_recovery,test_detector,test_estimator,test_success_rules,test_runner_front,test_verify_dod}"
   parity_gate: "python3 -m tools.check_runner_parity --run A_front_p25_h1 && python3 -m tools.check_front_gate --run A_front_p25_h1 --which final"
   selftest: "python3 -m tools.{calibrate_fk_offset,lab_occlusion_map,servo_step_test,gripper_timing} --selftest"

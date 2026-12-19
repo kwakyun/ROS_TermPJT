@@ -32,7 +32,7 @@ from pickplace.reward import staged_reward  # noqa: E402
 REAL_CONFIG_PATH = ROOT / "real" / "config" / "real.yaml"
 HW_PKG_ROOT = ROOT / "jetson_ws" / "src" / "termproject_hw"
 JOINTS_YAML_PATH = HW_PKG_ROOT / "config" / "joints.yaml"
-OCCLUSION_MODEL_PATH = ROOT / "reports" / "occlusion" / "occlusion_model.yaml"
+OCCLUSION_MODEL_PATH = ROOT / "real" / "config" / "occlusion_model.yaml"
 
 # A4 산출물(occlusion_model.yaml)이 없을 때 사용하는 day1_facts 기반 기본값
 DEFAULT_OCCLUSION_PARAMS: dict[str, dict[str, Any]] = {
@@ -60,7 +60,7 @@ def load_real_config(path: Path | str | None = None) -> dict:
 
 def load_occlusion_params(profile: str | dict | None = "recommended",
                           yaml_path: Path | str | None = None) -> dict[str, Any]:
-    """가림 모델 파라미터 로드. occlusion_model.yaml 이 있으면 읽고 없으면 day1_facts 기본값 사용."""
+    """가림 모델 파라미터 로드. real/config/occlusion_model.yaml 을 읽으며 명명된 프로파일에서 파일 누락 시 즉시 실패한다."""
     if profile is None or profile == "none":
         return {"bias_start_m": 0.0, "loss_dist_m": 0.0, "bias_max_m": 0.0, "bias_dir": "+x"}
     if isinstance(profile, dict):
@@ -73,20 +73,20 @@ def load_occlusion_params(profile: str | dict | None = "recommended",
         key = "sim"
 
     p = Path(yaml_path) if yaml_path is not None else OCCLUSION_MODEL_PATH
-    data = None
-    if p.exists():
-        with open(p, encoding="utf-8") as f:
-            data = yaml.safe_load(f) or {}
+    if not p.is_file():
+        raise FileNotFoundError(f"missing occlusion calibration file: {p}")
+    with open(p, encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
     if key == "recommended":
-        key = (data or {}).get("recommended_for_harness", "real")
+        key = data.get("recommended_for_harness", "real")
         if key == "sim_render":
             key = "sim"
 
-    if data and isinstance(data.get(key), dict):
+    if isinstance(data.get(key), dict):
         params = copy.deepcopy(DEFAULT_OCCLUSION_PARAMS.get(key, DEFAULT_OCCLUSION_PARAMS["real"]))
         params.update(data[key])
         return params
-    return copy.deepcopy(DEFAULT_OCCLUSION_PARAMS.get(key, DEFAULT_OCCLUSION_PARAMS["real"]))
+    raise KeyError(f"missing occlusion profile {key!r} in calibration file: {p}")
 
 
 @dataclass
@@ -368,6 +368,11 @@ class CameraModel:
     occlusion_yaml_path: Optional[Path] = None
     lifted_parallax_calib: Optional[dict] = None
     lifted_parallax_ref_h: float = 0.025
+    # 높이 의존 손 안 판독 편향 (12/17 실물: 운반 높이 판독이 판 근처보다 −X 9~13 mm, reports/real_inrange/no_release_diag.md §4).
+    # 큐브가 판에서 inhand_lift_min_m 이상 들렸을 때만, 그립점 z 가 z0→z1 사이에서 0→1 선형 가중으로 더한다. 기본 0 = 비활성.
+    inhand_height_bias_xy_m: tuple[float, float] = (0.0, 0.0)
+    inhand_height_bias_z_m: tuple[float, float] = (0.015, 0.025)
+    inhand_lift_min_m: float = 0.003
     surface_z_m: float = -0.0048495945
     cube_half_size_m: float = 0.0125
 
@@ -437,6 +442,13 @@ class CameraModel:
                     h_cam, h_cube_top, float(self.lifted_parallax_ref_h),
                 )
         xy_raw = xy_proj + np.asarray(self.bias_xy_m, dtype=float)
+        hb = np.asarray(self.inhand_height_bias_xy_m, dtype=float)
+        if np.any(hb != 0.0) and cube_z is not None:
+            lift = float(cube_z) - (float(self.surface_z_m) + float(self.cube_half_size_m))
+            if lift >= float(self.inhand_lift_min_m):
+                z0, z1 = (float(v) for v in self.inhand_height_bias_z_m)
+                w = float(np.clip((float(gp[2]) - z0) / max(z1 - z0, 1e-9), 0.0, 1.0))
+                xy_raw = xy_raw + w * hb
         yaw_raw = float(cube_yaw) + float(self.bias_yaw_rad)
         if self.noise_xy_m > 0.0:
             xy_raw = xy_raw + rng.normal(0.0, self.noise_xy_m, size=2)
@@ -850,6 +862,9 @@ def build_fault_components(faults: Optional[dict[str, Any]] = None, servo_call_h
         occlusion_yaml_path=f.get("occlusion_yaml_path", None),
         lifted_parallax_calib=f.get("lifted_parallax_calib", None),
         lifted_parallax_ref_h=float(f.get("lifted_parallax_ref_h", 0.025)),
+        inhand_height_bias_xy_m=tuple(f.get("inhand_height_bias_xy_m", (0.0, 0.0))),
+        inhand_height_bias_z_m=tuple(f.get("inhand_height_bias_z_m", (0.015, 0.025))),
+        inhand_lift_min_m=float(f.get("inhand_lift_min_m", 0.003)),
     )
     return servo, gripper, camera
 

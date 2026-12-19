@@ -28,9 +28,15 @@ REPO_ROOT = TERMPROJECT_ROOT.parent
 if str(TERMPROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(TERMPROJECT_ROOT))
 
+from tools.dod_checks_deliverable import (  # noqa: E402
+    check_archive_repro,
+    check_determinism,
+    check_submission_report,
+)
 from tools.dod_checks_sim import CONDITIONS_13_ORDER, evaluate_fault_13_results  # noqa: E402
 from tools.dod_checks_static import (  # noqa: E402
     EXPECTED_CSV_HEADER,
+    GateResult,
     REQUIRED_ARCHIVE_FILES,
     _resolve_git_invocation,
     _to_windows_path,
@@ -39,10 +45,14 @@ from tools.dod_checks_static import (  # noqa: E402
     check_hygiene,
     check_r1_sync,
     check_real_trials,
+    check_spec_compliance,
     check_submission_archive,
     check_submission_video,
 )
 from tools.make_r1_configs import BLOCKS  # noqa: E402
+from tools.make_submission_zip import build_submission_zip  # noqa: E402
+from tools.sim_faults import load_occlusion_params  # noqa: E402
+import tools.verify_dod as verify_dod_mod  # noqa: E402
 
 
 def _single_thread_env() -> dict[str, str]:
@@ -66,17 +76,30 @@ def _write_yaml(path: Path, data: dict[str, Any]) -> Path:
     return path
 
 
-def _write_mp4(path: Path, width: int, height: int, fps: float, n_frames: int) -> Path:
+def _write_mp4(
+    path: Path,
+    width: int,
+    height: int,
+    fps: float,
+    n_frames: int,
+    *,
+    blank: bool = False,
+    frozen: bool = False,
+) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     writer = cv2.VideoWriter(str(path), fourcc, float(fps), (int(width), int(height)))
     assert writer.isOpened(), f"failed to open VideoWriter for {path}"
     try:
-        frame = np.zeros((int(height), int(width), 3), dtype=np.uint8)
         for i in range(n_frames):
-            frame[:, :, 0] = (i * 17) % 256
-            frame[:, :, 1] = 64
-            frame[:, :, 2] = 128
+            frame = np.zeros((int(height), int(width), 3), dtype=np.uint8)
+            if not blank:
+                idx = 0 if frozen else i
+                frame[:, :, 1] = 64
+                frame[:, :, 2] = 128
+                x0 = (idx * 37) % max(1, int(width) - 80)
+                frame[:, x0 : x0 + 80, 0] = 220
+                frame[: max(1, int(height) // 4), :, 2] = (40 + idx * 19) % 256
             writer.write(frame)
     finally:
         writer.release()
@@ -100,6 +123,10 @@ def _write_real_trial_csv(
     *,
     header: list[str] | None = None,
     hold_duration_s: float = 2.2,
+    start_x: float = 0.300,
+    start_y: float = 0.000,
+    lift_z: float = 0.045,
+    start_closed: bool = False,
     release_x: float = 0.390,
     release_y: float = 0.000,
     release_yaw: float = 0.0,
@@ -117,8 +144,25 @@ def _write_real_trial_csv(
         return path
 
     dt = 0.05
-    # Phase 1: grasp active (0.0 .. 1.0 s)
-    for k in range(20):
+    # Row 0: open start state on table
+    rows.append(
+        _make_row(
+            {
+                "t": 0.0,
+                "q_gripper": 0.15 if start_closed else 0.55,
+                "a_grip": 1.0 if start_closed else -1.0,
+                "cube_visible": 1,
+                "cube_x": start_x,
+                "cube_y": start_y,
+                "cube_yaw": 0.0,
+                "est_z": 0.0077,
+                "grasped_est": 1 if start_closed else 0,
+            }
+        )
+    )
+
+    # Phase 1: grasp + lift active (0.05 .. 1.00 s)
+    for k in range(1, 20):
         t = round(k * dt, 4)
         rows.append(
             _make_row(
@@ -127,9 +171,10 @@ def _write_real_trial_csv(
                     "q_gripper": 0.17,
                     "a_grip": 1.0,
                     "cube_visible": 0,
-                    "cube_x": 0.300,
-                    "cube_y": 0.000,
+                    "cube_x": start_x,
+                    "cube_y": start_y,
                     "cube_yaw": 0.0,
+                    "est_z": lift_z,
                     "grasped_est": 1,
                     "release_latched": 0,
                     "release_open_confirmed": 0,
@@ -158,6 +203,7 @@ def _write_real_trial_csv(
                     "cube_x": cx,
                     "cube_y": release_y,
                     "cube_yaw": release_yaw,
+                    "est_z": 0.0077,
                     "grasped_est": 0,
                     "release_latched": 0,
                     "release_open_confirmed": 1 if k == 0 else 0,
@@ -584,6 +630,8 @@ def test_archive_gate_rejects_forbidden_paths() -> None:
                     continue
                 payload = text_contents.get(req, b"BINARY_PLACEHOLDER")
                 zf.writestr(prefix + req, payload)
+            if omit_rel != "models/assets/":
+                zf.writestr(prefix + "models/assets/work_sheet_black.png", b"PNG_PLACEHOLDER")
             if extra_entries:
                 for k, v in extra_entries.items():
                     zf.writestr(k, v)
@@ -624,6 +672,11 @@ def test_archive_gate_rejects_forbidden_paths() -> None:
         write_clean_zip(missing_zip, omit_rel=REQUIRED_ARCHIVE_FILES[-1])
         res_missing = check_submission_archive(missing_zip)
         assert not res_missing.passed, "expected archive missing required file to fail"
+
+        no_assets_zip = root / "missing_assets.zip"
+        write_clean_zip(no_assets_zip, omit_rel="models/assets/")
+        res_no_assets = check_submission_archive(no_assets_zip)
+        assert not res_no_assets.passed, "expected archive missing models/assets/ to fail"
 
 
 def test_hygiene_rejects_forbidden_tokens() -> None:
@@ -694,6 +747,367 @@ def test_resolve_git_invocation_wsl_windows_worktree() -> None:
         assert _to_windows_path(Path("/mnt/e")) == "E:\\"
 
 
+def _write_synthetic_pdf(path: Path, body_text: str = "Report Placeholder", *, include_eof: bool = True) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    safe = body_text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    stream = f"BT /F1 12 Tf 72 720 Td ({safe}) Tj ET".encode("utf-8")
+    objs = [
+        b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>\nendobj\n",
+        (
+            f"4 0 obj\n<< /Length {len(stream)} >>\nstream\n".encode("ascii")
+            + stream
+            + b"\nendstream\nendobj\n"
+        ),
+    ]
+    buf = bytearray(b"%PDF-1.4\n")
+    offsets: list[int] = [0]
+    for obj in objs:
+        offsets.append(len(buf))
+        buf.extend(obj)
+    xref_pos = len(buf)
+    buf.extend(f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode("ascii"))
+    for off in offsets[1:]:
+        buf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    buf.extend(f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n".encode("ascii"))
+    if include_eof:
+        buf.extend(b"%%EOF\n")
+    path.write_bytes(bytes(buf))
+    return path
+
+
+def test_occlusion_calibration_fail_fast() -> None:
+    params = load_occlusion_params("real")
+    assert abs(float(params["bias_start_m"]) - 0.0339) < 1e-9, params
+    assert abs(float(params["loss_dist_m"]) - 0.0216) < 1e-9, params
+    assert abs(float(params["bias_max_m"]) - 0.0101) < 1e-9, params
+
+    with tempfile.TemporaryDirectory() as tmp:
+        missing = Path(tmp) / "missing_occlusion.yaml"
+        raised = False
+        try:
+            load_occlusion_params("real", yaml_path=missing)
+        except FileNotFoundError:
+            raised = True
+        assert raised, "expected FileNotFoundError when occlusion calibration file is missing"
+
+
+def test_contract_allows_internal_tuning_change() -> None:
+    base_real_cfg = yaml.safe_load((TERMPROJECT_ROOT / "real/config/real.yaml").read_text(encoding="utf-8"))
+    base_run_cfg = yaml.safe_load(
+        (TERMPROJECT_ROOT / "runs/A_front_p25_h1/run_config.yaml").read_text(encoding="utf-8")
+    )
+    base_task_cfg = yaml.safe_load((TERMPROJECT_ROOT / "config/task.yaml").read_text(encoding="utf-8"))
+    det_src = (TERMPROJECT_ROOT / "real/cube_detector.py").read_text(encoding="utf-8")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        runs_dir = root / "runs"
+        run_dir = runs_dir / "A_front_p25_h1"
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "policy_final.zip").write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+
+        cfg_dir = root / "config_real"
+        cfg_dir.mkdir(parents=True, exist_ok=True)
+        for fname in ("homography.yaml", "occlusion_model.yaml", "servo_fit.yaml"):
+            (cfg_dir / fname).write_text("ok: true\n", encoding="utf-8")
+
+        real_yaml = _write_yaml(cfg_dir / "real.yaml", copy.deepcopy(base_real_cfg))
+        run_cfg_yaml = _write_yaml(run_dir / "run_config.yaml", copy.deepcopy(base_run_cfg))
+        task_yaml = _write_yaml(root / "task.yaml", copy.deepcopy(base_task_cfg))
+        det_py = root / "cube_detector.py"
+        det_py.write_text(det_src, encoding="utf-8")
+
+        # Internal tuning knobs may change for Phase 1-2 improvements without failing contract/spec gates.
+        tuned_real = copy.deepcopy(base_real_cfg)
+        tuned_real["runner"]["by_approach"]["front_tilt"]["post_release_slew_rad"] = 0.025
+        tuned_real["runner"]["by_approach"]["front_tilt"]["carry_max_z_m"] = 0.065
+        tuned_real["runner"]["by_approach"]["front_tilt"]["trim_mode"] = "integral"
+        _write_yaml(real_yaml, tuned_real)
+
+        res_spec = check_spec_compliance(
+            real_yaml_path=real_yaml,
+            runs_dir=runs_dir,
+            load_yolo=False,
+            cube_detector_path=det_py,
+            task_yaml_path=task_yaml,
+            config_dir=cfg_dir,
+        )
+        assert res_spec.name == "G_SPEC_COMPLIANCE"
+        assert res_spec.passed, res_spec.detail
+
+        res_contract = check_contract(
+            real_yaml_path=real_yaml,
+            runs_dir=runs_dir,
+            load_yolo=False,
+            cube_detector_path=det_py,
+            task_yaml_path=task_yaml,
+            config_dir=cfg_dir,
+        )
+        assert res_contract.passed, res_contract.detail
+
+        # Official task constant drift must fail.
+        bad_task = copy.deepcopy(base_task_cfg)
+        bad_task["task"]["hold_time_s"] = 1.0
+        _write_yaml(task_yaml, bad_task)
+        res_bad_task = check_spec_compliance(
+            real_yaml_path=real_yaml,
+            runs_dir=runs_dir,
+            load_yolo=False,
+            cube_detector_path=det_py,
+            task_yaml_path=task_yaml,
+            config_dir=cfg_dir,
+        )
+        assert not res_bad_task.passed, "expected hold_time_s=1.0 to fail G_SPEC_COMPLIANCE"
+        _write_yaml(task_yaml, copy.deepcopy(base_task_cfg))
+
+        # Safety/anti-regression invariant must fail.
+        bad_real = copy.deepcopy(base_real_cfg)
+        bad_real["runner"]["by_approach"]["front_tilt"]["grasp_min_z_m"] = 0.007
+        _write_yaml(real_yaml, bad_real)
+        res_bad_minz = check_spec_compliance(
+            real_yaml_path=real_yaml,
+            runs_dir=runs_dir,
+            load_yolo=False,
+            cube_detector_path=det_py,
+            task_yaml_path=task_yaml,
+            config_dir=cfg_dir,
+        )
+        assert not res_bad_minz.passed, "expected grasp_min_z_m=0.007 to fail G_SPEC_COMPLIANCE"
+
+
+def test_video_gate_checks_expected_frames_blank_and_manifest() -> None:
+    import json
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        vid = _write_mp4(root / "valid_10f.mp4", 1280, 480, 20.0, 10)
+        assert check_submission_video(vid, min_frames=10, expected_frame_count=10).passed
+        res_mismatch = check_submission_video(vid, min_frames=10, expected_frame_count=50, frame_count_tol=2)
+        assert not res_mismatch.passed, "expected frame count mismatch vs expected_frame_count to fail"
+
+        blank_vid = _write_mp4(root / "blank.mp4", 1280, 480, 20.0, 10, blank=True)
+        res_blank = check_submission_video(blank_vid, min_frames=10)
+        assert not res_blank.passed, "expected blank black video to fail variance check"
+
+        frozen_vid = _write_mp4(root / "frozen.mp4", 1280, 480, 20.0, 10, frozen=True)
+        res_frozen = check_submission_video(frozen_vid, min_frames=10)
+        assert not res_frozen.passed, "expected frozen identical-frame video to fail motion check"
+
+        manifest_p = Path(f"{vid}.manifest.json")
+        manifest_p.write_text(
+            json.dumps(
+                {
+                    "run": "A_front_p25_h1",
+                    "which": "final",
+                    "total_frames": 10,
+                    "episodes": 10,
+                    "successes": 10,
+                }
+            ),
+            encoding="utf-8",
+        )
+        assert check_submission_video(vid, min_frames=10, manifest_path=manifest_p).passed
+
+        manifest_p.write_text(
+            json.dumps(
+                {
+                    "run": "A_front_p25_h1",
+                    "which": "final",
+                    "total_frames": 10,
+                    "episodes": 10,
+                    "successes": 10,
+                    "policy_sha256": "0" * 64,
+                }
+            ),
+            encoding="utf-8",
+        )
+        res_bad_sha = check_submission_video(vid, min_frames=10, manifest_path=manifest_p)
+        assert not res_bad_sha.passed, "expected mismatched policy_sha256 in manifest to fail"
+
+
+def test_real_trials_rejects_push_only_and_oob_start() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        ok1 = _write_real_trial_csv(root / "ok1.csv")
+        ok2 = _write_real_trial_csv(root / "ok2.csv")
+        fail_outside = _write_real_trial_csv(root / "fail_outside.csv", release_x=0.405)
+
+        push_only = _write_real_trial_csv(root / "push_only.csv", lift_z=0.008)
+        res_push = check_real_trials([ok1, ok2, fail_outside, push_only])
+        assert not res_push.passed, "expected push-only trial without lift to fail"
+        assert res_push.actual["results"][3]["passed"] is False
+        assert "no_lift_evidence" in res_push.actual["results"][3]["reason"]
+
+        oob_start = _write_real_trial_csv(root / "oob_start.csv", start_x=0.380)
+        res_oob = check_real_trials([ok1, ok2, fail_outside, oob_start])
+        assert not res_oob.passed, "expected out-of-bounds start pose to fail"
+        assert res_oob.actual["results"][3]["passed"] is False
+        assert "start_out_of_bounds" in res_oob.actual["results"][3]["reason"]
+
+        closed_start = _write_real_trial_csv(root / "closed_start.csv", start_closed=True)
+        res_closed = check_real_trials([ok1, ok2, fail_outside, closed_start])
+        assert not res_closed.passed, "expected closed gripper at start to fail"
+        assert "not_open_at_start" in res_closed.actual["results"][3]["reason"]
+
+
+def test_report_gate_structure_sections_numbers_and_hygiene() -> None:
+    good_md = "\n".join(
+        [
+            "# 최종 보고서",
+            "## 1. Task와 구현 방법",
+            "Advanced 단일 큐브 Pick-and-Place 과제에서 관측, Action, Reward, 실물 적용을 설계했다.",
+            "## 2. 시뮬레이션 결과",
+            "Seed 0 1 2 3 4 5 6 7 8 9 기준 10/10 성공을 달성했다.",
+            "## 3. 비교실험",
+            "동일 조건 비교실험으로 개선 효과를 확인했다.",
+            "## 4. 문제 해결 및 분석",
+            "발생 원인과 수정 시도, 남은 한계를 분석했다.",
+            "## 5. 팀원별 기여",
+            "팀원별 기여표로 담당 역할과 산출물을 정리했다.",
+        ]
+    )
+    nominal_rows = [{"seed": s, "success": True} for s in range(10)]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        pdf_ok = _write_synthetic_pdf(root / "report_ok.pdf", body_text="A_front_p25_h1 final report")
+        pdf_trunc = _write_synthetic_pdf(root / "report_trunc.pdf", include_eof=False)
+        src_ok = root / "report_ok.md"
+        src_ok.write_text(good_md, encoding="utf-8")
+
+        with (
+            patch.dict(sys.modules, {"pypdf": None}),
+            patch("tools.dod_checks_deliverable.shutil.which", return_value=None),
+        ):
+            res_ok = check_submission_report(pdf_ok, report_source_path=src_ok, nominal_rows=nominal_rows)
+            assert res_ok.name == "G_REPORT"
+            assert res_ok.passed, res_ok.detail
+
+            res_trunc = check_submission_report(pdf_trunc, report_source_path=src_ok, nominal_rows=nominal_rows)
+            assert not res_trunc.passed, "expected PDF missing %%EOF to fail"
+
+            src_no_contrib = root / "no_contrib.md"
+            src_no_contrib.write_text(good_md.rsplit("## 5.", 1)[0], encoding="utf-8")
+            res_no_sec5 = check_submission_report(pdf_ok, report_source_path=src_no_contrib, nominal_rows=nominal_rows)
+            assert not res_no_sec5.passed, "expected report missing section 5 to fail"
+
+            src_bad_ratio = root / "bad_ratio.md"
+            src_bad_ratio.write_text(good_md.replace("10/10", "8/10"), encoding="utf-8")
+            res_ratio = check_submission_report(pdf_ok, report_source_path=src_bad_ratio, nominal_rows=nominal_rows)
+            assert not res_ratio.passed, "expected mismatched success ratio to fail"
+
+            src_todo = root / "todo.md"
+            src_todo.write_text(good_md + "\nTODO: finish later\n", encoding="utf-8")
+            res_todo = check_submission_report(pdf_ok, report_source_path=src_todo, nominal_rows=nominal_rows)
+            assert not res_todo.passed, "expected TODO placeholder to fail"
+
+            src_priv = root / "priv.md"
+            src_priv.write_text(good_md + "\n/ho" + "me/someone/ws\n", encoding="utf-8")
+            res_priv = check_submission_report(pdf_ok, report_source_path=src_priv, nominal_rows=nominal_rows)
+            assert not res_priv.passed, "expected personal home path in report to fail"
+
+        # Stdlib PDF text extraction works without report_source_path for UTF-8/ASCII PDF streams.
+        stream_pdf = _write_synthetic_pdf(
+            root / "stream_only.pdf",
+            body_text=(
+                "Task 관측 Action Reward 실물 시뮬레이션 Seed 0 1 2 3 4 5 6 7 8 9 "
+                "10/10 비교실험 문제 해결 한계 팀원별 기여"
+            ),
+        )
+        with (
+            patch.dict(sys.modules, {"pypdf": None}),
+            patch("tools.dod_checks_deliverable.shutil.which", return_value=None),
+        ):
+            res_stdlib = check_submission_report(stream_pdf, nominal_rows=nominal_rows)
+            assert res_stdlib.passed, res_stdlib.detail
+            assert res_stdlib.actual["text_source"] == "pdf_stdlib"
+
+
+def test_make_submission_zip_deterministic_and_clean_room_repro() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        z1 = root / "sub1.zip"
+        z2 = root / "sub2.zip"
+        m1 = build_submission_zip(z1)
+        m2 = build_submission_zip(z2)
+        assert m1["sha256"] == m2["sha256"], (m1["sha256"], m2["sha256"])
+
+        res_arch = check_submission_archive(z1)
+        assert res_arch.passed, res_arch.detail
+
+        res_repro = check_archive_repro(z1, seeds=(0, 1))
+        assert res_repro.name == "G_ARCHIVE_REPRO"
+        assert res_repro.passed, res_repro.detail
+        assert res_repro.actual["successes"] == 2
+
+        bad_zip = root / "missing_model.zip"
+        with zipfile.ZipFile(z1, "r") as zin, zipfile.ZipFile(bad_zip, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+            for info in zin.infolist():
+                if info.filename.endswith("models/pickplace_scene_bracket.xml"):
+                    continue
+                zout.writestr(info.filename, zin.read(info.filename))
+        assert not check_submission_archive(bad_zip).passed
+        assert not check_archive_repro(bad_zip, seeds=(0,)).passed
+
+
+def test_deliverable_profile_fails_fast_when_required_args_missing() -> None:
+    import json
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        missing_mp4 = root / "missing.mp4"
+        receipt = root / "receipt.json"
+        mock_nom = GateResult(
+            name="G_NOMINAL",
+            passed=True,
+            actual={
+                "episodes": 10,
+                "successes": 10,
+                "oneshot": 10,
+                "min_margin_mm": 4.69,
+                "max_sim_time_s": 14.25,
+                "expected_video_frames": 3200,
+                "rows": [{"seed": s, "success": True, "steps": 270, "sim_time_s": 13.5} for s in range(10)],
+            },
+            threshold={"episodes": 10, "successes": 10, "oneshot": 10},
+            detail="mock nominal",
+        )
+        ok_gate = lambda gname: GateResult(gname, True, {}, {}, "ok")  # noqa: E731
+        with (
+            patch.object(verify_dod_mod, "check_spec_compliance", return_value=ok_gate("G_SPEC_COMPLIANCE")),
+            patch.object(verify_dod_mod, "check_frozen_files", return_value=ok_gate("G_FROZEN")),
+            patch.object(verify_dod_mod, "check_nominal_official", return_value=mock_nom),
+            patch.object(verify_dod_mod, "check_hygiene", return_value=ok_gate("G_HYGIENE")),
+        ):
+            rc = verify_dod_mod.main(
+                [
+                    "--profile",
+                    "deliverable",
+                    "--video",
+                    str(missing_mp4),
+                    "--require-real-logs",
+                    "--json-out",
+                    str(receipt),
+                ]
+            )
+        assert rc == 1, f"expected rc=1 when deliverable args are missing, got {rc}"
+        rep = json.loads(receipt.read_text(encoding="utf-8"))
+        by_name = {g["name"]: g for g in rep["gates"]}
+        for must_fail in ("G_VIDEO", "G_ARCHIVE", "G_ARCHIVE_REPRO", "G_REPORT", "G_REAL_TRIALS"):
+            assert must_fail in by_name, f"missing expected gate {must_fail}"
+            assert by_name[must_fail]["passed"] is False, f"expected {must_fail} to fail"
+
+
+def test_determinism_repeatability() -> None:
+    res = check_determinism(seed=0)
+    assert res.name == "G_DETERMINISM"
+    assert res.passed, res.detail
+    assert res.actual["nominal_match"] is True
+    assert res.actual["faulted_match"] is True
+
+
 ALL_TESTS = (
     test_parity_nonzero_exit_on_mismatch,
     test_contract_fails_on_vertical_or_hsv_or_min_z,
@@ -705,6 +1119,14 @@ ALL_TESTS = (
     test_archive_gate_rejects_forbidden_paths,
     test_hygiene_rejects_forbidden_tokens,
     test_resolve_git_invocation_wsl_windows_worktree,
+    test_occlusion_calibration_fail_fast,
+    test_contract_allows_internal_tuning_change,
+    test_video_gate_checks_expected_frames_blank_and_manifest,
+    test_real_trials_rejects_push_only_and_oob_start,
+    test_report_gate_structure_sections_numbers_and_hygiene,
+    test_make_submission_zip_deterministic_and_clean_room_repro,
+    test_deliverable_profile_fails_fast_when_required_args_missing,
+    test_determinism_repeatability,
 )
 
 

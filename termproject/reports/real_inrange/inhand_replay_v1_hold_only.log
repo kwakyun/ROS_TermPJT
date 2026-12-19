@@ -1,0 +1,13 @@
+no_release #4   carry  384 est-gp x med off -1.1919 on 9.4856 | a_dx mean off 0.0746 on 0.0306 | zone 42/42 est_x med 0.4035/0.4048 open 0/0 | open_t None/None open_x None/None open_z None/None fid_p95 0.0003
+no_release #5   carry  356 est-gp x med off -4.2992 on 2.7055 | a_dx mean off 0.06 on 0.0318 | zone 104/104 est_x med 0.4045/0.4047 open 0/0 | open_t None/None open_x None/None open_z None/None fid_p95 0.0003
+no_release #16  carry  388 est-gp x med off -7.9924 on -1.7 | a_dx mean off 0.0584 on 0.0054 | zone 61/61 est_x med 0.3993/0.3994 open 0/0 | open_t None/None open_x None/None open_z None/None fid_p95 0.0005
+no_release #20  carry  358 est-gp x med off 1.8972 on 10.9859 | a_dx mean off 0.0574 on 0.0001 | zone 38/38 est_x med 0.4088/0.4088 open 0/0 | open_t None/None open_x None/None open_z None/None fid_p95 0.0003
+no_release #36  carry  409 est-gp x med off 6.6153 on 11.832 | a_dx mean off 0.0834 on 0.0649 | zone 14/2 est_x med 0.4108/0.4142 open 0/0 | open_t None/None open_x None/None open_z None/None fid_p95 0.0003
+no_release #40  carry  359 est-gp x med off 3.6819 on 14.925 | a_dx mean off 0.0595 on 0.0181 | zone 46/46 est_x med 0.4028/0.4061 open 0/0 | open_t None/None open_x None/None open_z None/None fid_p95 0.0004
+success    #6   carry  240 est-gp x med off 0.0134 on 8.7248 | a_dx mean off 0.1146 on 0.0618 | zone 33/32 est_x med 0.4036/0.4017 open 0/0 | open_t 20.509/21.159 open_x 0.3977/0.3989 open_z 9.3/8.7 fid_p95 0.0003
+success    #7   carry  183 est-gp x med off -1.5934 on 6.1271 | a_dx mean off 0.1311 on 0.0539 | zone 12/19 est_x med 0.3931/0.4003 open 0/0 | open_t 16.36/16.71 open_x 0.3959/0.3994 open_z 15.5/9.7 fid_p95 0.0003
+success    #15  carry  205 est-gp x med off -10.9382 on -6.062 | a_dx mean off 0.1162 on 0.102 | zone 4/6 est_x med 0.396/0.402 open 0/0 | open_t 18.598/18.698 open_x 0.3967/0.4002 open_z 17.3/13.8 fid_p95 0.0034
+success    #21  carry  123 est-gp x med off 11.0557 on 15.4822 | a_dx mean off 0.1735 on 0.1586 | zone 3/5 est_x med 0.3893/0.392 open 0/0 | open_t 14.418/14.518 open_x 0.3889/0.392 open_z 22.4/19.5 fid_p95 0.0003
+success    #35  carry  178 est-gp x med off 8.6859 on 9.622 | a_dx mean off 0.212 on 0.1773 | zone 1/11 est_x med 0.3981/0.4046 open 0/0 | open_t 15.119/15.619 open_x 0.3981/0.4011 open_z 24.3/13.6 fid_p95 0.0019
+success    #41  carry  124 est-gp x med off 4.1119 on 10.9981 | a_dx mean off 0.1463 on 0.0803 | zone 0/46 est_x med None/0.3907 open 0/0 | open_t 14.454/None open_x 0.3859/None open_z 26.8/None fid_p95 0.0009
+wrote reports/real_inrange/inhand_replay.json

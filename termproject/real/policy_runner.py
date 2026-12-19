@@ -46,6 +46,7 @@ except ImportError:
     from .vision import load_homography, reproject_parallax  # noqa: E402
 
 
+INHAND_HEIGHT_MODES = ("none", "hold", "comp")   # runner.inhand_height_mode (W10)
 CSV_HEADER = [
     "t", *[f"q_{n}" for n in JOINT_NAMES], "cube_visible", "cube_x", "cube_y",
     "cube_yaw", "est_x", "est_y", "est_z", "grasped_est",
@@ -343,6 +344,21 @@ class RealRunnerAdapter:
         self.carry_parallax_enabled = bool(rn_cfg.get("carry_parallax_correction", False))
         self.carry_parallax_min_z = float(rn_cfg.get("carry_parallax_min_z_m", 0.015) or 0.015)
         self.carry_parallax_from_h = float(rn_cfg.get("carry_parallax_ref_height_m", 0.025) or 0.025)
+        # 손 안 추정 높이 일관화(W10 대안 A, 기본 none). 12/17 실물: 쥔 큐브 판독이 운반 높이에서 판 근처보다
+        # −X 9~13 mm 치우침(reports/real_inrange/no_release_diag.md §4, inhand_hold_result.md).
+        #   hold: 쥔 동안 제어점 z > min_z 이면 판독을 추정기에 넘기지 않음 → CubeEstimator 가 판 근처 오프셋 + FK 유지
+        #         (이 높이에서는 carry_parallax 입력도 없음). 손 안 미끄럼을 못 따라감.
+        #   comp: 쥔 동안 판독(carry_parallax 뒤)에 w(z)·comp_xy 를 더함, w = min_z→full_z 에서 0→1 선형. 미끄럼은 따라감.
+        # 둘 다 래치(놓기) 이후·빈 손에는 적용하지 않는다. 추정기 계약(CubeEstimator)은 바꾸지 않는다.
+        mode = str(rn_cfg.get("inhand_height_mode", "none") or "none")
+        if mode not in INHAND_HEIGHT_MODES:
+            raise ValueError(f"runner.inhand_height_mode must be {'|'.join(INHAND_HEIGHT_MODES)}, got {mode!r}")
+        self.inhand_height_mode = mode
+        self.inhand_height_min_z = float(rn_cfg.get("inhand_height_min_z_m", 0.015))
+        self.inhand_height_full_z = float(rn_cfg.get("inhand_height_full_z_m", 0.025))
+        if mode == "comp" and not self.inhand_height_full_z > self.inhand_height_min_z:
+            raise ValueError("runner.inhand_height_full_z_m must be > inhand_height_min_z_m")
+        self.inhand_height_comp_xy = np.asarray(rn_cfg.get("inhand_height_comp_xy_m", [0.0, 0.0]), dtype=float)[:2]
         self._surface_z = float(core.cfg["task"]["surface_z_m"])
         self._cube_half = float(core.cfg["task"]["cube_half_size_m"])
         self._parallax_cam_h = 0.0
@@ -690,6 +706,16 @@ class RealRunnerAdapter:
         elif not self.release_latched and self.open_hold_t0 is None:
             self.open_hold_done = False
 
+        inhand_height = bool(
+            self.inhand_height_mode != "none"
+            and cxy_eff is not None
+            and was_grasped_now          # = PolicyCore 의 grasped 판정(같은 틱) → 추정기가 손 안 오프셋 경로를 탄다
+            and not self.release_latched
+            and float(gp[2]) > self.inhand_height_min_z
+        )
+        if inhand_height and self.inhand_height_mode == "hold":
+            cxy_eff, cyaw_eff = None, None
+
         if (
             self.carry_parallax_enabled
             and cxy_eff is not None
@@ -706,6 +732,10 @@ class RealRunnerAdapter:
                 self.carry_parallax_from_h,
                 h_true,
             )
+
+        if inhand_height and self.inhand_height_mode == "comp":
+            w = min(1.0, (float(gp[2]) - self.inhand_height_min_z) / (self.inhand_height_full_z - self.inhand_height_min_z))
+            cxy_eff = np.asarray(cxy_eff, dtype=float) + w * self.inhand_height_comp_xy
 
         # 판단은 이전 틱의 닫힘 명령 + 실제 q_grip 기준. 재매핑은 정책 관측 obs[5] 에만 적용되고
         # FK·추정기·grasp 판정·IK·닫힘대기·trim·가드·반환/로그·recovery 는 모두 실제 q_meas 를 쓴다.
@@ -1139,7 +1169,8 @@ class RealRunnerAdapter:
                 "post_place_active": False, "post_place_done": False,
                 "post_place_hold_s": float(self._post_place_hold_acc),
                 "grasp_obs_remap": bool(remap), "grasp_hold_clamp": hold_clamp,
-                "grasp_obs_recenter": recenter, "grasp_roll_clamp": roll_lo is not None, **guard_meta}
+                "grasp_obs_recenter": recenter, "grasp_roll_clamp": roll_lo is not None,
+                "inhand_height": inhand_height, **guard_meta}
         return q_cmd, q_target, action, info, meta
 
     def _apply_approach_guard(self, q_target: np.ndarray, gp_meas: np.ndarray) -> tuple[np.ndarray, dict]:

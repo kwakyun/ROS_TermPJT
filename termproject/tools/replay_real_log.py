@@ -1,13 +1,32 @@
-"""1일차 실물 로그(logs/real/*.csv) 오프라인 개방 루프 재생 (Plan A 동작 검증).
+"""실물 러너 로그(logs/real/*.csv) 오프라인 개방 루프 재생 + 재생 충실도 보고.
 
-실행:
+실물 러너(real/policy_runner.main)와 같은 설정 경로를 쓴다:
+    run_config(정책) → select_runner_cfg(real.yaml runner, cfg)  # runner.by_approach.<approach> 블록 적용
+                     → runner_ready_pose(cfg, kin, rn) → RealRunnerAdapter
+기록된 (t, q_meas, cube_obs)를 틱마다 넣고 재생 액션과 로그 액션 차이(최대·p95)를 출력한다.
+p95 가 --warn-p95(기본 0.01)를 넘으면 경고하고, --strict 이면 종료 코드 2.
+
+정책 바인딩(AGENTS.md §3.1 D — 과거 로그는 그 로그의 정책 run_config 에 명시 바인딩):
+  --run 을 주면 그 정책, 없으면 로그 파일명 날짜로 LOG_RUN_BINDINGS 에서 고른다. 등록되지 않은 날짜는
+  --run 없이 실행하면 오류로 멈춘다(현재 real.yaml runner.run 으로 조용히 대체하지 않는다).
+  큐브 xy_offset_m 은 탐지기(cube_detector)가 적용한 뒤 로그에 기록되므로 재생에 오프셋 인자는 필요 없다.
+  recovery_state != POLICY 틱은 러너가 정책 어댑터를 부르지 않은 구간이라 건너뛰고, post_place 자동 복귀
+  틱(정책 미호출)은 재생은 하되 충실도 통계에서 뺀다.
+
+한계: 재생은 현재 작업 트리의 러너 코드·real.yaml 을 쓴다. 로그 당시 코드/설정과 다르면(예: 11/30 1일차)
+충실도가 낮게 나오며, 그 경우 경고가 그 사실을 알린다.
+
+실행 (termproject/):
+    python -m tools.replay_real_log --csv logs/real/20261217_172015_trial7.csv --out reports/replay
     python -m tools.replay_real_log --csv logs/real/20261130_214814_trial1.csv \
-        --run A_sym_v8 --config real/config/real.yaml --out reports/replay
+        --run A_sym_v8 --config real/config/real.yaml --out reports/replay      # 1일차 Plan A 분석 포함
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import re
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -17,13 +36,23 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 
-from pickplace.controller import PolicyCore, ready_pose  # noqa: E402
+from pickplace.controller import PolicyCore, approach_params  # noqa: E402
 from pickplace.env import DEFAULT_MODEL, ROOT  # noqa: E402
 from pickplace.evaluate import load_policy  # noqa: E402
 from pickplace.kinematics import GRIPPER_INDEX, JOINT_NAMES, ArmKinematics  # noqa: E402
-from real.policy_runner import RealRunnerAdapter  # noqa: E402
+from real.policy_runner import RealRunnerAdapter, runner_ready_pose, select_runner_cfg  # noqa: E402
 
 ACTION_KEYS = ("a_dx", "a_dy", "a_dz", "a_dyaw", "a_grip")
+DEFAULT_WARN_P95 = 0.01
+
+# 로그 날짜(파일명 YYYYMMDD) → 그날 실물 러너가 쓴 정책 run (docs/27 §2·§3, docs/37, logs/real/README_20261217.md).
+# 12/11 은 여러 정책을 시험한 날이라 등록하지 않는다(--run 명시 필요).
+LOG_RUN_BINDINGS = {
+    "20261130": "A_sym_v8",
+    "20261207": "A_sym_v8",
+    "20261214": "A_front_p25_h1",
+    "20261217": "A_front_p25_h1",
+}
 
 
 def _resolve_path(p: str | Path) -> Path:
@@ -39,8 +68,39 @@ def _load_trial_rows(csv_path: Path) -> list[dict]:
     return rows
 
 
-def _run_replay(rows: list[dict], cfg: dict, kin: ArmKinematics, model, q_ready: np.ndarray, rn_cfg: dict) -> list[dict]:
-    """Run RealRunnerAdapter step-by-step over recorded (t, q_meas, cube_obs)."""
+def resolve_run(csv_path: Path, run: str | None) -> str:
+    """명시 --run 우선, 없으면 로그 날짜 바인딩. 둘 다 없으면 명확한 오류."""
+    if run:
+        return run
+    m = re.match(r"(\d{8})_", csv_path.name)
+    day = m.group(1) if m else None
+    if day in LOG_RUN_BINDINGS:
+        return LOG_RUN_BINDINGS[day]
+    raise SystemExit(
+        f"{csv_path.name}: 로그 날짜 {day!r} 의 정책 바인딩이 없습니다. --run <정책 run 이름> 을 명시하세요 "
+        f"(등록된 날짜: {', '.join(sorted(LOG_RUN_BINDINGS))})."
+    )
+
+
+def load_stack(config_path: Path, run: str, which: str | None = None):
+    """실물 러너 main() 과 같은 순서로 정책·runner 설정·IK·준비 자세를 만든다."""
+    rcfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    run_dir = ROOT / "runs" / run
+    cfg = yaml.safe_load((run_dir / "run_config.yaml").read_text(encoding="utf-8"))
+    rn = select_runner_cfg(rcfg["runner"], cfg)
+    model = load_policy(run_dir / f"policy_{which or rn['which']}.zip", cfg["training"]["algorithm"])
+    c = cfg["control"]
+    kin = ArmKinematics(DEFAULT_MODEL, iterations=c["ik_iterations"], damping=c["ik_damping"],
+                        orientation_weight=c["ik_orientation_weight"])
+    q_ready = runner_ready_pose(cfg, kin, rn)
+    return cfg, rn, kin, model, q_ready
+
+
+def _run_replay(rows: list[dict], cfg: dict, kin: ArmKinematics, model, q_ready: np.ndarray, rn_cfg: dict,
+                max_t: float | None = None) -> list[dict]:
+    """Run RealRunnerAdapter step-by-step over recorded (t, q_meas, cube_obs).
+
+    recovery_state != POLICY 틱은 러너가 어댑터를 호출하지 않았으므로 건너뛴다(1일차 로그는 열 없음 = POLICY)."""
     core = PolicyCore(cfg, kin, model)
     adapter = RealRunnerAdapter(core, kin, q_ready, rn_cfg)
     adapter.reset()
@@ -48,6 +108,10 @@ def _run_replay(rows: list[dict], cfg: dict, kin: ArmKinematics, model, q_ready:
     out_rows: list[dict] = []
     for idx, r in enumerate(rows):
         t = float(r["t"])
+        if max_t is not None and t > max_t:
+            break
+        if (r.get("recovery_state") or "POLICY") != "POLICY":
+            continue
         q_meas = np.array([float(r[f"q_{n}"]) for n in JOINT_NAMES], dtype=float)
         vis = int(r["cube_visible"])
         cxy = np.array([float(r["cube_x"]), float(r["cube_y"])], dtype=float) if vis == 1 else None
@@ -58,6 +122,7 @@ def _run_replay(rows: list[dict], cfg: dict, kin: ArmKinematics, model, q_ready:
         log_action = np.array([float(r[k]) for k in ACTION_KEYS], dtype=float)
         log_est = np.array([float(r["est_x"]), float(r["est_y"]), float(r["est_z"])], dtype=float)
         log_tgt = np.array([float(r[f"tgt_{n}"]) for n in JOINT_NAMES], dtype=float)
+        log_pg = r.get("policy_a_grip")
 
         gp = info["grasp_point"]
         rep_tgt_gp = kin.fk(q_target)["grasp_point"]
@@ -72,11 +137,14 @@ def _run_replay(rows: list[dict], cfg: dict, kin: ArmKinematics, model, q_ready:
             "vis": vis,
             "cxy": cxy,
             "q_meas": q_meas,
+            "policy_tick": "obs" in info,  # False = post_place 자동 복귀(정책 미호출)
             "vision_frozen": bool(meta["vision_frozen"]),
             "hold_close": bool(meta["hold_close"]),
             "q_trim": q_trim[:5].copy(),
             "rep_action": np.asarray(action, dtype=float),
             "log_action": log_action,
+            "rep_policy_grip": float(meta.get("policy_a_grip", action[4])),
+            "log_policy_grip": None if log_pg in (None, "") else float(log_pg),
             "rep_est": np.asarray(info["cube_est"], dtype=float),
             "log_est": log_est,
             "rep_q_target": np.asarray(q_target, dtype=float),
@@ -90,6 +158,57 @@ def _run_replay(rows: list[dict], cfg: dict, kin: ArmKinematics, model, q_ready:
             "action_diff": np.abs(np.asarray(action, dtype=float) - log_action),
         })
     return out_rows
+
+
+def replay_fidelity(records: list[dict], n_rows: int) -> dict:
+    """정책 호출 틱의 |재생 액션 − 로그 액션| (틱별 5축 최대) 통계."""
+    pol = [r for r in records if r["policy_tick"]]
+    if not pol:
+        raise SystemExit("재생된 정책 틱이 없습니다 (POLICY 상태 행 없음 또는 --seconds 가 너무 짧음).")
+    a = np.array([float(np.max(r["action_diff"])) for r in pol])
+    g = np.array([abs(r["rep_action"][4] - r["log_action"][4]) for r in pol])
+    tgt = np.array([float(np.max(np.abs(r["rep_q_target"] - r["log_tgt"]))) for r in pol])
+    est = np.array([float(np.max(np.abs(r["rep_est"][:2] - r["log_est"][:2]))) for r in pol])
+    pg = [abs(r["rep_policy_grip"] - r["log_policy_grip"]) for r in pol if r["log_policy_grip"] is not None]
+    worst = int(np.argmax(a))
+    out = {
+        "n_log_rows": n_rows,
+        "n_replayed": len(records),
+        "n_policy_ticks": len(pol),
+        "action_diff_max": float(a.max()),
+        "action_diff_p95": float(np.percentile(a, 95)),
+        "action_diff_median": float(np.median(a)),
+        "a_grip_diff_max": float(g.max()),
+        "a_grip_diff_p95": float(np.percentile(g, 95)),
+        "q_target_diff_max_rad": float(tgt.max()),
+        "est_xy_diff_max_m": float(est.max()),
+        "worst_t": float(pol[worst]["t"]),
+        "worst_dim": ACTION_KEYS[int(np.argmax(pol[worst]["action_diff"]))],
+    }
+    if pg:
+        out["policy_a_grip_diff_max"] = float(np.max(pg))
+        out["policy_a_grip_diff_p95"] = float(np.percentile(pg, 95))
+    return out
+
+
+def print_fidelity(name: str, run: str, approach: str, fid: dict, warn_p95: float) -> bool:
+    """충실도 출력. p95 가 임계를 넘으면 경고 후 False."""
+    print(f"[fidelity] {name}: run={run} approach={approach} policy_ticks={fid['n_policy_ticks']}"
+          f" (replayed {fid['n_replayed']}/{fid['n_log_rows']} rows)")
+    print(f"  |replay-log action| (per-tick max over {len(ACTION_KEYS)} dims): max={fid['action_diff_max']:.4f} "
+          f"p95={fid['action_diff_p95']:.4f} median={fid['action_diff_median']:.5f} "
+          f"(worst t={fid['worst_t']:.3f}s dim={fid['worst_dim']})")
+    line = f"  a_grip: max={fid['a_grip_diff_max']:.4f} p95={fid['a_grip_diff_p95']:.4f}"
+    if "policy_a_grip_diff_max" in fid:
+        line += f" | policy_a_grip: max={fid['policy_a_grip_diff_max']:.4f} p95={fid['policy_a_grip_diff_p95']:.4f}"
+    print(line)
+    print(f"  max |q_target diff|={fid['q_target_diff_max_rad']:.4f} rad, max |est_xy diff|={fid['est_xy_diff_max_m'] * 1000:.2f} mm")
+    ok = fid["action_diff_p95"] <= warn_p95
+    if not ok:
+        print(f"WARNING: replay fidelity low — action diff p95 {fid['action_diff_p95']:.4f} > {warn_p95:g}. "
+              f"현재 러너 코드·real.yaml·정책({run})이 로그 당시와 다를 수 있습니다(--run/--config 확인).",
+              file=sys.stderr)
+    return ok
 
 
 def _save_replay_csv(out_csv: Path, records: list[dict]) -> None:
@@ -282,6 +401,8 @@ def _measure_stall_trim_steps(rows: list[dict], cfg: dict, kin: ArmKinematics, m
     adapter.reset()
     cmd_004 = cmd_006 = trim_004 = trim_006 = None
     for idx, r in enumerate(rows):
+        if (r.get("recovery_state") or "POLICY") != "POLICY":
+            continue
         t = float(r["t"])
         q_meas = np.array([float(r[f"q_{n}"]) for n in JOINT_NAMES], dtype=float)
         vis = int(r["cube_visible"])
@@ -316,7 +437,7 @@ def _summarize(name: str, rows: list[dict], base_records: list[dict], plan_recor
     base_est_diff = np.array([np.max(np.abs(r["rep_est"] - r["log_est"])) for r in base_records])
     max_i = int(base_act_diff.argmax())
     max_dim = ACTION_KEYS[int(np.argmax(base_records[max_i]["action_diff"]))]
-    print("[Q5] Baseline (Plan A OFF) full-log parity (n=600):")
+    print(f"[Q5] Baseline (Plan A OFF) full-log parity (n={len(base_records)}):")
     print(f"  action_diff: mean={base_act_diff.mean():.6f}, median={np.median(base_act_diff):.6f}, "
           f"p95={np.percentile(base_act_diff, 95):.6f}, max={base_act_diff.max():.6f} "
           f"(step {max_i}, t={base_records[max_i]['t']:.3f}s, dim={max_dim})")
@@ -431,7 +552,7 @@ def _summarize(name: str, rows: list[dict], base_records: list[dict], plan_recor
                           if abs(plan_records[i]["cmd_err_arm"][2]) >= 0.04), None)
         elbow_006 = next((i for i in range(s_idx, len(plan_records))
                           if abs(plan_records[i]["cmd_err_arm"][2]) >= 0.06), None)
-        iso = _measure_stall_trim_steps(rows, cfg, kin, model, q_ready, rn_cfg, s_idx)
+        iso = _measure_stall_trim_steps(rows, cfg, kin, model, q_ready, rn_cfg, plan_records[s_idx]["step"])
         print(f"  from {label} (step={s_idx}, t={rs['t']:.3f}s): "
               f"q_trim={np.round(rs['q_trim'], 4).tolist()}, max|q_cmd-q_meas|={np.max(np.abs(rs['cmd_err_arm'])):.4f}")
         print(f"    continuous lift |cmd-meas|>=0.04/0.06: "
@@ -449,45 +570,52 @@ def _summarize(name: str, rows: list[dict], base_records: list[dict], plan_recor
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Offline open-loop replay of Day 1 real trial CSV with Plan A.")
-    ap.add_argument("--csv", required=True, help="Path to real trial CSV (e.g., logs/real/20261130_214814_trial1.csv)")
-    ap.add_argument("--run", default=None, help="Policy run name under runs/ (default: from config)")
+    ap = argparse.ArgumentParser(description="Offline open-loop replay of a real runner trial CSV + fidelity report.")
+    ap.add_argument("--csv", required=True, help="Path to real trial CSV (e.g., logs/real/20261217_172015_trial7.csv)")
+    ap.add_argument("--run", default=None,
+                    help="Policy run name under runs/ (default: bound by log date, LOG_RUN_BINDINGS)")
+    ap.add_argument("--which", default=None, help="Policy checkpoint (default: real.yaml runner.which)")
     ap.add_argument("--config", default="real/config/real.yaml", help="Path to real.yaml")
     ap.add_argument("--out", default="reports/replay", help="Output directory for *_replay.csv and *_timeline.png")
+    ap.add_argument("--seconds", type=float, default=None, help="Replay only the first N seconds of the log")
+    ap.add_argument("--warn-p95", type=float, default=DEFAULT_WARN_P95,
+                    help=f"Warn when action diff p95 exceeds this (default {DEFAULT_WARN_P95})")
+    ap.add_argument("--strict", action="store_true", help="Exit with code 2 when the fidelity warning fires")
+    ap.add_argument("--plan-a-analysis", choices=("auto", "on", "off"), default="auto",
+                    help="Day-1 Plan A Q1–Q5 analysis (auto = on for down-approach policies)")
+    ap.add_argument("--no-plot", action="store_true", help="Skip *_replay.csv / *_timeline.png outputs")
     args = ap.parse_args()
 
     csv_path = _resolve_path(args.csv)
     cfg_path = _resolve_path(args.config)
-    out_dir = _resolve_path(args.out)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    rcfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    rn = rcfg["runner"]
-    run = args.run or rn["run"]
-    run_dir = ROOT / "runs" / run
-    cfg = yaml.safe_load((run_dir / "run_config.yaml").read_text(encoding="utf-8"))
-    model = load_policy(run_dir / f"policy_{rn['which']}.zip", cfg["training"]["algorithm"])
-    c = cfg["control"]
-    kin = ArmKinematics(DEFAULT_MODEL, iterations=c["ik_iterations"], damping=c["ik_damping"],
-                        orientation_weight=c["ik_orientation_weight"])
-    q_ready = ready_pose(cfg, kin)
+    run = resolve_run(csv_path, args.run)
+    cfg, rn, kin, model, q_ready = load_stack(cfg_path, run, args.which)
+    approach = approach_params(cfg)["approach"]
 
     rows = _load_trial_rows(csv_path)
-
-    # 1) Baseline (Plan A disabled) for Q5 full-trajectory verification
-    rn_base = dict(rn, trim_ki=0.0, freeze_vision_dist_m=0.0, close_hold_q_rad=None)
-    base_records = _run_replay(rows, cfg, kin, model, q_ready, rn_base)
-
-    # 2) Plan A replay
-    plan_records = _run_replay(rows, cfg, kin, model, q_ready, rn)
-
+    plan_records = _run_replay(rows, cfg, kin, model, q_ready, rn, max_t=args.seconds)
     stem = csv_path.stem
-    out_csv = out_dir / f"{stem}_replay.csv"
-    out_png = out_dir / f"{stem}_timeline.png"
-    _save_replay_csv(out_csv, plan_records)
-    _plot_timeline(out_png, stem, plan_records, rn)
-    _summarize(stem, rows, base_records, plan_records, cfg, kin, model, q_ready, rn)
-    print(f"\nSaved: {out_csv}\nSaved: {out_png}")
+    fid = replay_fidelity(plan_records, len(rows))
+    ok = print_fidelity(stem, run, approach, fid, args.warn_p95)
+
+    if not args.no_plot:
+        out_dir = _resolve_path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_csv = out_dir / f"{stem}_replay.csv"
+        out_png = out_dir / f"{stem}_timeline.png"
+        _save_replay_csv(out_csv, plan_records)
+        _plot_timeline(out_png, stem, plan_records, rn)
+
+    plan_a = args.plan_a_analysis == "on" or (args.plan_a_analysis == "auto" and approach == "down")
+    if plan_a:
+        # 1일차 Plan A 비교: 같은 (접근 방식별) runner 설정에서 Plan A 보정만 끈 기준선
+        rn_base = dict(rn, trim_ki=0.0, freeze_vision_dist_m=0.0, close_hold_q_rad=None)
+        base_records = _run_replay(rows, cfg, kin, model, q_ready, rn_base, max_t=args.seconds)
+        _summarize(stem, rows, base_records, plan_records, cfg, kin, model, q_ready, rn)
+    if not args.no_plot:
+        print(f"\nSaved: {out_csv}\nSaved: {out_png}")
+    if args.strict and not ok:
+        sys.exit(2)
 
 
 if __name__ == "__main__":

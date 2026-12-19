@@ -1,0 +1,2 @@
+EMPTY n 9 x_actual − gp_x  @3s/4s/5s median [56.6 53.1 35.4]  @5s range -28.2 46.6
+grasp n 20 x_actual − gp_x  @3s/4s/5s median [41.3 31.7 20. ]  @5s range -8.3 33.3

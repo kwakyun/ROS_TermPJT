@@ -1,0 +1,329 @@
+deadband_rad: 0.01105
+lag_steps: 2
+deadband_rad_by_joint:
+  shoulder_pan: 0.0075
+  wrist_flex: 0.01105
+lag_steps_by_joint:
+  shoulder_pan: 2
+  wrist_flex: 3
+deadband_dir_rad: 0.01
+deadband_dir_rad_by_joint:
+  shoulder_pan: 0.01
+  wrist_flex: 0.01
+joints:
+  shoulder_pan:
+    deadband_rad: 0.0075
+    deadband_pos_rad: 0.005
+    deadband_neg_rad: 0.01
+    deadband_dir_rad: 0.01
+    min_moving_step_rad: 0.01
+    max_stalled_step_rad: 0.005
+    lag_steps: 2
+    ss_error_mean_rad: 0.00581
+    ss_error_max_rad: 0.00784
+    rise_time_mean_s: 0.1168
+    n_steps: 12
+    n_moved: 9
+    steps:
+    - delta_rad: 0.005
+      q_before_rad: 0.00153
+      cmd_rad: 0.00653
+      q_final_rad: 0.00153
+      actual_delta_rad: 0.0
+      ss_error_rad: 0.005
+      abs_ss_error_rad: 0.005
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 0
+    - delta_rad: -0.005
+      q_before_rad: 0.00153
+      cmd_rad: -0.00347
+      q_final_rad: 0.00153
+      actual_delta_rad: 0.0
+      ss_error_rad: -0.005
+      abs_ss_error_rad: 0.005
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 1
+    - delta_rad: 0.01
+      q_before_rad: 0.00153
+      cmd_rad: 0.01153
+      q_final_rad: 0.00614
+      actual_delta_rad: 0.00461
+      ss_error_rad: 0.00539
+      abs_ss_error_rad: 0.00539
+      moved: true
+      rise_time_s: 0.0778
+      t90_from_cmd_s: 0.2432
+      lag_steps: 4
+      step_id: 2
+    - delta_rad: -0.01
+      q_before_rad: 0.00614
+      cmd_rad: -0.00386
+      q_final_rad: 0.00614
+      actual_delta_rad: 0.0
+      ss_error_rad: -0.01
+      abs_ss_error_rad: 0.01
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 3
+    - delta_rad: 0.02
+      q_before_rad: 0.00614
+      cmd_rad: 0.02614
+      q_final_rad: 0.01841
+      actual_delta_rad: 0.01227
+      ss_error_rad: 0.00773
+      abs_ss_error_rad: 0.00773
+      moved: true
+      rise_time_s: 0.0906
+      t90_from_cmd_s: 0.3048
+      lag_steps: 4
+      step_id: 4
+    - delta_rad: -0.02
+      q_before_rad: 0.00153
+      cmd_rad: -0.01847
+      q_final_rad: -0.01534
+      actual_delta_rad: -0.01687
+      ss_error_rad: -0.00313
+      abs_ss_error_rad: 0.00313
+      moved: true
+      rise_time_s: 0.109
+      t90_from_cmd_s: 0.237
+      lag_steps: 2
+      step_id: 5
+    - delta_rad: 0.03
+      q_before_rad: -0.00767
+      cmd_rad: 0.02233
+      q_final_rad: 0.01534
+      actual_delta_rad: 0.02301
+      ss_error_rad: 0.00699
+      abs_ss_error_rad: 0.00699
+      moved: true
+      rise_time_s: 0.0921
+      t90_from_cmd_s: 0.2476
+      lag_steps: 3
+      step_id: 6
+    - delta_rad: -0.03
+      q_before_rad: 0.00307
+      cmd_rad: -0.02693
+      q_final_rad: -0.02301
+      actual_delta_rad: -0.02608
+      ss_error_rad: -0.00392
+      abs_ss_error_rad: 0.00392
+      moved: true
+      rise_time_s: 0.0911
+      t90_from_cmd_s: 0.2557
+      lag_steps: 3
+      step_id: 7
+    - delta_rad: 0.04
+      q_before_rad: -0.0092
+      cmd_rad: 0.0308
+      q_final_rad: 0.02454
+      actual_delta_rad: 0.03374
+      ss_error_rad: 0.00626
+      abs_ss_error_rad: 0.00626
+      moved: true
+      rise_time_s: 0.1268
+      t90_from_cmd_s: 0.249
+      lag_steps: 2
+      step_id: 8
+    - delta_rad: -0.04
+      q_before_rad: 0.00614
+      cmd_rad: -0.03386
+      q_final_rad: -0.02761
+      actual_delta_rad: -0.03375
+      ss_error_rad: -0.00625
+      abs_ss_error_rad: 0.00625
+      moved: true
+      rise_time_s: 0.1153
+      t90_from_cmd_s: 0.2432
+      lag_steps: 2
+      step_id: 9
+    - delta_rad: 0.06
+      q_before_rad: -0.01074
+      cmd_rad: 0.04926
+      q_final_rad: 0.04142
+      actual_delta_rad: 0.05216
+      ss_error_rad: 0.00784
+      abs_ss_error_rad: 0.00784
+      moved: true
+      rise_time_s: 0.1771
+      t90_from_cmd_s: 0.3393
+      lag_steps: 2
+      step_id: 10
+    - delta_rad: -0.06
+      q_before_rad: 0.0046
+      cmd_rad: -0.0554
+      q_final_rad: -0.05062
+      actual_delta_rad: -0.05522
+      ss_error_rad: -0.00478
+      abs_ss_error_rad: 0.00478
+      moved: true
+      rise_time_s: 0.1711
+      t90_from_cmd_s: 0.3076
+      lag_steps: 2
+      step_id: 11
+  wrist_flex:
+    deadband_rad: 0.01105
+    deadband_pos_rad: 0.01
+    deadband_neg_rad: 0.01
+    deadband_dir_rad: 0.01
+    min_moving_step_rad: 0.0121
+    max_stalled_step_rad: 0.01
+    lag_steps: 3
+    ss_error_mean_rad: 0.00678
+    ss_error_max_rad: 0.00785
+    rise_time_mean_s: 0.2267
+    n_steps: 12
+    n_moved: 8
+    steps:
+    - delta_rad: 0.005
+      q_before_rad: 1.64596
+      cmd_rad: 1.65096
+      q_final_rad: 1.64596
+      actual_delta_rad: 0.0
+      ss_error_rad: 0.005
+      abs_ss_error_rad: 0.005
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 12
+    - delta_rad: -0.005
+      q_before_rad: 1.64596
+      cmd_rad: 1.64096
+      q_final_rad: 1.64443
+      actual_delta_rad: -0.00153
+      ss_error_rad: -0.00347
+      abs_ss_error_rad: 0.00347
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 13
+    - delta_rad: 0.01
+      q_before_rad: 1.64443
+      cmd_rad: 1.65443
+      q_final_rad: 1.64596
+      actual_delta_rad: 0.00153
+      ss_error_rad: 0.00847
+      abs_ss_error_rad: 0.00847
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 14
+    - delta_rad: -0.01
+      q_before_rad: 1.64596
+      cmd_rad: 1.63596
+      q_final_rad: 1.64443
+      actual_delta_rad: -0.00153
+      ss_error_rad: -0.00847
+      abs_ss_error_rad: 0.00847
+      moved: false
+      rise_time_s: null
+      t90_from_cmd_s: null
+      lag_steps: null
+      step_id: 15
+    - delta_rad: 0.01364
+      q_before_rad: 1.64443
+      cmd_rad: 1.65806
+      q_final_rad: 1.65056
+      actual_delta_rad: 0.00613
+      ss_error_rad: 0.0075
+      abs_ss_error_rad: 0.0075
+      moved: true
+      rise_time_s: 0.0802
+      t90_from_cmd_s: 0.1905
+      lag_steps: 2
+      step_id: 16
+    - delta_rad: -0.02
+      q_before_rad: 1.65056
+      cmd_rad: 1.63056
+      q_final_rad: 1.63522
+      actual_delta_rad: -0.01534
+      ss_error_rad: -0.00466
+      abs_ss_error_rad: 0.00466
+      moved: true
+      rise_time_s: 1.0359
+      t90_from_cmd_s: 1.203
+      lag_steps: 3
+      step_id: 17
+    - delta_rad: 0.0121
+      q_before_rad: 1.64596
+      cmd_rad: 1.65806
+      q_final_rad: 1.65056
+      actual_delta_rad: 0.0046
+      ss_error_rad: 0.0075
+      abs_ss_error_rad: 0.0075
+      moved: true
+      rise_time_s: 0.0778
+      t90_from_cmd_s: 0.1431
+      lag_steps: 2
+      step_id: 18
+    - delta_rad: -0.03
+      q_before_rad: 1.65056
+      cmd_rad: 1.62056
+      q_final_rad: 1.62602
+      actual_delta_rad: -0.02454
+      ss_error_rad: -0.00546
+      abs_ss_error_rad: 0.00546
+      moved: true
+      rise_time_s: 0.1254
+      t90_from_cmd_s: 0.281
+      lag_steps: 3
+      step_id: 19
+    - delta_rad: 0.0121
+      q_before_rad: 1.64596
+      cmd_rad: 1.65806
+      q_final_rad: 1.65056
+      actual_delta_rad: 0.0046
+      ss_error_rad: 0.0075
+      abs_ss_error_rad: 0.0075
+      moved: true
+      rise_time_s: 0.0777
+      t90_from_cmd_s: 0.1933
+      lag_steps: 3
+      step_id: 20
+    - delta_rad: -0.04
+      q_before_rad: 1.65056
+      cmd_rad: 1.61056
+      q_final_rad: 1.61682
+      actual_delta_rad: -0.03374
+      ss_error_rad: -0.00626
+      abs_ss_error_rad: 0.00626
+      moved: true
+      rise_time_s: 0.1466
+      t90_from_cmd_s: 0.2984
+      lag_steps: 2
+      step_id: 21
+    - delta_rad: 0.0121
+      q_before_rad: 1.64596
+      cmd_rad: 1.65806
+      q_final_rad: 1.65056
+      actual_delta_rad: 0.0046
+      ss_error_rad: 0.0075
+      abs_ss_error_rad: 0.0075
+      moved: true
+      rise_time_s: 0.0777
+      t90_from_cmd_s: 0.1429
+      lag_steps: 2
+      step_id: 22
+    - delta_rad: -0.06
+      q_before_rad: 1.65056
+      cmd_rad: 1.59056
+      q_final_rad: 1.59841
+      actual_delta_rad: -0.05215
+      ss_error_rad: -0.00785
+      abs_ss_error_rad: 0.00785
+      moved: true
+      rise_time_s: 0.1922
+      t90_from_cmd_s: 0.3712
+      lag_steps: 3
+      step_id: 23

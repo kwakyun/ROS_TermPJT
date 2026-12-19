@@ -1,0 +1,53 @@
+== (a) hybrid: 전환 시점(닫힘까지 남은 틱) 별 닫힘 Δ 중앙 [EMPTY / grasp], 실물 Δ 중앙
+start(0)  EMPTY n= 9 Δx   +1.9 Δy   -5.9 dt -0.85 par 0.000 | grasp n=20 Δx   +7.2 Δy   -2.8 dt -0.31 par 0.000
+abs20     EMPTY n= 9 Δx   +6.8 Δy   -0.2 dt -0.92 par 0.001 | grasp n=20 Δx   +8.4 Δy   +0.1 dt -0.30 par 0.005
+abs40     EMPTY n= 9 Δx   +8.2 Δy   +5.4 dt -0.65 par 0.004 | grasp n=20 Δx   +9.2 Δy   +4.1 dt -0.22 par 0.137
+abs60     EMPTY n= 9 Δx  +14.0 Δy   +7.5 dt -0.65 par 0.004 | grasp n=20 Δx  +11.8 Δy   +5.4 dt -0.16 par 0.137
+abs80     EMPTY n= 9 Δx  +20.1 Δy  +10.4 dt -0.21 par 0.004 | grasp n=20 Δx  +14.9 Δy   +6.0 dt +0.04 par 0.137
+ic-20     EMPTY n= 9 Δx  +21.6 Δy  +10.1 dt -0.10 par 0.195 | grasp n=20 Δx  +15.4 Δy   +5.7 dt +0.03 par 0.137
+ic-10     EMPTY n= 9 Δx  +23.5 Δy  +10.5 dt -0.07 par 0.195 | grasp n=20 Δx  +15.4 Δy   +5.2 dt +0.01 par 0.137
+ic-5      EMPTY n= 9 Δx  +23.8 Δy  +15.5 dt -0.05 par 0.200 | grasp n=20 Δx  +15.5 Δy   +5.0 dt -0.01 par 0.137
+real EMPTY Δx 23.2 Δy 16.5
+real grasp Δx 14.05 Δy 4.5
+
+== (b) 닫힘 틱 개방 루프: base 대비 a_grip, a_dy 변화 중앙
+EMPTY base a_grip med 0.043 a_dy med -0.083 a_dx med 0.044
+grasp base a_grip med 0.035500000000000004 a_dy med -0.028000000000000004 a_dx med 0.018000000000000002
+cube_dx_mm     -20.000 EMPTY a_grip med +0.479 [-0.34,+1.00] close 8/9 | a_dy med +0.006 | a_dx med +0.012
+cube_dx_mm     -20.000 grasp a_grip med -0.130 [-0.51,+0.99] close 6/20 | a_dy med -0.019 | a_dx med -0.069
+cube_dx_mm     -10.000 EMPTY a_grip med +0.387 [+0.15,+1.00] close 9/9 | a_dy med -0.067 | a_dx med +0.004
+cube_dx_mm     -10.000 grasp a_grip med +0.228 [-0.41,+0.99] close 14/20 | a_dy med -0.045 | a_dx med -0.034
+cube_dx_mm     +10.000 EMPTY a_grip med -0.146 [-0.40,+1.00] close 2/9 | a_dy med -0.065 | a_dx med +0.089
+cube_dx_mm     +10.000 grasp a_grip med -0.352 [-0.57,+1.00] close 2/20 | a_dy med -0.021 | a_dx med +0.082
+cube_dy_mm     -20.000 EMPTY a_grip med -0.051 [-0.22,+1.00] close 4/9 | a_dy med -0.088 | a_dx med +0.081
+cube_dy_mm     -20.000 grasp a_grip med +0.086 [-0.14,+1.00] close 13/20 | a_dy med -0.038 | a_dx med +0.025
+cube_dy_mm     -15.000 EMPTY a_grip med -0.023 [-0.22,+1.00] close 4/9 | a_dy med -0.085 | a_dx med +0.076
+cube_dy_mm     -15.000 grasp a_grip med +0.094 [-0.16,+1.00] close 14/20 | a_dy med -0.030 | a_dx med +0.015
+cube_dy_mm     -10.000 EMPTY a_grip med -0.003 [-0.21,+1.00] close 4/9 | a_dy med -0.089 | a_dx med +0.062
+cube_dy_mm     -10.000 grasp a_grip med +0.076 [-0.13,+1.00] close 16/20 | a_dy med -0.032 | a_dx med +0.011
+cube_dy_mm      -5.000 EMPTY a_grip med +0.025 [-0.17,+1.00] close 6/9 | a_dy med -0.088 | a_dx med +0.047
+cube_dy_mm      -5.000 grasp a_grip med +0.057 [-0.06,+0.99] close 19/20 | a_dy med -0.043 | a_dx med +0.019
+cube_dy_mm      +5.000 EMPTY a_grip med +0.173 [-0.01,+1.00] close 8/9 | a_dy med -0.080 | a_dx med +0.050
+cube_dy_mm      +5.000 grasp a_grip med +0.023 [-0.08,+0.99] close 10/20 | a_dy med -0.032 | a_dx med +0.027
+cube_dy_mm     +10.000 EMPTY a_grip med +0.300 [-0.02,+1.00] close 8/9 | a_dy med -0.067 | a_dx med +0.047
+cube_dy_mm     +10.000 grasp a_grip med +0.028 [-0.13,+1.00] close 10/20 | a_dy med -0.010 | a_dx med +0.031
+q_gripper       -0.004 EMPTY a_grip med +0.044 [+0.02,+1.00] close 9/9 | a_dy med -0.083 | a_dx med +0.045
+q_gripper       -0.004 grasp a_grip med +0.032 [-0.02,+0.99] close 18/20 | a_dy med -0.028 | a_dx med +0.019
+q_gripper       +0.004 EMPTY a_grip med +0.043 [+0.02,+1.00] close 9/9 | a_dy med -0.084 | a_dx med +0.043
+q_gripper       +0.004 grasp a_grip med +0.040 [-0.01,+0.99] close 19/20 | a_dy med -0.028 | a_dx med +0.017
+time_fraction   +0.750 EMPTY a_grip med +0.393 [-0.02,+1.00] close 8/9 | a_dy med -0.103 | a_dx med +0.028
+time_fraction   +0.750 grasp a_grip med +0.244 [+0.16,+1.00] close 20/20 | a_dy med -0.046 | a_dx med +0.013
+time_fraction   +0.800 EMPTY a_grip med -0.036 [-0.31,+1.00] close 4/9 | a_dy med -0.086 | a_dx med +0.059
+time_fraction   +0.800 grasp a_grip med +0.227 [-0.00,+0.98] close 19/20 | a_dy med -0.041 | a_dx med +0.013
+time_fraction   +0.850 EMPTY a_grip med -0.923 [-0.99,+1.00] close 2/9 | a_dy med -0.025 | a_dx med +0.049
+time_fraction   +0.850 grasp a_grip med -1.000 [-1.00,+0.89] close 1/20 | a_dy med +0.013 | a_dx med +0.068
+time_fraction   +0.900 EMPTY a_grip med -1.000 [-1.00,+1.00] close 2/9 | a_dy med +0.001 | a_dx med +0.098
+time_fraction   +0.900 grasp a_grip med -1.000 [-1.00,+0.56] close 1/20 | a_dy med +0.016 | a_dx med +0.089
+time_fraction   +1.000 EMPTY a_grip med -1.000 [-1.00,+1.00] close 2/9 | a_dy med +0.003 | a_dx med +0.106
+time_fraction   +1.000 grasp a_grip med -1.000 [-1.00,+0.36] close 1/20 | a_dy med +0.010 | a_dx med +0.084
+
+== (c) sim 재현 (GridEnv, 실제 물리 시작 포즈, 시드 0-4)
+bias 0.0 real=EMPTY: n=45 success 38 empty_close 0 lifted 45 | first-close obsΔx med +3.6 [-5.0,+8.0] obsΔy med +3.4 [-0.7,+6.4] trueΔ (+2.4,+3.2) t med 5.50 Δy>0 39/45
+bias 0.0 real=grasp: n=100 success 74 empty_close 3 lifted 97 | first-close obsΔx med +3.7 [-7.2,+9.1] obsΔy med +3.7 [-0.6,+9.6] trueΔ (+2.8,+3.5) t med 5.35 Δy>0 82/100
+bias 0.008 real=EMPTY: n=45 success 39 empty_close 1 lifted 44 | first-close obsΔx med +2.9 [-6.8,+8.3] obsΔy med +4.0 [-0.4,+9.5] trueΔ (-6.3,+4.2) t med 5.60 Δy>0 37/45
+bias 0.008 real=grasp: n=100 success 68 empty_close 2 lifted 98 | first-close obsΔx med +2.1 [-3.1,+10.5] obsΔy med +3.7 [-1.1,+10.5] trueΔ (-5.1,+3.3) t med 5.45 Δy>0 81/100

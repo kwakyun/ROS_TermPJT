@@ -1,0 +1,14 @@
+# A_front_p25_scratch_x360 (2026-12-17): 확장 시작 범위에서 새 시연을 모아 BC+PPO 를 처음부터 학습.
+# 이유(docs/44): 동결본 초기값 미세조정(ft345, ft345b)은 가장자리 x 0.338/0.345 에서 최대 1/12.
+#   전문가 시연은 x 0.345/0.360 에서 12/12 → 확장대 시연을 처음부터 학습 분포에 넣는다.
+#   반 칸(+X 30 mm): 규정 x [0.270, 0.330] → 학습 x [0.270, 0.360]. y·yaw·대각 yaw 혼합(0.35)은 동결본과 같다.
+# 관측·행동·보상·접근 계약(65° front_tilt), 200k 스텝·시연 140개·8 env 는 동결본과 같다. 바뀌는 것은 시작 x 상한뿐.
+# 처음부터 학습: --init-from / --resume 없음. 시연 컬렉터 시드는 --seed 와 무관하게 20000 부터 고정.
+# for seed in 7 17; do
+#   python3 -m pickplace.train --run "A_front_p25_scratch_x360_s${seed}" --seed "$seed" \
+#     --exp config/exp_A_front_v1.yaml config/exp_A_front_v1_r1.yaml config/exp_A_front_p25.yaml \
+#           config/exp_A_front_p25_stage1.yaml config/exp_A_front_p25_scratch_x360.yaml
+# done
+task:
+  spawn:
+    x: [0.270, 0.360]

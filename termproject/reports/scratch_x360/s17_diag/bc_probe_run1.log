@@ -1,0 +1,4 @@
+[demo] collected 47851 transitions from 140/140 standard + 40/40 recovery episodes (seeds 20000..20146, markov=True)
+[demo] {'transitions': 47851, 'ok_eps': 140, 'obs_sha_sum': 160128.745736519, 'act_sum': -9993.155384575652, 'seconds': 162.6}
+[seed 17] last_batch_actor=0.00251 full_actor=0.00431 succ=1/30 stage=0.20 reasons={'grasp_fail': 29, 'success': 1} t=262.1s
+[seed 7] last_batch_actor=0.00777 full_actor=0.00432 succ=17/30 stage=3.50 reasons={'success': 17, 'grasp_fail': 6, 'timeout_carrying': 1, 'timeout_not_released': 2, 'dropped': 4} t=390.2s

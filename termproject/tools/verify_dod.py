@@ -26,14 +26,26 @@ TERMPROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(TERMPROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(TERMPROJECT_ROOT))
 
+from tools.dod_checks_deliverable import (  # noqa: E402
+    REQUIRED_ARCHIVE_FILES,
+    check_archive_repro,
+    check_determinism,
+    check_submission_archive,
+    check_submission_report,
+    check_submission_video,
+    sha256_file,
+)
 from tools.dod_checks_sim import (  # noqa: E402
     CONDITIONS_13_ORDER,
+    configure_deterministic_runtime,
     run_fault_13_gate,
     run_trial4_gate,
     save_baseline_snapshot,
 )
 from tools.dod_checks_static import (  # noqa: E402
+    REPO_ROOT,
     GateResult,
+    _run_git,
     check_contract,
     check_csv_schema,
     check_frozen_files,
@@ -42,8 +54,7 @@ from tools.dod_checks_static import (  # noqa: E402
     check_parity_and_front_gate,
     check_r1_sync,
     check_real_trials,
-    check_submission_archive,
-    check_submission_video,
+    check_spec_compliance,
     check_unit_and_selftests,
 )
 
@@ -55,9 +66,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ap.add_argument(
         "--profile",
-        choices=["fast", "candidate", "submission"],
+        choices=["fast", "candidate", "deliverable", "submission"],
         default="fast",
-        help="Gate profile: fast (Tier 1), candidate (Tier 1 + Tier 2), or submission (Tier 1 + Tier 3).",
+        help=(
+            "Gate profile: fast (Tier 1), candidate (Tier 1 + Tier 2), "
+            "deliverable (black-box final deliverable completion), or submission (Tier 1 + deliverable)."
+        ),
     )
     ap.add_argument(
         "--baseline",
@@ -93,9 +107,39 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional real-robot CSV log paths to validate on any profile.",
     )
     ap.add_argument(
+        "--require-real-logs",
+        action="store_true",
+        help="Require --real-logs to be provided (fails G_REAL_TRIALS if omitted).",
+    )
+    ap.add_argument(
+        "--video",
+        default=None,
+        help="Submission MP4 path (defaults to videos/final_sim_10trials.mp4 on deliverable/submission).",
+    )
+    ap.add_argument(
+        "--video-manifest",
+        default=None,
+        help="Optional video manifest JSON path for frame/checksum verification.",
+    )
+    ap.add_argument(
         "--zip",
         default=None,
-        help="Optional submission zip archive path to validate on any profile.",
+        help="Submission zip archive path (required on deliverable/submission profiles).",
+    )
+    ap.add_argument(
+        "--report",
+        default=None,
+        help="Final report PDF path (required on deliverable/submission profiles).",
+    )
+    ap.add_argument(
+        "--report-source",
+        default=None,
+        help="Optional UTF-8 Markdown/HTML source for G_REPORT when pypdf/pdftotext are unavailable.",
+    )
+    ap.add_argument(
+        "--check-determinism",
+        action="store_true",
+        help="Run G_DETERMINISM repeated-run repeatability verification.",
     )
     ap.add_argument(
         "--baseline-ref",
@@ -131,7 +175,7 @@ def _compact_value(val: Any, max_len: int = 44) -> str:
 def _format_actual(gate: GateResult) -> str:
     a = gate.actual
     name = gate.name
-    if name == "G_CONTRACT" and isinstance(a, dict) and ("run" in a or "which" in a):
+    if name in ("G_CONTRACT", "G_SPEC_COMPLIANCE") and isinstance(a, dict) and ("run" in a or "which" in a):
         return _compact_value(f"{a.get('run')}/{a.get('which')}, yolo={a.get('yolo_loaded')}")
     if name == "G_R1_SYNC" and isinstance(a, list):
         return _compact_value(",".join(str(x) for x in a) if a else "none")
@@ -158,7 +202,7 @@ def _format_actual(gate: GateResult) -> str:
         return _compact_value(", ".join(parts))
     if name == "G_TRIAL4" and isinstance(a, dict) and {"first_lift", "final_success", "n_episodes"}.issubset(a):
         return _compact_value(f"lift={a['first_lift']}, succ={a['final_success']}/{a['n_episodes']}")
-    if name == "G_NOMINAL" and isinstance(a, dict) and {"successes", "episodes", "oneshot"}.issubset(a):
+    if name in ("G_NOMINAL", "G_ARCHIVE_REPRO") and isinstance(a, dict) and {"successes", "episodes", "oneshot"}.issubset(a):
         return _compact_value(
             f"succ={a['successes']}/{a['episodes']}, 1shot={a['oneshot']}, min_m={a.get('min_margin_mm')}"
         )
@@ -171,13 +215,17 @@ def _format_actual(gate: GateResult) -> str:
         miss = len(a.get("missing", []))
         dup = len(a.get("duplicates", []))
         return _compact_value(f"files={a['member_count']}, miss={miss}, dup={dup}")
+    if name == "G_REPORT" and isinstance(a, dict) and "page_count" in a:
+        return _compact_value(f"pages={a['page_count']}, src={a.get('text_source')}")
+    if name == "G_DETERMINISM" and isinstance(a, dict) and "nominal_match" in a:
+        return _compact_value(f"nom={a['nominal_match']}, flt={a.get('faulted_match')}")
     return _compact_value(a)
 
 
 def _format_threshold(gate: GateResult) -> str:
     t = gate.threshold
     name = gate.name
-    if name == "G_CONTRACT" and isinstance(t, dict) and "run" in t and "approach" in t:
+    if name in ("G_CONTRACT", "G_SPEC_COMPLIANCE") and isinstance(t, dict) and "run" in t and "approach" in t:
         return _compact_value(f"{t.get('run')}/{t.get('which')}, {t.get('approach')}")
     if name == "G_R1_SYNC" and isinstance(t, list):
         return _compact_value(",".join(str(x) for x in t))
@@ -203,7 +251,7 @@ def _format_threshold(gate: GateResult) -> str:
         return _compact_value(", ".join(parts))
     if name == "G_TRIAL4" and isinstance(t, dict) and "min_lift" in t and "min_success" in t:
         return _compact_value(f"lift>={t['min_lift']}, succ>={t['min_success']}")
-    if name == "G_NOMINAL" and isinstance(t, dict) and "successes" in t and "oneshot" in t:
+    if name in ("G_NOMINAL", "G_ARCHIVE_REPRO") and isinstance(t, dict) and "successes" in t and "oneshot" in t:
         return _compact_value(f"{t['successes']}/{t.get('episodes')}, 1shot={t['oneshot']}, m>0, t<=30")
     if name == "G_VIDEO" and isinstance(t, dict) and "width" in t and "min_frames" in t:
         return _compact_value(f"{t['width']}x{t.get('height')}@{t.get('fps')}, n>={t['min_frames']}")
@@ -212,6 +260,10 @@ def _format_threshold(gate: GateResult) -> str:
         return _compact_value(f">={t['min_pass']}/{t['min_trials']} (>={rate:.0f}%)")
     if name == "G_ARCHIVE" and isinstance(t, dict) and "required_files" in t:
         return _compact_value(f"req={len(t['required_files'])}, forbidden=0")
+    if name == "G_REPORT" and isinstance(t, dict) and "required_sections" in t:
+        return _compact_value(f"pages>={t.get('min_pages', 1)}, secs={len(t['required_sections'])}")
+    if name == "G_DETERMINISM":
+        return "repeat_match=True"
     return _compact_value(t)
 
 
@@ -315,26 +367,151 @@ def _print_tier2_details(
         )
 
 
+def _safe_artifact_label(raw_path: Path) -> str:
+    try:
+        return raw_path.resolve().relative_to(TERMPROJECT_ROOT.resolve()).as_posix()
+    except ValueError:
+        return raw_path.name
+
+
+def _collect_artifact_hashes(args: argparse.Namespace) -> dict[str, str]:
+    hashes: dict[str, str] = {}
+    core_rel_paths = (
+        "runs/A_front_p25_h1/policy_final.zip",
+        "runs/A_front_p25_h1/run_config.yaml",
+        "real/models/cube_obb.pt",
+        "real/config/real.yaml",
+        "real/config/homography.yaml",
+        "real/config/occlusion_model.yaml",
+        "real/config/servo_fit.yaml",
+    )
+    for rel in core_rel_paths:
+        p = TERMPROJECT_ROOT / rel
+        if p.is_file():
+            hashes[rel] = sha256_file(p)
+    video_arg = args.video
+    if video_arg is None and args.profile in ("deliverable", "submission"):
+        default_vid = TERMPROJECT_ROOT / "videos/final_sim_10trials.mp4"
+        if default_vid.is_file():
+            video_arg = str(default_vid)
+    for label, raw in (
+        ("video", video_arg),
+        ("zip", args.zip),
+        ("report", args.report),
+    ):
+        if raw is not None:
+            p = Path(raw)
+            if p.is_file():
+                hashes[f"input:{label}:{_safe_artifact_label(p)}"] = sha256_file(p)
+    if args.real_logs:
+        for raw in args.real_logs:
+            p = Path(raw)
+            if p.is_file():
+                hashes[f"input:real_log:{_safe_artifact_label(p)}"] = sha256_file(p)
+    return hashes
+
+
+def _append_archive_gates(gates: list[GateResult], zip_arg: str | None) -> None:
+    if zip_arg is None:
+        gates.append(
+            GateResult(
+                name="G_ARCHIVE",
+                passed=False,
+                actual={"exists": False},
+                threshold={"required_files": list(REQUIRED_ARCHIVE_FILES), "require_models_asset": True},
+                detail="--zip <submission.zip> is required for deliverable/submission profile",
+            )
+        )
+        gates.append(
+            GateResult(
+                name="G_ARCHIVE_REPRO",
+                passed=False,
+                actual={"skipped": False},
+                threshold={"episodes": 10, "successes": 10, "oneshot": 10},
+                detail="archive repro failed: --zip was not provided",
+            )
+        )
+        return
+    arch_gate = check_submission_archive(zip_arg)
+    gates.append(arch_gate)
+    if arch_gate.passed:
+        gates.append(check_archive_repro(zip_arg))
+    else:
+        gates.append(
+            GateResult(
+                name="G_ARCHIVE_REPRO",
+                passed=False,
+                actual={"skipped": False},
+                threshold={"episodes": 10, "successes": 10, "oneshot": 10},
+                detail="archive repro failed: G_ARCHIVE did not pass",
+            )
+        )
+
+
+def _append_real_trials_gate(gates: list[GateResult], args: argparse.Namespace) -> None:
+    if args.real_logs is not None:
+        gates.append(check_real_trials(args.real_logs))
+    elif args.require_real_logs:
+        gates.append(
+            GateResult(
+                name="G_REAL_TRIALS",
+                passed=False,
+                actual={"trials": 0, "passed": 0},
+                threshold={"min_trials": 4, "min_pass": 3, "min_pass_rate": 0.75, "hold_s": 2.0},
+                detail="--real-logs is required when --require-real-logs is set",
+            )
+        )
+
+
+def _append_deliverable_gates(gates: list[GateResult], args: argparse.Namespace) -> None:
+    nominal_gate = check_nominal_official()
+    gates.append(nominal_gate)
+    nom_rows = nominal_gate.actual.get("rows") if isinstance(nominal_gate.actual, dict) else None
+    exp_frames = (
+        nominal_gate.actual.get("expected_video_frames") if isinstance(nominal_gate.actual, dict) else None
+    )
+    gates.append(
+        check_submission_video(
+            args.video,
+            expected_frame_count=exp_frames,
+            nominal_rows=nom_rows,
+            manifest_path=args.video_manifest,
+        )
+    )
+    _append_archive_gates(gates, args.zip)
+    gates.append(
+        check_submission_report(
+            args.report,
+            report_source_path=args.report_source,
+            nominal_rows=nom_rows,
+        )
+    )
+    _append_real_trials_gate(gates, args)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Execute DoD verification gates for the requested profile and return exit status."""
+    configure_deterministic_runtime()
     args = build_parser().parse_args(argv)
 
     gates: list[GateResult] = []
-    tier1_gates: list[GateResult] = [
-        check_contract(),
-        check_r1_sync(),
-        check_csv_schema(),
-        check_frozen_files(baseline_ref=args.baseline_ref),
-        check_parity_and_front_gate(),
-        check_unit_and_selftests(),
-        check_hygiene(),
-    ]
-    gates.extend(tier1_gates)
-
+    tier1_gates: list[GateResult] = []
     fault13_gate: GateResult | None = None
     trial4_gate: GateResult | None = None
     fault13_details: dict[str, Any] | None = None
     trial4_details: dict[str, Any] | None = None
+
+    if args.profile in ("fast", "candidate"):
+        tier1_gates = [
+            check_contract(),
+            check_r1_sync(),
+            check_csv_schema(),
+            check_frozen_files(baseline_ref=args.baseline_ref),
+            check_parity_and_front_gate(),
+            check_unit_and_selftests(),
+            check_hygiene(),
+        ]
+        gates.extend(tier1_gates)
 
     if args.profile == "candidate":
         fault13_gate, fault13_details = run_fault_13_gate(
@@ -351,14 +528,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         gates.append(trial4_gate)
 
-    if args.profile == "submission":
-        gates.append(check_nominal_official())
-        gates.append(check_submission_video())
+    if args.profile == "deliverable":
+        gates.append(check_spec_compliance())
+        gates.append(check_frozen_files(baseline_ref=args.baseline_ref))
+        _append_deliverable_gates(gates, args)
+        gates.append(check_hygiene())
+    elif args.profile == "submission":
+        gates.extend(
+            [
+                check_spec_compliance(),
+                check_r1_sync(),
+                check_csv_schema(),
+                check_frozen_files(baseline_ref=args.baseline_ref),
+                check_parity_and_front_gate(),
+                check_unit_and_selftests(),
+            ]
+        )
+        _append_deliverable_gates(gates, args)
+        gates.append(check_hygiene())
+    else:
+        _append_real_trials_gate(gates, args)
+        if args.zip is not None:
+            gates.append(check_submission_archive(args.zip))
+        if args.report is not None:
+            gates.append(check_submission_report(args.report, report_source_path=args.report_source))
+        if args.video is not None:
+            gates.append(check_submission_video(args.video, manifest_path=args.video_manifest))
 
-    if args.real_logs is not None:
-        gates.append(check_real_trials(args.real_logs))
-    if args.zip is not None:
-        gates.append(check_submission_archive(args.zip))
+    if args.check_determinism:
+        gates.append(check_determinism())
 
     all_passed = bool(gates) and all(g.passed for g in gates)
 
@@ -416,13 +614,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.json_out is not None:
         out_path = Path(args.json_out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
+        git_proc = _run_git(REPO_ROOT, ["rev-parse", "HEAD"])
+        git_head = git_proc.stdout.strip() if git_proc.returncode == 0 else ""
         report: dict[str, Any] = {
             "schema_version": 1,
             "profile": args.profile,
             "passed": all_passed,
             "verdict": "DOD PASS" if all_passed else "DOD FAIL",
             "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "git_head": git_head,
             "baseline_ref": args.baseline_ref,
+            "artifact_hashes": _collect_artifact_hashes(args),
             "gates": [g.to_dict() for g in gates],
             "fault_13": fault13_details,
             "trial_4": trial4_details,
